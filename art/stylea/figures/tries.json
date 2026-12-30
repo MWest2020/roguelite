@@ -85,5 +85,10 @@
  "de-consultant-side": "two (the first refused: the service had no capacity).",
  "de-consultant-blow": "one; it came back as three rows of eight in the action sheet's order, not the blow's six (fixes blow_grid picks the six used).",
  "de-accountmanager-act": "one, made with the earlier wording of his description (before 'light skin' and the side-profile sentence were added to it after his walk sheet's side heads came out blocky).",
- "de-accountmanager-walk": "two: the first came back with blocky side heads in a darker skin; made again with 'light skin' and a side-profile sentence in his description (the prompt file is the second's)."
+ "de-accountmanager-walk": "two: the first came back with blocky side heads in a darker skin; made again with 'light skin' and a side-profile sentence in his description (the prompt file is the second's).",
+ "boss-cfo-hurt": "two (the first call failed on the service's capacity; sent again unchanged ten minutes later).",
+ "boss-cfo-mv-cfo_slam": "two (the first call failed on the service's capacity; sent again unchanged ten minutes later).",
+ "boss-cfo-mv-audit_ring": "one; it came with eight poses a row; five are used per row (`mv_grid`), the seventh (drawn not possessed) is not.",
+ "boss-printer-move-paper_jam": "three (the first two calls failed on the service's capacity; sent again unchanged). Its front blow came drawn in the three-quarter side view and is not used (fixes mv_src: the main sheet's front blow).",
+ "boss-printer-move-toner_spray": "two (the first failed on the service's capacity)."
 }

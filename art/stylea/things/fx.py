@@ -456,6 +456,12 @@ def enemy_shots(hue: str = "pink", swap: bool = False) -> None:
     for y, x1 in ((-2, 1), (0.5, 3.5), (3, 2)):
         sc.line(-3.5, y, x1, y, hot)
     shot("e-paper", sc, "pink")
+    # Phase 3 (floors 5-7): the CFO's budget cut: a banknote, the card family's outline a little wider, a pale oval seal
+    # in its middle with a dark bar through it, a hot pip in each end.
+    sc = _card(8.5, 4.5)
+    sc.disc(0, 0, 4.4, 3.0, colour=H[1]).rect(-2.5, -0.6, 2.5, 0.6, dark)
+    sc.rect(-7.5, -1, -6, 1, hot).rect(6, -1, 7.5, 1, hot)
+    shot("e-budget", sc, "pink")
     # Doom scrolling (the Engagement Farmer, Purpose): a phone held sideways, its screen a dark
     # band with a pink bar scrolling up it.
     sc = Scene().rect(-8, -4.5, 8, 4.5, ramp=_face(H))

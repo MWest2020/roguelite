@@ -24940,6 +24940,317 @@
      "glow": "figures/de-loodgieter-glow.png"
     }
    }
+  },
+  "boss-cfo": {
+   "sheet": "figures/boss-cfo.png",
+   "class": "boss",
+   "cell": [
+    108,
+    84
+   ],
+   "foot": [
+    54,
+    83
+   ],
+   "cols": 25,
+   "height": 67,
+   "stride": 3.0,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     16,
+     10,
+     17,
+     23,
+     24
+    ],
+    "strike": [
+     11,
+     19,
+     20,
+     12
+    ],
+    "recover": [
+     21
+    ],
+    "hit": [
+     13,
+     22,
+     18
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "mirror_du": false,
+   "glow": "figures/boss-cfo-glow.png",
+   "moves": {
+    "audit_ring": {
+     "sheet": "figures/boss-cfo-moves.png",
+     "glow": "figures/boss-cfo-moves-glow.png",
+     "cell": [
+      68,
+      84
+     ],
+     "foot": [
+      34,
+      83
+     ],
+     "wind": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "strike": [
+      5,
+      6,
+      7,
+      8
+     ],
+     "recover": [
+      9
+     ]
+    },
+    "cfo_slam": {
+     "sheet": "figures/boss-cfo-moves.png",
+     "glow": "figures/boss-cfo-moves-glow.png",
+     "cell": [
+      68,
+      84
+     ],
+     "foot": [
+      34,
+      83
+     ],
+     "wind": [
+      10,
+      11,
+      12,
+      13,
+      14
+     ],
+     "strike": [
+      15,
+      16,
+      17,
+      18
+     ],
+     "recover": [
+      19
+     ]
+    }
+   },
+   "hand": {
+    "s": [
+     44,
+     -37
+    ],
+    "d": [
+     -24,
+     -27
+    ],
+    "u": [
+     22,
+     -72
+    ]
+   }
+  },
+  "boss-printer": {
+   "sheet": "figures/boss-printer.png",
+   "class": "boss",
+   "cell": [
+    68,
+    84
+   ],
+   "foot": [
+    34,
+    83
+   ],
+   "cols": 25,
+   "height": 68,
+   "stride": 2.0,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     16,
+     10,
+     17,
+     23,
+     24
+    ],
+    "strike": [
+     11,
+     19,
+     20,
+     12
+    ],
+    "recover": [
+     21
+    ],
+    "hit": [
+     13,
+     22,
+     18
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "glow": "figures/boss-printer-glow.png",
+   "moves": {
+    "paper_jam": {
+     "sheet": "figures/boss-printer-moves.png",
+     "glow": "figures/boss-printer-moves-glow.png",
+     "cell": [
+      92,
+      100
+     ],
+     "foot": [
+      46,
+      99
+     ],
+     "wind": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "strike": [
+      5,
+      6,
+      7,
+      8
+     ],
+     "recover": [
+      9
+     ]
+    },
+    "printer_bounce": {
+     "sheet": "figures/boss-printer-moves.png",
+     "glow": "figures/boss-printer-moves-glow.png",
+     "cell": [
+      92,
+      100
+     ],
+     "foot": [
+      46,
+      99
+     ],
+     "wind": [
+      10,
+      11,
+      12,
+      13,
+      14
+     ],
+     "strike": [
+      15,
+      16,
+      17,
+      18
+     ],
+     "recover": [
+      19
+     ]
+    },
+    "toner_spray": {
+     "sheet": "figures/boss-printer-moves.png",
+     "glow": "figures/boss-printer-moves-glow.png",
+     "cell": [
+      92,
+      100
+     ],
+     "foot": [
+      46,
+      99
+     ],
+     "wind": [
+      20,
+      21,
+      22,
+      23,
+      24
+     ],
+     "strike": [
+      25,
+      26,
+      27,
+      28
+     ],
+     "recover": [
+      29
+     ],
+     "hand": {
+      "s": [
+       26,
+       -30
+      ],
+      "d": [
+       10,
+       -24
+      ],
+      "u": [
+       0,
+       -62
+      ]
+     }
+    }
+   },
+   "hand": {
+    "s": [
+     24,
+     -34
+    ],
+    "d": [
+     0,
+     -30
+    ],
+    "u": [
+     0,
+     -62
+    ]
+   }
   }
  }
 }

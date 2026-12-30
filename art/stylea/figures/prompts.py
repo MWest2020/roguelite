@@ -1059,6 +1059,140 @@ KEEP["de-loodgieter"] = "The ONE big silver-grey pipe wrench stays in his RIGHT 
 HURT_NOTE["de-consultant"] = " (the black briefcase still held in his left hand, clearly visible)"
 HURT_NOTE["de-accountmanager"] = " (the white contract still held in his left hand, clearly visible)"
 HURT_NOTE["de-loodgieter"] = " (the pipe wrench still held in his right hand, clearly visible; the beanie still on)"
+# ---- Phase 3 (30 Dec 2026), floors 5-7: the CFO, the CTO, the CEO and the Big Printer. Frugal (the image quota), as the
+# Purpose boss: no first `move-` pictures and no strike picture; each attack drawn once with its in-betweens (`mv-`).
+# Lessons from floor 4: one prop in ONE hand named in every pose; the cyan eyes in every possessed drawing (the build keeps
+# them); a hit is a flinch close to the stance.
+FIGS["boss-cfo"] = dict(cls="boss", size="one quarter", ref="slice-pm", costume=True,
+    who="'the CFO', a boss, taller and broader than an ordinary colleague: a thin, stiff middle-aged man with short neatly combed dark grey hair, a green translucent accountant's visor on his forehead, small rectangular glasses, a grey-green knitted sweater vest over a white shirt with the sleeves rolled up, a dark tie, dark grey trousers and black shoes, holding ONE big pair of office scissors (long silver blades, dark red handles) in his RIGHT hand in every sprite, always the right, the closed blades pointing down when he walks; his left hand is free." + POSSESSED,
+    wind="the right arm drawn far back behind the shoulder, the big scissors held wide open in the right hand, about to snip",
+    strike1="the same right arm thrust forward at full stretch, the big scissors snapping shut at the end of it, leaning in",
+    strike2="the follow-through: the right arm down across the body, the closed scissors in the right hand, leaning forward")
+BLOWS["boss-cfo"] = ("throw", blow_throw(hand="the right hand", held=" holding the big scissors wide open", out="the big silver scissors snapping shut at the end of the arm, still in the hand",
+                                         after=", the closed scissors still in the right hand", ready=", the big scissors in the right hand, blades down", rise=", the scissors in the right hand"))
+KEEP["boss-cfo"] = ("The big scissors (silver blades, dark red handles) stay in his RIGHT hand, clearly visible, in EVERY sprite (from the front on the picture's left, from behind on the picture's right), never in the left hand, never a second pair; "
+                    "the green visor and the glasses stay on; the cyan eyes glow behind the glasses and the violet tentacles curl from behind the collar in every sprite. Nothing flies through the air: no paper, no money, no coins. ")
+HURT_NOTE["boss-cfo"] = " (the big scissors still held in his right hand, clearly visible; the visor and the glasses still on)"
+MV["boss-cfo"] = {
+    "audit_ring": dict(wind="hunched and coiled, both arms crossed tight over the chest, the closed scissors held against his chest in the right hand, glaring over the glasses",
+                       strike="bursting open: both arms flung wide open to both sides, the body stretched upright, the chin up, the scissors held out wide open in the right hand (front view: both arms out to the sides, the scissors on the picture's left; back view: the arms out wide, the scissors on the picture's right)",
+                       after="the arms still wide but dropping, the body starting to sag, the scissors in the right hand",
+                       follow="the arms low at the sides, the closed scissors in the right hand, the left hand pushing the glasses up",
+                       rise=UP + ", the scissors in the right hand"),
+    "cfo_slam": dict(wind="rising on tiptoe, the big closed scissors raised high over the head in BOTH hands, the points down, like a dagger",
+                     strike="the scissors stabbed DOWN into the floor in front of him with both hands, the body bent far forward, the knees bent, the visor tipping (front view: the scissors and the hands low in front of the knees, large; back view: bent forward away from us, the elbows at both sides)",
+                     after="still bent over the scissors stuck in the floor, both hands on the handles",
+                     follow="pulling the scissors out of the floor with the right hand, half bent, the left hand on the knee",
+                     rise="straightening up, the closed scissors back in the right hand, pointing down"),
+}
+
+FIGS["boss-cto"] = dict(cls="boss", size="one quarter", ref="slice-pm", costume=True,
+    who="'the CTO', a boss, taller and broader than an ordinary colleague: a lean man in his thirties with tousled brown hair, black VR goggles with a glowing cyan visor strip pushed up on his forehead, a short dark stubble beard, a black zip hoodie worn open over a dark grey T-shirt, dark blue jeans and pale grey sneakers, holding ONE pale grey tablet computer with a glowing cyan screen in his LEFT hand in every sprite, always the left, at chest height; his right hand is free." + POSSESSED,
+    wind="the right arm drawn far back behind the shoulder, the right hand open, about to fling, the tablet held up in the left hand",
+    strike1="the same right arm flung forward at full stretch, the open hand flicking toward the target, fingers spread, leaning in, the tablet in the left hand",
+    strike2="the follow-through: the right arm down across the body, leaning forward, the tablet in the left hand")
+BLOWS["boss-cto"] = ("throw", blow_throw(hand="the open right hand", out="the open right hand flicking forward, fingers spread", after=", the right hand open",
+                                         ready=", the tablet held at chest height in the left hand", rise=", the tablet in the left hand"))
+KEEP["boss-cto"] = ("The pale grey tablet with its glowing cyan screen stays in his LEFT hand at chest height, clearly visible, in EVERY sprite (from the front on the picture's right, from behind only its edge and his left elbow at the picture's left), never in the right hand, never a second tablet; "
+                    "the black VR goggles stay pushed up on his forehead; the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite. Nothing flies through the air. ")
+HURT_NOTE["boss-cto"] = " (the tablet still held in his left hand, clearly visible; the goggles still on his forehead)"
+MV["boss-cto"] = {
+    "migration_ring": dict(wind="crouched and twisted, the tablet held out to his left at arm's length in the left hand, the right arm across the body, about to spin",
+                           strike="spinning on one foot, both arms flung out wide, the tablet out at arm's length in the left hand, the open hoodie flying out",
+                           after="still spinning, seen half turned, the arms out wide, the tablet in the left hand",
+                           follow="dizzy, the knees bent, the tablet held in front of him in the left hand", rise=UP + ", the tablet in the left hand"),
+    "hire_devs": dict(wind="tapping the tablet in the left hand with the right index finger, the head bent over it",
+                      strike="the right arm raised high, waving people over with the open hand, calling out, the tablet held up in the left hand (front view: the raised arm beside the head; back view: the arm up beside the head)",
+                      after="the right hand coming down to shoulder height, still beckoning",
+                      follow="the right thumb up, a smug grin, the tablet in the left hand", rise=UP + ", the tablet in the left hand"),
+    "cto_bounce": dict(wind="crouched low on bent legs, the right arm back, about to leap, the tablet in the left hand",
+                       strike="crouched on top of a flat black four-rotor drone (about as wide as his shoulders) that hovers a little above the floor, riding it like a board, the right arm out for balance, the tablet in the left hand",
+                       after="still riding the black drone, leaning into a turn, the right arm out",
+                       follow="jumping down off the drone, landing on bent knees, the drone gone, the tablet in the left hand", rise=UP + ", the tablet in the left hand"),
+}
+
+FIGS["boss-ceo"] = dict(cls="boss", size="one quarter", ref="slice-pm", costume=True,
+    who="'the CEO', a boss, taller and broader than an ordinary colleague: a tall, imposing man in his sixties with thick swept-back silver-grey hair, a square jaw and a broad white smile, a sharp dark navy pinstripe suit, a white shirt and a bright red silk tie, black shoes, holding ONE golf club (a long thin silver shaft, a black grip, a small dark driver head) in his RIGHT hand in every sprite, always the right, the club resting on his right shoulder when he walks." + POSSESSED,
+    wind="the golf club swung back high over the right shoulder with both hands on the grip, the body coiled, about to drive",
+    strike1="the golf club swung through low in front at full speed with both hands, the body turning into the swing, the head down",
+    strike2="the follow-through: the club wrapped high over the left shoulder with both hands, the body turned forward, grinning")
+BLOWS["boss-ceo"] = ("throw", dict(ready=", the golf club resting on his right shoulder in the right hand", rise=", the golf club going back onto his right shoulder",
+    s=["the pull-back of a golf drive: both hands together on the grip, the club swung back high over and behind the right shoulder, the body coiled, the weight on the back foot",
+       "the CONTACT: the club swung through LOW in front at full speed with both hands, the club head at ankle height ahead of the front foot, the body turned into the swing, the head down",
+       "just after the contact: the club rising in front at hip height, both hands still on the grip, the body turning on",
+       "the follow-through: the club wrapped high over the LEFT shoulder with both hands, the body turned forward, the back heel lifted"],
+    d=["the pull-back of a golf drive facing the viewer: both hands together on the grip beside the right shoulder (the picture's left), the club pointing up and back, the body coiled",
+       "the CONTACT, the drive straight at the viewer: the body bent forward, both hands low in front of the knees, the club head swept forward at the camera, foreshortened and drawn LARGE, low and clear of the body",
+       "just after the contact: the club rising across in front of the belly, both hands on the grip",
+       "the follow-through: the club wrapped high over the left shoulder (the picture's right) with both hands, grinning, still facing the viewer"],
+    u=["the pull-back seen from behind: both hands on the grip beside the right shoulder (the picture's right), the club pointing up and back toward us",
+       "the CONTACT, the drive away from the viewer: bent forward away from us, the arms swung down and forward, the club head just visible beyond the legs, the elbows at both sides",
+       "just after the contact: the arms rising out to the left side, the club shaft visible at the picture's left",
+       "the follow-through seen from behind: the club wrapped high over the left shoulder (the picture's left), the body turned, the back heel lifted"]))
+KEEP["boss-ceo"] = ("The ONE golf club (silver shaft, black grip, small dark head) stays in his hands in EVERY sprite: in his RIGHT hand alone when he walks or stands (resting on his right shoulder), in both hands only in the swing; never dropped, never a second club; "
+                    "his silver-grey hair keeps its swept-back shape; the red tie stays; the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite. Nothing flies through the air: no golf balls. ")
+HURT_NOTE["boss-ceo"] = " (the golf club still held in his right hand, clearly visible)"
+MV["boss-ceo"] = {
+    "keynote_ring": dict(wind="standing tall like on a stage, the left arm raised presenting with the open palm up, the golf club planted on the floor like a cane in the right hand",
+                         strike="both arms flung wide open to both sides like on a big stage, the golf club held out wide in the right hand, the chin up, beaming",
+                         after="the arms still wide, starting a slow bow",
+                         follow="a small bow, the left hand on the chest, the club planted like a cane in the right hand",
+                         rise="straightening up, lifting the club back onto the right shoulder"),
+    "reorg": dict(wind="the left hand raised beside the head, snapping the fingers, the club resting on the right shoulder in the right hand",
+                  strike="the left arm swept out to his left side, pointing with the index finger, commanding, the club on the right shoulder (front view: pointing out to the picture's right; back view: pointing out to the picture's left)",
+                  after="the left arm still out, pointing a little lower",
+                  follow="both hands resting on the club planted in front of him like a cane, the chin up",
+                  rise="lifting the club back onto the right shoulder with the right hand, straightening up"),
+    "ceo_dash": dict(wind="crouched LOW like a sprinter, the knees bent deep, leaning far forward, the golf club tucked under the right arm",
+                     strike="striding at full speed in a long stride, both feet off the ground, the body leaning steeply forward, the red tie streaming behind, the club tucked under the right arm (front view: the head and shoulders come at the viewer, large and low; back view: leaning away up the screen, the sole of the back foot showing)",
+                     after="still running but braking: the front foot planted hard, the body rearing up, the club under the right arm",
+                     follow="skidding to a stop, leaning back, the left hand straightening the tie, the club under the right arm",
+                     rise="the club going back onto the right shoulder, straightening up"),
+}
+LEAN |= {"boss-cfo", "boss-cto", "boss-ceo"}
+
+# The Big Printer (boss_printer): a possessed copier, no person, its walk made by rule (waddle) as the Printer's. paper_storm
+# is its blow (the action sheet), its three other attacks a move picture each (three rows of three).
+BIGPRINTER_WHO = ("The character is 'the Big Printer': a possessed huge office copier, NOT a person, no arms: a big beige-cream box with rounded "
+                  "edges, wider than it is tall, a flat scanner lid on top, on its front a dark display panel with two glowing cyan eyes without "
+                  "pupils, below the panel a wide paper output tray that is its mouth with white sheets of paper sticking out of it like teeth, "
+                  "three grey paper drawers below that, and four short stubby dark legs with round feet under the box. Two or three dark violet "
+                  "tentacles curl up from under the lid. Costume and colours from the third image (the game's older sprite of this copier: take "
+                  "ONLY its look and colours). ")
+BIGPRINTER_LAYOUT = ("Lay out exactly TWENTY-FOUR sprites of this one copier in a grid of THREE rows and EIGHT columns (eight sprites in every "
+                     "row, count them), widely and evenly spaced, never touching, all at exactly the same scale (each sprite about one fifth "
+                     "of the image height, so the sheet is mostly empty background), each row standing on its own ground line. ")
+BIGPRINTER_ROWS = PRINTER_ROWS.replace("the printer", "the copier").replace("a power socket and a vent", "a power socket, a vent and a cable")
+BIGPRINTER_MOVE = ("Lay out exactly NINE sprites of this one copier in a grid of THREE rows and THREE columns, widely and evenly spaced, never "
+                   "touching, all at exactly the same scale (each sprite about one fifth of the image height), each row standing on its own ground "
+                   "line. In every row the three poses are, in order: 1 the windup: {wind}; 2 the blow: {strike}; 3 the follow-through: {follow}. ")
+OWN["boss-printer-walk"] = (PRINTER_STYLE + BIGPRINTER_WHO + BIGPRINTER_LAYOUT +
+    ("Every row is one eight-frame WADDLE cycle, in order: 1 standing on all four feet; 2 the front feet lifted a little, the box tilted a "
+     "hair back; 3 the front feet set down a little ahead; 4 all feet down, the box a pixel lower; 5 the back feet lifted a little, the box "
+     "tilted a hair forward; 6 the back feet set down ahead; 7 all feet down, the box a pixel lower; 8 standing again. The box itself, its "
+     "face, its lid and its paper stay EXACTLY the same in all eight; only the feet and a one-pixel tilt change. ") + BIGPRINTER_ROWS)
+OWN["boss-printer-act"] = (PRINTER_STYLE + BIGPRINTER_WHO + "The FOURTH image is this copier's own walk sheet: the same design, size and pixel size exactly. " + BIGPRINTER_LAYOUT +
+    ("In every row the eight poses are, in order: 1 standing still on all four feet; 2 the windup: the box swelling and leaning BACK on its "
+     "back feet, the lid lifted a crack, the mouth tray opened wide, the eyes narrowed; 3 the blow: the box lurching FORWARD, the lid flung "
+     "up, a short burst of white sheets of paper shooting out of the mouth tray (still touching the tray, every sheet whole), the eyes wide; "
+     "4 the follow-through: the box rocking back level, the tray closing, the lid dropping; 5 flinching from a hit: the box jolted backward "
+     "and tipped, the eyes shut tight, the lid clattering; 6 freed and dazed: NOT possessed any more: no tentacles, the display shows two "
+     "plain dark dot eyes, the box tilted, a little wobbly; 7 freed and calm: not possessed, no tentacles, standing level, a small green "
+     "ready light on the display, the paper neatly in the tray; 8 standing still again exactly as in pose 1. ") + BIGPRINTER_ROWS)
+for _mid, _m in {
+    "paper_jam": dict(wind="the box straining and shaking, the drawers rattling half open, the eyes squeezed shut",
+                      strike="the lid flung wide open, the box stretched up on its feet, a long crumpled white sheet of paper rolling out of the mouth tray down to the floor in front, the eyes wide",
+                      follow="the box sagging low, the drawers sliding shut, the paper gone, one eye half shut"),
+    "toner_spray": dict(wind="the box leaning back on its back feet, the mouth tray opened wide, the eyes narrowed, aiming",
+                        strike="the box lurching forward, a short spray of small dark grey toner puffs from the mouth tray (every puff small and whole, close to the tray)",
+                        follow="the box rocking back level, a last small grey puff at the tray, the eyes blinking"),
+    "printer_bounce": dict(wind="crouched low on bent stubby legs, the lid clattering, the whole box shaking",
+                           strike="hopping in the air, all four feet off the ground, the lid flapping open, a few white sheets fluttering at the lid",
+                           follow="landing with a thump on all four feet, the box squashed a little lower, the lid dropping shut"),
+}.items():
+    OWN[f"boss-printer-move-{_mid}"] = (PRINTER_STYLE + BIGPRINTER_WHO + "The FOURTH image is this copier's own walk sheet: the same design, size and pixel size exactly. " +
+                                       BIGPRINTER_MOVE.format(**_m) + BIGPRINTER_ROWS)
+
 
 def main():
     refs = {"_doc": "The reference pictures each sheet was generated with (gen.sh passes them to the image model, in this order). `frames/` is docs/images/art-overhaul/ (style frame A); `ref/slice-*.png` is a crop of the slice's approved sheet of that kind (art/slices/src/a-*.jpg, its first two columns: the proportions and the hand); `ref/<id>-design.png` is the game's own older sprite (mkrefs.py), for the costume only; `src/` is an earlier picture here."}
@@ -1123,6 +1257,10 @@ def main():
     refs["de-printer-walk"] = ["frames/frame-a-pixel-office.jpg", "ref/slice-klant.png", "ref/de-printer-design.png"]
     refs["de-printer-act"] = refs["de-printer-walk"] + ["src/de-printer-walk.jpg"]
     refs["de-printer-move-printer_toner"] = refs["de-printer-act"]
+    refs["boss-printer-walk"] = ["frames/frame-a-pixel-office.jpg", "ref/slice-klant.png", "ref/boss-printer-design.png"]
+    refs["boss-printer-act"] = refs["boss-printer-walk"] + ["src/boss-printer-walk.jpg"]
+    for _mid in ("paper_jam", "toner_spray", "printer_bounce"):
+        refs[f"boss-printer-move-{_mid}"] = refs["boss-printer-act"]
     for fid in ("de-ringlamp", "de-melding", "de-zwam"):
         # (phase 3: the approved small thing, the Printer, as the second reference)
         refs[f"{fid}-walk"] = ["frames/frame-a-pixel-office.jpg", "src/de-printer-walk.jpg", f"ref/{fid}-design.png"]

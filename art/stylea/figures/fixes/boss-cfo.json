@@ -1,0 +1,704 @@
+{
+ "note": "phase 3 (floors 5-7, 30 Dec 2026): the CFO holds his big scissors in his RIGHT hand in every drawing (mirror_du false: the front and back rows are never mirrored).",
+ "rig": {
+  "rows": [
+   "s",
+   "d",
+   "u"
+  ],
+  "hip": 18,
+  "A": 6,
+  "w": [
+   6.0,
+   4.6
+  ],
+  "joint": -2,
+  "raise": 1.6,
+  "arm_w": 5,
+  "ready_own_legs": true,
+  "edge": "#56607A",
+  "toe": "#6A7182",
+  "still_d": "L",
+  "still_u": "R"
+ },
+ "meta": {
+  "mirror_du": false
+ },
+ "grow": {
+  "rows": [
+   8,
+   16,
+   26,
+   34
+  ],
+  "_doc": "a boss a third taller than a colleague (68 px against 49-50), rows doubled in the legs and the body, never the head (build.py grow_figure)"
+ },
+ "head_from_idle": [
+  "s"
+ ],
+ "mv_grid": {
+  "audit_ring": [
+   8,
+   [
+    1,
+    2,
+    3,
+    4,
+    7
+   ]
+  ],
+  "_doc": "audit_ring came with eight poses a row: arms crossed (no scissors), arms crossed over the scissors, the burst, the arms dropping, low, the glasses pushed up, not possessed (not used), the stance; used: the windup over the scissors, the burst, the drop, the glasses, the stance as the way back up"
+ },
+ "swap_head": {
+  "s": [
+   12,
+   22
+  ],
+  "d": [
+   13,
+   18
+  ]
+ },
+ "hand": {
+  "s": [
+   44,
+   -37
+  ],
+  "d": [
+   -24,
+   -27
+  ],
+  "u": [
+   22,
+   -72
+  ],
+  "_doc": "budget_cut, the main blow: the tips of the scissors in the contact drawing (column 11), from where the nine budget notes leave; buffer pixels from the foot point of the grown sheet. audit_ring and cfo_slam throw rings (they leave the body by the ring rule)."
+ },
+ "ops": [
+  {
+   "tag": "blades-walk",
+   "op": "art",
+   "at": [
+    0,
+    0
+   ],
+   "pt": [
+    -20,
+    -18
+   ],
+   "rows": [
+    "..#wc#",
+    "..#wc#",
+    "..#wc#",
+    ".#wc#.",
+    ".#wc#.",
+    ".#wc#.",
+    "#w##..",
+    ".##..."
+   ],
+   "key": {
+    "w": "#DCE6EC",
+    "c": "#99AFBA"
+   }
+  },
+  {
+   "tag": "blades-walk",
+   "op": "art",
+   "at": [
+    0,
+    1
+   ],
+   "pt": [
+    -20,
+    -17
+   ],
+   "rows": [
+    "..#wc#",
+    "..#wc#",
+    "..#wc#",
+    ".#wc#.",
+    ".#wc#.",
+    ".#wc#.",
+    "#w##..",
+    ".##..."
+   ],
+   "key": {
+    "w": "#DCE6EC",
+    "c": "#99AFBA"
+   }
+  },
+  {
+   "tag": "blades-walk",
+   "op": "art",
+   "at": [
+    0,
+    2
+   ],
+   "pt": [
+    -20,
+    -18
+   ],
+   "rows": [
+    "..#wc#",
+    "..#wc#",
+    "..#wc#",
+    ".#wc#.",
+    ".#wc#.",
+    ".#wc#.",
+    "#w##..",
+    ".##..."
+   ],
+   "key": {
+    "w": "#DCE6EC",
+    "c": "#99AFBA"
+   }
+  },
+  {
+   "tag": "blades-walk",
+   "op": "art",
+   "at": [
+    0,
+    3
+   ],
+   "pt": [
+    -20,
+    -17
+   ],
+   "rows": [
+    "..#wc#",
+    "..#wc#",
+    "..#wc#",
+    ".#wc#.",
+    ".#wc#.",
+    ".#wc#.",
+    "#w##..",
+    ".##..."
+   ],
+   "key": {
+    "w": "#DCE6EC",
+    "c": "#99AFBA"
+   }
+  },
+  {
+   "tag": "blades-walk",
+   "op": "art",
+   "at": [
+    0,
+    4
+   ],
+   "pt": [
+    -20,
+    -18
+   ],
+   "rows": [
+    "..#wc#",
+    "..#wc#",
+    "..#wc#",
+    ".#wc#.",
+    ".#wc#.",
+    ".#wc#.",
+    "#w##..",
+    ".##..."
+   ],
+   "key": {
+    "w": "#DCE6EC",
+    "c": "#99AFBA"
+   }
+  },
+  {
+   "tag": "blades-walk",
+   "op": "art",
+   "at": [
+    0,
+    5
+   ],
+   "pt": [
+    -20,
+    -18
+   ],
+   "rows": [
+    "..#wc#",
+    "..#wc#",
+    "..#wc#",
+    ".#wc#.",
+    ".#wc#.",
+    ".#wc#.",
+    "#w##..",
+    ".##..."
+   ],
+   "key": {
+    "w": "#DCE6EC",
+    "c": "#99AFBA"
+   }
+  },
+  {
+   "tag": "blades-walk",
+   "op": "art",
+   "at": [
+    0,
+    6
+   ],
+   "pt": [
+    -15,
+    -17
+   ],
+   "rows": [
+    "..#wc#",
+    "..#wc#",
+    "..#wc#",
+    ".#wc#.",
+    ".#wc#.",
+    ".#wc#.",
+    "#w##..",
+    ".##..."
+   ],
+   "key": {
+    "w": "#DCE6EC",
+    "c": "#99AFBA"
+   }
+  },
+  {
+   "tag": "blades-walk",
+   "op": "art",
+   "at": [
+    0,
+    7
+   ],
+   "pt": [
+    -20,
+    -17
+   ],
+   "rows": [
+    "..#wc#",
+    "..#wc#",
+    "..#wc#",
+    ".#wc#.",
+    ".#wc#.",
+    ".#wc#.",
+    "#w##..",
+    ".##..."
+   ],
+   "key": {
+    "w": "#DCE6EC",
+    "c": "#99AFBA"
+   }
+  },
+  {
+   "tag": "blades-walk",
+   "op": "art",
+   "at": [
+    1,
+    0
+   ],
+   "pt": [
+    -16,
+    -17
+   ],
+   "rows": [
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#w##",
+    ".##."
+   ],
+   "key": {
+    "w": "#DCE6EC",
+    "c": "#99AFBA"
+   }
+  },
+  {
+   "tag": "blades-walk",
+   "op": "art",
+   "at": [
+    1,
+    1
+   ],
+   "pt": [
+    -16,
+    -16
+   ],
+   "rows": [
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#w##",
+    ".##."
+   ],
+   "key": {
+    "w": "#DCE6EC",
+    "c": "#99AFBA"
+   }
+  },
+  {
+   "tag": "blades-walk",
+   "op": "art",
+   "at": [
+    1,
+    2
+   ],
+   "pt": [
+    -16,
+    -17
+   ],
+   "rows": [
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#w##",
+    ".##."
+   ],
+   "key": {
+    "w": "#DCE6EC",
+    "c": "#99AFBA"
+   }
+  },
+  {
+   "tag": "blades-walk",
+   "op": "art",
+   "at": [
+    1,
+    3
+   ],
+   "pt": [
+    -16,
+    -17
+   ],
+   "rows": [
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#w##",
+    ".##."
+   ],
+   "key": {
+    "w": "#DCE6EC",
+    "c": "#99AFBA"
+   }
+  },
+  {
+   "tag": "blades-walk",
+   "op": "art",
+   "at": [
+    1,
+    4
+   ],
+   "pt": [
+    -16,
+    -17
+   ],
+   "rows": [
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#w##",
+    ".##."
+   ],
+   "key": {
+    "w": "#DCE6EC",
+    "c": "#99AFBA"
+   }
+  },
+  {
+   "tag": "blades-walk",
+   "op": "art",
+   "at": [
+    1,
+    5
+   ],
+   "pt": [
+    -16,
+    -16
+   ],
+   "rows": [
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#w##",
+    ".##."
+   ],
+   "key": {
+    "w": "#DCE6EC",
+    "c": "#99AFBA"
+   }
+  },
+  {
+   "tag": "blades-walk",
+   "op": "art",
+   "at": [
+    1,
+    6
+   ],
+   "pt": [
+    -16,
+    -17
+   ],
+   "rows": [
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#w##",
+    ".##."
+   ],
+   "key": {
+    "w": "#DCE6EC",
+    "c": "#99AFBA"
+   }
+  },
+  {
+   "tag": "blades-walk",
+   "op": "art",
+   "at": [
+    1,
+    7
+   ],
+   "pt": [
+    -16,
+    -17
+   ],
+   "rows": [
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#w##",
+    ".##."
+   ],
+   "key": {
+    "w": "#DCE6EC",
+    "c": "#99AFBA"
+   }
+  },
+  {
+   "tag": "blades-walk",
+   "op": "art",
+   "at": [
+    2,
+    0
+   ],
+   "pt": [
+    10,
+    -18
+   ],
+   "rows": [
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#w##",
+    ".##."
+   ],
+   "key": {
+    "w": "#DCE6EC",
+    "c": "#99AFBA"
+   }
+  },
+  {
+   "tag": "blades-walk",
+   "op": "art",
+   "at": [
+    2,
+    1
+   ],
+   "pt": [
+    10,
+    -17
+   ],
+   "rows": [
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#w##",
+    ".##."
+   ],
+   "key": {
+    "w": "#DCE6EC",
+    "c": "#99AFBA"
+   }
+  },
+  {
+   "tag": "blades-walk",
+   "op": "art",
+   "at": [
+    2,
+    2
+   ],
+   "pt": [
+    10,
+    -18
+   ],
+   "rows": [
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#w##",
+    ".##."
+   ],
+   "key": {
+    "w": "#DCE6EC",
+    "c": "#99AFBA"
+   }
+  },
+  {
+   "tag": "blades-walk",
+   "op": "art",
+   "at": [
+    2,
+    3
+   ],
+   "pt": [
+    10,
+    -18
+   ],
+   "rows": [
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#w##",
+    ".##."
+   ],
+   "key": {
+    "w": "#DCE6EC",
+    "c": "#99AFBA"
+   }
+  },
+  {
+   "tag": "blades-walk",
+   "op": "art",
+   "at": [
+    2,
+    4
+   ],
+   "pt": [
+    10,
+    -18
+   ],
+   "rows": [
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#w##",
+    ".##."
+   ],
+   "key": {
+    "w": "#DCE6EC",
+    "c": "#99AFBA"
+   }
+  },
+  {
+   "tag": "blades-walk",
+   "op": "art",
+   "at": [
+    2,
+    5
+   ],
+   "pt": [
+    10,
+    -17
+   ],
+   "rows": [
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#w##",
+    ".##."
+   ],
+   "key": {
+    "w": "#DCE6EC",
+    "c": "#99AFBA"
+   }
+  },
+  {
+   "tag": "blades-walk",
+   "op": "art",
+   "at": [
+    2,
+    6
+   ],
+   "pt": [
+    10,
+    -18
+   ],
+   "rows": [
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#w##",
+    ".##."
+   ],
+   "key": {
+    "w": "#DCE6EC",
+    "c": "#99AFBA"
+   }
+  },
+  {
+   "tag": "blades-walk",
+   "op": "art",
+   "at": [
+    2,
+    7
+   ],
+   "pt": [
+    10,
+    -18
+   ],
+   "rows": [
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
+    "#w##",
+    ".##."
+   ],
+   "key": {
+    "w": "#DCE6EC",
+    "c": "#99AFBA"
+   }
+  }
+ ],
+ "note_walk": "the walks are built from parts (rig.py), which cut the closed scissors' blades below the hand (side: below the hips; front and back: they went in with the legs, in the legs' colours): they are drawn again under the hand in every walk drawing (ops blades-walk, the hand found on the sheet), straight down from the front and behind, slanting back from the side."
+}
