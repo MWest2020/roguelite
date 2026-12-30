@@ -13,6 +13,11 @@ var status_colors: Array[Color] = []
 ## v0.16 (docs/plans/v0.16.md §5.4): an icon per status (the theme's status/<id>.png, null when it
 ## has none); over a colleague the two that last longest, 8 px, above the head.
 var status_icons: Array = []
+## Floor 7's gate round 2 ("cream cocktail glasses lie loose on the floor and float over heads": the
+## Weekend icon 52 units over a colleague's middle sat two tiles above a style A colleague's head):
+## in style A, enemy slot -> layout units from its middle up to the top of its drawing (0: unknown),
+## set by main.gd; the icons sit right over the head.
+var a_head: Callable
 var _parts: Array = []
 ## v0.17 the hit sprite: [where (world), the shot's direction, age s, variant]; IMPACT_LIFE long.
 var _impacts: Array = []
@@ -810,31 +815,130 @@ func a_ring_rects() -> Array[Rect2]:
 ## time from the top, then the whole ring in the pink for its last quarter; under the figures. A
 ## colleague's slam the same, at its own reach. Nothing white, nothing that blinks.
 const A_SLAM_STEPS := 12
+## Phase 3 (floor 7's gate round 1: "the two bosses' ring telegraphs are identical, so two-boss rooms
+## are hard to read", AGENTS.md rule 8): a boss's windup marks differ by SHAPE per boss, in the same
+## danger pinks: the CFO's are coins (twelve beads that come one at a time round the ring), the
+## CEO's a double ring (a second, inner arc that closes with the first), the CTO's brackets (four
+## arcs with their ends turned in, a tag's < >); every other figure the single closing arc. A boss's
+## ring of shots (eight and more over 250 degrees and more) gets the same mark round its feet while
+## it winds up, at A_RING_TELL (the ring leaves the body: there it starts), where it had none.
+const A_TELL_STYLE := {"boss_cfo": "coins", "boss_ceo": "double", "boss_cto": "brackets"}
+const A_RING_TELL := 30.0
+const A_RING_TELL_COINS := 24.0
+## Floor 7's gate round 2 and code review f7 M1: the CFO's coins are coins, a disc lying on the floor
+## (half widths of its seven rows) with a rim; while the mark closes flat in the dark pink with the
+## darkest rim, in its last quarter the pink with a light top; round a slam one every
+## A_COIN_PITCH pixels of the reach (twelve at least) and, whole, the ring of the reach under them.
+const A_COIN_ROWS: Array[int] = [2, 3, 4, 4, 4, 3, 2]
+const A_COIN_PITCH := 18.0
+const A_COIN_RIM_DARK := Color("#7A1848")
+const A_COIN_LIGHT := Color("#FF8CC0")
 func _a_slam_dust(ci: CanvasItem) -> void:
 	if hints:
 		return
 	var en := sim.enemies
 	for e in en.count:
-		if en.alive[e] == 0 or en.mv_state[e] != EnemyPool.MV_WINDUP or EnemyPhase.move_kind(sim, e) != "slam":
+		if en.alive[e] == 0 or en.mv_state[e] != EnemyPool.MV_WINDUP:
 			continue
+		var kind := EnemyPhase.move_kind(sim, e)
 		var t: int = en.type[e]
+		var style: String = A_TELL_STYLE.get(str(sim.enemy_defs[t].get("id", "")), "") if t < sim.enemy_defs.size() else ""
+		# (a ring of shots is marked only for the bosses with a mark of their own: floors 1-4 as gated)
+		if kind != "slam" and not (kind in ["shot", "ring"] and not style.is_empty()):
+			continue
 		var attacks: Array = sim.enemy_defs[t].get("attacks", []) if t < sim.enemy_defs.size() else []
 		var a := int(en.mv_attack[e])
 		if a >= attacks.size() or not attacks[a] is Dictionary:
 			continue
+		var at: Dictionary = attacks[a]
+		var r := float(at.get("radius", 80.0)) * GameView.SCALE
+		if kind != "slam":
+			# (a boss's ring of shots only, not a fan: eight and more over 250 degrees and more)
+			if int(at.get("count", 1)) < 8 or float(at.get("spread", 0.0)) < 250.0:
+				continue
+			# (floor 7's gate round 2: "the CFO's windup coins are tiny dots far from her, stray
+			# pellets": her coins mark the ring closer in, A_RING_TELL_COINS)
+			r = A_RING_TELL_COINS if style == "coins" else A_RING_TELL
 		# (code review f5-2 L4: the Core's own fill of a windup)
 		var fill := EnemyPhase.fill(sim, e)
-		var r := float(attacks[a].get("radius", 80.0)) * GameView.SCALE
-		var c := GameView.to_screen(en.pos[e])
-		# (floor 6's gate round 1: "the ring telegraphs are thin and similar: the pink ring round a
-		# colleague is the same thin pink line as the quiet shield arc": its last quarter, the whole
-		# ring, three pixels, so it can't be taken for a resting shield's one)
-		if fill >= 0.75:
-			StyleFx.ring(ci, c, r, StyleFx.DANGER, 1.0, 3)
+		_a_tell(ci, GameView.to_screen(en.pos[e]), r, fill, style, kind == "slam")
+
+
+## One windup mark round layout point `c` at radius `r`, `fill` 0..1 of the windup, in `style`
+## (A_TELL_STYLE; "" the single arc): it closes from the top a twelfth at a time in the dark pink,
+## then stands whole in the pink for the windup's last quarter. Under the figures, nothing white,
+## nothing that blinks.
+func _a_tell(ci: CanvasItem, c: Vector2, r: float, fill: float, style: String, slam := false) -> void:
+	var whole := fill >= 0.75
+	var k := A_SLAM_STEPS if whole else clampi(floori(fill / 0.75 * A_SLAM_STEPS) + 1, 1, A_SLAM_STEPS)
+	var col := StyleFx.DANGER if whole else StyleFx.DANGER_DARK
+	var top := -PI / 2.0
+	var step := TAU / float(A_SLAM_STEPS)
+	match style:
+		"coins":
+			# (a coin nine pixels across in the middle of each of its places round the ring, coming one
+			# at a time from the top; a slam's reach has one every A_COIN_PITCH pixels, code review f7 M1)
+			var n := A_SLAM_STEPS
+			if slam:
+				n = maxi(A_SLAM_STEPS, roundi(TAU * r * GameView.A_K / A_COIN_PITCH))
+			var shown := n if whole else clampi(ceili(float(k) / float(A_SLAM_STEPS) * float(n)), 1, n)
+			if whole and slam:
+				StyleFx.ring(ci, c, r, col, 1.0, 2)
+			var cstep := TAU / float(n)
+			StyleFx.begin(ci)
+			for i in shown:
+				var m := top + cstep * (float(i) + 0.5)
+				_a_coin(ci, StyleFx.bp(c + Vector2(cos(m), sin(m)) * r), whole)
+			StyleFx.end(ci)
+		"double":
+			if whole:
+				# (code review f7 L2: the outer ring three pixels as every whole windup ring, the inner
+				# one a pixel, thinner, as the doc says)
+				StyleFx.ring(ci, c, r, col, 1.0, 3)
+				StyleFx.arc(ci, c, r - 5.0, top, top + TAU, col, 1, col, true, true)
+			else:
+				StyleFx.arc(ci, c, r, top, top + step * k, col, 2, col, true, true)
+				StyleFx.arc(ci, c, r - 5.0, top, top + step * k, col, 1, col, true, true)
+		"brackets":
+			# (four quarters, each a twelfth short at both ends, their ends turned in by a tick)
+			var q := mini(int(ceil(float(k) / 3.0)), 4)
+			for i in q:
+				var a0 := top + PI / 2.0 * float(i) + step * 0.35
+				var a1 := top + PI / 2.0 * float(i + 1) - step * 0.35
+				StyleFx.arc(ci, c, r, a0, a1, col, 2, col, true, false)
+				# (code review f7 L4: no array per tick and frame)
+				var d0 := Vector2(cos(a0), sin(a0))
+				var d1 := Vector2(cos(a1), sin(a1))
+				StyleFx.line(ci, c + d0 * r, c + d0 * (r - 4.0), col, 1.0, 2)
+				StyleFx.line(ci, c + d1 * r, c + d1 * (r - 4.0), col, 1.0, 2)
+		_:
+			# (floor 6's gate round 1: "the pink ring round a colleague is the same thin pink line as the
+			# quiet shield arc": the whole ring of the last quarter is three pixels)
+			if whole:
+				StyleFx.ring(ci, c, r, col, 1.0, 3)
+			else:
+				StyleFx.arc(ci, c, r, top, top + step * k, col, 2, col, true, true)
+
+
+## One of the CFO's windup coins, its middle at buffer pixel `q` (A_COIN_ROWS): flat in the dark pink
+## with the darkest rim while the mark closes, `whole` the pink with a light top-left. Draws between
+## the caller's StyleFx.begin and end; no allocation.
+func _a_coin(ci: CanvasItem, q: Vector2i, whole: bool) -> void:
+	var rim := StyleFx.DANGER_DARK if whole else A_COIN_RIM_DARK
+	var face := StyleFx.DANGER if whole else StyleFx.DANGER_DARK
+	var n := A_COIN_ROWS.size()
+	for j in n:
+		var half: int = A_COIN_ROWS[j]
+		var y := q.y + j - n / 2
+		if j == 0 or j == n - 1:
+			ci.draw_rect(Rect2(q.x - half, y, 2 * half + 1, 1), rim)
 			continue
-		var k := clampi(floori(fill / 0.75 * A_SLAM_STEPS) + 1, 1, A_SLAM_STEPS)
-		var sweep := TAU * float(k) / float(A_SLAM_STEPS)
-		StyleFx.arc(ci, c, r, -PI / 2.0, -PI / 2.0 + sweep, StyleFx.DANGER_DARK, 2, StyleFx.DANGER_DARK, true, true)
+		ci.draw_rect(Rect2(q.x - half, y, 1, 1), rim)
+		ci.draw_rect(Rect2(q.x + half, y, 1, 1), rim)
+		ci.draw_rect(Rect2(q.x - half + 1, y, 2 * half - 1, 1), face)
+		if whole and j <= 2:
+			ci.draw_rect(Rect2(q.x - half + 1, y, 3 if j == 1 else 1, 1), A_COIN_LIGHT)
+	StyleFx.quads += 1
 
 
 ## A lane on the floor from `a` to `b`: dashes in the dark pink, filled up to `fill` in the pink,
@@ -993,7 +1097,11 @@ func _draw() -> void:
 			var top: Vector2 = GameView.to_screen(en.pos[e]) + Vector2(-4.0 * shown + j * 9, -52)
 			# (a style A status icon is 12 pixels, 9 layout units: 13 pixels apart, on whole pixels)
 			if GameView.style_a:
-				top = GameView.snap(GameView.to_screen(en.pos[e]) + Vector2(-4.5 * shown + j * 9.75, -52))
+				var up := 52.0
+				var hy: float = float(a_head.call(e)) if a_head.is_valid() else 0.0
+				if hy > 0.0:
+					up = hy + 10.5
+				top = GameView.snap(GameView.to_screen(en.pos[e]) + Vector2(-4.5 * shown + j * 9.75, -up))
 				draw_texture(tex, top)
 				continue
 			draw_texture(tex, top.floor())

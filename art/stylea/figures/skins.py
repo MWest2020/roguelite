@@ -62,6 +62,9 @@ SEA_GROW = {"#937A5D": "#5F828D", "#C8B48E": "#85A2AB", "#6C5949": "#315E70", "#
 # SEA_GROW is (small patches touching the remapped skin; outside the hair), the brown speck under a lip.
 SEA_FIG = {
     "de-consultant": {"hair": ("#6F4B32", ["#7A4A3A", "#86523A", "#AE7450", "#5C3626", "#937A5D"]), "grow": {"#5C3626": "#2D4A54", "#6F4B32": "#315E70"}},
+    # (f7 gate round 1, agy: teal specks in his brown hair from behind, brown in his grey hands) the skin-ramp brown in
+    # his hair stays where it joins the hair; the hair's brown in a hand goes with the skin
+    "de-scrum-master": {"hair": ("#7A4E2D", ["#7A4A3A", "#5C3626", "#6F4B32"]), "grow": {"#7A4E2D": "#315E70"}},
 }
 # Stage 2's tentacles are the possession's cyan, not the violet of stages 0-1 (a violet one read as a scarf).
 SEA_TENT = {"#75617F": "#12A5B0", "#483B58": "#315E70", "#3F2578": "#315E70", "#24163F": "#2D4A54"}
@@ -108,7 +111,10 @@ PHASE = {
     # turns the violet of what possesses him, step for step, so the late phase shows at a glance.
     # The CEO's navy pinstripe suit turns gold, step for step (he shares floor 7 with the CTO, whose late phase is violet,
     # and the board room's floor is a dark crimson, so a red suit would sink into it).
-    "boss-ceo": ("gold", {"#1E2230": "#282419", "#2B3140": "#413917", "#3A3F4E": "#8A6A10", "#415161": "#C89440", "#56607A": "#D9A51E"}),
+    # (f7 gate round 1: the gold read as a flat mustard suit: its two top steps were a dusty tan and an ochre of one
+    # lightness) the palette's gold ramp, one step for each step of the suit, dark bronze to a pale lit gold; PHASE_RIM
+    # lights its top-left edges and makes it glow
+    "boss-ceo": ("gold", {"#1E2230": "#282419", "#2B3140": "#413917", "#3A3F4E": "#8A6A10", "#415161": "#D9A51E", "#56607A": "#E9C46A"}),
     "boss-cto": ("glitch", {"#1E2230": "#24163F", "#2B3140": "#3F2578", "#3A3F4E": "#483B58", "#415161": "#6B3FD8"}),
     # (code review f6 H1: #624C8C and #9558C0 are the violet beam's floor tones, indices 97-98, kept for the light;
     # figures stay on indices 95 and below: the same lightness from the figure ramps)
@@ -158,6 +164,10 @@ PHASE_HEAD = {"boss-cto": 17}
 # or a tentacle one or two pixels thick keeps its colours
 # (and under `below` of the height over each cell's foot point the whole map works: the legs drawn by rule are thin too)
 PHASE_THIN = {"boss-ceo": {"grow": 2, "below": 0.3}}
+# (phase 3, f7 gate round 1: "a late phase that reads as a phase": things that matter glow) the pixels the phase's map
+# changed that have ink or nothing above them or to their left (the lit edges, light from the top left) take `light`,
+# and the phase has a glow sheet of its own: the figure's glow plus those edges in `glow` (drawn additively, a gilt rim)
+PHASE_RIM = {"boss-ceo": {"light": "#FFD84A", "glow": "#8A6A10"}}
 
 
 def _hex(c) -> str:
@@ -222,6 +232,29 @@ def _remap(path: pathlib.Path, out: pathlib.Path, cmap: dict, above=None, thin=N
         res[m] = dst
     a[..., :3] = res
     Image.fromarray(a, "RGBA").save(out, optimize=True)
+
+
+def _rim(base: pathlib.Path, out: pathlib.Path, spec: dict, glow) -> str:
+    """PHASE_RIM on a phase sheet `out` made from `base`; writes and returns the phase's glow sheet (relative path)."""
+    hx = lambda c: tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
+    a = np.array(Image.open(base).convert("RGBA"))
+    b = np.array(Image.open(out).convert("RGBA"))
+    solid = b[..., 3] > 0
+    mapped = solid & np.any(a[..., :3] != b[..., :3], axis=-1)
+    dark = ~solid | np.all(b[..., :3] == hx("#14121C"), axis=-1)
+    up = np.ones_like(dark)
+    up[1:] = dark[:-1]
+    left = np.ones_like(dark)
+    left[:, 1:] = dark[:, :-1]
+    edge = mapped & (up | left)
+    b[edge, :3] = hx(spec["light"])
+    Image.fromarray(b, "RGBA").save(out, optimize=True)
+    g = np.array(Image.open(OUT / glow).convert("RGBA")) if glow and (OUT / glow).exists() else np.zeros_like(b)
+    g[edge, :3] = hx(spec["glow"])
+    g[edge, 3] = 255
+    rel = str(out.relative_to(OUT)).replace(".png", "-glow.png")
+    Image.fromarray(g, "RGBA").save(OUT / rel, optimize=True)
+    return rel
 
 
 def _head_patch(cell: np.ndarray, height: int):
@@ -626,6 +659,8 @@ def apply(ids=None) -> None:
                 head = (lay["cell"][0], lay["cell"][1], PHASE_HEAD[fid]) if fid in PHASE_HEAD else None
                 _remap(OUT / rel, OUT / new, cmap, above, thin, head)
                 ent = {"sheet": new}
+                if fid in PHASE_RIM:
+                    glow = _rim(OUT / rel, OUT / new, PHASE_RIM[fid], glow)
                 if glow:
                     ent["glow"] = glow
                 if key == "sheet":

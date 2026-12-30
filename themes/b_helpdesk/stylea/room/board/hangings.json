@@ -16,20 +16,14 @@
   {
    "pic": "room/board/hang-0-1.png",
    "at": [
-    340,
-    27
+    341,
+    21
    ],
    "span": [
     346,
     370
    ],
-   "light": [
-    358,
-    40,
-    "amber",
-    1.0,
-    22
-   ]
+   "light": null
   },
   {
    "pic": "room/board/hang-0-2.png",
@@ -60,26 +54,20 @@
   {
    "pic": "room/board/hang-1-1.png",
    "at": [
-    340,
-    27
+    341,
+    21
    ],
    "span": [
     346,
     370
    ],
-   "light": [
-    358,
-    40,
-    "amber",
-    1.0,
-    22
-   ]
+   "light": null
   },
   {
    "pic": "room/board/hang-1-2.png",
    "at": [
-    455,
-    25
+    456,
+    26
    ],
    "span": [
     460,
@@ -110,20 +98,14 @@
   {
    "pic": "room/board/hang-2-1.png",
    "at": [
-    340,
-    27
+    341,
+    21
    ],
    "span": [
     346,
     370
    ],
-   "light": [
-    358,
-    40,
-    "amber",
-    1.0,
-    22
-   ]
+   "light": null
   },
   {
    "pic": "room/board/hang-2-2.png",

@@ -997,7 +997,9 @@ def build_moves(fid, palette, cols, fx, target, check, fw=1.0, extra=None, main=
         table[mid] = {"sheet": f"figures/{fid}-moves.png", "glow": f"figures/{fid}-moves-glow.png", "cell": [cw, ch], "foot": list(foot),
                       "wind": [b, b + 1, b + 2, b + 3, b + 4], "strike": [b + 5, b + 6, b + 7, b + 8], "recover": [b + 9]}
         # (phase 3: fixes "mv_meta": {attack: {...}} adds keys to the move's entry, e.g. "strike_cycle": every strike
-        # drawing in turn while the blow lasts, the last in the recovery: a bounce of rise, apex, fall, land)
+        # drawing in turn while the blow lasts, the last in the recovery: a bounce of rise, apex, fall, land;
+        # "wind_fill": true, the engine picks the "wind" list's entry by the windup's fill, not by ticks; "top": true,
+        # measured below, after the ops)
         table[mid].update(fx.get("mv_meta", {}).get(mid, {}))
     px = np.asarray(sheet).copy()
     if main is not None:
@@ -1010,6 +1012,21 @@ def build_moves(fid, palette, cols, fx, target, check, fw=1.0, extra=None, main=
         solid = px[..., 3] > 0
         px[..., :3][solid] = snap(px[solid][:, :3].reshape(-1, 1, 3), own_c).reshape(-1, 3)
     sheet_ops(px, [o for o in fx.get("ops", []) if o.get("sheet") == "moves"], cw, ch, foot, main)
+    # (phase 3, code review f7-2 M3/L2: fixes mv_meta "top": true measures the top of each of the move's ten drawings,
+    # buffer pixels above the foot point, one list per row of the sheet (top_from: the move's first column), for the
+    # engine's push under the top bar and the status icon over the head: the CTO's ride stands on his drone's deck)
+    for n, mid in enumerate(sprites):
+        if table[mid].get("top") is True:
+            rows_t = []
+            for r in range(3):
+                row_t = []
+                for k in range(NM):
+                    a = px[r * ch:(r + 1) * ch, (n * NM + k) * cw:(n * NM + k + 1) * cw, 3]
+                    ys = np.nonzero(a.max(axis=1))[0]
+                    row_t.append(int(foot[1] - ys.min() + 1) if len(ys) else 0)
+                rows_t.append(row_t)
+            table[mid]["top"] = rows_t
+            table[mid]["top_from"] = n * NM
     sheet = Image.fromarray(px, "RGBA")
     sheet.save(OUT / "figures" / f"{fid}-moves.png", optimize=True)
     g = np.zeros_like(px)
@@ -1091,6 +1108,10 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
       {"op": "plaque", "at": cell(s) or "all", "colours": [...], "shade": "#RRGGBB", "min": n, "rows": [...], "key": {...}, "above": y}
           phase 2: every flat light patch (its middle above row y of the foot point, when given) of those colours (a placard) of at least `min` pixels gets a shade step on its
           lower and right edge and the small mark `rows` (as "art") laid on its middle, only on the patch's own pixels
+      {"op": "plain", "at": cell(s) or "all", "colours": [...], "into": [...], "box": box, "keep_edge": bool, "edge_below": y}
+          phase 3, f7 g3: a pinstripe taken out: its pixels take the commonest neighbouring colour of "into" (one cloth)
+      {"op": "prop", "at": cell(s) or "all", "colours": [...], "seed": [...], "map": {...}, "box": box}   phase 3, f7 g3:
+          the pieces of "colours" that hold a "seed" colour recoloured (a held prop out of the shots' pink)
     fixes "more": [column, ...] appends columns after the build's own, each a copy of the column named, for ops to
     work into a drawing of its own (a throw, a push-off); fixes "clips" names them, fixes "meta" adds keys to the
     figure's entry in figures.json.
@@ -1912,6 +1933,102 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
                 for c_from, c_to in o["map"].items():
                     mm = thin & box & (v[..., :3] == hx(c_from)).all(-1)
                     v[..., :3][mm] = hx(c_to)
+        elif kind == "plain":
+            # (phase 3, f7 gate round 3: the CEO's suit was plain in the walks and the dash, pinstriped in the swing and the
+            # stance, so it flickered on every swing) the pixels of "colours" (a pinstripe) in the box take the commonest
+            # colour of "into" among their eight neighbours, so the cloth is one plain material in every drawing; "keep_edge"
+            # keeps those that touch the ink outline (left, right) below row "edge_below" (a leg's lit edge, rig "edge")
+            src_cols = [hx(c) for c in o["colours"]]
+            into = [hx(c) for c in o["into"]]
+            for cell in cells(o["at"]):
+                y0, y1, x0, x1 = box_of(o.get("box", [-cw, -ch, cw, ch]))
+                v = view(cell)
+                for _ in range(int(o.get("passes", 2))):
+                    a = v[..., 3] > 0
+                    rgb = v[..., :3].copy()
+                    m = np.zeros(a.shape, bool)
+                    for c in src_cols:
+                        m |= (rgb == c).all(-1)
+                    m &= a
+                    box = np.zeros_like(m)
+                    box[y0:y1, x0:x1] = True
+                    m &= box
+                    if o.get("keep_edge"):
+                        ink_ = a & (rgb == INK).all(-1)
+                        side = np.zeros_like(m)
+                        side[:, 1:] |= ink_[:, :-1]
+                        side[:, :-1] |= ink_[:, 1:]
+                        low = np.zeros_like(m)
+                        low[max(foot[1] + int(o.get("edge_below", 0)), 0):] = True
+                        m &= ~(side & low)
+                    for y, x in zip(*np.where(m)):
+                        votes = {}
+                        for dy in (-1, 0, 1):
+                            for dx in (-1, 0, 1):
+                                yy, xx = y + dy, x + dx
+                                if (dy or dx) and 0 <= yy < ch and 0 <= xx < cw and a[yy, xx]:
+                                    t_ = tuple(int(q) for q in rgb[yy, xx])
+                                    if t_ in into:
+                                        # (the four sides count double: a vertical stripe takes the cloth beside it)
+                                        votes[t_] = votes.get(t_, 0) + (1 if dy and dx else 2)
+                        if votes:
+                            best = max(votes.items(), key=lambda kv: (kv[1], -into.index(kv[0])))[0]
+                            v[y, x, :3] = best
+                if o.get("lines"):
+                    # ("lines": a pinstripe drawn in the cloth's own steps: a pixel of one step of "into" between two of
+                    # another, with its own step above or below it (a vertical line, never a diagonal fold or a dot),
+                    # takes the cloth beside it)
+                    for _ in range(int(o.get("passes", 2))):
+                        rgb = v[..., :3].astype(np.int32)
+                        code = rgb[..., 0] * 65536 + rgb[..., 1] * 256 + rgb[..., 2]
+                        ok = np.isin(code, [c[0] * 65536 + c[1] * 256 + c[2] for c in into]) & (v[..., 3] > 0)
+                        L, R = np.full_like(code, -1), np.full_like(code, -1)
+                        L[:, 1:], R[:, :-1] = code[:, :-1], code[:, 1:]
+                        U, D = np.full_like(code, -1), np.full_like(code, -1)
+                        U[1:], D[:-1] = code[:-1], code[1:]
+                        okL, okR = np.zeros_like(ok), np.zeros_like(ok)
+                        okL[:, 1:], okR[:, :-1] = ok[:, :-1], ok[:, 1:]
+                        m = ok & okL & okR & (L == R) & (L != code) & ((U == code) | (D == code))
+                        box = np.zeros_like(m)
+                        box[y0:y1, x0:x1] = True
+                        m &= box
+                        # (the line is the rarer step of the two: alternate columns never swap places)
+                        cnt = {int(c): int((code[ok] == c).sum()) for c in np.unique(code[ok])}
+                        rare = np.vectorize(lambda a_, b_: cnt.get(int(a_), 0) < cnt.get(int(b_), 0), otypes=[bool])
+                        if m.any():
+                            m[m] = rare(code[m], L[m])
+                        if not m.any():
+                            break
+                        lv = L[m]
+                        v[..., 0][m], v[..., 1][m], v[..., 2][m] = lv // 65536, (lv // 256) % 256, lv % 256
+        elif kind == "prop":
+            # (phase 3, f7 gate round 3, Opus: held props in the shots' pink read as shots that have not left; the lock keeps
+            # the danger pink for what hurts) every piece (8-connected) of the "colours" that holds a pixel of a "seed" colour
+            # takes the "map": a prop drawn in a few colours that it shares with something else (the Account Manager's card
+            # and his tie share two pinks) is found by the colour only it has
+            cols_ = [hx(c) for c in o["colours"]]
+            seeds = [hx(c) for c in o["seed"]]
+            for cell in cells(o["at"]):
+                y0, y1, x0, x1 = box_of(o.get("box", [-cw, -ch, cw, ch]))
+                v = view(cell)
+                a = v[..., 3] > 0
+                rgb = v[..., :3]
+                m = np.zeros(a.shape, bool)
+                for c in cols_:
+                    m |= (rgb == c).all(-1)
+                m &= a
+                box = np.zeros_like(m)
+                box[y0:y1, x0:x1] = True
+                m &= box
+                sd = np.zeros_like(m)
+                for c in seeds:
+                    sd |= (rgb == c).all(-1)
+                lab, n = ndi.label(m, structure=np.ones((3, 3)))
+                hit = set(int(q) for q in np.unique(lab[sd & m])) - {0}
+                part = np.isin(lab, list(hit)) if hit else np.zeros_like(m)
+                before = rgb.copy()
+                for c_from, c_to in o["map"].items():
+                    rgb[part & (before == hx(c_from)).all(-1)] = hx(c_to)
         elif kind == "outline":
             # (after a piece was moved: every drawn pixel that touches nothing on one of its four sides and is not ink
             # gets ink laid outside it, where there is room)
@@ -2639,6 +2756,9 @@ def grow_figure(fid, meta):
         for m in [meta] + list((meta.get("moves") or {}).values()):
             m["cell"] = [m["cell"][0], m["cell"][1] + 4]
             m["foot"] = [m["foot"][0], m["foot"][1] + 4]
+            # (a move's measured tops, build_moves "top", grow by the doubled rows under them)
+            if isinstance(m.get("top"), list):
+                m["top"] = [[t + sum(1 for h in rows if h < t) if t else 0 for t in row] for row in m["top"]]
         meta["height"] = meta["height"] + len(rows)
         print(f"{fid}: grown by {len(rows)} rows (at {rows} above the foot line) to {meta['height']} px")
     hand = fx.get("hand", {})

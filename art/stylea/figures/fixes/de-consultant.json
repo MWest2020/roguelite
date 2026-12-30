@@ -736,6 +736,123 @@
     "#828C91": "#7A1848"
    },
    "note": "... back"
+  },
+  {
+   "tag": "f7g2-case",
+   "op": "paste",
+   "from": [
+    1,
+    8
+   ],
+   "box": [
+    8,
+    -16,
+    15,
+    -3
+   ],
+   "to": [
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     1,
+     7
+    ]
+   ],
+   "at": [
+    9,
+    -18
+   ],
+   "_doc": "f7 gate round 1 (Opus): the briefcase was gone whenever he walked towards the viewer (the front walk is made from a standing frame without it): the ready stance's case under his left hand, which does not swing"
+  },
+  {
+   "tag": "f7g2-case",
+   "op": "paste",
+   "from": [
+    1,
+    8
+   ],
+   "box": [
+    8,
+    -16,
+    15,
+    -3
+   ],
+   "to": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     5
+    ]
+   ],
+   "at": [
+    9,
+    -17
+   ]
+  },
+  {
+   "tag": "f7g2-case",
+   "op": "outline",
+   "at": [
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     1,
+     7
+    ]
+   ],
+   "box": [
+    6,
+    -20,
+    18,
+    0
+   ]
   }
  ],
  "blow_grid": [

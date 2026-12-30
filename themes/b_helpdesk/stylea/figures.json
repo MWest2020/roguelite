@@ -23563,6 +23563,7 @@
     ]
    },
    "mirror_du": false,
+   "strike_loop": false,
    "glow": "figures/de-jurist-glow.png",
    "hand": {
     "s": [
@@ -25173,19 +25174,30 @@
      "sheet": "figures/boss-cto-moves.png",
      "glow": "figures/boss-cto-moves-glow.png",
      "cell": [
-      84,
+      140,
       84
      ],
      "foot": [
-      42,
+      70,
       83
      ],
      "wind": [
       0,
       1,
+      1,
+      2,
       2,
       3,
-      4
+      3,
+      2,
+      2,
+      3,
+      3,
+      2,
+      2,
+      4,
+      4,
+      5
      ],
      "strike": [
       5,
@@ -25197,17 +25209,57 @@
       9
      ],
      "strike_cycle": 7,
-     "lift": 10
+     "lift": 10,
+     "wind_fill": true,
+     "top": [
+      [
+       61,
+       62,
+       61,
+       62,
+       68,
+       70,
+       81,
+       81,
+       79,
+       74
+      ],
+      [
+       61,
+       63,
+       62,
+       63,
+       69,
+       71,
+       82,
+       82,
+       80,
+       75
+      ],
+      [
+       62,
+       64,
+       63,
+       64,
+       70,
+       72,
+       81,
+       81,
+       79,
+       74
+      ]
+     ],
+     "top_from": 0
     },
     "hire_devs": {
      "sheet": "figures/boss-cto-moves.png",
      "glow": "figures/boss-cto-moves-glow.png",
      "cell": [
-      84,
+      140,
       84
      ],
      "foot": [
-      42,
+      70,
       83
      ],
      "wind": [
@@ -25231,11 +25283,11 @@
      "sheet": "figures/boss-cto-moves.png",
      "glow": "figures/boss-cto-moves-glow.png",
      "cell": [
-      84,
+      140,
       84
      ],
      "foot": [
-      42,
+      70,
       83
      ],
      "wind": [
@@ -25451,8 +25503,8 @@
      -10
     ],
     "d": [
-     -14,
-     -8
+     -4,
+     -4
     ],
     "u": [
      -30,
@@ -25466,19 +25518,19 @@
    "skins": {
     "gold": {
      "sheet": "figures/boss-ceo-gold.png",
-     "glow": "figures/boss-ceo-glow.png",
+     "glow": "figures/boss-ceo-gold-glow.png",
      "moves": {
       "ceo_dash": {
        "sheet": "figures/boss-ceo-moves-gold.png",
-       "glow": "figures/boss-ceo-moves-glow.png"
+       "glow": "figures/boss-ceo-moves-gold-glow.png"
       },
       "keynote_ring": {
        "sheet": "figures/boss-ceo-moves-gold.png",
-       "glow": "figures/boss-ceo-moves-glow.png"
+       "glow": "figures/boss-ceo-moves-gold-glow.png"
       },
       "reorg": {
        "sheet": "figures/boss-ceo-moves-gold.png",
-       "glow": "figures/boss-ceo-moves-glow.png"
+       "glow": "figures/boss-ceo-moves-gold-glow.png"
       }
      }
     }

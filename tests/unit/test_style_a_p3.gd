@@ -587,3 +587,152 @@ func test_a_whole_ring_has_no_gap() -> void:
 					gaps += 1
 			eq(gaps, 0, "a whole ring of radius %d, %d pixels thick, has no gap" % [rp, thick])
 
+
+
+## Code review f7-2 L4: one dealt fan of `n` shots `spread` degrees wide at `speed` (world units a
+## second), aimed `jit` degrees off the hero at `hero` (world, from the thrower's middle), thrown
+## from `hand` (layout units from the middle), as the Core fires it (one body radius, 18, out).
+func _fan(n: int, spread: float, speed: float, hero: Vector2, jit: float) -> Array:
+	var at := PackedVector2Array()
+	var vel := PackedVector2Array()
+	var reach := PackedFloat32Array()
+	var base := hero.angle() + deg_to_rad(jit)
+	for k in n:
+		var d := Vector2.RIGHT.rotated(base + (k / float(n - 1) - 0.5) * deg_to_rad(spread))
+		at.append(d * 18.0)
+		vel.append(d * speed)
+		reach.append(4.0 + CoreSim.PLAYER_RADIUS)
+	return [at, vel, reach]
+
+
+## Code review f7-2 H1, M1 and L4: the CFO's budget cut (nine cards over 80 degrees) from her real
+## hands (the row she shows for the throw, figures.json `hand`), the hero standing 40-100 units off on
+## the aim line and off it: no picture of a card that misses him comes nearer him than both its card
+## ever does and HERO_CLEAR; a card whose line passes within its hit reach is never spread; no spread
+## points towards him; and with the hero far off every card keeps its whole lead.
+func test_a_dealt_fan_never_reaches_the_hero_before_its_shot() -> void:
+	var pack := ThemePack.open("b_helpdesk")
+	pack.style = "a"
+	var figs := StyleFigures.open(pack)
+	var n := 9
+	var gap := 80.0 / (n - 1)
+	var levels := StyleShots.fan_levels(n, gap)
+	var bad := 0
+	var spread_hit := 0
+	var towards := 0
+	var worst := INF
+	for dist in range(40, 101, 10):
+		for deg in range(0, 360, 15):
+			var aim := Vector2.RIGHT.rotated(deg_to_rad(float(deg)))
+			var row := StyleFigures.view(aim)
+			# (the main.gd hand: buffer pixels from the foot point, the foot FEET = 18 layout units under the middle)
+			var hand := figs.hand("boss-cfo", "budget_cut", row, row == "s" and aim.x < 0.0) / GameView.A_K + Vector2(0, 18)
+			var hero := aim * dist / GameView.SCALE
+			for jit in [-4.0, 0.0, 4.0]:
+				var f := _fan(n, 80.0, 128.0, hero, jit)
+				var dealt := StyleShots.deal_fan(f[0], f[1], f[2], hero, Vector2.ZERO, hand, gap, levels)
+				for j in n:
+					var at: Vector2 = (f[0] as PackedVector2Array)[j]
+					var v: Vector2 = (f[1] as PackedVector2Array)[j]
+					var c0: Vector2 = (dealt[0] as PackedVector2Array)[j]
+					var lead: float = (dealt[1] as PackedFloat32Array)[j]
+					var side: Vector2 = (dealt[2] as PackedVector2Array)[j]
+					var d := v.normalized()
+					if side.dot(hero - at) > 0.0001:
+						towards += 1
+					if absf((hero - at).dot(Vector2(-d.y, d.x))) * GameView.SCALE * GameView.A_K < 8.0 * GameView.SCALE * GameView.A_K + 2.0 and side.length() > 0.0:
+						spread_hit += 1
+					var hit := false
+					var near_pic := INF
+					var near_true := INF
+					var t := 0.0
+					while t <= StyleShots.YOUNG:
+						var tru := at + v * t
+						if tru.distance_to(hero) <= 8.0:
+							hit = true
+							break
+						var pic := tru + StyleShots.release_shift(c0, d, lead, t, v.length() * GameView.SCALE, side) / GameView.SCALE
+						near_pic = minf(near_pic, pic.distance_to(hero) * GameView.SCALE)
+						near_true = minf(near_true, tru.distance_to(hero) * GameView.SCALE)
+						t += 1.0 / 60.0
+					if not hit:
+						var ex := near_pic - minf(near_true, StyleShots.HERO_CLEAR)
+						worst = minf(worst, ex)
+						if ex < -0.01:
+							bad += 1
+	eq(bad, 0, "no missing card's picture comes nearer the hero than its card and HERO_CLEAR (worst %.2f)" % worst)
+	eq(spread_hit, 0, "a card that hits the hero is drawn on its line")
+	eq(towards, 0, "no card is spread towards the hero")
+	# (the hero far off: every shot of a fan of two to eleven keeps its whole lead, none spread)
+	for m in range(2, 12):
+		var g := 60.0 / (m - 1)
+		var lv := StyleShots.fan_levels(m, g)
+		var hero := Vector2(0, 800)
+		var f := _fan(m, 60.0, 128.0, hero, 0.0)
+		var dealt := StyleShots.deal_fan(f[0], f[1], f[2], hero, Vector2.ZERO, Vector2(-20, 6), g, lv)
+		for j in m:
+			eq((dealt[1] as PackedFloat32Array)[j], StyleShots.fan_lead(m, g, lv[j]), "fan of %d, far hero: shot %d keeps its lead" % [m, j])
+			eq((dealt[2] as PackedVector2Array)[j], Vector2.ZERO, "fan of %d, far hero: shot %d not spread" % [m, j])
+
+
+## Code review f7-2 M5: the budget cut with the hero 30-45 units off on the aim line, her front hand:
+## the cards that do not hit him are dealt apart, at least 9 buffer pixels between any two while they
+## are held (one cap for all piled three of a side 2.8 px apart).
+func test_a_close_fan_is_dealt_apart() -> void:
+	var pack := ThemePack.open("b_helpdesk")
+	pack.style = "a"
+	var figs := StyleFigures.open(pack)
+	var n := 9
+	var gap := 10.0
+	var levels := StyleShots.fan_levels(n, gap)
+	var hand := figs.hand("boss-cfo", "budget_cut", "d", false) / GameView.A_K + Vector2(0, 18)
+	for dist in [30, 35, 40, 45]:
+		var hero := Vector2(0, dist) / GameView.SCALE
+		var f := _fan(n, 80.0, 128.0, hero, 0.0)
+		var dealt := StyleShots.deal_fan(f[0], f[1], f[2], hero, Vector2.ZERO, hand, gap, levels)
+		var closest := INF
+		for t in [0.0, 0.05, 0.1, StyleShots.FAN_HOLD]:
+			var pics := []
+			var hits := []
+			for j in n:
+				var at: Vector2 = (f[0] as PackedVector2Array)[j]
+				var v: Vector2 = (f[1] as PackedVector2Array)[j]
+				var d := v.normalized()
+				var o := StyleShots.release_shift((dealt[0] as PackedVector2Array)[j], d, (dealt[1] as PackedFloat32Array)[j], t, v.length() * GameView.SCALE, (dealt[2] as PackedVector2Array)[j])
+				pics.append((at * GameView.SCALE + v * t * GameView.SCALE + o) * GameView.A_K)
+				hits.append(absf((hero - at).dot(Vector2(-d.y, d.x))) * GameView.SCALE * GameView.A_K < 8.0 * GameView.SCALE * GameView.A_K + 2.0)
+			for j in n:
+				for i in j:
+					if not (hits[j] and hits[i]):
+						closest = minf(closest, (pics[j] as Vector2).distance_to(pics[i]))
+		check(closest >= 9.0, "hero %d units off: the cards %.1f px apart at least (9)" % [dist, closest])
+
+
+## Code review f7-2 M4: the CTO's mount goes by the windup's fill (figures.json cto_bounce
+## `wind_fill`): his own windup is the five drawings it always was, and a windup of any length, a
+## feint's 0.48 s or a slow tell's, starts on the crouch, ends landed on the deck and never goes back
+## to the drone coming in once he is on it.
+func test_the_ctos_mount_goes_by_the_windups_fill() -> void:
+	var pack := ThemePack.open("b_helpdesk")
+	pack.style = "a"
+	var figs := StyleFigures.open(pack)
+	var own := []
+	for c in figs.frames("boss-cto", "s", "wind"):
+		own.append(int(c))
+	eq(str(own), str([16, 10, 17, 23, 24]), "his own windup: five drawings")
+	check(figs.move_fill("boss-cto", "cto_bounce"), "the mount goes by the fill")
+	check(not figs.move_fill("boss-cto", "hire_devs") and not figs.move_fill("boss-cfo", "cfo_slam"), "other moves go by ticks")
+	var cols: Array = figs.move_meta("boss-cto", "cto_bounce")["wind"]
+	var wn := figs.move_count("boss-cto", "cto_bounce", "wind")
+	for ticks in [29, 48, 72]:
+		var seq := []
+		for tk in ticks:
+			var fill := float(tk + 1) / float(ticks)
+			seq.append(int(cols[clampi(floori(fill * wn), 0, wn - 1)]))
+		eq(seq[0], 0, "%d ticks: starts on the crouch" % ticks)
+		eq(seq[ticks - 1], 5, "%d ticks: ends on the deck" % ticks)
+		var on := seq.find(4)
+		check(on > 0 and not seq.slice(on).has(1) and not seq.slice(on).has(2), "%d ticks: once up, never back to the drone coming in" % ticks)
+	# (code review f7-2 M3: the ride's measured top, over his height; the Printer's bounce has none)
+	check(figs.move_top("boss-cto", "cto_bounce", "s", "strike", 1) >= 79, "the ride stands on the deck, its top measured")
+	eq(figs.move_top("boss-printer", "printer_bounce", "s", "strike", 0), 0, "the Printer's bounce: no deck")
