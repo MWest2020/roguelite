@@ -195,6 +195,10 @@ corner and no green, red, cyan or white; it stays with the slice and is not used
   frame between his two dashes).
 - **Floor rings** are cut at the floor's edge: in a closet or a hall at the Core's open box or band
   (`RoomLayout.open_rect`, read only).
+- **A bounce hops** (move kind "bounce": the Printer rattling across the room, Purpose going viral):
+  each leg a parabola of whole pixels, 6 at its top (figures.json moves.<attack>.`lift`), a leg one
+  round of the move's strike drawings when it has a `strike_cycle`, else 24 ticks; the shadow stays
+  on the floor and is narrower at the top.
 - **A colleague that walks while it holds a windup** (a ranged one weaving) hops on its way: its
   drawing a pixel or two up per step, by the ground covered, its shadow on the floor; the windup's
   drawing, the tell, stays (the Ring Light slid for 18 frames on one drawing).

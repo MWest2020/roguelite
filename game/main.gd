@@ -5395,6 +5395,23 @@ func _a_rise(s: Sprite2D, fid: String, age: int) -> bool:
 const A_ARRIVE := 24
 ## Phase 2: the least ticks between two white hit frames of one figure.
 const A_FLASH_GAP := 15
+## Phase 3: a bounce's hop (move kind "bounce"): buffer pixels at the top of a leg (figures.json
+## moves.<attack>.`lift` may say otherwise), ticks a leg lasts when the move has no strike_cycle
+## (with one, a leg is one round of its strike drawings), and the shadow's width at the top.
+const A_BOUNCE_LIFT := 6
+const A_BOUNCE_LEG := 24
+const A_BOUNCE_SHRINK := 0.85
+func _a_bounce_height(fid: String, mv: String) -> int:
+	return int(_afig.move_meta(fid, mv).get("lift", A_BOUNCE_LIFT)) if not mv.is_empty() else A_BOUNCE_LIFT
+
+
+func _a_bounce_leg(fid: String, mv: String) -> int:
+	if mv.is_empty():
+		return A_BOUNCE_LEG
+	var cyc := StyleFigures.cycle_ticks(_afig.move_meta(fid, mv).get("strike_cycle", 0))
+	return cyc * _afig.move_count(fid, mv, "strike") if cyc > 0 else A_BOUNCE_LEG
+
+
 ## Phase 3: the windup hop's lift per quarter step (buffer pixels).
 const A_HOP: Array[int] = [0, 1, 2, 1]
 ## Phase 3: per figure id the tick its windup really began (a chained one skips its way in).
@@ -5733,6 +5750,16 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 		sh.position.y += float(hop) / GameView.A_K
 	# (phase 2: a group, figures.json `shadow`, stands on one shadow as wide as its file)
 	sh.scale = Vector2(float(_afig.meta(fid).get("shadow", 1.0)), 1.0)
+	# (phase 3, floor 5: a bounce, the Printer rattling across the room, Purpose going viral, hops:
+	# each leg a parabola of whole pixels, StyleFigures.bounce_lift; the shadow stays on the floor and
+	# is a pixel narrower each side at the top)
+	if en.mv_state[k] == EnemyPool.MV_BOUNCE and clip == "strike":
+		var lift_px := StyleFigures.bounce_lift(sim.tick - int(st[6]), _a_bounce_leg(fid, mv), _a_bounce_height(fid, mv))
+		if lift_px > 0:
+			s.position.y -= float(lift_px) / GameView.A_K
+			sh.position.y += float(lift_px) / GameView.A_K
+			if lift_px * 3 >= _a_bounce_height(fid, mv) * 2:
+				sh.scale.x *= A_BOUNCE_SHRINK
 	var g := _glow_sprites[k]
 	var gt := _afig.glow(fid, skin) if mv.is_empty() else _afig.move_glow(fid, mv, skin)
 	g.visible = gt != null and clip != "freed" and not arriving
