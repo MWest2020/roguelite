@@ -261,3 +261,21 @@ Phase 3, floor 6 gate round 2 (the floor-6 colleagues; no new pictures, all by r
   trousers keep the charcoal-blue. The keyboard is drawn in the jumper's own greys: from the side and the front it is kept by
   its own lighter greys (`keep`), from behind by a box per drawing (`keep_box`); four drawings put back what the rule took
   (an open mouth, a nape, the keyboard's edge in one stagger).
+
+Phase 3, floor 6 gate round 2 (the CTO; no new pictures, all by rule or as fixes data):
+
+- **The drone ride hops.** The engine's hop worked, but at `lift` 4 over a 20-tick leg it sat at 3-4 px most of the
+  time: a hover with the shadow at one distance. Now `strike_cycle` 7 and `lift` 10 (a 28-tick leg, about five hops
+  in the bounce). The ride is his own ready stance, the main sheet's with every fix in it (a `paste` `from_sheet`), standing
+  on the drone's deck 10 px up, so he keeps his standing height (he crouched to 1.13 a colleague's height on the
+  picture's drawing). The drone is drawn by rule (op `art`, both blur drawings of its rotors). Four drawings a hop: the push-off
+  crouch, stretched, a pixel's sway, the knees giving for the landing, which the landing holds on the floor (`lean` with
+  `feet`). In the windup the drone hovers in behind his legs, beside him (never between his legs, where he
+  straddled it). The way back is the stance four pixels up with soft knees (half the drop) and the drone rising away
+  behind his legs. The ops are tagged `p3g2-ride`, `p3g2-drone` and `p3g2-dismount`.
+- **New keys**: fixes `"mv_lift": {attack: {row or "all": {column: px}}}` stands a move's drawing that many pixels off the
+  floor (the cell grows to hold it: the CTO's moves cell is 72 x 80); op `art` takes `"under"`; op `lean` takes `"feet"` (the
+  soles' row of a drawing that stands off the floor, so its legs are found).
+- **The side blow's in-between** (column 20) has the held contact's tablet at his chest (it dropped out for a frame).
+- **The goggles stay grey in the late phase** (`skins.PHASE_HEAD`): a patch of the mapped colours that lies wholly within
+  17 rows of the drawing's top keeps its colours.

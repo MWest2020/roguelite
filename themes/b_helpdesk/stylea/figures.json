@@ -25174,11 +25174,11 @@
      "glow": "figures/boss-cto-moves-glow.png",
      "cell": [
       72,
-      72
+      80
      ],
      "foot": [
       36,
-      71
+      79
      ],
      "wind": [
       0,
@@ -25196,19 +25196,19 @@
      "recover": [
       9
      ],
-     "strike_cycle": 5,
-     "lift": 4
+     "strike_cycle": 7,
+     "lift": 10
     },
     "hire_devs": {
      "sheet": "figures/boss-cto-moves.png",
      "glow": "figures/boss-cto-moves-glow.png",
      "cell": [
       72,
-      72
+      80
      ],
      "foot": [
       36,
-      71
+      79
      ],
      "wind": [
       10,
@@ -25232,11 +25232,11 @@
      "glow": "figures/boss-cto-moves-glow.png",
      "cell": [
       72,
-      72
+      80
      ],
      "foot": [
       36,
-      71
+      79
      ],
      "wind": [
       20,

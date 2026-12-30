@@ -146,6 +146,10 @@ PHASE_SICK = {"boss-purpose"}
 # (phase 3, the CTO: his hoodie's slate greys are also the shading of his jeans and the drone's body: the phase's map
 # works only above this share of the standing height over each cell's foot point, so the legs and the drone keep theirs)
 PHASE_ABOVE = {"boss-cto": 0.26}
+# (phase 3, f6 gate 2: the CTO's goggles on his forehead are drawn in the hoodie's slate greys and went violet with it) a
+# patch of the mapped colours (8-connected, per cell) that lies wholly within this many rows of the drawing's top keeps
+# its colours: a thing on the head; the hoodie, its hood and a raised sleeve reach further down
+PHASE_HEAD = {"boss-cto": 17}
 # (phase 3, f7 pre-gate: the CEO's late phase turned his golf club's dark grip and shaft gold: they are drawn in the
 # suit's navy steps) the phase's map works only on the bulk of those colours: what survives an opening of the mapped
 # colours' mask by a 3 x 3 square, grown back this many pixels inside the mask (the suit's one-pixel edges), so a club
@@ -178,14 +182,29 @@ def _bulk(m: np.ndarray, grow: int) -> np.ndarray:
     return core
 
 
-def _remap(path: pathlib.Path, out: pathlib.Path, cmap: dict, above=None, thin=None) -> None:
+def _remap(path: pathlib.Path, out: pathlib.Path, cmap: dict, above=None, thin=None, head=None) -> None:
     """`above`: (cell height, foot row, pixels): only the rows of each cell higher than that over its foot point.
     `thin` (grow, mask): only the bulk of the mapped colours (`_bulk`), never a thin prop drawn in them, and all of them
-    where the mask is set (PHASE_THIN's `below`)."""
+    where the mask is set (PHASE_THIN's `below`). `head` (cell width, cell height, rows): PHASE_HEAD."""
     a = np.array(Image.open(path).convert("RGBA"))
     keys = {tuple(int(k[i:i + 2], 16) for i in (1, 3, 5)): tuple(int(v[i:i + 2], 16) for i in (1, 3, 5)) for k, v in cmap.items()}
     rgb = a[..., :3]
     solid = a[..., 3] > 0
+    if head is not None:
+        from scipy import ndimage as ndi
+        hw, hh, hrows = head
+        mapped = np.zeros_like(solid)
+        for src in keys:
+            mapped |= solid & np.all(rgb == src, axis=-1)
+        for y0 in range(0, a.shape[0] - hh + 1, hh):
+            for x0 in range(0, a.shape[1] - hw + 1, hw):
+                drawn = np.where(a[y0:y0 + hh, x0:x0 + hw, 3].any(1))[0]
+                if not len(drawn):
+                    continue
+                lab, n = ndi.label(mapped[y0:y0 + hh, x0:x0 + hw], structure=np.ones((3, 3), bool))
+                for j, sl in enumerate(ndi.find_objects(lab), 1):
+                    if sl is not None and sl[0].stop - 1 < drawn[0] + hrows:
+                        solid[y0:y0 + hh, x0:x0 + hw][lab == j] = False
     if above is not None:
         ch, fy, px = above
         solid = solid & ((np.arange(a.shape[0]) % ch) < fy - px)[:, None]
@@ -602,7 +621,8 @@ def apply(ids=None) -> None:
                     ch_, fy_ = lay["cell"][1], lay["foot"][1]
                     low = ((np.arange(shp[1]) % ch_) >= fy_ - int(round(pt["below"] * m.get("height", 50))))[:, None] & np.ones((1, shp[0]), bool)
                     thin = (pt["grow"], low)
-                _remap(OUT / rel, OUT / new, cmap, above, thin)
+                head = (lay["cell"][0], lay["cell"][1], PHASE_HEAD[fid]) if fid in PHASE_HEAD else None
+                _remap(OUT / rel, OUT / new, cmap, above, thin, head)
                 ent = {"sheet": new}
                 if glow:
                     ent["glow"] = glow

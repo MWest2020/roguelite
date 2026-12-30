@@ -141,227 +141,6 @@
    ]
   },
   {
-   "tag": "drone-ride",
-   "sheet": "moves",
-   "op": "cell",
-   "from": [
-    0,
-    8
-   ],
-   "to": [
-    0,
-    9
-   ],
-   "_doc": "cto_bounce rides the drone for the whole bounce: its four strike drawings are the two riding drawings in turn (mv_meta strike_cycle, the engine's hop one leg a round), the landing on bent knees is the recovery (the picture's way back up is not used)"
-  },
-  {
-   "tag": "drone-ride",
-   "sheet": "moves",
-   "op": "cell",
-   "from": [
-    0,
-    5
-   ],
-   "to": [
-    0,
-    7
-   ]
-  },
-  {
-   "tag": "drone-ride",
-   "sheet": "moves",
-   "op": "cell",
-   "from": [
-    0,
-    6
-   ],
-   "to": [
-    0,
-    8
-   ]
-  },
-  {
-   "tag": "drone-come",
-   "sheet": "moves",
-   "op": "paste",
-   "from": [
-    0,
-    5
-   ],
-   "box": [
-    -36,
-    -13,
-    36,
-    0
-   ],
-   "to": [
-    [
-     0,
-     1
-    ],
-    [
-     0,
-     2
-    ],
-    [
-     0,
-     3
-    ],
-    [
-     0,
-     4
-    ]
-   ],
-   "under": true,
-   "_doc": "the drone hovers in behind his legs through the crouch, so the bounce's drone does not come from nowhere"
-  },
-  {
-   "tag": "drone-ride",
-   "sheet": "moves",
-   "op": "cell",
-   "from": [
-    1,
-    8
-   ],
-   "to": [
-    1,
-    9
-   ]
-  },
-  {
-   "tag": "drone-ride",
-   "sheet": "moves",
-   "op": "cell",
-   "from": [
-    1,
-    5
-   ],
-   "to": [
-    1,
-    7
-   ]
-  },
-  {
-   "tag": "drone-ride",
-   "sheet": "moves",
-   "op": "cell",
-   "from": [
-    1,
-    6
-   ],
-   "to": [
-    1,
-    8
-   ]
-  },
-  {
-   "tag": "drone-come",
-   "sheet": "moves",
-   "op": "paste",
-   "from": [
-    1,
-    5
-   ],
-   "box": [
-    -36,
-    -13,
-    36,
-    0
-   ],
-   "to": [
-    [
-     1,
-     1
-    ],
-    [
-     1,
-     2
-    ],
-    [
-     1,
-     3
-    ],
-    [
-     1,
-     4
-    ]
-   ],
-   "under": true
-  },
-  {
-   "tag": "drone-ride",
-   "sheet": "moves",
-   "op": "cell",
-   "from": [
-    2,
-    8
-   ],
-   "to": [
-    2,
-    9
-   ]
-  },
-  {
-   "tag": "drone-ride",
-   "sheet": "moves",
-   "op": "cell",
-   "from": [
-    2,
-    5
-   ],
-   "to": [
-    2,
-    7
-   ]
-  },
-  {
-   "tag": "drone-ride",
-   "sheet": "moves",
-   "op": "cell",
-   "from": [
-    2,
-    6
-   ],
-   "to": [
-    2,
-    8
-   ]
-  },
-  {
-   "tag": "drone-come",
-   "sheet": "moves",
-   "op": "paste",
-   "from": [
-    2,
-    5
-   ],
-   "box": [
-    -36,
-    -13,
-    36,
-    0
-   ],
-   "to": [
-    [
-     2,
-     1
-    ],
-    [
-     2,
-     2
-    ],
-    [
-     2,
-     3
-    ],
-    [
-     2,
-     4
-    ]
-   ],
-   "under": true
-  },
-  {
    "tag": "hoodie-spin",
    "sheet": "moves",
    "op": "recolour",
@@ -2589,10 +2368,6 @@
     ],
     [
      0,
-     9
-    ],
-    [
-     0,
      10
     ],
     [
@@ -2709,10 +2484,6 @@
     ],
     [
      1,
-     9
-    ],
-    [
-     1,
      10
     ],
     [
@@ -2826,10 +2597,6 @@
     [
      2,
      8
-    ],
-    [
-     2,
-     9
     ],
     [
      2,
@@ -2953,10 +2720,6 @@
      4
     ],
     [
-     0,
-     9
-    ],
-    [
      1,
      0
     ],
@@ -2975,10 +2738,6 @@
     [
      1,
      4
-    ],
-    [
-     1,
-     9
     ]
    ],
    "box": [
@@ -3020,10 +2779,6 @@
      4
     ],
     [
-     0,
-     9
-    ],
-    [
      1,
      0
     ],
@@ -3042,10 +2797,6 @@
     [
      1,
      4
-    ],
-    [
-     1,
-     9
     ]
    ],
    "box": [
@@ -3321,6 +3072,1548 @@
     "#00E5FF": "#85A2AB",
     "#2DE2C4": "#85A2AB"
    }
+  },
+  {
+   "tag": "p3g2-drone",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    0,
+    1
+   ],
+   "pt": [
+    -38,
+    -15
+   ],
+   "rows": [
+    "lkkkkkkkkl..............................lkkkkkkkkl",
+    "....aa......................................aa....",
+    "..aaaaaa..................................aaaaaa..",
+    "..amkkta..................................atkkma..",
+    "..atssraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarssta..",
+    "..arrrrammmmmmmmakkkkkkkkkkkkkkkkammmmmmmmarrrra..",
+    "..aaaaaattttttttallllllllllllllllattttttttaaaaaa..",
+    "........aaaaaaaaattttttvvvvttttttaaaaaaaaa........",
+    "................assssssssssssssssa................",
+    "................arrrrrrrrrrrrrrrra................",
+    "................aaaaaaaaaaaaaaaaaa................",
+    "..................a............a..................",
+    "................aaaaa........aaaaa................"
+   ],
+   "key": {
+    "a": "#14121C",
+    "k": "#C4C8CC",
+    "l": "#99AFBA",
+    "m": "#828C91",
+    "t": "#56607A",
+    "s": "#53595E",
+    "r": "#15242D",
+    "v": "#12A5B0"
+   },
+   "under": true,
+   "_doc": "cto_bounce (f6 gate 2): the drone flies in and hovers behind him through the crouch, a pixel of bob and its rotors' blur changing with each hold drawing, drawn behind him: it is never between his legs (gate 1 saw him straddle it with his feet on the floor)"
+  },
+  {
+   "tag": "p3g2-drone",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    0,
+    2
+   ],
+   "pt": [
+    -38,
+    -16
+   ],
+   "rows": [
+    "..lkkkkl..................................lkkkkl..",
+    "....aa......................................aa....",
+    "..aaaaaa..................................aaaaaa..",
+    "..amkkta..................................atkkma..",
+    "..atssraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarssta..",
+    "..arrrrammmmmmmmakkkkkkkkkkkkkkkkammmmmmmmarrrra..",
+    "..aaaaaattttttttallllllllllllllllattttttttaaaaaa..",
+    "........aaaaaaaaattttttvvvvttttttaaaaaaaaa........",
+    "................assssssssssssssssa................",
+    "................arrrrrrrrrrrrrrrra................",
+    "................aaaaaaaaaaaaaaaaaa................",
+    "..................a............a..................",
+    "................aaaaa........aaaaa................"
+   ],
+   "key": {
+    "a": "#14121C",
+    "k": "#C4C8CC",
+    "l": "#99AFBA",
+    "m": "#828C91",
+    "t": "#56607A",
+    "s": "#53595E",
+    "r": "#15242D",
+    "v": "#12A5B0"
+   },
+   "under": true
+  },
+  {
+   "tag": "p3g2-drone",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    0,
+    3
+   ],
+   "pt": [
+    -38,
+    -15
+   ],
+   "rows": [
+    "lkkkkkkkkl..............................lkkkkkkkkl",
+    "....aa......................................aa....",
+    "..aaaaaa..................................aaaaaa..",
+    "..amkkta..................................atkkma..",
+    "..atssraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarssta..",
+    "..arrrrammmmmmmmakkkkkkkkkkkkkkkkammmmmmmmarrrra..",
+    "..aaaaaattttttttallllllllllllllllattttttttaaaaaa..",
+    "........aaaaaaaaattttttvvvvttttttaaaaaaaaa........",
+    "................assssssssssssssssa................",
+    "................arrrrrrrrrrrrrrrra................",
+    "................aaaaaaaaaaaaaaaaaa................",
+    "..................a............a..................",
+    "................aaaaa........aaaaa................"
+   ],
+   "key": {
+    "a": "#14121C",
+    "k": "#C4C8CC",
+    "l": "#99AFBA",
+    "m": "#828C91",
+    "t": "#56607A",
+    "s": "#53595E",
+    "r": "#15242D",
+    "v": "#12A5B0"
+   },
+   "under": true
+  },
+  {
+   "tag": "p3g2-drone",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    0,
+    4
+   ],
+   "pt": [
+    -38,
+    -16
+   ],
+   "rows": [
+    "..lkkkkl..................................lkkkkl..",
+    "....aa......................................aa....",
+    "..aaaaaa..................................aaaaaa..",
+    "..amkkta..................................atkkma..",
+    "..atssraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarssta..",
+    "..arrrrammmmmmmmakkkkkkkkkkkkkkkkammmmmmmmarrrra..",
+    "..aaaaaattttttttallllllllllllllllattttttttaaaaaa..",
+    "........aaaaaaaaattttttvvvvttttttaaaaaaaaa........",
+    "................assssssssssssssssa................",
+    "................arrrrrrrrrrrrrrrra................",
+    "................aaaaaaaaaaaaaaaaaa................",
+    "..................a............a..................",
+    "................aaaaa........aaaaa................"
+   ],
+   "key": {
+    "a": "#14121C",
+    "k": "#C4C8CC",
+    "l": "#99AFBA",
+    "m": "#828C91",
+    "t": "#56607A",
+    "s": "#53595E",
+    "r": "#15242D",
+    "v": "#12A5B0"
+   },
+   "under": true
+  },
+  {
+   "tag": "p3g2-drone",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    1,
+    1
+   ],
+   "pt": [
+    -25,
+    -25
+   ],
+   "rows": [
+    "lkkkkkkkkl..............................lkkkkkkkkl",
+    "....aa......................................aa....",
+    "..aaaaaa..................................aaaaaa..",
+    "..amkkta..................................atkkma..",
+    "..atssraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarssta..",
+    "..arrrrammmmmmmmakkkkkkkkkkkkkkkkammmmmmmmarrrra..",
+    "..aaaaaattttttttallllllllllllllllattttttttaaaaaa..",
+    "........aaaaaaaaattttttvvvvttttttaaaaaaaaa........",
+    "................assssssssssssssssa................",
+    "................arrrrrrrrrrrrrrrra................",
+    "................aaaaaaaaaaaaaaaaaa................",
+    "..................a............a..................",
+    "................aaaaa........aaaaa................"
+   ],
+   "key": {
+    "a": "#14121C",
+    "k": "#C4C8CC",
+    "l": "#99AFBA",
+    "m": "#828C91",
+    "t": "#56607A",
+    "s": "#53595E",
+    "r": "#15242D",
+    "v": "#12A5B0"
+   },
+   "under": true
+  },
+  {
+   "tag": "p3g2-drone",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    1,
+    2
+   ],
+   "pt": [
+    -25,
+    -26
+   ],
+   "rows": [
+    "..lkkkkl..................................lkkkkl..",
+    "....aa......................................aa....",
+    "..aaaaaa..................................aaaaaa..",
+    "..amkkta..................................atkkma..",
+    "..atssraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarssta..",
+    "..arrrrammmmmmmmakkkkkkkkkkkkkkkkammmmmmmmarrrra..",
+    "..aaaaaattttttttallllllllllllllllattttttttaaaaaa..",
+    "........aaaaaaaaattttttvvvvttttttaaaaaaaaa........",
+    "................assssssssssssssssa................",
+    "................arrrrrrrrrrrrrrrra................",
+    "................aaaaaaaaaaaaaaaaaa................",
+    "..................a............a..................",
+    "................aaaaa........aaaaa................"
+   ],
+   "key": {
+    "a": "#14121C",
+    "k": "#C4C8CC",
+    "l": "#99AFBA",
+    "m": "#828C91",
+    "t": "#56607A",
+    "s": "#53595E",
+    "r": "#15242D",
+    "v": "#12A5B0"
+   },
+   "under": true
+  },
+  {
+   "tag": "p3g2-drone",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    1,
+    3
+   ],
+   "pt": [
+    -25,
+    -25
+   ],
+   "rows": [
+    "lkkkkkkkkl..............................lkkkkkkkkl",
+    "....aa......................................aa....",
+    "..aaaaaa..................................aaaaaa..",
+    "..amkkta..................................atkkma..",
+    "..atssraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarssta..",
+    "..arrrrammmmmmmmakkkkkkkkkkkkkkkkammmmmmmmarrrra..",
+    "..aaaaaattttttttallllllllllllllllattttttttaaaaaa..",
+    "........aaaaaaaaattttttvvvvttttttaaaaaaaaa........",
+    "................assssssssssssssssa................",
+    "................arrrrrrrrrrrrrrrra................",
+    "................aaaaaaaaaaaaaaaaaa................",
+    "..................a............a..................",
+    "................aaaaa........aaaaa................"
+   ],
+   "key": {
+    "a": "#14121C",
+    "k": "#C4C8CC",
+    "l": "#99AFBA",
+    "m": "#828C91",
+    "t": "#56607A",
+    "s": "#53595E",
+    "r": "#15242D",
+    "v": "#12A5B0"
+   },
+   "under": true
+  },
+  {
+   "tag": "p3g2-drone",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    1,
+    4
+   ],
+   "pt": [
+    -25,
+    -26
+   ],
+   "rows": [
+    "..lkkkkl..................................lkkkkl..",
+    "....aa......................................aa....",
+    "..aaaaaa..................................aaaaaa..",
+    "..amkkta..................................atkkma..",
+    "..atssraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarssta..",
+    "..arrrrammmmmmmmakkkkkkkkkkkkkkkkammmmmmmmarrrra..",
+    "..aaaaaattttttttallllllllllllllllattttttttaaaaaa..",
+    "........aaaaaaaaattttttvvvvttttttaaaaaaaaa........",
+    "................assssssssssssssssa................",
+    "................arrrrrrrrrrrrrrrra................",
+    "................aaaaaaaaaaaaaaaaaa................",
+    "..................a............a..................",
+    "................aaaaa........aaaaa................"
+   ],
+   "key": {
+    "a": "#14121C",
+    "k": "#C4C8CC",
+    "l": "#99AFBA",
+    "m": "#828C91",
+    "t": "#56607A",
+    "s": "#53595E",
+    "r": "#15242D",
+    "v": "#12A5B0"
+   },
+   "under": true
+  },
+  {
+   "tag": "p3g2-drone",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    2,
+    1
+   ],
+   "pt": [
+    -25,
+    -25
+   ],
+   "rows": [
+    "lkkkkkkkkl..............................lkkkkkkkkl",
+    "....aa......................................aa....",
+    "..aaaaaa..................................aaaaaa..",
+    "..amkkta..................................atkkma..",
+    "..atssraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarssta..",
+    "..arrrrammmmmmmmakkkkkkkkkkkkkkkkammmmmmmmarrrra..",
+    "..aaaaaattttttttallllllllllllllllattttttttaaaaaa..",
+    "........aaaaaaaaattttttvvvvttttttaaaaaaaaa........",
+    "................assssssssssssssssa................",
+    "................arrrrrrrrrrrrrrrra................",
+    "................aaaaaaaaaaaaaaaaaa................",
+    "..................a............a..................",
+    "................aaaaa........aaaaa................"
+   ],
+   "key": {
+    "a": "#14121C",
+    "k": "#C4C8CC",
+    "l": "#99AFBA",
+    "m": "#828C91",
+    "t": "#56607A",
+    "s": "#53595E",
+    "r": "#15242D",
+    "v": "#12A5B0"
+   },
+   "under": true
+  },
+  {
+   "tag": "p3g2-drone",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    2,
+    2
+   ],
+   "pt": [
+    -25,
+    -26
+   ],
+   "rows": [
+    "..lkkkkl..................................lkkkkl..",
+    "....aa......................................aa....",
+    "..aaaaaa..................................aaaaaa..",
+    "..amkkta..................................atkkma..",
+    "..atssraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarssta..",
+    "..arrrrammmmmmmmakkkkkkkkkkkkkkkkammmmmmmmarrrra..",
+    "..aaaaaattttttttallllllllllllllllattttttttaaaaaa..",
+    "........aaaaaaaaattttttvvvvttttttaaaaaaaaa........",
+    "................assssssssssssssssa................",
+    "................arrrrrrrrrrrrrrrra................",
+    "................aaaaaaaaaaaaaaaaaa................",
+    "..................a............a..................",
+    "................aaaaa........aaaaa................"
+   ],
+   "key": {
+    "a": "#14121C",
+    "k": "#C4C8CC",
+    "l": "#99AFBA",
+    "m": "#828C91",
+    "t": "#56607A",
+    "s": "#53595E",
+    "r": "#15242D",
+    "v": "#12A5B0"
+   },
+   "under": true
+  },
+  {
+   "tag": "p3g2-drone",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    2,
+    3
+   ],
+   "pt": [
+    -25,
+    -25
+   ],
+   "rows": [
+    "lkkkkkkkkl..............................lkkkkkkkkl",
+    "....aa......................................aa....",
+    "..aaaaaa..................................aaaaaa..",
+    "..amkkta..................................atkkma..",
+    "..atssraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarssta..",
+    "..arrrrammmmmmmmakkkkkkkkkkkkkkkkammmmmmmmarrrra..",
+    "..aaaaaattttttttallllllllllllllllattttttttaaaaaa..",
+    "........aaaaaaaaattttttvvvvttttttaaaaaaaaa........",
+    "................assssssssssssssssa................",
+    "................arrrrrrrrrrrrrrrra................",
+    "................aaaaaaaaaaaaaaaaaa................",
+    "..................a............a..................",
+    "................aaaaa........aaaaa................"
+   ],
+   "key": {
+    "a": "#14121C",
+    "k": "#C4C8CC",
+    "l": "#99AFBA",
+    "m": "#828C91",
+    "t": "#56607A",
+    "s": "#53595E",
+    "r": "#15242D",
+    "v": "#12A5B0"
+   },
+   "under": true
+  },
+  {
+   "tag": "p3g2-drone",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    2,
+    4
+   ],
+   "pt": [
+    -25,
+    -26
+   ],
+   "rows": [
+    "..lkkkkl..................................lkkkkl..",
+    "....aa......................................aa....",
+    "..aaaaaa..................................aaaaaa..",
+    "..amkkta..................................atkkma..",
+    "..atssraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarssta..",
+    "..arrrrammmmmmmmakkkkkkkkkkkkkkkkammmmmmmmarrrra..",
+    "..aaaaaattttttttallllllllllllllllattttttttaaaaaa..",
+    "........aaaaaaaaattttttvvvvttttttaaaaaaaaa........",
+    "................assssssssssssssssa................",
+    "................arrrrrrrrrrrrrrrra................",
+    "................aaaaaaaaaaaaaaaaaa................",
+    "..................a............a..................",
+    "................aaaaa........aaaaa................"
+   ],
+   "key": {
+    "a": "#14121C",
+    "k": "#C4C8CC",
+    "l": "#99AFBA",
+    "m": "#828C91",
+    "t": "#56607A",
+    "s": "#53595E",
+    "r": "#15242D",
+    "v": "#12A5B0"
+   },
+   "under": true
+  },
+  {
+   "tag": "p3g2-ride",
+   "sheet": "moves",
+   "op": "erase",
+   "at": [
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     9
+    ]
+   ],
+   "box": [
+    -40,
+    -90,
+    40,
+    1
+   ],
+   "_doc": "cto_bounce rides the drone for the whole bounce (f6 gate 2: the ride was one crouched drawing at 1.13 a colleague's height, the hop hardly showed): he stands on its deck in his own ready stance, the main sheet's with all its fixes, so he keeps his height; four drawings a hop, one leg of the engine's hop a round (mv_meta strike_cycle 7, lift 10): the push-off crouch, stretched, a pixel's sway, the knees giving for the landing, which the landing holds on the floor; the rotors' blur changes with every drawing"
+  },
+  {
+   "tag": "p3g2-ride",
+   "sheet": "moves",
+   "op": "paste",
+   "from_sheet": "main",
+   "from": [
+    0,
+    8
+   ],
+   "box": [
+    -36,
+    -70,
+    36,
+    0
+   ],
+   "to": [
+    0,
+    5
+   ],
+   "at": [
+    -36,
+    -80
+   ]
+  },
+  {
+   "tag": "p3g2-ride",
+   "sheet": "moves",
+   "op": "cell",
+   "from": [
+    0,
+    5
+   ],
+   "to": [
+    [
+     0,
+     6
+    ],
+    [
+     0,
+     7
+    ],
+    [
+     0,
+     8
+    ]
+   ]
+  },
+  {
+   "tag": "p3g2-ride",
+   "sheet": "moves",
+   "op": "lean",
+   "to": [
+    0,
+    5
+   ],
+   "by": [
+    0,
+    2
+   ],
+   "hip": -36,
+   "feet": -10
+  },
+  {
+   "tag": "p3g2-ride",
+   "sheet": "moves",
+   "op": "lean",
+   "to": [
+    0,
+    7
+   ],
+   "by": [
+    1,
+    0
+   ],
+   "hip": -36,
+   "feet": -10
+  },
+  {
+   "tag": "p3g2-ride",
+   "sheet": "moves",
+   "op": "lean",
+   "to": [
+    0,
+    8
+   ],
+   "by": [
+    0,
+    1
+   ],
+   "hip": -36,
+   "feet": -10
+  },
+  {
+   "tag": "p3g2-ride",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    0,
+    5
+   ],
+   "pt": [
+    -25,
+    -13
+   ],
+   "rows": [
+    "lkkkkkkkkl..............................lkkkkkkkkl",
+    "....aa......................................aa....",
+    "..aaaaaa..................................aaaaaa..",
+    "..amkkta..................................atkkma..",
+    "..atssraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarssta..",
+    "..arrrrammmmmmmmakkkkkkkkkkkkkkkkammmmmmmmarrrra..",
+    "..aaaaaattttttttallllllllllllllllattttttttaaaaaa..",
+    "........aaaaaaaaattttttvvvvttttttaaaaaaaaa........",
+    "................assssssssssssssssa................",
+    "................arrrrrrrrrrrrrrrra................",
+    "................aaaaaaaaaaaaaaaaaa................",
+    "..................a............a..................",
+    "................aaaaa........aaaaa................"
+   ],
+   "key": {
+    "a": "#14121C",
+    "k": "#C4C8CC",
+    "l": "#99AFBA",
+    "m": "#828C91",
+    "t": "#56607A",
+    "s": "#53595E",
+    "r": "#15242D",
+    "v": "#12A5B0"
+   },
+   "under": true
+  },
+  {
+   "tag": "p3g2-ride",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    0,
+    6
+   ],
+   "pt": [
+    -25,
+    -13
+   ],
+   "rows": [
+    "..lkkkkl..................................lkkkkl..",
+    "....aa......................................aa....",
+    "..aaaaaa..................................aaaaaa..",
+    "..amkkta..................................atkkma..",
+    "..atssraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarssta..",
+    "..arrrrammmmmmmmakkkkkkkkkkkkkkkkammmmmmmmarrrra..",
+    "..aaaaaattttttttallllllllllllllllattttttttaaaaaa..",
+    "........aaaaaaaaattttttvvvvttttttaaaaaaaaa........",
+    "................assssssssssssssssa................",
+    "................arrrrrrrrrrrrrrrra................",
+    "................aaaaaaaaaaaaaaaaaa................",
+    "..................a............a..................",
+    "................aaaaa........aaaaa................"
+   ],
+   "key": {
+    "a": "#14121C",
+    "k": "#C4C8CC",
+    "l": "#99AFBA",
+    "m": "#828C91",
+    "t": "#56607A",
+    "s": "#53595E",
+    "r": "#15242D",
+    "v": "#12A5B0"
+   },
+   "under": true
+  },
+  {
+   "tag": "p3g2-ride",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    0,
+    7
+   ],
+   "pt": [
+    -25,
+    -13
+   ],
+   "rows": [
+    "lkkkkkkkkl..............................lkkkkkkkkl",
+    "....aa......................................aa....",
+    "..aaaaaa..................................aaaaaa..",
+    "..amkkta..................................atkkma..",
+    "..atssraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarssta..",
+    "..arrrrammmmmmmmakkkkkkkkkkkkkkkkammmmmmmmarrrra..",
+    "..aaaaaattttttttallllllllllllllllattttttttaaaaaa..",
+    "........aaaaaaaaattttttvvvvttttttaaaaaaaaa........",
+    "................assssssssssssssssa................",
+    "................arrrrrrrrrrrrrrrra................",
+    "................aaaaaaaaaaaaaaaaaa................",
+    "..................a............a..................",
+    "................aaaaa........aaaaa................"
+   ],
+   "key": {
+    "a": "#14121C",
+    "k": "#C4C8CC",
+    "l": "#99AFBA",
+    "m": "#828C91",
+    "t": "#56607A",
+    "s": "#53595E",
+    "r": "#15242D",
+    "v": "#12A5B0"
+   },
+   "under": true
+  },
+  {
+   "tag": "p3g2-ride",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    0,
+    8
+   ],
+   "pt": [
+    -25,
+    -13
+   ],
+   "rows": [
+    "..lkkkkl..................................lkkkkl..",
+    "....aa......................................aa....",
+    "..aaaaaa..................................aaaaaa..",
+    "..amkkta..................................atkkma..",
+    "..atssraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarssta..",
+    "..arrrrammmmmmmmakkkkkkkkkkkkkkkkammmmmmmmarrrra..",
+    "..aaaaaattttttttallllllllllllllllattttttttaaaaaa..",
+    "........aaaaaaaaattttttvvvvttttttaaaaaaaaa........",
+    "................assssssssssssssssa................",
+    "................arrrrrrrrrrrrrrrra................",
+    "................aaaaaaaaaaaaaaaaaa................",
+    "..................a............a..................",
+    "................aaaaa........aaaaa................"
+   ],
+   "key": {
+    "a": "#14121C",
+    "k": "#C4C8CC",
+    "l": "#99AFBA",
+    "m": "#828C91",
+    "t": "#56607A",
+    "s": "#53595E",
+    "r": "#15242D",
+    "v": "#12A5B0"
+   },
+   "under": true
+  },
+  {
+   "tag": "p3g2-ride",
+   "sheet": "moves",
+   "op": "erase",
+   "at": [
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     9
+    ]
+   ],
+   "box": [
+    -40,
+    -90,
+    40,
+    1
+   ]
+  },
+  {
+   "tag": "p3g2-ride",
+   "sheet": "moves",
+   "op": "paste",
+   "from_sheet": "main",
+   "from": [
+    1,
+    8
+   ],
+   "box": [
+    -36,
+    -70,
+    36,
+    0
+   ],
+   "to": [
+    1,
+    5
+   ],
+   "at": [
+    -36,
+    -80
+   ]
+  },
+  {
+   "tag": "p3g2-ride",
+   "sheet": "moves",
+   "op": "cell",
+   "from": [
+    1,
+    5
+   ],
+   "to": [
+    [
+     1,
+     6
+    ],
+    [
+     1,
+     7
+    ],
+    [
+     1,
+     8
+    ]
+   ]
+  },
+  {
+   "tag": "p3g2-ride",
+   "sheet": "moves",
+   "op": "lean",
+   "to": [
+    1,
+    5
+   ],
+   "by": [
+    0,
+    2
+   ],
+   "hip": -36,
+   "feet": -10
+  },
+  {
+   "tag": "p3g2-ride",
+   "sheet": "moves",
+   "op": "lean",
+   "to": [
+    1,
+    7
+   ],
+   "by": [
+    1,
+    0
+   ],
+   "hip": -36,
+   "feet": -10
+  },
+  {
+   "tag": "p3g2-ride",
+   "sheet": "moves",
+   "op": "lean",
+   "to": [
+    1,
+    8
+   ],
+   "by": [
+    0,
+    1
+   ],
+   "hip": -36,
+   "feet": -10
+  },
+  {
+   "tag": "p3g2-ride",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    1,
+    5
+   ],
+   "pt": [
+    -25,
+    -13
+   ],
+   "rows": [
+    "lkkkkkkkkl..............................lkkkkkkkkl",
+    "....aa......................................aa....",
+    "..aaaaaa..................................aaaaaa..",
+    "..amkkta..................................atkkma..",
+    "..atssraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarssta..",
+    "..arrrrammmmmmmmakkkkkkkkkkkkkkkkammmmmmmmarrrra..",
+    "..aaaaaattttttttallllllllllllllllattttttttaaaaaa..",
+    "........aaaaaaaaattttttvvvvttttttaaaaaaaaa........",
+    "................assssssssssssssssa................",
+    "................arrrrrrrrrrrrrrrra................",
+    "................aaaaaaaaaaaaaaaaaa................",
+    "..................a............a..................",
+    "................aaaaa........aaaaa................"
+   ],
+   "key": {
+    "a": "#14121C",
+    "k": "#C4C8CC",
+    "l": "#99AFBA",
+    "m": "#828C91",
+    "t": "#56607A",
+    "s": "#53595E",
+    "r": "#15242D",
+    "v": "#12A5B0"
+   },
+   "under": true
+  },
+  {
+   "tag": "p3g2-ride",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    1,
+    6
+   ],
+   "pt": [
+    -25,
+    -13
+   ],
+   "rows": [
+    "..lkkkkl..................................lkkkkl..",
+    "....aa......................................aa....",
+    "..aaaaaa..................................aaaaaa..",
+    "..amkkta..................................atkkma..",
+    "..atssraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarssta..",
+    "..arrrrammmmmmmmakkkkkkkkkkkkkkkkammmmmmmmarrrra..",
+    "..aaaaaattttttttallllllllllllllllattttttttaaaaaa..",
+    "........aaaaaaaaattttttvvvvttttttaaaaaaaaa........",
+    "................assssssssssssssssa................",
+    "................arrrrrrrrrrrrrrrra................",
+    "................aaaaaaaaaaaaaaaaaa................",
+    "..................a............a..................",
+    "................aaaaa........aaaaa................"
+   ],
+   "key": {
+    "a": "#14121C",
+    "k": "#C4C8CC",
+    "l": "#99AFBA",
+    "m": "#828C91",
+    "t": "#56607A",
+    "s": "#53595E",
+    "r": "#15242D",
+    "v": "#12A5B0"
+   },
+   "under": true
+  },
+  {
+   "tag": "p3g2-ride",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    1,
+    7
+   ],
+   "pt": [
+    -25,
+    -13
+   ],
+   "rows": [
+    "lkkkkkkkkl..............................lkkkkkkkkl",
+    "....aa......................................aa....",
+    "..aaaaaa..................................aaaaaa..",
+    "..amkkta..................................atkkma..",
+    "..atssraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarssta..",
+    "..arrrrammmmmmmmakkkkkkkkkkkkkkkkammmmmmmmarrrra..",
+    "..aaaaaattttttttallllllllllllllllattttttttaaaaaa..",
+    "........aaaaaaaaattttttvvvvttttttaaaaaaaaa........",
+    "................assssssssssssssssa................",
+    "................arrrrrrrrrrrrrrrra................",
+    "................aaaaaaaaaaaaaaaaaa................",
+    "..................a............a..................",
+    "................aaaaa........aaaaa................"
+   ],
+   "key": {
+    "a": "#14121C",
+    "k": "#C4C8CC",
+    "l": "#99AFBA",
+    "m": "#828C91",
+    "t": "#56607A",
+    "s": "#53595E",
+    "r": "#15242D",
+    "v": "#12A5B0"
+   },
+   "under": true
+  },
+  {
+   "tag": "p3g2-ride",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    1,
+    8
+   ],
+   "pt": [
+    -25,
+    -13
+   ],
+   "rows": [
+    "..lkkkkl..................................lkkkkl..",
+    "....aa......................................aa....",
+    "..aaaaaa..................................aaaaaa..",
+    "..amkkta..................................atkkma..",
+    "..atssraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarssta..",
+    "..arrrrammmmmmmmakkkkkkkkkkkkkkkkammmmmmmmarrrra..",
+    "..aaaaaattttttttallllllllllllllllattttttttaaaaaa..",
+    "........aaaaaaaaattttttvvvvttttttaaaaaaaaa........",
+    "................assssssssssssssssa................",
+    "................arrrrrrrrrrrrrrrra................",
+    "................aaaaaaaaaaaaaaaaaa................",
+    "..................a............a..................",
+    "................aaaaa........aaaaa................"
+   ],
+   "key": {
+    "a": "#14121C",
+    "k": "#C4C8CC",
+    "l": "#99AFBA",
+    "m": "#828C91",
+    "t": "#56607A",
+    "s": "#53595E",
+    "r": "#15242D",
+    "v": "#12A5B0"
+   },
+   "under": true
+  },
+  {
+   "tag": "p3g2-ride",
+   "sheet": "moves",
+   "op": "erase",
+   "at": [
+    [
+     2,
+     5
+    ],
+    [
+     2,
+     9
+    ]
+   ],
+   "box": [
+    -40,
+    -90,
+    40,
+    1
+   ]
+  },
+  {
+   "tag": "p3g2-ride",
+   "sheet": "moves",
+   "op": "paste",
+   "from_sheet": "main",
+   "from": [
+    2,
+    8
+   ],
+   "box": [
+    -36,
+    -70,
+    36,
+    0
+   ],
+   "to": [
+    2,
+    5
+   ],
+   "at": [
+    -36,
+    -80
+   ]
+  },
+  {
+   "tag": "p3g2-ride",
+   "sheet": "moves",
+   "op": "cell",
+   "from": [
+    2,
+    5
+   ],
+   "to": [
+    [
+     2,
+     6
+    ],
+    [
+     2,
+     7
+    ],
+    [
+     2,
+     8
+    ]
+   ]
+  },
+  {
+   "tag": "p3g2-ride",
+   "sheet": "moves",
+   "op": "lean",
+   "to": [
+    2,
+    5
+   ],
+   "by": [
+    0,
+    2
+   ],
+   "hip": -36,
+   "feet": -10
+  },
+  {
+   "tag": "p3g2-ride",
+   "sheet": "moves",
+   "op": "lean",
+   "to": [
+    2,
+    7
+   ],
+   "by": [
+    1,
+    0
+   ],
+   "hip": -36,
+   "feet": -10
+  },
+  {
+   "tag": "p3g2-ride",
+   "sheet": "moves",
+   "op": "lean",
+   "to": [
+    2,
+    8
+   ],
+   "by": [
+    0,
+    1
+   ],
+   "hip": -36,
+   "feet": -10
+  },
+  {
+   "tag": "p3g2-ride",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    2,
+    5
+   ],
+   "pt": [
+    -25,
+    -13
+   ],
+   "rows": [
+    "lkkkkkkkkl..............................lkkkkkkkkl",
+    "....aa......................................aa....",
+    "..aaaaaa..................................aaaaaa..",
+    "..amkkta..................................atkkma..",
+    "..atssraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarssta..",
+    "..arrrrammmmmmmmakkkkkkkkkkkkkkkkammmmmmmmarrrra..",
+    "..aaaaaattttttttallllllllllllllllattttttttaaaaaa..",
+    "........aaaaaaaaattttttvvvvttttttaaaaaaaaa........",
+    "................assssssssssssssssa................",
+    "................arrrrrrrrrrrrrrrra................",
+    "................aaaaaaaaaaaaaaaaaa................",
+    "..................a............a..................",
+    "................aaaaa........aaaaa................"
+   ],
+   "key": {
+    "a": "#14121C",
+    "k": "#C4C8CC",
+    "l": "#99AFBA",
+    "m": "#828C91",
+    "t": "#56607A",
+    "s": "#53595E",
+    "r": "#15242D",
+    "v": "#12A5B0"
+   },
+   "under": true
+  },
+  {
+   "tag": "p3g2-ride",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    2,
+    6
+   ],
+   "pt": [
+    -25,
+    -13
+   ],
+   "rows": [
+    "..lkkkkl..................................lkkkkl..",
+    "....aa......................................aa....",
+    "..aaaaaa..................................aaaaaa..",
+    "..amkkta..................................atkkma..",
+    "..atssraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarssta..",
+    "..arrrrammmmmmmmakkkkkkkkkkkkkkkkammmmmmmmarrrra..",
+    "..aaaaaattttttttallllllllllllllllattttttttaaaaaa..",
+    "........aaaaaaaaattttttvvvvttttttaaaaaaaaa........",
+    "................assssssssssssssssa................",
+    "................arrrrrrrrrrrrrrrra................",
+    "................aaaaaaaaaaaaaaaaaa................",
+    "..................a............a..................",
+    "................aaaaa........aaaaa................"
+   ],
+   "key": {
+    "a": "#14121C",
+    "k": "#C4C8CC",
+    "l": "#99AFBA",
+    "m": "#828C91",
+    "t": "#56607A",
+    "s": "#53595E",
+    "r": "#15242D",
+    "v": "#12A5B0"
+   },
+   "under": true
+  },
+  {
+   "tag": "p3g2-ride",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    2,
+    7
+   ],
+   "pt": [
+    -25,
+    -13
+   ],
+   "rows": [
+    "lkkkkkkkkl..............................lkkkkkkkkl",
+    "....aa......................................aa....",
+    "..aaaaaa..................................aaaaaa..",
+    "..amkkta..................................atkkma..",
+    "..atssraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarssta..",
+    "..arrrrammmmmmmmakkkkkkkkkkkkkkkkammmmmmmmarrrra..",
+    "..aaaaaattttttttallllllllllllllllattttttttaaaaaa..",
+    "........aaaaaaaaattttttvvvvttttttaaaaaaaaa........",
+    "................assssssssssssssssa................",
+    "................arrrrrrrrrrrrrrrra................",
+    "................aaaaaaaaaaaaaaaaaa................",
+    "..................a............a..................",
+    "................aaaaa........aaaaa................"
+   ],
+   "key": {
+    "a": "#14121C",
+    "k": "#C4C8CC",
+    "l": "#99AFBA",
+    "m": "#828C91",
+    "t": "#56607A",
+    "s": "#53595E",
+    "r": "#15242D",
+    "v": "#12A5B0"
+   },
+   "under": true
+  },
+  {
+   "tag": "p3g2-ride",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    2,
+    8
+   ],
+   "pt": [
+    -25,
+    -13
+   ],
+   "rows": [
+    "..lkkkkl..................................lkkkkl..",
+    "....aa......................................aa....",
+    "..aaaaaa..................................aaaaaa..",
+    "..amkkta..................................atkkma..",
+    "..atssraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarssta..",
+    "..arrrrammmmmmmmakkkkkkkkkkkkkkkkammmmmmmmarrrra..",
+    "..aaaaaattttttttallllllllllllllllattttttttaaaaaa..",
+    "........aaaaaaaaattttttvvvvttttttaaaaaaaaa........",
+    "................assssssssssssssssa................",
+    "................arrrrrrrrrrrrrrrra................",
+    "................aaaaaaaaaaaaaaaaaa................",
+    "..................a............a..................",
+    "................aaaaa........aaaaa................"
+   ],
+   "key": {
+    "a": "#14121C",
+    "k": "#C4C8CC",
+    "l": "#99AFBA",
+    "m": "#828C91",
+    "t": "#56607A",
+    "s": "#53595E",
+    "r": "#15242D",
+    "v": "#12A5B0"
+   },
+   "under": true
+  },
+  {
+   "tag": "p3g2-dismount",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    0,
+    9
+   ],
+   "pt": [
+    -40,
+    -20
+   ],
+   "rows": [
+    "lkkkkkkkkl..............................lkkkkkkkkl",
+    "....aa......................................aa....",
+    "..aaaaaa..................................aaaaaa..",
+    "..amkkta..................................atkkma..",
+    "..atssraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarssta..",
+    "..arrrrammmmmmmmakkkkkkkkkkkkkkkkammmmmmmmarrrra..",
+    "..aaaaaattttttttallllllllllllllllattttttttaaaaaa..",
+    "........aaaaaaaaattttttvvvvttttttaaaaaaaaa........",
+    "................assssssssssssssssa................",
+    "................arrrrrrrrrrrrrrrra................",
+    "................aaaaaaaaaaaaaaaaaa................",
+    "..................a............a..................",
+    "................aaaaa........aaaaa................"
+   ],
+   "key": {
+    "a": "#14121C",
+    "k": "#C4C8CC",
+    "l": "#99AFBA",
+    "m": "#828C91",
+    "t": "#56607A",
+    "s": "#53595E",
+    "r": "#15242D",
+    "v": "#12A5B0"
+   },
+   "_doc": "cto_bounce's way back (f6 gate 2: the drone vanished in one frame and he dropped ten pixels): the drone rises away behind his legs (as it came in the windup) and he steps down off the deck, four pixels up with soft knees (half the drop)"
+  },
+  {
+   "tag": "p3g2-dismount",
+   "sheet": "moves",
+   "op": "paste",
+   "from_sheet": "main",
+   "from": [
+    0,
+    8
+   ],
+   "box": [
+    -36,
+    -70,
+    36,
+    0
+   ],
+   "to": [
+    0,
+    9
+   ],
+   "at": [
+    -36,
+    -74
+   ]
+  },
+  {
+   "tag": "p3g2-dismount",
+   "sheet": "moves",
+   "op": "lean",
+   "to": [
+    0,
+    9
+   ],
+   "by": [
+    0,
+    1
+   ],
+   "hip": -30,
+   "feet": -4
+  },
+  {
+   "tag": "p3g2-dismount",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    1,
+    9
+   ],
+   "pt": [
+    -25,
+    -33
+   ],
+   "rows": [
+    "lkkkkkkkkl..............................lkkkkkkkkl",
+    "....aa......................................aa....",
+    "..aaaaaa..................................aaaaaa..",
+    "..amkkta..................................atkkma..",
+    "..atssraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarssta..",
+    "..arrrrammmmmmmmakkkkkkkkkkkkkkkkammmmmmmmarrrra..",
+    "..aaaaaattttttttallllllllllllllllattttttttaaaaaa..",
+    "........aaaaaaaaattttttvvvvttttttaaaaaaaaa........",
+    "................assssssssssssssssa................",
+    "................arrrrrrrrrrrrrrrra................",
+    "................aaaaaaaaaaaaaaaaaa................",
+    "..................a............a..................",
+    "................aaaaa........aaaaa................"
+   ],
+   "key": {
+    "a": "#14121C",
+    "k": "#C4C8CC",
+    "l": "#99AFBA",
+    "m": "#828C91",
+    "t": "#56607A",
+    "s": "#53595E",
+    "r": "#15242D",
+    "v": "#12A5B0"
+   }
+  },
+  {
+   "tag": "p3g2-dismount",
+   "sheet": "moves",
+   "op": "paste",
+   "from_sheet": "main",
+   "from": [
+    1,
+    8
+   ],
+   "box": [
+    -36,
+    -70,
+    36,
+    0
+   ],
+   "to": [
+    1,
+    9
+   ],
+   "at": [
+    -36,
+    -74
+   ]
+  },
+  {
+   "tag": "p3g2-dismount",
+   "sheet": "moves",
+   "op": "lean",
+   "to": [
+    1,
+    9
+   ],
+   "by": [
+    0,
+    1
+   ],
+   "hip": -30,
+   "feet": -4
+  },
+  {
+   "tag": "p3g2-dismount",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    2,
+    9
+   ],
+   "pt": [
+    -25,
+    -33
+   ],
+   "rows": [
+    "lkkkkkkkkl..............................lkkkkkkkkl",
+    "....aa......................................aa....",
+    "..aaaaaa..................................aaaaaa..",
+    "..amkkta..................................atkkma..",
+    "..atssraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarssta..",
+    "..arrrrammmmmmmmakkkkkkkkkkkkkkkkammmmmmmmarrrra..",
+    "..aaaaaattttttttallllllllllllllllattttttttaaaaaa..",
+    "........aaaaaaaaattttttvvvvttttttaaaaaaaaa........",
+    "................assssssssssssssssa................",
+    "................arrrrrrrrrrrrrrrra................",
+    "................aaaaaaaaaaaaaaaaaa................",
+    "..................a............a..................",
+    "................aaaaa........aaaaa................"
+   ],
+   "key": {
+    "a": "#14121C",
+    "k": "#C4C8CC",
+    "l": "#99AFBA",
+    "m": "#828C91",
+    "t": "#56607A",
+    "s": "#53595E",
+    "r": "#15242D",
+    "v": "#12A5B0"
+   }
+  },
+  {
+   "tag": "p3g2-dismount",
+   "sheet": "moves",
+   "op": "paste",
+   "from_sheet": "main",
+   "from": [
+    2,
+    8
+   ],
+   "box": [
+    -36,
+    -70,
+    36,
+    0
+   ],
+   "to": [
+    2,
+    9
+   ],
+   "at": [
+    -36,
+    -74
+   ]
+  },
+  {
+   "tag": "p3g2-dismount",
+   "sheet": "moves",
+   "op": "lean",
+   "to": [
+    2,
+    9
+   ],
+   "by": [
+    0,
+    1
+   ],
+   "hip": -30,
+   "feet": -4
+  },
+  {
+   "tag": "p3g2-tablet",
+   "op": "paste",
+   "from": [
+    0,
+    19
+   ],
+   "box": [
+    16,
+    -33,
+    29,
+    -19
+   ],
+   "to": [
+    0,
+    20
+   ],
+   "_doc": "(f6 gate 2: the tablet dropped out for a frame in the side blow, clip boss-cto f00118) the side drawing between the contact and the recovery had no tablet: the held contact's tablet laid in at his chest, the reaching hand under it"
+  },
+  {
+   "tag": "p3g2-tablet",
+   "op": "outline",
+   "at": [
+    0,
+    20
+   ],
+   "box": [
+    14,
+    -35,
+    31,
+    -17
+   ]
   }
  ],
  "drift": {
@@ -3367,8 +4660,8 @@
  },
  "mv_meta": {
   "cto_bounce": {
-   "strike_cycle": 5,
-   "lift": 4
+   "strike_cycle": 7,
+   "lift": 10
   }
  },
  "src": {
@@ -3387,5 +4680,30 @@
   }
  },
  "src_doc": "from behind the stagger and the way back up came without the tablet: by rule; the hit's recoil and stagger are leans of the ready stance (ops p3f6-hit); from the side and the front the hit's way back up and the way from the recovery to the idle (hurt and side pictures) drew the tentacles in the hoodie's greys, so they never went the possession's cyan: by rule from the ready stance (a pixel or two lower)",
- "rig_doc": "the side walk's drawn legs in the ready stance's jeans and white sneakers (read from the generated walk they came slate grey with grey shoes, and went violet with the hoodie in the late phase)"
+ "rig_doc": "the side walk's drawn legs in the ready stance's jeans and white sneakers (read from the generated walk they came slate grey with grey shoes, and went violet with the hoodie in the late phase)",
+ "mv_src": {
+  "cto_bounce": {
+   "s": {
+    "5": "main:8",
+    "4": "main:8"
+   },
+   "d": {
+    "5": "main:8",
+    "4": "main:8"
+   },
+   "u": {
+    "5": "main:8",
+    "4": "main:8"
+   }
+  }
+ },
+ "mv_lift": {
+  "cto_bounce": {
+   "all": {
+    "5": 10,
+    "9": 4
+   }
+  },
+  "_doc": "cto_bounce: the ride's stance stands on the drone's deck (10 px), the way back four pixels off the floor"
+ }
 }
