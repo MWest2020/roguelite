@@ -5287,6 +5287,372 @@
     2
    ],
    "sheet": "moves"
+  },
+  {
+   "tag": "p3-lanyard",
+   "op": "stripes",
+   "colours": [
+    "#E5484D",
+    "#9E2A36",
+    "#D9A51E",
+    "#FFD84A",
+    "#FF9F1C",
+    "#D9621A"
+   ],
+   "shade": "#9E2A36",
+   "ramp": [
+    "#E5484D",
+    "#FF9F1C",
+    "#FFD84A",
+    "#3C9A48",
+    "#2458A6",
+    "#D9B0FF"
+   ],
+   "dark": [
+    "#9E2A36",
+    "#D9621A",
+    "#D9A51E",
+    "#22603A",
+    "#18305C",
+    "#75617F"
+   ],
+   "every": 1,
+   "box": [
+    -12,
+    -46,
+    11,
+    -30
+   ],
+   "at": [
+    [
+     1,
+     15
+    ],
+    [
+     1,
+     16
+    ]
+   ],
+   "sheet": "moves",
+   "_doc": "phase 3 (f4 gate g3: in the chest-hold drawings the rainbow lanyard showed as an orange tie at his collar, its yellows and ochres not striped): every warm colour of the lanyard at his collar striped through the rainbow, as on the walk; the box ends above the tablet (its heart stays red)"
+  },
+  {
+   "tag": "p3-lanyard",
+   "op": "stripes",
+   "colours": [
+    "#E5484D",
+    "#9E2A36",
+    "#D9A51E",
+    "#FFD84A",
+    "#FF9F1C",
+    "#D9621A"
+   ],
+   "shade": "#9E2A36",
+   "ramp": [
+    "#E5484D",
+    "#FF9F1C",
+    "#FFD84A",
+    "#3C9A48",
+    "#2458A6",
+    "#D9B0FF"
+   ],
+   "dark": [
+    "#9E2A36",
+    "#D9621A",
+    "#D9A51E",
+    "#22603A",
+    "#18305C",
+    "#75617F"
+   ],
+   "every": 1,
+   "box": [
+    -18,
+    -46,
+    -2,
+    -34
+   ],
+   "at": [
+    [
+     1,
+     18
+    ]
+   ],
+   "sheet": "moves"
+  },
+  {
+   "tag": "p3-lanyard",
+   "op": "stripes",
+   "colours": [
+    "#E5484D",
+    "#9E2A36",
+    "#D9A51E",
+    "#FFD84A",
+    "#FF9F1C",
+    "#D9621A"
+   ],
+   "shade": "#9E2A36",
+   "ramp": [
+    "#E5484D",
+    "#FF9F1C",
+    "#FFD84A",
+    "#3C9A48",
+    "#2458A6",
+    "#D9B0FF"
+   ],
+   "dark": [
+    "#9E2A36",
+    "#D9621A",
+    "#D9A51E",
+    "#22603A",
+    "#18305C",
+    "#75617F"
+   ],
+   "every": 1,
+   "box": [
+    -12,
+    -46,
+    11,
+    -42
+   ],
+   "at": [
+    [
+     1,
+     21
+    ],
+    [
+     1,
+     22
+    ],
+    [
+     1,
+     23
+    ],
+    [
+     1,
+     24
+    ]
+   ],
+   "sheet": "moves"
+  },
+  {
+   "tag": "p3-lanyard",
+   "op": "stripes",
+   "colours": [
+    "#E5484D",
+    "#9E2A36",
+    "#D9A51E",
+    "#FFD84A",
+    "#FF9F1C",
+    "#D9621A"
+   ],
+   "shade": "#9E2A36",
+   "ramp": [
+    "#E5484D",
+    "#FF9F1C",
+    "#FFD84A",
+    "#3C9A48",
+    "#2458A6",
+    "#D9B0FF"
+   ],
+   "dark": [
+    "#9E2A36",
+    "#D9621A",
+    "#D9A51E",
+    "#22603A",
+    "#18305C",
+    "#75617F"
+   ],
+   "every": 1,
+   "box": [
+    -12,
+    -46,
+    11,
+    -45
+   ],
+   "at": [
+    [
+     1,
+     25
+    ],
+    [
+     1,
+     26
+    ]
+   ],
+   "sheet": "moves"
+  },
+  {
+   "tag": "p3-lanyard",
+   "op": "stripes",
+   "colours": [
+    "#E5484D",
+    "#9E2A36",
+    "#D9A51E",
+    "#FFD84A",
+    "#FF9F1C",
+    "#D9621A"
+   ],
+   "shade": "#9E2A36",
+   "ramp": [
+    "#E5484D",
+    "#FF9F1C",
+    "#FFD84A",
+    "#3C9A48",
+    "#2458A6",
+    "#D9B0FF"
+   ],
+   "dark": [
+    "#9E2A36",
+    "#D9621A",
+    "#D9A51E",
+    "#22603A",
+    "#18305C",
+    "#75617F"
+   ],
+   "every": 1,
+   "box": [
+    -12,
+    -46,
+    11,
+    -36
+   ],
+   "at": [
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     19
+    ]
+   ]
+  },
+  {
+   "tag": "p3-lanyard",
+   "op": "stripes",
+   "colours": [
+    "#E5484D",
+    "#9E2A36",
+    "#D9A51E",
+    "#FFD84A",
+    "#FF9F1C",
+    "#D9621A"
+   ],
+   "shade": "#9E2A36",
+   "ramp": [
+    "#E5484D",
+    "#FF9F1C",
+    "#FFD84A",
+    "#3C9A48",
+    "#2458A6",
+    "#D9B0FF"
+   ],
+   "dark": [
+    "#9E2A36",
+    "#D9621A",
+    "#D9A51E",
+    "#22603A",
+    "#18305C",
+    "#75617F"
+   ],
+   "every": 1,
+   "box": [
+    -12,
+    -46,
+    11,
+    -38
+   ],
+   "at": [
+    [
+     1,
+     12
+    ]
+   ]
+  },
+  {
+   "tag": "p3-lanyard",
+   "op": "stripes",
+   "colours": [
+    "#E5484D",
+    "#9E2A36",
+    "#D9A51E",
+    "#FFD84A",
+    "#FF9F1C",
+    "#D9621A"
+   ],
+   "shade": "#9E2A36",
+   "ramp": [
+    "#E5484D",
+    "#FF9F1C",
+    "#FFD84A",
+    "#3C9A48",
+    "#2458A6",
+    "#D9B0FF"
+   ],
+   "dark": [
+    "#9E2A36",
+    "#D9621A",
+    "#D9A51E",
+    "#22603A",
+    "#18305C",
+    "#75617F"
+   ],
+   "every": 1,
+   "box": [
+    -12,
+    -46,
+    11,
+    -33
+   ],
+   "at": [
+    [
+     1,
+     20
+    ]
+   ]
+  },
+  {
+   "tag": "p3-lanyard",
+   "op": "stripes",
+   "colours": [
+    "#E5484D",
+    "#9E2A36",
+    "#D9A51E",
+    "#FFD84A",
+    "#FF9F1C",
+    "#D9621A"
+   ],
+   "shade": "#9E2A36",
+   "ramp": [
+    "#E5484D",
+    "#FF9F1C",
+    "#FFD84A",
+    "#3C9A48",
+    "#2458A6",
+    "#D9B0FF"
+   ],
+   "dark": [
+    "#9E2A36",
+    "#D9621A",
+    "#D9A51E",
+    "#22603A",
+    "#18305C",
+    "#75617F"
+   ],
+   "every": 1,
+   "box": [
+    -12,
+    -46,
+    11,
+    -41
+   ],
+   "at": [
+    [
+     1,
+     17
+    ]
+   ],
+   "sheet": "moves"
   }
  ],
  "drift": {
