@@ -250,10 +250,25 @@ func test_small_things_flash_their_outline() -> void:
 ## wide enough keeps its aimed middle shot at the hand; the narrow fans of floor 1 keep theirs.
 func test_a_fan_of_three_keeps_its_aimed_shot_at_the_hand() -> void:
 	StyleShots._levels.clear()
-	eq(Array(StyleShots.fan_levels(3, 18.0)), [1, 0, 1], "the Marketeer's fan (36 degrees): the middle shot at the hand, the outer two one step out (they were two)")
-	for g in [9.0, 13.0, 14.0]:
+	eq(Array(StyleShots.fan_levels(3, 18.0)), [1, 0, 1], "the Marketeer's fan (36 degrees): the middle shot at the hand, the outer two dealt out")
+	var r := StyleShots.fan_lead(3, 18.0, 1)
+	check(r < StyleShots.FAN_R0 + 2.0 * StyleShots.FAN_STEP, "the outer two less far out than two steps (%.0f px)" % r)
+	# (code review 2 L2: and no two of the three touch at the hand: FAN_CLEAR apart, the shots' size)
+	var ang := deg_to_rad(18.0)
+	check(2.0 * r * sin(ang) >= StyleShots.FAN_CLEAR - 0.01, "the outer two FAN_CLEAR apart")
+	check(sqrt(StyleShots.FAN_R0 * StyleShots.FAN_R0 + r * r - 2.0 * StyleShots.FAN_R0 * r * cos(ang)) >= StyleShots.FAN_CLEAR - 0.01, "the middle and an outer one FAN_CLEAR apart")
+	for g in [9.0, 13.0, 14.0, 18.0, 20.0]:
 		var lv := StyleShots.fan_levels(3, g)
-		check(Array(lv) != [1, 0, 1], "a narrow fan (%d degrees a gap) keeps its wider dealing (%s)" % [int(g), str(lv)])
+		var rr := []
+		for j in 3:
+			rr.append(StyleShots.fan_lead(3, g, lv[j]))
+		var a := deg_to_rad(g)
+		var dmin := INF
+		for p in [[0, 1], [1, 2], [0, 2]]:
+			var ra: float = rr[p[0]]
+			var rb: float = rr[p[1]]
+			dmin = minf(dmin, sqrt(ra * ra + rb * rb - 2.0 * ra * rb * cos(a * (p[1] - p[0]))))
+		check(dmin >= StyleShots.FAN_CLEAR - 0.01, "a fan of three, %d degrees a gap (%s): no two shots touch at the hand (%.1f)" % [int(g), str(lv), dmin])
 
 
 ## Phase 3 (f4 gate 1: "the banner walls draw over the boss"): a point inside a figure's drawing.
@@ -266,9 +281,116 @@ func test_a_point_inside_a_drawing() -> void:
 		return
 	var k := F.add_enemy(sim, Vector2(480, 300), t)
 	var fid: String = main._afig_ids[t]
-	var feet := Vector2(480, 300 + sim.enemies.hurt_down[k])
+	# (the drawing's feet, as the sprite stands: FEET layout units under the Core's position)
+	var feet := Vector2(480, 300) + Vector2(0, main.FEET / GameView.SCALE)
 	check(main._a_inside(k, feet + Vector2(0, -40), fid), "over the feet, in the body: inside")
 	check(main._a_inside(k, feet + Vector2(60, -60), fid), "across the banner's width: inside")
 	check(not main._a_inside(k, feet + Vector2(0, 30), fid), "under the feet: outside")
 	check(not main._a_inside(k, feet + Vector2(220, -40), fid), "far to the side: outside")
+	await _stop(main)
+
+
+## Code review 2, H1: a summoned colleague rising out of the floor is cut at its foot line, in whole
+## pixels, from its first ticks (it was cut above the floor and gone for six ticks).
+func test_a_summoned_colleague_rises_from_its_feet() -> void:
+	var main = await _start({"god_mode": true})
+	var sim: CoreSim = main.sim
+	main._started = true
+	main._hud.waiting = false
+	var t := _def(main, "de_klant")
+	if not check(t >= 0, "the Customer is there"):
+		await _stop(main)
+		return
+	var k := F.add_enemy(sim, sim.player_pos + Vector2(160, -80), t)
+	sim.enemies.summoned[k] = 1
+	for age in [3, 8, 12, 18]:
+		sim.enemies.born_tick[k] = sim.tick - age
+		await tree.process_frame
+		var s: Sprite2D = main._enemy_sprites[k]
+		var a: int = sim.tick - sim.enemies.born_tick[k]
+		if a >= main.A_ARRIVE:
+			continue
+		check(s.modulate.a > 0.5, "age %d: something of it shows" % a)
+		var bottom := s.position.y + s.offset.y + s.region_rect.size.y
+		check(absf(bottom - s.position.y) < 0.01, "age %d: cut at its foot line (%.2f against %.2f)" % [a, bottom, s.position.y])
+		var px := s.region_rect.size.y * GameView.A_K
+		check(absf(px - roundf(px)) < 0.01, "age %d: in whole pixels (%.2f)" % [a, px])
+	await _stop(main)
+
+
+## Code review 2, M2: the stars of a daze stay for a stun the player causes; only a colleague's own
+## recovery after its blow goes without them.
+func test_daze_stars_only_hide_a_colleagues_own_recovery() -> void:
+	var main = await _start({"god_mode": true})
+	var sim: CoreSim = main.sim
+	var fx = main._fx
+	var k := F.add_enemy(sim, sim.player_pos + Vector2(160, -80))
+	sim.enemies.recover_tick[k] = sim.tick
+	sim.enemies.stun[k] = 0.35
+	check(fx._a_own_recover(k), "right after its own blow, a stun of its recovery: its own")
+	sim.enemies.stun[k] = 2.0
+	check(not fx._a_own_recover(k), "a stun longer than the recovery: the player's, the stars show")
+	sim.enemies.recover_tick[k] = sim.tick - 600
+	sim.enemies.stun[k] = 0.5
+	check(not fx._a_own_recover(k), "long after its blow: the player's")
+	await _stop(main)
+
+
+## Code review 2, L7: the small things' outline flash is the material chosen in the game.
+func test_a_small_thing_flashes_its_outline_in_the_game() -> void:
+	var main = await _start({"god_mode": true})
+	var sim: CoreSim = main.sim
+	main._started = true
+	main._hud.waiting = false
+	var t := _def(main, "de_zwam")
+	if not check(t >= 0, "the Fungus is there"):
+		await _stop(main)
+		return
+	var k := F.add_enemy(sim, sim.player_pos + Vector2(160, -80), t)
+	await tree.process_frame
+	var seen := false
+	for i in 6:
+		sim.enemies.hurt_tick[k] = sim.tick
+		await tree.physics_frame
+		var m = main._enemy_sprites[k].material
+		check(m != main._a_white, "frame %d: never the white figure" % i)
+		if m == main._a_rim:
+			seen = true
+	check(seen, "its outline flashes")
+	await _stop(main)
+
+
+## Code review 2, L7: on floor 4 (Marketing) a wall piece never hangs behind what stands in the
+## back-wall row: furniture, the room's objects, the template's pieces.
+func test_wall_pieces_keep_clear_of_what_stands_at_the_wall() -> void:
+	var main = await _start({"god_mode": true, "floor": 4})
+	var sim: CoreSim = main.sim
+	main._started = true
+	var rooms := 0
+	for r in sim.floor.rooms:
+		sim.enter_room(r.id, -1)
+		await tree.process_frame
+		await tree.process_frame
+		var hang: Array = main._room_view.a_hangings()
+		var stand: Array = []
+		for pc in main._room_view.a_pieces():
+			var tx: Texture2D = main.pack.texture(str(pc[0]))
+			if tx != null and (pc[1] as Vector2).y + tx.get_height() <= main._room_view.WALL_FOOT + 12.0:
+				stand.append(Vector2((pc[1] as Vector2).x, (pc[1] as Vector2).x + tx.get_width()))
+		for rr in main._room_view.a_more.call():
+			if (rr as Rect2).end.y <= main._room_view.WALL_FOOT + 12.0:
+				stand.append(Vector2((rr as Rect2).position.x, (rr as Rect2).end.x))
+		for h in hang:
+			# (a piece that lights the room may have moved along the wall; its span is where it was
+			# drawn: those are left to the light's own check)
+			if h.get("light", null) != null:
+				continue
+			var hx0: float = float(h["span"][0]) / GameView.A_K
+			var hx1: float = float(h["span"][1]) / GameView.A_K
+			for sp in stand:
+				check(not (sp.y > hx0 and sp.x < hx1), "room %d: a wall piece %s clear of %s" % [rooms, str(h.get("at")), str(sp)])
+		rooms += 1
+		if rooms >= 6:
+			break
+	check(rooms > 0, "rooms looked at")
 	await _stop(main)

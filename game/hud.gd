@@ -1882,6 +1882,10 @@ func _a_enemy_box(e: int) -> Rect2:
 ## still possessed, every enemy shot (a shot's picture with a pixel of air) and every enemy zone on
 ## the floor. Worked out once a frame.
 var _a_fight_cache: Array[Rect2] = []
+## Phase 3: seconds of an enemy shot's flight ahead that count as its lane, and world units of the
+## hero's line of fire, both kept clear by the HUD's boxes.
+const A_LANE_S := 0.4
+const A_FIRE_LANE := 160.0
 var _a_fight_frame := -1
 
 
@@ -1904,6 +1908,10 @@ func _a_fight() -> Array[Rect2]:
 		if es.dead[i] == 0:
 			var v := GameView.to_view(es.pos[i])
 			_a_fight_cache.append(Rect2(v.x - shot / 2.0, v.y - shot / 2.0, shot, shot))
+			# (phase 3, f4 gate 2: "a bubble placed in the shot lane": and where it will be in
+			# A_LANE_S seconds, the lane it flies down)
+			var ahead := GameView.to_view(es.pos[i] + es.vel[i] * A_LANE_S)
+			_a_fight_cache.append(Rect2(v, Vector2.ZERO).expand(ahead).grow(shot / 2.0))
 			var sh: Vector2 = shifts.get(i, Vector2.ZERO)
 			if sh.length_squared() > 1.0:
 				_a_fight_cache.append(Rect2(v.x + sh.x - shot / 2.0, v.y + sh.y - shot / 2.0, shot, shot))
@@ -1912,6 +1920,11 @@ func _a_fight() -> Array[Rect2]:
 			var r := float(z[1]) * GameView.SCALE
 			var c := GameView.to_view(z[0])
 			_a_fight_cache.append(Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0))
+	# (phase 3: and the hero's own line of fire, A_FIRE_LANE units along where he aims)
+	if sim.aim >= 0:
+		var hv := GameView.to_view(sim.player_pos)
+		var tip := GameView.to_view(sim.player_pos + CoreSim.DIRS8[sim.aim] * A_FIRE_LANE)
+		_a_fight_cache.append(Rect2(hv, Vector2.ZERO).expand(tip).grow(shot / 2.0))
 	# (and the area of a slam that is winding up: where not to stand)
 	for e in sim.enemies.count:
 		if sim.enemies.alive[e] == 0 or sim.enemies.mv_state[e] != EnemyPool.MV_WINDUP or sim.enemies.type[e] >= sim.enemy_defs.size():

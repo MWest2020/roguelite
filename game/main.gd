@@ -539,6 +539,7 @@ func _new_run(seed_code: String) -> void:
 	# (a new run numbers its colleagues and its ticks from the start again: what a figure was
 	# doing in the last run says nothing here)
 	_a_state.clear()
+	_a_gap.clear()
 	_a_swing = 0
 	_a_throw = 0
 	_a_pface = StyleFigures.facing()
@@ -686,6 +687,8 @@ func _new_run(seed_code: String) -> void:
 	_objects.computer_sprites = sim.floor_cfg.get("computer_sprites", [])
 	_room_view._room_index = -1
 	_room_front._room_index = -1
+	# (code review 2, L4: a new run hangs its walls anew)
+	_room_view._hang_key = []
 	_drift.reset()
 	if _tentacle != null:
 		_tentacle.reset()
@@ -1438,6 +1441,7 @@ func _build_nodes() -> void:
 		_freed_mats.append(fm)
 	_fx = preload("res://game/fx_view.gd").new()
 	_fx.pal = pal
+	_fx.arrive_ticks = A_ARRIVE
 	for t in pack.enemy_defs().size():
 		if pack.enemy_defs()[t].get("anim", null) is Dictionary:
 			_fx.anim_types[t] = true
@@ -1550,6 +1554,12 @@ func _build_nodes() -> void:
 	_objects.pack = pack
 	_objects.rim_mat = _rim_mat
 	_objects.sort_root = _enemy_root
+	# (phase 3: the wall pieces keep clear of the objects and the furniture in the back-wall row)
+	_room_view.a_more = func() -> Array:
+		var out: Array = []
+		for sp in _objects.a_solid() + _props.a_standing():
+			out.append(Rect2((sp as Sprite2D).position + (sp as Sprite2D).offset, (sp as Sprite2D).texture.get_size()))
+		return out
 	add_child(_objects)
 	# Floor-level objects (screen debris) draw over the room and under shots and characters.
 	move_child(_objects, _trails.get_index())
@@ -4112,6 +4122,8 @@ func _render(stepped := true) -> void:
 	for gs in _a_ghosts:
 		if gs != null:
 			gs.visible = false
+	# (the room's solid objects, once a frame, for the outlines)
+	_a_solid_now = _objects.a_solid() if _afig != null and _objects != null else []
 	for k in _enemy_sprites.size():
 		var s := _enemy_sprites[k]
 		_aim_sprites[k].visible = false
@@ -5082,6 +5094,8 @@ const A_WALL_REACH := 420.0
 var _a_wall_pull := {}
 ## Phase 3: the wall shots (by pool index) still drawn inside their thrower's drawing: under the figures.
 var _a_wall_under := {}
+## Phase 3: per young shot's key (_a_release) the id of the colleague that threw it.
+var _a_rel_who := {}
 
 
 ## Phase 3: whether world point `p` lies inside the drawing of enemy slot `k` (figure `fid`): its
@@ -5090,7 +5104,8 @@ func _a_inside(k: int, p: Vector2, fid: String) -> bool:
 	var m: Dictionary = _afig.meta(fid)
 	var half := float((m.get("cell", [48, 56]) as Array)[0]) * 0.5 * 1.5
 	var tall := float(m.get("height", 50)) * 1.5 + float(m.get("above", 0)) * 1.5
-	var feet: Vector2 = sim.enemies.pos[k] + Vector2(0, sim.enemies.hurt_down[k])
+	# (the drawing's feet: the sprite stands FEET layout units under the Core's position, code review 2 L1)
+	var feet: Vector2 = sim.enemies.pos[k] + Vector2(0, FEET / GameView.SCALE)
 	return absf(p.x - feet.x) <= half and p.y <= feet.y + 6.0 and p.y >= feet.y - tall
 ## Ticks a boss's extra move shows its `recover` drawing after the blow.
 const A_MOVE_BACK := 6
@@ -5261,6 +5276,7 @@ void fragment() {
 	}
 }"
 var _a_ghosts: Array[Sprite2D] = []
+var _a_solid_now: Array = []
 var _a_ghost_shader: Shader = null
 
 
@@ -5272,7 +5288,7 @@ func _a_ghost(k: int, s: Sprite2D, fid: String) -> void:
 	var h := _afig.height(fid)
 	var w := h * 0.6
 	var body := Rect2(s.position.x - w / 2.0, s.position.y - h, w, h)
-	var piece: Sprite2D = _props.a_cover(body, s.position.y, A_GHOST_HIDDEN)
+	var piece: Sprite2D = _props.a_cover(body, s.position.y, A_GHOST_HIDDEN, _a_solid_now)
 	if piece == null:
 		return
 	while _a_ghosts.size() <= k:
@@ -5310,6 +5326,27 @@ func _a_ghost(k: int, s: Sprite2D, fid: String) -> void:
 	gm.set_shader_parameter("hero_at", hr.position)
 	gm.set_shader_parameter("hero_size", hr.size)
 	g.visible = true
+
+
+## Phase 3: a summoned colleague `age` ticks into its arrival rises out of the floor: the drawing of
+## sprite `s` (already shown) is cut at the foot line and moved down by what is still under the
+## floor, in whole buffer pixels (code review 2, H1: the crop was in layout units, the shift in
+## pixels, so the cut lay above the floor and a small figure was gone for six ticks). True while
+## nothing of it shows yet (the caller hides it and its glow).
+func _a_rise(s: Sprite2D, fid: String, age: int) -> bool:
+	var rise_px := float(_afig.meta(fid).get("height", 50)) + 4.0
+	var down_px := int(ceil(rise_px * (1.0 - float(age + 1) / float(A_ARRIVE))))
+	if down_px <= 0:
+		return false
+	var down_l := float(down_px) / GameView.A_K
+	# (offset.y is minus the foot's height in the cell, layout units, for a move's cell too)
+	var keep_l := -s.offset.y - down_l
+	if keep_l >= 1.0 / GameView.A_K - 0.001:
+		s.region_rect = Rect2(s.region_rect.position, Vector2(s.region_rect.size.x, keep_l))
+		s.offset.y += down_l
+		return false
+	s.modulate.a = 0.0
+	return true
 
 
 ## Phase 2: ticks a summoned colleague takes to arrive (phase 3: to rise out of the floor).
@@ -5358,6 +5395,17 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 			_afig.show(s, fid, st[0], "launch", int(st[14]), st[2], skin)
 		else:
 			_afig.show(s, fid, st[0], st[3], st[4], st[2], skin)
+		# (phase 3, code review 2 M1: a colleague still rising stays cut at the floor through a
+		# hit-stop or a pause, and its glow with it)
+		var age_h: int = sim.tick - en.born_tick[k]
+		if en.summoned[k] != 0 and age_h >= 0 and age_h < A_ARRIVE:
+			s.modulate = Color.WHITE
+			var gone := _a_rise(s, fid, age_h)
+			var gh := _glow_sprites[k]
+			if gh.visible or gone:
+				gh.visible = gh.visible and not gone
+				gh.region_rect = s.region_rect
+				gh.offset = s.offset
 		return
 	var step: Vector2 = en.pos[k] - _enemy_last[k]
 	# (phase 2, the gate: a colleague pinned against a cart or a wall jitters a pixel to and fro and
@@ -5554,8 +5602,13 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 	# (phase 3, f4 gate 1: a big figure that drops out of a move for a tick or two, between two dashes
 	# or a windup and its blow, holds the move's last drawing, A_GAP_HOLD ticks at most, rather than
 	# showing its standing drawing for one frame)
-	if big and (clip == "idle" or clip == "walk") and (prev_clip == "wind" or prev_clip == "strike") and not prev_mv.is_empty() \
-			and int(_a_gap.get(id, 0)) < A_GAP_HOLD and _afig.has_move(fid, prev_mv):
+	# (code review 2 L3: after a blow; a windup cut off by a stun or a phase change ends there, except
+	# when a hit cut it: f4 gate 2, "the hit cue showed his standing drawing for a frame in the middle
+	# of a held move": the cue keeps the drawing shown)
+	var held_on := prev_clip == "strike" and en.stun[k] <= 0.0 or prev_clip == "wind" and hurt
+	# (a windup of the main sheet's own, a move without a sheet, holds too: prev_mv "")
+	if big and (clip == "idle" or clip == "walk") and held_on and (prev_mv.is_empty() and prev_clip == "wind" or _afig.has_move(fid, prev_mv)) \
+			and int(_a_gap.get(id, 0)) < A_GAP_HOLD:
 		_a_gap[id] = int(_a_gap.get(id, 0)) + 1
 		clip = prev_clip
 		fk = prev_fk
@@ -5579,7 +5632,11 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 	# (phase 2, the gate: under sustained fire the white frame strobed 3-4 times a second over a
 	# boss; a new white frame waits A_FLASH_GAP ticks after the last one began, st[16]; the
 	# step back of a hit stays)
-	var flash: bool = hurt and since < StyleFigures.FLASH_TICKS
+	# (phase 3, f4 gate 2: "the Fungus shows no outline flash on direct hits": an outline flash, a
+	# big or a small figure's, shows three ticks, one more than the white figure: it is gentler, and
+	# two ticks fell between the frames of a 20-a-second look)
+	var rimmed := big or _afig.small(fid)
+	var flash: bool = hurt and since < StyleFigures.FLASH_TICKS + (1 if rimmed else 0)
 	# (decided once per hit, st[17] the hit's tick it was decided for, st[18] the answer)
 	# (phase 3, f4 gate 3: a boss or a group flashes its outline only, and at most twice a second:
 	# a whole white boss, or a banner of three people, strobed as a block under steady fire)
@@ -5589,7 +5646,7 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 		if st[18]:
 			st[16] = int(en.hurt_tick[k])
 	# (phase 3, f4 gate 2: a small thing keeps its drawing too, its outline flashes)
-	s.material = (_a_rim if big or _afig.small(fid) else _a_white) if flash and bool(st[18]) else null
+	s.material = (_a_rim if rimmed else _a_white) if flash and bool(st[18]) else null
 	s.z_index = 0
 	s.position = GameView.to_screen(en.pos[k]) + Vector2(0, FEET)
 	# A hit: a white frame, and a step back from the player in whole pixels (less for a boss).
@@ -5603,18 +5660,19 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 	# over A_ARRIVE ticks, what is still below the floor not drawn, its shadow there from the start)
 	var arriving := false
 	if in_arrival:
-		var rise_h := float(_afig.meta(fid).get("height", 50)) + 4.0
-		var down := int(ceil(rise_h * (1.0 - float(arrive_age + 1) / float(A_ARRIVE))))
-		var keep_h := s.region_rect.size.y - float(down)
-		if down > 0 and keep_h >= 1.0:
-			s.region_rect = Rect2(s.region_rect.position, Vector2(s.region_rect.size.x, keep_h))
-			s.offset.y += float(down) / GameView.A_K
-		elif down > 0:
-			s.modulate.a = 0.0
-			arriving = true
+		arriving = _a_rise(s, fid, arrive_age)
 	var sh := _shadow_child(s)
 	sh.position = Vector2(0, -1)
 	sh.rotation = 0.0
+	# (phase 3, f4 gate 2: "the Ring Light slides for 18 frames on one drawing": a colleague that
+	# moves while it holds a windup, a ranged one weaving, hops on its way: the drawing a pixel or two
+	# up on each step, by the ground covered, its shadow staying on the floor; the windup's drawing,
+	# the tell, stays)
+	if clip == "wind" and moved and not big:
+		st[1] += step.length() * GameView.SCALE / _afig.stride(fid)
+		var hop: int = [0, 1, 2, 1][int(st[1]) % 4]
+		s.position.y -= float(hop) / GameView.A_K
+		sh.position.y += float(hop) / GameView.A_K
 	# (phase 2: a group, figures.json `shadow`, stands on one shadow as wide as its file)
 	sh.scale = Vector2(float(_afig.meta(fid).get("shadow", 1.0)), 1.0)
 	var g := _glow_sprites[k]
@@ -5644,6 +5702,7 @@ func _a_release() -> Dictionary:
 	# (a clock that went back is a new run: what was decided for the last one goes)
 	if sim.tick < _a_rel_tick:
 		_a_rel_cache.clear()
+		_a_rel_who.clear()
 	_a_rel_tick = sim.tick
 	var es := sim.eshots
 	var en := sim.enemies
@@ -5741,10 +5800,11 @@ func _a_release() -> Dictionary:
 		for j in order.size():
 			var i: int = order[j]
 			var dir := (es.vel[i] as Vector2).normalized()
-			var lead := StyleShots.FAN_R0 + levels[j] * StyleShots.FAN_STEP
+			var lead := StyleShots.fan_lead(order.size(), gap, levels[j])
 			var along := maxf(hand.dot(dir), 0.0)
 			var f := StyleShots.ahead_fit(hero_d, es.vel[i].length() * GameView.SCALE, lead / GameView.A_K + along)
 			_a_rel_cache[keys[i]] = [hand - dir * along * (1.0 - f), lead * f]
+			_a_rel_who[keys[i]] = en.id[k]
 	_a_wall_pull.clear()
 	_a_wall_under.clear()
 	for i in keys:
@@ -5766,6 +5826,15 @@ func _a_release() -> Dictionary:
 					_a_wall_under[i] = true
 			continue
 		out[i] = StyleShots.release_shift(c[0], (es.vel[i] as Vector2).normalized(), c[1], es.age[i], es.vel[i].length() * GameView.SCALE)
+		# (phase 3, f4 gate 2: "the megaphone's slogans appear over the group's legs and bellies": a
+		# boss's or a group's shot drawn inside its thrower's drawing is under the figures, as a wall's
+		# is, E_UNDER_MAX at most)
+		var who := int(_a_rel_who.get(keys[i], -1))
+		if who >= 0:
+			var tk := en.slot_of(who)
+			if tk >= 0 and en.type[tk] < _afig_ids.size() and _afig_ids[en.type[tk]] != "" and (en.rank[tk] >= 2 or _afig.big(_afig_ids[en.type[tk]])) \
+					and _a_inside(tk, es.pos[i] + (out[i] as Vector2) / GameView.SCALE, _afig_ids[en.type[tk]]):
+				_a_wall_under[i] = true
 	# (what was fired more than YOUNG ago is forgotten)
 	# (and a tick ahead of the clock is a run before this one)
 	if _a_rel_cache.size() > 128:
@@ -5774,6 +5843,7 @@ func _a_release() -> Dictionary:
 			var at := int(str(key).get_slice("|", 2))
 			if at < old or at > sim.tick:
 				_a_rel_cache.erase(key)
+				_a_rel_who.erase(key)
 	_a_rel_last = out.duplicate()
 	# (the HUD keeps clear of a wall's shots where they are drawn too)
 	_a_rel_last.merge(_a_wall_pull)

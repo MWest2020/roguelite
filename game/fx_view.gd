@@ -16,15 +16,36 @@ var status_icons: Array = []
 var _parts: Array = []
 ## v0.17 the hit sprite: [where (world), the shot's direction, age s, variant]; IMPACT_LIFE long.
 var _impacts: Array = []
+## Phase 3: whether enemy `e`'s stun is only the recovery after its own blow (CoreSim._end_move: the
+## attack's `recover` seconds from recover_tick), with nothing longer on top (a stun from the player).
+func _a_own_recover(e: int) -> bool:
+	var en := sim.enemies
+	var since := sim.tick - en.recover_tick[e]
+	if since < 0:
+		return false
+	var rec := 0.35
+	var t: int = en.type[e]
+	if t < sim.enemy_defs.size():
+		var attacks: Array = sim.enemy_defs[t].get("attacks", [])
+		var a := int(en.mv_attack[e])
+		if a < attacks.size() and attacks[a] is Dictionary:
+			rec = float(attacks[a].get("recover", 0.35))
+	var left := rec - float(since) / CoreSim.TICKS_PER_SECOND
+	return left > -0.02 and en.stun[e] <= left + 0.05
+
+
 ## Phase 3 (f4 gate 2: "the purple pop of a freed colleague lands on a Notification that is just
-## arriving"): the bodies of the colleagues still arriving (summoned A_ARRIVING ticks ago or less),
+## arriving"): the bodies of the colleagues still arriving (within main's A_ARRIVE ticks and A_ARRIVING_AFTER more),
 ## world units; a pop over one of them is not drawn (StyleFx.draw_puffs).
-const A_ARRIVING := 30
+## (main.gd's A_ARRIVE, the rise, and a few ticks more: a pop that began over a rising colleague is
+## not drawn over its first moments standing either; one constant, read from main)
+const A_ARRIVING_AFTER := 6
+var arrive_ticks := 24
 func _a_arriving() -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	var en := sim.enemies
 	for e in en.count:
-		if en.alive[e] != 0 and en.summoned[e] != 0 and sim.tick - en.born_tick[e] >= 0 and sim.tick - en.born_tick[e] <= A_ARRIVING:
+		if en.alive[e] != 0 and en.summoned[e] != 0 and sim.tick - en.born_tick[e] >= 0 and sim.tick - en.born_tick[e] <= arrive_ticks + A_ARRIVING_AFTER:
 			var r: float = en.hurt_r[e]
 			out.append(Rect2(en.pos[e].x - r, en.pos[e].y - en.hurt_up[e] - 8.0, r * 2.0, en.hurt_up[e] + en.hurt_down[e] + 8.0))
 	return out
@@ -1177,11 +1198,10 @@ func _body_tells() -> void:
 			draw_arc(mid, 9.0, 0.2, PI - 0.2, 10, tc, 1.0)
 			draw_arc(mid + Vector2(0, -5), 8.0, 0.3, PI - 0.3, 10, ink, 3.0)
 			draw_arc(mid + Vector2(0, -5), 8.0, 0.3, PI - 0.3, 10, tc, 1.0)
-		elif en.stun[e] > 0.2 and en.mv_state[e] == EnemyPool.MV_NONE \
-				and (not GameView.style_a or en.daze_tick[e] >= en.strike_tick[e]):
-			# (phase 3, style A, f4 gate 2: "two white specks over the Ring Light as it flashes": the
-			# stars of a daze circle a head that was dazed, a dash into a wall, not every colleague
-			# that stands still after its own blow)
+		elif en.stun[e] > 0.2 and en.mv_state[e] == EnemyPool.MV_NONE and (not GameView.style_a or not _a_own_recover(e)):
+			# (phase 3, style A, f4 gate 2: "two white specks over the Ring Light as it flashes": no
+			# stars over a colleague that only stands still after its own blow; code review 2 M2: a
+			# stun from the player, a card, a weapon, a status, still shows them)
 			for k in 2:
 				var a := sim.tick * 0.25 + PI * k
 				if GameView.style_a:
