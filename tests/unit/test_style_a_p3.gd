@@ -433,3 +433,50 @@ func test_a_boss_shot_down_the_screen_is_over_the_figures() -> void:
 	check(not main._a_wall_under.has(0), "thrown down at the hero: over the figures")
 	check(main._a_wall_under.has(1), "flying up the screen inside the boss: under them")
 	await _stop(main)
+
+
+## Code review 4, M1: the Picket Line's shot thrown down at a hero in front is over the figures from
+## its first frame; one flying sideways through the file, inside the group, is under them.
+func test_the_picket_lines_shots_down_are_over_the_figures() -> void:
+	var main = await _start({"god_mode": true})
+	var sim: CoreSim = main.sim
+	main._started = true
+	main._hud.waiting = false
+	var t := _def(main, "boss_picket")
+	if not check(t >= 0, "the Picket Line is there"):
+		await _stop(main)
+		return
+	for e in sim.enemies.count:
+		sim.enemies.alive[e] = 0
+	var k := F.add_enemy(sim, sim.player_pos + Vector2(0, -200), t)
+	await tree.process_frame
+	await tree.process_frame
+	var at: Vector2 = sim.enemies.pos[k] + Vector2(0, -20)
+	sim.eshots.clear()
+	sim.eshots.add(at, Vector2(0, 130), 0, 1.0, t)
+	sim.eshots.add(at + Vector2(10, 0), Vector2(130, 0), 0, 1.0, t)
+	main._a_release()
+	check(not main._a_wall_under.has(0), "thrown down at the hero: over the figures")
+	check(main._a_wall_under.has(1), "flying sideways through the file: under them")
+	await _stop(main)
+
+
+## Code review 4, M2: in a closet or a hall the floor rings are cut at the Core's open box (its back
+## wall too, a door there or not).
+func test_floor_rings_are_cut_at_a_closets_box() -> void:
+	var main = await _start({"god_mode": true, "floor": 4})
+	var sim: CoreSim = main.sim
+	main._started = true
+	var seen := 0
+	for r in sim.floor.rooms:
+		if r.layout == null or r.layout.wall_blocks.is_empty():
+			continue
+		sim.enter_room(r.id, -1)
+		await tree.process_frame
+		var box := GameView.rect(Rect2(sim.room.open_rect))
+		var cut: Rect2 = main._fx.a_floor_rect()
+		check(cut.position.y >= box.position.y - 0.01 and cut.end.y <= box.end.y + 0.01, "room %d: cut within the open box's height (%s in %s)" % [r.id, str(cut), str(box)])
+		check(cut.position.x >= box.position.x - 0.01 and cut.end.x <= box.end.x + 0.01, "room %d: and its width" % r.id)
+		seen += 1
+	check(seen > 0, "a closet or a hall on the floor (%d)" % seen)
+	await _stop(main)

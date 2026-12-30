@@ -533,7 +533,8 @@ func player(at: Vector2, dir: Vector2, frame: int, scale_: int, age: float, spee
 ## `shift` (phase 1d, release_shift): where it is drawn relative to its true place while it
 ## leaves the hand; null: the old rule (a figure the look has no hand for).
 ## `under` (phase 3): a wall's shot still inside its thrower's drawing, under the figures whatever its age.
-func enemy(look: int, at: Vector2, vel: Vector2, age: float, i: int, tick: int, near_hero := false, shift = null, under := false) -> bool:
+## `over` (code review 4): over the figures from its first frame (a wall's shot born near the hero).
+func enemy(look: int, at: Vector2, vel: Vector2, age: float, i: int, tick: int, near_hero := false, shift = null, under := false, over := false) -> bool:
 	if look < 0 or look >= _e_looks.size() or _e_looks[look] == null:
 		return false
 	var e: Array = _e_looks[look]
@@ -567,7 +568,7 @@ func enemy(look: int, at: Vector2, vel: Vector2, age: float, i: int, tick: int, 
 	# (a slam's ring, drawn where it is (a shift of zero), leaves the body too: under the figures as well)
 	var from_body: bool = shift == null or (shift is Vector2 and (shift as Vector2).is_zero_approx() and age < E_UNDER_TIME)
 	# (code review 2 M3: a wall's shot inside its thrower stays under for E_UNDER_MAX at most, rule 8)
-	var young: bool = ((from_body and age < under_t) or (under and age < E_UNDER_MAX)) and not near_hero
+	var young: bool = ((from_body and age < under_t) or (under and age < E_UNDER_MAX)) and not near_hero and not over
 	var face: Layer = e[3] if young else e[0]
 	var crowd := _crowded(at)
 	face.put(p, col % face.cols)
