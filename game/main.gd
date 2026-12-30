@@ -4261,7 +4261,7 @@ func _render(stepped := true) -> void:
 		var src: int = es.src[i]
 		if src >= 0 and src < _eshot_look.size():
 			sh = _eshot_look[src][sh]
-		if _ashots != null and _ashots.enemy(sh, GameView.to_screen(es.pos[i]) + (_a_wall_pull.get(i, Vector2.ZERO) as Vector2), es.vel[i], es.age[i], i, sim.tick, es.pos[i].distance_squared_to(sim.player_pos) < A_SHOT_NEAR * A_SHOT_NEAR, rel.get(i, null)):
+		if _ashots != null and _ashots.enemy(sh, GameView.to_screen(es.pos[i]) + (_a_wall_pull.get(i, Vector2.ZERO) as Vector2), es.vel[i], es.age[i], i, sim.tick, es.pos[i].distance_squared_to(sim.player_pos) < A_SHOT_NEAR * A_SHOT_NEAR, rel.get(i, null), _a_wall_under.has(i)):
 			continue
 		var frame := 0
 		match _eshot_orient[sh]:
@@ -5080,6 +5080,18 @@ const A_WALL_PULL_MAX := 40.0
 ## World units from its thrower within which a wall's outer shot is still known as its own.
 const A_WALL_REACH := 420.0
 var _a_wall_pull := {}
+## Phase 3: the wall shots (by pool index) still drawn inside their thrower's drawing: under the figures.
+var _a_wall_under := {}
+
+
+## Phase 3: whether world point `p` lies inside the drawing of enemy slot `k` (figure `fid`): its
+## cell's width round its feet and its height above them, world units.
+func _a_inside(k: int, p: Vector2, fid: String) -> bool:
+	var m: Dictionary = _afig.meta(fid)
+	var half := float((m.get("cell", [48, 56]) as Array)[0]) * 0.5 * 1.5
+	var tall := float(m.get("height", 50)) * 1.5 + float(m.get("above", 0)) * 1.5
+	var feet: Vector2 = sim.enemies.pos[k] + Vector2(0, sim.enemies.hurt_down[k])
+	return absf(p.x - feet.x) <= half and p.y <= feet.y + 6.0 and p.y >= feet.y - tall
 ## Ticks a boss's extra move shows its `recover` drawing after the blow.
 const A_MOVE_BACK := 6
 ## World units a tick from which a blow carries its figure (a pounce, a dash): it faces that way.
@@ -5304,6 +5316,13 @@ func _a_ghost(k: int, s: Sprite2D, fid: String) -> void:
 const A_ARRIVE := 24
 ## Phase 2: the least ticks between two white hit frames of one figure.
 const A_FLASH_GAP := 15
+## Phase 3: ticks after its last blow in which a big figure does not turn (between two blows).
+const A_BIG_FACE_HOLD := 8
+## Phase 3: ticks after its last blow in which a big figure shows no hit recoil (its outline flashes).
+const A_BIG_CALM := 24
+## Phase 3: ticks a big figure holds a move's last drawing through a gap in the move.
+const A_GAP_HOLD := 4
+var _a_gap := {}
 ## Phase 3: the same for a big figure (a boss, a group): its outline flash, at most twice a second.
 const A_FLASH_GAP_BIG := 30
 ## Phase 2: the least ticks between two hit recoils of one figure (the white frame comes with every hit).
@@ -5323,6 +5342,10 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 	if not _a_state.has(id):
 		_a_state[id] = ["d", 0.0, false, "idle", 0, -1, -1, -1000, -1, StyleFigures.facing(), false, "", Vector2.ZERO, false, -1, "", -1000, -1, true, Vector2.ZERO, -1000, -1, true]
 	var st: Array = _a_state[id]
+	# (phase 3: what it showed in the last frame, for a gap in a move, _a_gap)
+	var prev_clip := str(st[3])
+	var prev_fk := int(st[4])
+	var prev_mv := str(st[11])
 	# The world holds (a hit-stop, a pause): the figure holds its frame, it does not fall to idle.
 	# (phase 2: the floor's corruption stage and a boss's late phase may give it another skin)
 	var skin := _afig.skin_for(fid, maxi(_stage, 0), en.hp[k] / maxf(en.max_hp[k], 0.001))
@@ -5454,7 +5477,12 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 		st[22] = int(en.hurt_tick[k]) - int(st[20]) >= A_RECOIL_GAP
 		if st[22]:
 			st[20] = int(en.hurt_tick[k])
-	if hurt and bool(st[22]) and (clip == "idle" or clip == "walk"):
+	# (phase 3, f4 gate 1: "hit mid-move, the boss snaps to his standing drawing for a frame": a big
+	# figure, whose hit is its white outline, keeps the move's drawing; no recoil in a move, while
+	# dazed after one, or within A_BIG_CALM ticks of its last blow)
+	var big := en.rank[k] >= 2 or _afig.big(fid)
+	var mid_move := big and (en.stun[k] > 0.0 or sim.tick - int(st[7]) < A_BIG_CALM or prev_clip in ["wind", "strike", "recover"])
+	if hurt and bool(st[22]) and (clip == "idle" or clip == "walk") and not mid_move:
 		clip = "hit"
 		fk = StyleFigures.hit_frame(_afig.frames(fid, st[0], "hit").size(), since, hit_ticks)
 	if plants and en.mp_v[k].length_squared() > 0.01:
@@ -5473,7 +5501,9 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 	var facing: Array = st[9]
 	if clip == "wind" or clip == "strike" or clip == "recover":
 		var begins: bool = not st[10] or (clip == "wind" and st[3] != "wind") or (clip == "strike" and st[3] != "strike" and st[3] != "wind")
-		var flies: bool = clip == "strike" and not st[13] and moved and step.length_squared() >= A_FLY_STEP * A_FLY_STEP
+		# (phase 3, f4 gate 1: only a blow that carries the figure, a dash or a bounce, turns it the
+		# way it flies: Purpose drifting back while he threw his fan down showed his back)
+		var flies: bool = clip == "strike" and not st[13] and moved and step.length_squared() >= A_FLY_STEP * A_FLY_STEP and EnemyPhase.move_kind(sim, k) in ["dash", "bounce"]
 		if begins:
 			st[13] = false
 		# (a dart's plant learns where it will go a tick or two into the plant: the first ticks
@@ -5491,7 +5521,11 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 				st[13] = true
 	else:
 		st[10] = false
-		StyleFigures.face(facing, look_dir, sim.tick, look_dead, StyleFigures.TURN_TICKS)
+		# (phase 3, f4 gate 2: "between two blows Purpose walks sideways for a tick or three, then the
+		# next windup turns him back: a one-frame pivot": a big figure keeps the last blow's facing
+		# for A_BIG_FACE_HOLD ticks after it; a windup that starts in that time faces anew)
+		if not (big and sim.tick - int(st[7]) < A_BIG_FACE_HOLD):
+			StyleFigures.face(facing, look_dir, sim.tick, look_dead, StyleFigures.TURN_TICKS)
 	st[0] = facing[0]
 	# (phase 2: a figure that carries something in one hand is not mirrored seen from the front or
 	# from behind, figures.json `mirror_du` false: a mirrored front drawing put the prop in the
@@ -5517,6 +5551,22 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 			var mn := _afig.move_count(fid, mv, "strike")
 			fk = mn - 1 if strike_back else (since_strike / mcyc) % maxi(mn, 1)
 			st[4] = fk
+	# (phase 3, f4 gate 1: a big figure that drops out of a move for a tick or two, between two dashes
+	# or a windup and its blow, holds the move's last drawing, A_GAP_HOLD ticks at most, rather than
+	# showing its standing drawing for one frame)
+	if big and (clip == "idle" or clip == "walk") and (prev_clip == "wind" or prev_clip == "strike") and not prev_mv.is_empty() \
+			and int(_a_gap.get(id, 0)) < A_GAP_HOLD and _afig.has_move(fid, prev_mv):
+		_a_gap[id] = int(_a_gap.get(id, 0)) + 1
+		clip = prev_clip
+		fk = prev_fk
+		mv = prev_mv
+		st[3] = clip
+		st[4] = fk
+		st[11] = mv
+	else:
+		_a_gap.erase(id)
+	if _a_gap.size() > 256:
+		_a_gap.clear()
 	st[14] = launch_k if mv.is_empty() else -1
 	st[15] = skin
 	if mv.is_empty() and launch_k >= 0:
@@ -5533,7 +5583,6 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 	# (decided once per hit, st[17] the hit's tick it was decided for, st[18] the answer)
 	# (phase 3, f4 gate 3: a boss or a group flashes its outline only, and at most twice a second:
 	# a whole white boss, or a banner of three people, strobed as a block under steady fire)
-	var big := en.rank[k] >= 2 or _afig.big(fid)
 	if flash and int(st[17]) != int(en.hurt_tick[k]):
 		st[17] = int(en.hurt_tick[k])
 		st[18] = int(en.hurt_tick[k]) - int(st[16]) >= (A_FLASH_GAP_BIG if big else A_FLASH_GAP)
@@ -5678,7 +5727,7 @@ func _a_release() -> Dictionary:
 				var si := maxf(s0, 1.0 - A_WALL_PULL_MAX / maxf(lat, 0.001))
 				if (es.pos[i] as Vector2).distance_to(sim.player_pos) < A_SHOT_NEAR * 2.0:
 					si = 1.0
-				_a_rel_cache[keys[i]] = [across * float(at0[i]), si, true]
+				_a_rel_cache[keys[i]] = [across * float(at0[i]), si, true, en.id[k]]
 			continue
 		if order.size() >= 8 or gap < 1.0:
 			for j in order.size():
@@ -5697,15 +5746,24 @@ func _a_release() -> Dictionary:
 			var f := StyleShots.ahead_fit(hero_d, es.vel[i].length() * GameView.SCALE, lead / GameView.A_K + along)
 			_a_rel_cache[keys[i]] = [hand - dir * along * (1.0 - f), lead * f]
 	_a_wall_pull.clear()
+	_a_wall_under.clear()
 	for i in keys:
 		var c: Array = _a_rel_cache.get(keys[i], [Vector2.ZERO, 0.0])
 		if c.is_empty():
 			continue
-		if c.size() == 3:
+		if c.size() >= 3:
 			# (a wall: drawn pulled in across its flight, less and less, _a_wall_pull)
 			var grow := float(c[1]) + (1.0 - float(c[1])) * clampf(es.age[i] / A_WALL_GROW, 0.0, 1.0)
+			var pull := Vector2.ZERO
 			if grow < 1.0 and (es.pos[i] as Vector2).distance_to(sim.player_pos) >= A_SHOT_NEAR * 2.0:
-				_a_wall_pull[i] = -(c[0] as Vector2) * (1.0 - grow) * GameView.SCALE
+				pull = -(c[0] as Vector2) * (1.0 - grow)
+				_a_wall_pull[i] = pull * GameView.SCALE
+			# (phase 3, f4 gate 1: "the banner walls draw over the boss": a wall's shot stays under the
+			# figures while it is drawn inside its thrower's drawing, not only for its first moments)
+			if c.size() > 3:
+				var tk := en.slot_of(int(c[3]))
+				if tk >= 0 and en.type[tk] < _afig_ids.size() and _afig_ids[en.type[tk]] != "" and _a_inside(tk, es.pos[i] + pull, _afig_ids[en.type[tk]]):
+					_a_wall_under[i] = true
 			continue
 		out[i] = StyleShots.release_shift(c[0], (es.vel[i] as Vector2).normalized(), c[1], es.age[i], es.vel[i].length() * GameView.SCALE)
 	# (what was fired more than YOUNG ago is forgotten)

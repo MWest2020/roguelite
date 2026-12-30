@@ -1871,8 +1871,10 @@ func _a_enemy_box(e: int) -> Rect2:
 	var feet := GameView.to_view(sim.enemies.pos[e]) + Vector2(0, A_FEET)
 	if sim.enemies.rank[e] == 2:
 		# (phase 1d: a boss stands 68, its tallest drawing 79, a pixel of air)
-		return Rect2(feet.x - 30.0 * AUi.PX, feet.y - 81.0 * AUi.PX, 60.0 * AUi.PX, 83.0 * AUi.PX)
-	return Rect2(feet.x - 16.0 * AUi.PX, feet.y - 52.0 * AUi.PX, 32.0 * AUi.PX, 54.0 * AUi.PX)
+		# (phase 3, f4 gate 1: "a bubble sits across the boss's boots": its shadow and boots, eight
+		# pixels under the feet, count too)
+		return Rect2(feet.x - 30.0 * AUi.PX, feet.y - 81.0 * AUi.PX, 60.0 * AUi.PX, 89.0 * AUi.PX)
+	return Rect2(feet.x - 16.0 * AUi.PX, feet.y - 52.0 * AUi.PX, 32.0 * AUi.PX, 58.0 * AUi.PX)
 
 
 ## Phase 1d (the gate: "speech bubbles and the dialogue plate cover the fight"): what of the
