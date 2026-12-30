@@ -240,3 +240,26 @@ Phase 3, floors 6 and 7 pre-gate (the CTO and the CEO; no new pictures, all by r
   (a smaller, stooped man on a cane) is the windup's cane pose; reorg's follow-through is the picture's own again (the club
   planted, both hands), possessed by the stage-2 skin, its tentacles laid in from the way back up; the back in-between
   without the club is made by rule; ceo_dash's crouched hold coils (`mv_live` sinks).
+
+Phase 3, floor 7 gate round 2 (the CEO and the Board's colleagues; no new pictures, all by rule or as fixes data):
+
+- **The CEO's swing travels.** From the side the follow-through (12) replayed the backswing: the way into the pull-back's
+  drawing (arms high, the club up over his front) is now the follow-through, stood up to the stance's height (`stretch`), and
+  the way in (16) is the pull-back a pixel lower in the knees (it had the club on the other side). The drawing after contact
+  (20) has the club rising forward, the way back up (21) has it standing in his hands, so the club goes down, forward, up over
+  his front, up, onto his shoulder. The side contact drawings take the tentacles of the drawing after. From the front the
+  contact's club head is the club's own (a block twice his fist before), the club down between his feet, and the way back up
+  stands the club up at his right before it lies across his shoulders; the follow-through shows the shirt's V and the tie
+  below his crossed arms. The club planted like a cane in keynote_ring was a two-pixel ink stick (black in the gold phase): a
+  light shaft inside its ink (ops `f7g2-*`; the clubs are drawn with `art`, their pixels written by a scratch script).
+- **A late phase that glows** (`skins.PHASE_RIM`): the gold is the palette's gold ramp, one step per suit step (the two top
+  steps were a dusty tan and an ochre of one lightness); the pixels the phase changed that have ink or nothing above them or
+  to their left take a lit gold, and the phase has its own glow sheets (`<sheet>-gold-glow.png`: the figure's glow plus those
+  edges, drawn additively), so the gilt rim lights.
+- **The Account Manager**: one shirt tone (the front drawings' greys are the side's shirt ramp, step for step); from the side
+  the card is in the hand drawn back through the windup's holds (the contract at his chest that became a pink box is gone into
+  his shirt); from the front the throw's pink fan is the card he walks with, and the drawing after is the follow-through.
+- **The Consultant's case** under his left hand in the front walk (made from a standing frame without it). **The Jurist**
+  throws the form from the hand that comes forward (it is in that hand in the first contact drawing, gone in the second;
+  `strike_loop` false so the two do not alternate). **The Scrum Master**: the side way in and the hold take the walk's head,
+  the card sits in his fingers, and from behind his hair stays brown and his hands go grey (`skins.SEA_FIG`).

@@ -1738,6 +1738,1429 @@
     "#4B3F3A": "#2D4A54",
     "#B88466": "#5F828D"
    }
+  },
+  {
+   "tag": "f7g2-swing",
+   "op": "cell",
+   "from": [
+    0,
+    16
+   ],
+   "to": [
+    0,
+    12
+   ],
+   "_doc": "f7 gate round 1 (both reviews): the side follow-through replayed the backswing (the club behind his head in 10 and 12). The way into the pull-back's drawing (arms high, the club up over his front) is the follow-through, so the swing travels: club low at contact, rising forward (20), high over his front (12), up behind his head (21), on his shoulder (idle)"
+  },
+  {
+   "tag": "f7g2-swing",
+   "op": "stretch",
+   "at": [
+    0,
+    12
+   ],
+   "axis": "y",
+   "line": -10,
+   "by": 1,
+   "_doc": "... stood up to the stance's height (it was drawn four pixels crouched), a row in the legs and body at a time"
+  },
+  {
+   "tag": "f7g2-swing",
+   "op": "stretch",
+   "at": [
+    0,
+    12
+   ],
+   "axis": "y",
+   "line": -18,
+   "by": 1
+  },
+  {
+   "tag": "f7g2-swing",
+   "op": "stretch",
+   "at": [
+    0,
+    12
+   ],
+   "axis": "y",
+   "line": -26,
+   "by": 1
+  },
+  {
+   "tag": "f7g2-swing",
+   "op": "stretch",
+   "at": [
+    0,
+    12
+   ],
+   "axis": "y",
+   "line": -34,
+   "by": 1
+  },
+  {
+   "tag": "f7g2-swing",
+   "op": "paste",
+   "from": [
+    0,
+    10
+   ],
+   "box": [
+    -16,
+    -50,
+    -4,
+    -42
+   ],
+   "to": [
+    0,
+    12
+   ],
+   "at": [
+    -9,
+    -58
+   ],
+   "under": true,
+   "colours": [
+    "#75617F",
+    "#483B58"
+   ],
+   "_doc": "... with the tentacles behind him (it had none)"
+  },
+  {
+   "tag": "f7g2-swing",
+   "op": "outline",
+   "at": [
+    0,
+    12
+   ],
+   "box": [
+    -20,
+    -58,
+    14,
+    -28
+   ]
+  },
+  {
+   "tag": "f7g2-swing",
+   "op": "lean",
+   "to": [
+    0,
+    16
+   ],
+   "from": [
+    0,
+    10
+   ],
+   "by": [
+    0,
+    1
+   ],
+   "hip": -26,
+   "_doc": "... and the way in is the pull-back a pixel lower in the knees (it came with the club over his front, the opposite side from the pull-back that follows)"
+  },
+  {
+   "tag": "f7g2-swing",
+   "op": "paste",
+   "from": [
+    0,
+    20
+   ],
+   "box": [
+    -12,
+    -50,
+    24,
+    -30
+   ],
+   "to": [
+    [
+     0,
+     11
+    ],
+    [
+     0,
+     19
+    ]
+   ],
+   "under": true,
+   "colours": [
+    "#75617F",
+    "#483B58"
+   ],
+   "_doc": "the side contact drawings came without tentacles (both reviews: they vanished for three frames): the drawing after's, behind him"
+  },
+  {
+   "tag": "f7g2-swing",
+   "op": "outline",
+   "at": [
+    [
+     0,
+     11
+    ],
+    [
+     0,
+     19
+    ]
+   ],
+   "box": [
+    -14,
+    -52,
+    26,
+    -28
+   ]
+  },
+  {
+   "tag": "f7g2-swing",
+   "op": "erase",
+   "at": [
+    0,
+    20
+   ],
+   "box": [
+    13,
+    -17,
+    40,
+    -5
+   ]
+  },
+  {
+   "tag": "f7g2-swing",
+   "op": "erase",
+   "at": [
+    0,
+    20
+   ],
+   "box": [
+    15,
+    -5,
+    40,
+    1
+   ]
+  },
+  {
+   "tag": "f7g2-swing",
+   "op": "art",
+   "at": [
+    0,
+    20
+   ],
+   "pt": [
+    14,
+    -31
+   ],
+   "key": {
+    "q": "#99AFBA",
+    "o": "#828C91",
+    "g": "#C4C8CC",
+    "h": "#6A7182"
+   },
+   "rows": [
+    "..................##..",
+    "................##oh#.",
+    "..............##qggoh#",
+    ".............#qq##goh#",
+    "...........##q##..#gh#",
+    "..........#qq#....#h#.",
+    "........##q##......#..",
+    "......##qq#...........",
+    ".....#qq##............",
+    "...##q##..............",
+    ".##qq#................",
+    "#qq##.................",
+    "q##..................."
+   ],
+   "_doc": "the drawing after contact had the club still down at the ball: it rises forward (the swing goes on through it)"
+  },
+  {
+   "tag": "f7g2-swing",
+   "op": "outline",
+   "at": [
+    0,
+    20
+   ],
+   "box": [
+    6,
+    -32,
+    40,
+    1
+   ]
+  },
+  {
+   "tag": "f7g2-swing",
+   "op": "erase",
+   "at": [
+    0,
+    21
+   ],
+   "box": [
+    -23,
+    -56,
+    -4,
+    -48
+   ]
+  },
+  {
+   "tag": "f7g2-swing",
+   "op": "art",
+   "at": [
+    0,
+    21
+   ],
+   "pt": [
+    16,
+    -73
+   ],
+   "key": {
+    "q": "#99AFBA",
+    "o": "#828C91",
+    "g": "#C4C8CC",
+    "h": "#6A7182"
+   },
+   "rows": [
+    "...####..",
+    "..#hhhh#.",
+    "..#ooooh#",
+    "..#ggggh#",
+    "..#q####.",
+    "..#q#....",
+    "..#q#....",
+    "..#q#....",
+    "..#q#....",
+    "..#q#....",
+    ".#q#.....",
+    ".#q#.....",
+    ".#q#.....",
+    ".#q#.....",
+    ".#q#.....",
+    ".#q#.....",
+    ".#q#.....",
+    ".#q#.....",
+    ".#q#.....",
+    ".#q#.....",
+    ".#q#.....",
+    ".#q#.....",
+    ".#q#.....",
+    ".#q#.....",
+    ".#q#.....",
+    ".#q#.....",
+    "#q#......",
+    "#q#......",
+    "#q#......",
+    "#q#......",
+    "#q#......",
+    "#q#......",
+    "#q#......",
+    "#q#......"
+   ],
+   "_doc": "the way back up: the club stands up in his hands at his chest on its way from high over his front to his shoulder"
+  },
+  {
+   "tag": "f7g2-swing",
+   "op": "outline",
+   "at": [
+    0,
+    21
+   ],
+   "box": [
+    -25,
+    -78,
+    18,
+    -44
+   ]
+  },
+  {
+   "tag": "f7g2-driver",
+   "op": "erase",
+   "at": [
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     19
+    ]
+   ],
+   "box": [
+    -19,
+    -14,
+    -6,
+    0
+   ],
+   "_doc": "f7 gate round 1: the front contact's club head was a block twice his fist (10-14 px, then 3 px in the next drawing): taken out, his near leg from the drawing after laid back, and the club drawn down to the ball with the head every other drawing has"
+  },
+  {
+   "tag": "f7g2-driver",
+   "op": "erase",
+   "at": [
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     19
+    ]
+   ],
+   "box": [
+    -9,
+    -18,
+    0,
+    0
+   ],
+   "colours": [
+    "#99AFBA",
+    "#828C91",
+    "#C4C8CC",
+    "#6A7182",
+    "#677072",
+    "#DCE6EC",
+    "#677072",
+    "#53595E",
+    "#85A2AB",
+    "#302A2F"
+   ]
+  },
+  {
+   "tag": "f7g2-driver",
+   "op": "paste",
+   "from": [
+    1,
+    20
+   ],
+   "box": [
+    -13,
+    -10,
+    -5,
+    0
+   ],
+   "to": [
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     19
+    ]
+   ],
+   "under": true,
+   "colours": [
+    "#2B3140",
+    "#15242D",
+    "#4B3F3A",
+    "#151F20",
+    "#302A2F",
+    "#1E2230",
+    "#3A3F4E",
+    "#415161",
+    "#213845",
+    "#284350",
+    "#5C3626",
+    "#282419"
+   ]
+  },
+  {
+   "tag": "f7g2-driver",
+   "op": "art",
+   "at": [
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     19
+    ]
+   ],
+   "pt": [
+    -1,
+    -15
+   ],
+   "key": {
+    "q": "#99AFBA",
+    "o": "#828C91",
+    "g": "#C4C8CC",
+    "h": "#6A7182"
+   },
+   "rows": [
+    "..q...",
+    "..q...",
+    "..q#..",
+    ".q....",
+    ".q#...",
+    ".q#...",
+    ".q#...",
+    ".q#...",
+    ".q#...",
+    ".q#...",
+    "q##...",
+    "ggg##.",
+    "ooogh#",
+    "hhhhh#",
+    "...##."
+   ]
+  },
+  {
+   "tag": "f7g2-driver",
+   "op": "outline",
+   "at": [
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     19
+    ]
+   ],
+   "box": [
+    -20,
+    -18,
+    4,
+    1
+   ]
+  },
+  {
+   "tag": "f7g2-swing",
+   "op": "erase",
+   "at": [
+    1,
+    21
+   ],
+   "box": [
+    9,
+    -66,
+    22,
+    -44
+   ],
+   "colours": [
+    "#99AFBA",
+    "#828C91",
+    "#C4C8CC",
+    "#6A7182",
+    "#677072",
+    "#DCE6EC"
+   ],
+   "_doc": "the front way back up: from over his left shoulder (12) the club stands up at his right before it lies across his shoulders (idle): the club head no longer jumps across his head"
+  },
+  {
+   "tag": "f7g2-swing",
+   "op": "loose",
+   "at": [
+    1,
+    21
+   ],
+   "keep": 1
+  },
+  {
+   "tag": "f7g2-swing",
+   "op": "erase",
+   "at": [
+    1,
+    21
+   ],
+   "box": [
+    9,
+    -66,
+    22,
+    -59
+   ]
+  },
+  {
+   "tag": "f7g2-swing",
+   "op": "erase",
+   "at": [
+    1,
+    21
+   ],
+   "box": [
+    12,
+    -52,
+    18,
+    -46
+   ]
+  },
+  {
+   "tag": "f7g2-swing",
+   "op": "outline",
+   "at": [
+    1,
+    21
+   ],
+   "box": [
+    4,
+    -68,
+    22,
+    -42
+   ]
+  },
+  {
+   "tag": "f7g2-tie",
+   "op": "art",
+   "at": [
+    1,
+    12
+   ],
+   "pt": [
+    0,
+    -35
+   ],
+   "key": {
+    "w": "#DCE6EC",
+    "s": "#99AFBA",
+    "r": "#9E2A36",
+    "d": "#7A1848"
+   },
+   "rows": [
+    "swws",
+    "wrrw",
+    "srds",
+    ".rd.",
+    ".rd.",
+    "..d."
+   ],
+   "_doc": "f7 gate round 1: in the front follow-through his crossed arms hid the shirt and the tie (a red dot was left): the shirt's V and the tie below his arms"
+  },
+  {
+   "tag": "f7g2-swing",
+   "op": "art",
+   "at": [
+    1,
+    21
+   ],
+   "pt": [
+    -25,
+    -72
+   ],
+   "key": {
+    "q": "#99AFBA",
+    "o": "#828C91",
+    "g": "#C4C8CC",
+    "h": "#6A7182"
+   },
+   "rows": [
+    "..####....",
+    ".#hhhh#...",
+    "#hoooo#...",
+    "#hgggg#...",
+    ".####q#...",
+    "....#q#...",
+    "....#q#...",
+    ".....#q#..",
+    ".....#q#..",
+    ".....#q#..",
+    ".....#q#..",
+    ".....#q#..",
+    ".....#q#..",
+    ".....#q#..",
+    ".....#q#..",
+    ".....#q#..",
+    "......#q#.",
+    "......#q#.",
+    "......#q#.",
+    "......#q#.",
+    "......#q#.",
+    "......#q#.",
+    "......#q..",
+    "......#q#.",
+    "......#q#.",
+    "......#q#.",
+    ".......#q#",
+    ".......#q#",
+    ".......#q#",
+    ".......#q#",
+    ".......#q."
+   ]
+  },
+  {
+   "tag": "f7g2-cane",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    0,
+    10
+   ],
+   "pt": [
+    -21,
+    -18
+   ],
+   "rows": [
+    "q#..",
+    "q#..",
+    "....",
+    ".q#.",
+    ".q#.",
+    ".q#.",
+    ".q#.",
+    ".q#.",
+    "....",
+    "....",
+    "....",
+    "..q#",
+    "..q#"
+   ],
+   "key": {
+    "q": "#99AFBA"
+   },
+   "_doc": "f7 gate round 1 (agy: the club vanished in keynote_ring's windup, a black stick in its place): the club planted like a cane was a stick of two ink pixels, black in the gold phase: a light shaft inside its ink, the club's own grey"
+  },
+  {
+   "tag": "f7g2-cane",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    0,
+    11
+   ],
+   "pt": [
+    -21,
+    -19
+   ],
+   "rows": [
+    "q#..",
+    "q#..",
+    "q#..",
+    "....",
+    ".q#.",
+    ".q#.",
+    ".q#.",
+    ".q#.",
+    ".q#.",
+    "....",
+    "....",
+    "....",
+    "..q#",
+    "..q#"
+   ],
+   "key": {
+    "q": "#99AFBA"
+   }
+  },
+  {
+   "tag": "f7g2-cane",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    0,
+    12
+   ],
+   "pt": [
+    -21,
+    -19
+   ],
+   "rows": [
+    "q#..",
+    "q#..",
+    "q#..",
+    "....",
+    ".q#.",
+    ".q#.",
+    ".q#.",
+    ".q#.",
+    ".q#.",
+    "....",
+    "....",
+    "....",
+    "..q#",
+    "..q#"
+   ],
+   "key": {
+    "q": "#99AFBA"
+   }
+  },
+  {
+   "tag": "f7g2-cane",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    0,
+    13
+   ],
+   "pt": [
+    -21,
+    -19
+   ],
+   "rows": [
+    "q#..",
+    "q#..",
+    "q#..",
+    "....",
+    ".q#.",
+    ".q#.",
+    ".q#.",
+    ".q#.",
+    ".q#.",
+    "....",
+    "....",
+    "....",
+    "..q#",
+    "..q#"
+   ],
+   "key": {
+    "q": "#99AFBA"
+   }
+  },
+  {
+   "tag": "f7g2-cane",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    0,
+    14
+   ],
+   "pt": [
+    -21,
+    -19
+   ],
+   "rows": [
+    "q#..",
+    "q#..",
+    "q#..",
+    "....",
+    ".q#.",
+    ".q#.",
+    ".q#.",
+    ".q#.",
+    ".q#.",
+    "....",
+    "....",
+    "....",
+    "..q#",
+    "..q#"
+   ],
+   "key": {
+    "q": "#99AFBA"
+   }
+  },
+  {
+   "tag": "f7g2-cane",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    0,
+    18
+   ],
+   "pt": [
+    -21,
+    -18
+   ],
+   "rows": [
+    "q#..",
+    "q#..",
+    "....",
+    ".q#.",
+    ".q#.",
+    ".q#.",
+    ".q#.",
+    ".q#.",
+    "....",
+    "....",
+    "....",
+    "..q#",
+    "..q#"
+   ],
+   "key": {
+    "q": "#99AFBA"
+   }
+  },
+  {
+   "tag": "f7g2-cane",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    1,
+    10
+   ],
+   "pt": [
+    -22,
+    -23
+   ],
+   "rows": [
+    "q#..",
+    "....",
+    "....",
+    "....",
+    ".q#.",
+    ".q#.",
+    ".q#.",
+    ".q#.",
+    "....",
+    "....",
+    "....",
+    "..q#",
+    "..q#",
+    "..q#",
+    "..q#",
+    "..q#",
+    "..q#"
+   ],
+   "key": {
+    "q": "#99AFBA"
+   }
+  },
+  {
+   "tag": "f7g2-cane",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    1,
+    11
+   ],
+   "pt": [
+    -22,
+    -24
+   ],
+   "rows": [
+    "q#..",
+    "....",
+    "....",
+    "....",
+    ".q#.",
+    ".q#.",
+    ".q#.",
+    ".q#.",
+    ".q#.",
+    "....",
+    "....",
+    "....",
+    "..q#",
+    "..q#",
+    "..q#",
+    "..q#",
+    "..q#",
+    "..q#"
+   ],
+   "key": {
+    "q": "#99AFBA"
+   }
+  },
+  {
+   "tag": "f7g2-cane",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    1,
+    12
+   ],
+   "pt": [
+    -22,
+    -24
+   ],
+   "rows": [
+    "q#..",
+    "....",
+    "....",
+    "....",
+    ".q#.",
+    ".q#.",
+    ".q#.",
+    ".q#.",
+    ".q#.",
+    "....",
+    "....",
+    "....",
+    "..q#",
+    "..q#",
+    "..q#",
+    "..q#",
+    "..q#",
+    "..q#"
+   ],
+   "key": {
+    "q": "#99AFBA"
+   }
+  },
+  {
+   "tag": "f7g2-cane",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    1,
+    13
+   ],
+   "pt": [
+    -22,
+    -24
+   ],
+   "rows": [
+    "q#..",
+    "....",
+    "....",
+    "....",
+    ".q#.",
+    ".q#.",
+    ".q#.",
+    ".q#.",
+    ".q#.",
+    "....",
+    "....",
+    "....",
+    "..q#",
+    "..q#",
+    "..q#",
+    "..q#",
+    "..q#",
+    "..q#"
+   ],
+   "key": {
+    "q": "#99AFBA"
+   }
+  },
+  {
+   "tag": "f7g2-cane",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    1,
+    14
+   ],
+   "pt": [
+    -22,
+    -24
+   ],
+   "rows": [
+    "q#..",
+    "....",
+    "....",
+    "....",
+    ".q#.",
+    ".q#.",
+    ".q#.",
+    ".q#.",
+    ".q#.",
+    "....",
+    "....",
+    "....",
+    "..q#",
+    "..q#",
+    "..q#",
+    "..q#",
+    "..q#",
+    "..q#"
+   ],
+   "key": {
+    "q": "#99AFBA"
+   }
+  },
+  {
+   "tag": "f7g2-cane",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    1,
+    18
+   ],
+   "pt": [
+    -22,
+    -23
+   ],
+   "rows": [
+    "q#..",
+    "....",
+    "....",
+    "....",
+    ".q#.",
+    ".q#.",
+    ".q#.",
+    ".q#.",
+    "....",
+    "....",
+    "....",
+    "..q#",
+    "..q#",
+    "..q#",
+    "..q#",
+    "..q#",
+    "..q#"
+   ],
+   "key": {
+    "q": "#99AFBA"
+   }
+  },
+  {
+   "tag": "f7g2-cane",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    2,
+    10
+   ],
+   "pt": [
+    20,
+    -24
+   ],
+   "rows": [
+    "..q#",
+    "....",
+    "....",
+    "....",
+    ".q#.",
+    ".q#.",
+    ".q#.",
+    ".q#.",
+    "....",
+    "....",
+    "....",
+    "....",
+    "q#..",
+    "q#..",
+    "q#..",
+    "q#..",
+    "q#.."
+   ],
+   "key": {
+    "q": "#99AFBA"
+   }
+  },
+  {
+   "tag": "f7g2-cane",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    2,
+    11
+   ],
+   "pt": [
+    20,
+    -25
+   ],
+   "rows": [
+    "..q#",
+    "....",
+    "....",
+    "....",
+    ".q#.",
+    ".q#.",
+    ".q#.",
+    ".q#.",
+    ".q#.",
+    "....",
+    "....",
+    "....",
+    "....",
+    "q#..",
+    "q#..",
+    "q#..",
+    "q#..",
+    "q#.."
+   ],
+   "key": {
+    "q": "#99AFBA"
+   }
+  },
+  {
+   "tag": "f7g2-cane",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    2,
+    12
+   ],
+   "pt": [
+    20,
+    -25
+   ],
+   "rows": [
+    "..q#",
+    "....",
+    "....",
+    "....",
+    ".q#.",
+    ".q#.",
+    ".q#.",
+    ".q#.",
+    ".q#.",
+    "....",
+    "....",
+    "....",
+    "....",
+    "q#..",
+    "q#..",
+    "q#..",
+    "q#..",
+    "q#.."
+   ],
+   "key": {
+    "q": "#99AFBA"
+   }
+  },
+  {
+   "tag": "f7g2-cane",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    2,
+    13
+   ],
+   "pt": [
+    20,
+    -25
+   ],
+   "rows": [
+    "..q#",
+    "....",
+    "....",
+    "....",
+    ".q#.",
+    ".q#.",
+    ".q#.",
+    ".q#.",
+    ".q#.",
+    "....",
+    "....",
+    "....",
+    "....",
+    "q#..",
+    "q#..",
+    "q#..",
+    "q#..",
+    "q#.."
+   ],
+   "key": {
+    "q": "#99AFBA"
+   }
+  },
+  {
+   "tag": "f7g2-cane",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    2,
+    14
+   ],
+   "pt": [
+    20,
+    -25
+   ],
+   "rows": [
+    "..q#",
+    "....",
+    "....",
+    "....",
+    ".q#.",
+    ".q#.",
+    ".q#.",
+    ".q#.",
+    ".q#.",
+    "....",
+    "....",
+    "....",
+    "....",
+    "q#..",
+    "q#..",
+    "q#..",
+    "q#..",
+    "q#.."
+   ],
+   "key": {
+    "q": "#99AFBA"
+   }
+  },
+  {
+   "tag": "f7g2-cane",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    2,
+    18
+   ],
+   "pt": [
+    20,
+    -24
+   ],
+   "rows": [
+    "..q#",
+    "....",
+    "....",
+    "....",
+    ".q#.",
+    ".q#.",
+    ".q#.",
+    ".q#.",
+    "....",
+    "....",
+    "....",
+    "....",
+    "q#..",
+    "q#..",
+    "q#..",
+    "q#..",
+    "q#.."
+   ],
+   "key": {
+    "q": "#99AFBA"
+   }
+  },
+  {
+   "tag": "f7g2-reorg",
+   "sheet": "moves",
+   "op": "erase",
+   "at": [
+    [
+     0,
+     20
+    ],
+    [
+     1,
+     20
+    ],
+    [
+     2,
+     20
+    ]
+   ],
+   "box": [
+    -44,
+    -75,
+    44,
+    1
+   ],
+   "_doc": "f7 gate round 1 (Opus): from the stance he popped into reorg's crouch in one drawing (6 px lower and wider, the club moved): the way in is the ready stance sinking three pixels in the knees, the crouch's hold follows"
+  },
+  {
+   "tag": "f7g2-reorg",
+   "sheet": "moves",
+   "op": "paste",
+   "from_sheet": "main",
+   "from": [
+    0,
+    8
+   ],
+   "box": [
+    -42,
+    -75,
+    42,
+    1
+   ],
+   "to": [
+    0,
+    20
+   ]
+  },
+  {
+   "tag": "f7g2-reorg",
+   "sheet": "moves",
+   "op": "paste",
+   "from_sheet": "main",
+   "from": [
+    1,
+    8
+   ],
+   "box": [
+    -42,
+    -75,
+    42,
+    1
+   ],
+   "to": [
+    1,
+    20
+   ]
+  },
+  {
+   "tag": "f7g2-reorg",
+   "sheet": "moves",
+   "op": "paste",
+   "from_sheet": "main",
+   "from": [
+    2,
+    8
+   ],
+   "box": [
+    -42,
+    -75,
+    42,
+    1
+   ],
+   "to": [
+    2,
+    20
+   ]
+  },
+  {
+   "tag": "f7g2-reorg",
+   "sheet": "moves",
+   "op": "lean",
+   "to": [
+    [
+     0,
+     20
+    ],
+    [
+     1,
+     20
+    ],
+    [
+     2,
+     20
+    ]
+   ],
+   "by": [
+    0,
+    3
+   ],
+   "hip": -26
+  },
+  {
+   "tag": "f7g2-dash",
+   "sheet": "moves",
+   "op": "erase",
+   "at": [
+    [
+     0,
+     9
+    ],
+    [
+     1,
+     9
+    ]
+   ],
+   "box": [
+    -44,
+    -75,
+    44,
+    1
+   ],
+   "_doc": "f7 gate round 1 (Opus, reel f0095-0099): after the dash the club snapped from dragged behind him to over his shoulder: the way back up is the ready stance with the club on its way up (it stands up in his hands, the swing's way back up, from the side and from the front), so the club travels from the skid to the shoulder"
+  },
+  {
+   "tag": "f7g2-dash",
+   "sheet": "moves",
+   "op": "paste",
+   "from_sheet": "main",
+   "from": [
+    0,
+    21
+   ],
+   "box": [
+    -42,
+    -75,
+    42,
+    1
+   ],
+   "to": [
+    0,
+    9
+   ]
+  },
+  {
+   "tag": "f7g2-dash",
+   "sheet": "moves",
+   "op": "paste",
+   "from_sheet": "main",
+   "from": [
+    1,
+    21
+   ],
+   "box": [
+    -42,
+    -75,
+    42,
+    1
+   ],
+   "to": [
+    1,
+    9
+   ]
   }
  ],
  "drift": {
@@ -1791,14 +3214,14 @@
    -10
   ],
   "d": [
-   -14,
-   -8
+   -4,
+   -4
   ],
   "u": [
    -30,
    -14
   ],
-  "_doc": "golf_drive, the main blow: the club head at the bottom of the swing in the contact drawing (column 11), from where the three KPI diamonds leave; buffer pixels from the foot point of the grown sheet. keynote_ring throws a ring (it leaves the body by the ring rule); reorg and ceo_dash throw nothing."
+  "_doc": "golf_drive, the main blow: the club head at the bottom of the swing in the contact drawing (column 11), from where the three KPI diamonds leave; buffer pixels from the foot point of the grown sheet (f7 gate round 2: the front club head is the club's own, at his feet, no longer the big block out to his left). keynote_ring throws a ring (it leaves the body by the ring rule); reorg and ceo_dash throw nothing."
  },
  "src": {
   "s": {

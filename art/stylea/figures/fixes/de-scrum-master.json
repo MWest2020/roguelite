@@ -29,8 +29,10 @@
  },
  "swap_head": {
   "s": [
+   10,
    11,
    12,
+   16,
    18,
    20
   ]
@@ -637,8 +639,8 @@
     10
    ],
    "pt": [
-    16,
-    -28
+    13,
+    -29
    ],
    "rows": [
     "#######",
@@ -650,7 +652,8 @@
    "key": {
     "a": "#FF8CC0",
     "b": "#C22670"
-   }
+   },
+   "note": "(f7 gate round 2, agy: the card floated off his fingertips) in the hand"
   },
   {
    "tag": "sm-card",
@@ -708,8 +711,8 @@
     16
    ],
    "pt": [
-    12,
-    -23
+    15,
+    -24
    ],
    "rows": [
     "#######",
@@ -752,5 +755,6 @@
   "u": {
    "13": "act:4"
   }
- }
+ },
+ "note_f7": "f7 gate round 2 (agy): the side way into the windup and its hold take the walk's head (the head shrank and the hair warmed between them); the pink card sits in the front fingers; from behind the hair's skin-ramp browns stay brown and the brown in his hands goes grey with the stage-2 skin (skins.SEA_FIG)."
 }

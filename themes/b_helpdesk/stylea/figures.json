@@ -23563,6 +23563,7 @@
     ]
    },
    "mirror_du": false,
+   "strike_loop": false,
    "glow": "figures/de-jurist-glow.png",
    "hand": {
     "s": [
@@ -25451,8 +25452,8 @@
      -10
     ],
     "d": [
-     -14,
-     -8
+     -4,
+     -4
     ],
     "u": [
      -30,
@@ -25466,19 +25467,19 @@
    "skins": {
     "gold": {
      "sheet": "figures/boss-ceo-gold.png",
-     "glow": "figures/boss-ceo-glow.png",
+     "glow": "figures/boss-ceo-gold-glow.png",
      "moves": {
       "ceo_dash": {
        "sheet": "figures/boss-ceo-moves-gold.png",
-       "glow": "figures/boss-ceo-moves-glow.png"
+       "glow": "figures/boss-ceo-moves-gold-glow.png"
       },
       "keynote_ring": {
        "sheet": "figures/boss-ceo-moves-gold.png",
-       "glow": "figures/boss-ceo-moves-glow.png"
+       "glow": "figures/boss-ceo-moves-gold-glow.png"
       },
       "reorg": {
        "sheet": "figures/boss-ceo-moves-gold.png",
-       "glow": "figures/boss-ceo-moves-glow.png"
+       "glow": "figures/boss-ceo-moves-gold-glow.png"
       }
      }
     }
