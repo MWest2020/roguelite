@@ -950,6 +950,11 @@ def build_moves(fid, palette, cols, fx, target, check, fw=1.0, extra=None, main=
                 l8[5] = 0
             l8 = [int(round(v / sp * f)) for v in l8]
             l8 = [v if v >= 2 else 0 for v in l8]
+            # (phase 3, f6 gate 2: fixes "mv_lift": {attack: {row or "all": {column: px}}} stands a drawing that many pixels
+            # off the floor, columns 0-9 of the move: the CTO stands on his drone's deck; the cell grows to hold it)
+            mlift = fx.get("mv_lift", {}).get(mid, {})
+            for k_, v_ in {**mlift.get("all", {}), **mlift.get(fac, {})}.items():
+                l8[int(k_)] = int(v_)
             # Where a pose stands: its body's middle over the foot point; fixes "move_foot" names a foot instead
             # (a charge: the rear foot stays where the windup's is).
             which = fx.get("move_foot", {}).get(mid)
@@ -1037,10 +1042,11 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
       {"op": "lift", "at": cell or [cells], "line": y, "x": [x0, x1], "by": n, "fill": ["#RRGGBB", ...]}   phase 3: what is
           above row "line" between columns x0 and x1 lifted n pixels, the band it leaves filled (a lid that rises over
           the paper, the last colour at the bottom, ink at both ends)
-      {"op": "lean", "to": cell or [cells], "from": cell, "by": [dx, dy], "hip": y, "neck": y, "head_by": [dx, dy], "loose": [...]}
+      {"op": "lean", "to": cell or [cells], "from": cell, "by": [dx, dy], "hip": y, "neck": y, "head_by": [dx, dy], "loose": [...], "feet": y}
           phase 3: a drawing (of "from", else the cell's own) with what is above row "hip" (from the foot point) moved
           by [dx, dy] and the legs where they stand (sway(): a hanging hand and what it holds move with the arm); what is
-          above row "neck" moves "head_by" further (a head thrown back). A big figure's hit: a flinch, the prop in the hand
+          above row "neck" moves "head_by" further (a head thrown back). A big figure's hit: a flinch, the prop in the hand;
+          "feet": the soles' row when the drawing stands off the floor (the legs are what reaches it)
       {"op": "recolour", "at": cell or [cells], "box": box, "map": {"#from": "#to"}}
       {"op": "fill", "at": cell or [cells], "box": box, "colour": "#RRGGBB"}
       {"op": "cyan_eyes", "at": cell or [cells], "box": box}   phase 2: white eyes of a possessed drawing to the possessed cyan
@@ -1052,7 +1058,8 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
       {"op": "flip", "at": cell or [cells], "box": box}          a drawing mirrored left to right about the foot point (what
           is carried changes hands); with a box (it must lie evenly about the foot point) only that part
       {"op": "art", "at": cell or [cells], "pt": point, "rows": ["..ab", ...], "key": {"a": "#RRGGBB"}}   pixels drawn by
-          hand, the first row's first letter at "pt": "." leaves a pixel as it is, "_" takes it out, "#" is ink
+          hand, the first row's first letter at "pt": "." leaves a pixel as it is, "_" takes it out, "#" is ink; "under": true
+          draws only where nothing is drawn yet (a thing behind the figure)
       {"op": "shade", "at": cell or [cells], "box": box, "light": "#RRGGBB", "mid": "#RRGGBB", "grow": n}   the lit patch of
           a face (colour "light" on "mid") n rings larger (n > 0) or smaller (n < 0; "half": true takes only its lower and right edge): one skin ramp, lit as
           the stance is
@@ -1264,7 +1271,8 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
             for cell in cells(o["to"]):
                 v = view(cell)
                 base = src if src is not None else v.copy()
-                v[:] = sway(base, hip_y, foot[1], loose_c, tuple(o["by"]), neck, tuple(o.get("head_by", (0, 0))))
+                # (phase 3, f6 gate 2: "feet", the soles' row from the foot point, for a drawing that stands off the floor)
+                v[:] = sway(base, hip_y, foot[1] + int(o.get("feet", 0)), loose_c, tuple(o["by"]), neck, tuple(o.get("head_by", (0, 0))))
         elif kind == "lift":
             # (phase 3, f5 gate g2: the Big Printer's paper_storm windup had no tell: its lid lifts and rattles over a
             # band of paper) what is above row "line" and inside columns "x" [x0, x1] (from the foot point, both
@@ -1445,6 +1453,9 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
                     for i, chr_ in enumerate(line):
                         y, x = foot[1] + o["pt"][1] + j, foot[0] + o["pt"][0] + i
                         if chr_ == "." or not (0 <= y < ch and 0 <= x < cw):
+                            continue
+                        # (phase 3, f6 gate 2: "under": only where nothing is drawn yet, a thing behind the figure)
+                        if o.get("under") and v[y, x, 3]:
                             continue
                         v[y, x] = (0, 0, 0, 0) if chr_ == "_" else key[chr_]
         elif kind == "shade":
