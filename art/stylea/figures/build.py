@@ -985,6 +985,9 @@ def build_moves(fid, palette, cols, fx, target, check, fw=1.0, extra=None, main=
         b = n * NM
         table[mid] = {"sheet": f"figures/{fid}-moves.png", "glow": f"figures/{fid}-moves-glow.png", "cell": [cw, ch], "foot": list(foot),
                       "wind": [b, b + 1, b + 2, b + 3, b + 4], "strike": [b + 5, b + 6, b + 7, b + 8], "recover": [b + 9]}
+        # (phase 3: fixes "mv_meta": {attack: {...}} adds keys to the move's entry, e.g. "strike_cycle": every strike
+        # drawing in turn while the blow lasts, the last in the recovery: a bounce of rise, apex, fall, land)
+        table[mid].update(fx.get("mv_meta", {}).get(mid, {}))
     px = np.asarray(sheet).copy()
     if main is not None:
         # One palette per figure (1c): a moves sheet uses the main sheet's colours and no others (fixes "move_colours"
@@ -1449,6 +1452,20 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
                             lr = a_[y, max(x - 2, 0):x].any() and a_[y, x + 1:x + 3].any()
                             if ud or lr:
                                 v[y, x] = piece[j, i]
+        elif kind == "edge_light":
+            # (phase 3, f5 gate g1: the CFO's dark tendrils vanished on the navy floor): pixels of o["map"]'s dark colours
+            # whose upper or left neighbour is ink or bare take the lighter colour: a lit edge, light from the top left
+            mp = {hx(a_): hx(b_) for a_, b_ in o["map"].items()}
+            for cell in cells(o["at"]):
+                v = view(cell)
+                al = v[..., 3] > 0
+                ink_ = al & (v[..., :3] == INK).all(-1)
+                open_ = ~al | ink_
+                up = np.zeros_like(open_); up[1:] = open_[:-1]; up[0] = True
+                lf = np.zeros_like(open_); lf[:, 1:] = open_[:, :-1]; lf[:, 0] = True
+                for a_, b_ in mp.items():
+                    m = al & (v[..., :3] == a_).all(-1) & (up | lf)
+                    v[..., :3][m] = b_
         elif kind == "prop_swap":
             # (phase 3, f4 gate g2: a prop the picture drew too small, the Purpose boss's tablet as a card in his blow): the
             # largest patch of the prop's colours (o["find"]) and its rim go, the prop is drawn again at its proper size

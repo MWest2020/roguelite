@@ -67,6 +67,10 @@ PHASE = {
     # (floor 4 gate round 1: only the lanyard and the heart went grey; the suit goes a silver grey too, as the
     # game's own grey sprite has it, so the late phase shows at a glance)
     "boss-purpose": ("grey", None, {"#415161": "#6A7182", "#3A3F4E": "#56607A", "#2B3140": "#3A3F4E", "#1E2230": "#2B3140"}),
+    # (phase 3, f5 gate g1: the late phases of floor 5's bosses barely showed) the CFO in the red: his green visor and
+    # grey-green vest go red and maroon; the Big Printer overheats: its cream body goes hot amber
+    "boss-cfo": ("red", {"#22603A": "#9E2A36", "#3C9A48": "#E5484D", "#2D4A54": "#5A1A26", "#315E70": "#7A1848", "#284350": "#5A1A26"}),
+    "boss-printer": ("hot", {"#F4F1E8": "#FFC56B", "#E0CBA3": "#FFC56B", "#FFE4C8": "#FFE4C8", "#C8B48E": "#D9A51E", "#937A5D": "#C45623"}),
 }
 # (phase 3, f4 gate round 3: the grey phase kept his warm skin, so the overhead drawing read as another man than
 # the grey suit; in these phases the skin and hair go the way of corruption stage 1, SICK, too)
