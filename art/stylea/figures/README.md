@@ -363,3 +363,33 @@ Phase 3, floor 7 gate round 3 (the CEO and three of the Board's colleagues; no n
   the back hand at his side in the way in), the front hand is empty; his chest badge is the stance's lanyard and card in
   the windup (it smeared into a wide pale V).
 - **The Jurist**: the form is in her back hand in the way into the windup (it popped in a drawing later).
+
+Phase 4 (corruption stage 3, "eldritch", floors 9-16; no new pictures, all by rule in `skins.py`):
+
+- **`c3`, further gone than stage 2** (`abyss()`): the skin from stage 2's drowned grey-teal to the deep violet of what
+  possesses it, step for step (`ABYSS`: SEA's colour -> stage 3's, composed with SEA and SEA_GROW, so a colleague's c3 is
+  made from its own sheet in one map; paper white is no key, so eyes and teeth stay white; SEA_FIG's hair stays brown).
+  On the skin, extra eyes (two by two: a white glint, cyan, a darker cyan, and a glow on the c3 glow sheet) at fixed points
+  from each drawing's own possessed eyes: from the front one over each eye and one under each eye's outer corner, from the
+  side one over the eye and one on the cheek behind it; each spot is a short list of rows, the first wholly on the skin and
+  clear of the brows and the other eyes (never on hair, a hand in front or a prop). From behind the head has none.
+  Tendrils: stage 2's cyan pair from the shoulders (front, back) or the back of the neck and the back shoulder (side),
+  longer (`UP3`, `SHORT3`: up past the crown, the tip hooked out), and a violet pair (`LOW3`; `V_CORE`, `V_SHADE`,
+  `V_TIP`) from the waist (from the back of the hip from the side) hanging out and down in an S; the small things'
+  feelers longer and a violet pair from their lower sides. Stage 2's rule holds: behind the figure only, a pixel of sway
+  per column, an ink rim; a boss's tendrils grow with its height (`_grown`, the path scaled and its steps filled in), and a
+  piece of tendril that touches no pixel of the figure (beyond a raised arm's reach) is not drawn.
+- **Who**: every colleague with a stage-3 sprite in the game (enemies.json `variants` "3") and every boss with one that
+  meets the player on a stage-3 floor (floors.json: a floor's bosses or an elite group's types): the Manager, HR, the
+  Kater, Ambition, the Customer, the Big Printer (a machine: `ABYSS_NOSKIN`, its casing is drawn in skin tones and
+  stays; eyes and tendrils only), the CFO, the CTO, the CEO; their moves sheets too (the heads matched against the main
+  sheet's). `variants` {"1": "c1", "2": "c2", "3": "c3"} (bosses {"3": "c3"}). The freed columns get the skin, no
+  additions; a freed colleague leaves in its own colours (the engine shows the freed with its own sheet).
+- **Possessed bosses on stage 3** (`POSSESS`: the CFO, the CTO, the CEO, whose own sheets are stage 2 in place): which
+  of their pixels are skin cannot be told by colour afterwards (stage 2's teal is also the CTO's jeans and the CFO's vest
+  line), so POSSESS keeps a mask per sheet when it remaps a sheet fresh from the build (`possess/<sheet>.png`, white
+  where it turned a pixel to a skin tone; a second run changes nothing and leaves the mask). Their c3 maps `ABYSS` there
+  only. A sheet built again writes its mask again.
+- **A late phase on stage 3**: a boss with a c3 has its phase drawn on it too (`<name>-c3`: the CFO's red, the CTO's
+  glitch, the CEO's gold, the Printer's heat, the same map, rim and glow rules), and `phase.stage` {"3": "<name>-c3"}
+  says so: `StyleFigures.skin_for` gives the phase drawn on the floor's stage.

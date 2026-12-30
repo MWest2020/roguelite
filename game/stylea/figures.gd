@@ -107,7 +107,16 @@ static func open(theme: ThemePack) -> StyleFigures:
 			f._stage_skin[id] = by
 		var ph: Dictionary = m.get("phase", {})
 		if not ph.is_empty() and f._skin_tex.has("%s|%s" % [id, str(ph.get("skin", ""))]):
-			f._phase[id] = [float(ph.get("below", 0.5)), str(ph["skin"])]
+			# (phase 4: `stage`, corruption stage -> the late phase drawn on that stage's skin, the highest at or below)
+			var pby := [str(ph["skin"]), str(ph["skin"]), str(ph["skin"]), str(ph["skin"])]
+			var pst: Dictionary = ph.get("stage", {})
+			for st in 4:
+				var best := -1
+				for k in pst:
+					if int(k) <= st and int(k) > best and f._skin_tex.has("%s|%s" % [id, str(pst[k])]):
+						best = int(k)
+						pby[st] = str(pst[k])
+			f._phase[id] = [float(ph.get("below", 0.5)), str(ph["skin"]), pby]
 	return f if not f._meta.is_empty() else null
 
 
@@ -136,12 +145,13 @@ func glow(id: String, skin := "") -> Texture2D:
 
 ## Phase 2: which of its skins a figure wears ("" its own sheet) on a floor of corruption `stage`
 ## (figures.json `variants`: the highest stage at or below it) and at `hp_share` of its hit points
-## (`phase`: {below, skin}, which wins under its share).
+## (`phase`: {below, skin}, which wins under its share; phase 4: `phase.stage` gives the late phase drawn on a
+## stage's skin, the CFO's red on his stage-3 skin).
 func skin_for(id: String, stage: int, hp_share: float) -> String:
 	var ph: Array = _phase.get(id, [])
 	# (the game's own rule for a phase sprite: at or under its share, main.gd)
 	if not ph.is_empty() and hp_share <= float(ph[0]):
-		return str(ph[1])
+		return str(ph[2][clampi(stage, 0, 3)])
 	var by: Array = _stage_skin.get(id, [])
 	return "" if by.is_empty() else str(by[clampi(stage, 0, by.size() - 1)])
 

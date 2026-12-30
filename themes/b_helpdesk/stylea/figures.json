@@ -21880,7 +21880,8 @@
    },
    "variants": {
     "1": "c1",
-    "2": "c2"
+    "2": "c2",
+    "3": "c3"
    },
    "skins": {
     "c1": {
@@ -21890,6 +21891,10 @@
     "c2": {
      "sheet": "figures/de-klant-c2.png",
      "glow": "figures/de-klant-glow.png"
+    },
+    "c3": {
+     "sheet": "figures/de-klant-c3.png",
+     "glow": "figures/de-klant-c3-glow.png"
     }
    }
   },
@@ -21959,7 +21964,8 @@
    "glow": "figures/de-stagiair-glow.png",
    "variants": {
     "1": "c1",
-    "2": "c2"
+    "2": "c2",
+    "3": "c3"
    },
    "skins": {
     "c1": {
@@ -21969,6 +21975,10 @@
     "c2": {
      "sheet": "figures/de-stagiair-c2.png",
      "glow": "figures/de-stagiair-glow.png"
+    },
+    "c3": {
+     "sheet": "figures/de-stagiair-c3.png",
+     "glow": "figures/de-stagiair-c3-glow.png"
     }
    }
   },
@@ -22053,7 +22063,8 @@
    },
    "variants": {
     "1": "c1",
-    "2": "c2"
+    "2": "c2",
+    "3": "c3"
    },
    "skins": {
     "c1": {
@@ -22063,6 +22074,10 @@
     "c2": {
      "sheet": "figures/de-postbode-c2.png",
      "glow": "figures/de-postbode-glow.png"
+    },
+    "c3": {
+     "sheet": "figures/de-postbode-c3.png",
+     "glow": "figures/de-postbode-c3-glow.png"
     }
    }
   },
@@ -22201,6 +22216,25 @@
      16,
      -68
     ]
+   },
+   "variants": {
+    "3": "c3"
+   },
+   "skins": {
+    "c3": {
+     "sheet": "figures/boss-manager-c3.png",
+     "glow": "figures/boss-manager-c3-glow.png",
+     "moves": {
+      "memo_ring": {
+       "sheet": "figures/boss-manager-moves-c3.png",
+       "glow": "figures/boss-manager-moves-c3-glow.png"
+      },
+      "mgr_dash": {
+       "sheet": "figures/boss-manager-moves-c3.png",
+       "glow": "figures/boss-manager-moves-c3-glow.png"
+      }
+     }
+    }
    }
   },
   "boss-hr": {
@@ -22337,6 +22371,25 @@
      "recover": [
       19
      ]
+    }
+   },
+   "variants": {
+    "3": "c3"
+   },
+   "skins": {
+    "c3": {
+     "sheet": "figures/boss-hr-c3.png",
+     "glow": "figures/boss-hr-c3-glow.png",
+     "moves": {
+      "form_burst": {
+       "sheet": "figures/boss-hr-moves-c3.png",
+       "glow": "figures/boss-hr-moves-c3-glow.png"
+      },
+      "mandatory_training": {
+       "sheet": "figures/boss-hr-moves-c3.png",
+       "glow": "figures/boss-hr-moves-c3-glow.png"
+      }
+     }
     }
    }
   },
@@ -22506,6 +22559,29 @@
       ]
      }
     }
+   },
+   "variants": {
+    "3": "c3"
+   },
+   "skins": {
+    "c3": {
+     "sheet": "figures/boss-kater-c3.png",
+     "glow": "figures/boss-kater-c3-glow.png",
+     "moves": {
+      "coffee_ring": {
+       "sheet": "figures/boss-kater-moves-c3.png",
+       "glow": "figures/boss-kater-moves-c3-glow.png"
+      },
+      "kater_nap": {
+       "sheet": "figures/boss-kater-moves-c3.png",
+       "glow": "figures/boss-kater-moves-c3-glow.png"
+      },
+      "keyboard_spam": {
+       "sheet": "figures/boss-kater-moves-c3.png",
+       "glow": "figures/boss-kater-moves-c3-glow.png"
+      }
+     }
+    }
    }
   },
   "de-projectmanager": {
@@ -22589,7 +22665,8 @@
    },
    "variants": {
     "1": "c1",
-    "2": "c2"
+    "2": "c2",
+    "3": "c3"
    },
    "skins": {
     "c1": {
@@ -22599,6 +22676,10 @@
     "c2": {
      "sheet": "figures/de-projectmanager-c2.png",
      "glow": "figures/de-projectmanager-glow.png"
+    },
+    "c3": {
+     "sheet": "figures/de-projectmanager-c3.png",
+     "glow": "figures/de-projectmanager-c3-glow.png"
     }
    }
   },
@@ -22682,7 +22763,8 @@
    },
    "variants": {
     "1": "c1",
-    "2": "c2"
+    "2": "c2",
+    "3": "c3"
    },
    "skins": {
     "c1": {
@@ -22692,6 +22774,10 @@
     "c2": {
      "sheet": "figures/de-scrum-master-c2.png",
      "glow": "figures/de-scrum-master-glow.png"
+    },
+    "c3": {
+     "sheet": "figures/de-scrum-master-c3.png",
+     "glow": "figures/de-scrum-master-c3-glow.png"
     }
    }
   },
@@ -22775,7 +22861,8 @@
    },
    "variants": {
     "1": "c1",
-    "2": "c2"
+    "2": "c2",
+    "3": "c3"
    },
    "skins": {
     "c1": {
@@ -22785,6 +22872,10 @@
     "c2": {
      "sheet": "figures/de-developer-c2.png",
      "glow": "figures/de-developer-glow.png"
+    },
+    "c3": {
+     "sheet": "figures/de-developer-c3.png",
+     "glow": "figures/de-developer-c3-glow.png"
     }
    }
   },
@@ -22868,7 +22959,8 @@
    },
    "variants": {
     "1": "c1",
-    "2": "c2"
+    "2": "c2",
+    "3": "c3"
    },
    "skins": {
     "c1": {
@@ -22878,6 +22970,10 @@
     "c2": {
      "sheet": "figures/de-programmeur-c2.png",
      "glow": "figures/de-programmeur-glow.png"
+    },
+    "c3": {
+     "sheet": "figures/de-programmeur-c3.png",
+     "glow": "figures/de-programmeur-c3-glow.png"
     }
    }
   },
@@ -23044,6 +23140,29 @@
      12,
      -65
     ]
+   },
+   "variants": {
+    "3": "c3"
+   },
+   "skins": {
+    "c3": {
+     "sheet": "figures/boss-ambitie-c3.png",
+     "glow": "figures/boss-ambitie-c3-glow.png",
+     "moves": {
+      "ambitie_dash": {
+       "sheet": "figures/boss-ambitie-moves-c3.png",
+       "glow": "figures/boss-ambitie-moves-c3-glow.png"
+      },
+      "networking": {
+       "sheet": "figures/boss-ambitie-moves-c3.png",
+       "glow": "figures/boss-ambitie-moves-c3-glow.png"
+      },
+      "overtime_ring": {
+       "sheet": "figures/boss-ambitie-moves-c3.png",
+       "glow": "figures/boss-ambitie-moves-c3-glow.png"
+      }
+     }
+    }
    }
   },
   "de-printer": {
@@ -23153,7 +23272,8 @@
    },
    "variants": {
     "1": "c1",
-    "2": "c2"
+    "2": "c2",
+    "3": "c3"
    },
    "skins": {
     "c1": {
@@ -23173,6 +23293,16 @@
       "printer_toner": {
        "sheet": "figures/de-printer-moves-c2.png",
        "glow": "figures/de-printer-moves-glow.png"
+      }
+     }
+    },
+    "c3": {
+     "sheet": "figures/de-printer-c3.png",
+     "glow": "figures/de-printer-c3-glow.png",
+     "moves": {
+      "printer_toner": {
+       "sheet": "figures/de-printer-moves-c3.png",
+       "glow": "figures/de-printer-moves-c3-glow.png"
       }
      }
     }
@@ -23326,7 +23456,8 @@
    "glow": "figures/de-melding-glow.png",
    "variants": {
     "1": "c1",
-    "2": "c2"
+    "2": "c2",
+    "3": "c3"
    },
    "skins": {
     "c1": {
@@ -23336,6 +23467,10 @@
     "c2": {
      "sheet": "figures/de-melding-c2.png",
      "glow": "figures/de-melding-glow.png"
+    },
+    "c3": {
+     "sheet": "figures/de-melding-c3.png",
+     "glow": "figures/de-melding-c3-glow.png"
     }
    }
   },
@@ -23487,7 +23622,8 @@
    "glow": "figures/de-recruiter-glow.png",
    "variants": {
     "1": "c1",
-    "2": "c2"
+    "2": "c2",
+    "3": "c3"
    },
    "skins": {
     "c1": {
@@ -23497,6 +23633,10 @@
     "c2": {
      "sheet": "figures/de-recruiter-c2.png",
      "glow": "figures/de-recruiter-glow.png"
+    },
+    "c3": {
+     "sheet": "figures/de-recruiter-c3.png",
+     "glow": "figures/de-recruiter-c3-glow.png"
     }
    }
   },
@@ -23581,7 +23721,8 @@
    },
    "variants": {
     "1": "c1",
-    "2": "c2"
+    "2": "c2",
+    "3": "c3"
    },
    "skins": {
     "c1": {
@@ -23591,6 +23732,10 @@
     "c2": {
      "sheet": "figures/de-jurist-c2.png",
      "glow": "figures/de-jurist-glow.png"
+    },
+    "c3": {
+     "sheet": "figures/de-jurist-c3.png",
+     "glow": "figures/de-jurist-c3-glow.png"
     }
    }
   },
@@ -23674,7 +23819,8 @@
    },
    "variants": {
     "1": "c1",
-    "2": "c2"
+    "2": "c2",
+    "3": "c3"
    },
    "skins": {
     "c1": {
@@ -23684,6 +23830,10 @@
     "c2": {
      "sheet": "figures/de-moderator-c2.png",
      "glow": "figures/de-moderator-glow.png"
+    },
+    "c3": {
+     "sheet": "figures/de-moderator-c3.png",
+     "glow": "figures/de-moderator-c3-glow.png"
     }
    }
   },
@@ -23864,6 +24014,29 @@
      28,
      -59
     ]
+   },
+   "variants": {
+    "3": "c3"
+   },
+   "skins": {
+    "c3": {
+     "sheet": "figures/boss-klant-c3.png",
+     "glow": "figures/boss-klant-c3-glow.png",
+     "moves": {
+      "ask_manager": {
+       "sheet": "figures/boss-klant-moves-c3.png",
+       "glow": "figures/boss-klant-moves-c3-glow.png"
+      },
+      "klant_slam": {
+       "sheet": "figures/boss-klant-moves-c3.png",
+       "glow": "figures/boss-klant-moves-c3-glow.png"
+      },
+      "klant_yell": {
+       "sheet": "figures/boss-klant-moves-c3.png",
+       "glow": "figures/boss-klant-moves-c3-glow.png"
+      }
+     }
+    }
    }
   },
   "de-engagementboer": {
@@ -24363,7 +24536,8 @@
    },
    "variants": {
     "1": "c1",
-    "2": "c2"
+    "2": "c2",
+    "3": "c3"
    },
    "skins": {
     "c1": {
@@ -24373,6 +24547,10 @@
     "c2": {
      "sheet": "figures/de-influencer-c2.png",
      "glow": "figures/de-influencer-glow.png"
+    },
+    "c3": {
+     "sheet": "figures/de-influencer-c3.png",
+     "glow": "figures/de-influencer-c3-glow.png"
     }
    }
   },
@@ -24456,7 +24634,8 @@
    },
    "variants": {
     "1": "c1",
-    "2": "c2"
+    "2": "c2",
+    "3": "c3"
    },
    "skins": {
     "c1": {
@@ -24466,6 +24645,10 @@
     "c2": {
      "sheet": "figures/de-marketeer-c2.png",
      "glow": "figures/de-marketeer-glow.png"
+    },
+    "c3": {
+     "sheet": "figures/de-marketeer-c3.png",
+     "glow": "figures/de-marketeer-c3-glow.png"
     }
    }
   },
@@ -24749,7 +24932,8 @@
    },
    "variants": {
     "1": "c1",
-    "2": "c2"
+    "2": "c2",
+    "3": "c3"
    },
    "skins": {
     "c1": {
@@ -24759,6 +24943,10 @@
     "c2": {
      "sheet": "figures/de-consultant-c2.png",
      "glow": "figures/de-consultant-glow.png"
+    },
+    "c3": {
+     "sheet": "figures/de-consultant-c3.png",
+     "glow": "figures/de-consultant-c3-glow.png"
     }
    }
   },
@@ -24842,7 +25030,8 @@
    },
    "variants": {
     "1": "c1",
-    "2": "c2"
+    "2": "c2",
+    "3": "c3"
    },
    "skins": {
     "c1": {
@@ -24852,6 +25041,10 @@
     "c2": {
      "sheet": "figures/de-accountmanager-c2.png",
      "glow": "figures/de-accountmanager-glow.png"
+    },
+    "c3": {
+     "sheet": "figures/de-accountmanager-c3.png",
+     "glow": "figures/de-accountmanager-c3-glow.png"
     }
    }
   },
@@ -24935,7 +25128,8 @@
    },
    "variants": {
     "1": "c1",
-    "2": "c2"
+    "2": "c2",
+    "3": "c3"
    },
    "skins": {
     "c1": {
@@ -24945,6 +25139,10 @@
     "c2": {
      "sheet": "figures/de-loodgieter-c2.png",
      "glow": "figures/de-loodgieter-glow.png"
+    },
+    "c3": {
+     "sheet": "figures/de-loodgieter-c3.png",
+     "glow": "figures/de-loodgieter-c3-glow.png"
     }
    }
   },
@@ -25084,11 +25282,31 @@
      -72
     ]
    },
+   "variants": {
+    "3": "c3"
+   },
    "phase": {
     "below": 0.5,
-    "skin": "red"
+    "skin": "red",
+    "stage": {
+     "3": "red-c3"
+    }
    },
    "skins": {
+    "c3": {
+     "sheet": "figures/boss-cfo-c3.png",
+     "glow": "figures/boss-cfo-c3-glow.png",
+     "moves": {
+      "audit_ring": {
+       "sheet": "figures/boss-cfo-moves-c3.png",
+       "glow": "figures/boss-cfo-moves-c3-glow.png"
+      },
+      "cfo_slam": {
+       "sheet": "figures/boss-cfo-moves-c3.png",
+       "glow": "figures/boss-cfo-moves-c3-glow.png"
+      }
+     }
+    },
     "red": {
      "sheet": "figures/boss-cfo-red.png",
      "glow": "figures/boss-cfo-glow.png",
@@ -25100,6 +25318,20 @@
       "cfo_slam": {
        "sheet": "figures/boss-cfo-moves-red.png",
        "glow": "figures/boss-cfo-moves-glow.png"
+      }
+     }
+    },
+    "red-c3": {
+     "sheet": "figures/boss-cfo-red-c3.png",
+     "glow": "figures/boss-cfo-c3-glow.png",
+     "moves": {
+      "audit_ring": {
+       "sheet": "figures/boss-cfo-moves-red-c3.png",
+       "glow": "figures/boss-cfo-moves-c3-glow.png"
+      },
+      "cfo_slam": {
+       "sheet": "figures/boss-cfo-moves-red-c3.png",
+       "glow": "figures/boss-cfo-moves-c3-glow.png"
       }
      }
     }
@@ -25322,11 +25554,35 @@
      -52
     ]
    },
+   "variants": {
+    "3": "c3"
+   },
    "phase": {
     "below": 0.5,
-    "skin": "glitch"
+    "skin": "glitch",
+    "stage": {
+     "3": "glitch-c3"
+    }
    },
    "skins": {
+    "c3": {
+     "sheet": "figures/boss-cto-c3.png",
+     "glow": "figures/boss-cto-c3-glow.png",
+     "moves": {
+      "cto_bounce": {
+       "sheet": "figures/boss-cto-moves-c3.png",
+       "glow": "figures/boss-cto-moves-c3-glow.png"
+      },
+      "hire_devs": {
+       "sheet": "figures/boss-cto-moves-c3.png",
+       "glow": "figures/boss-cto-moves-c3-glow.png"
+      },
+      "migration_ring": {
+       "sheet": "figures/boss-cto-moves-c3.png",
+       "glow": "figures/boss-cto-moves-c3-glow.png"
+      }
+     }
+    },
     "glitch": {
      "sheet": "figures/boss-cto-glitch.png",
      "glow": "figures/boss-cto-glow.png",
@@ -25342,6 +25598,24 @@
       "migration_ring": {
        "sheet": "figures/boss-cto-moves-glitch.png",
        "glow": "figures/boss-cto-moves-glow.png"
+      }
+     }
+    },
+    "glitch-c3": {
+     "sheet": "figures/boss-cto-glitch-c3.png",
+     "glow": "figures/boss-cto-c3-glow.png",
+     "moves": {
+      "cto_bounce": {
+       "sheet": "figures/boss-cto-moves-glitch-c3.png",
+       "glow": "figures/boss-cto-moves-c3-glow.png"
+      },
+      "hire_devs": {
+       "sheet": "figures/boss-cto-moves-glitch-c3.png",
+       "glow": "figures/boss-cto-moves-c3-glow.png"
+      },
+      "migration_ring": {
+       "sheet": "figures/boss-cto-moves-glitch-c3.png",
+       "glow": "figures/boss-cto-moves-c3-glow.png"
       }
      }
     }
@@ -25511,11 +25785,35 @@
      -14
     ]
    },
+   "variants": {
+    "3": "c3"
+   },
    "phase": {
     "below": 0.5,
-    "skin": "gold"
+    "skin": "gold",
+    "stage": {
+     "3": "gold-c3"
+    }
    },
    "skins": {
+    "c3": {
+     "sheet": "figures/boss-ceo-c3.png",
+     "glow": "figures/boss-ceo-c3-glow.png",
+     "moves": {
+      "ceo_dash": {
+       "sheet": "figures/boss-ceo-moves-c3.png",
+       "glow": "figures/boss-ceo-moves-c3-glow.png"
+      },
+      "keynote_ring": {
+       "sheet": "figures/boss-ceo-moves-c3.png",
+       "glow": "figures/boss-ceo-moves-c3-glow.png"
+      },
+      "reorg": {
+       "sheet": "figures/boss-ceo-moves-c3.png",
+       "glow": "figures/boss-ceo-moves-c3-glow.png"
+      }
+     }
+    },
     "gold": {
      "sheet": "figures/boss-ceo-gold.png",
      "glow": "figures/boss-ceo-gold-glow.png",
@@ -25531,6 +25829,24 @@
       "reorg": {
        "sheet": "figures/boss-ceo-moves-gold.png",
        "glow": "figures/boss-ceo-moves-gold-glow.png"
+      }
+     }
+    },
+    "gold-c3": {
+     "sheet": "figures/boss-ceo-gold-c3.png",
+     "glow": "figures/boss-ceo-gold-c3-glow.png",
+     "moves": {
+      "ceo_dash": {
+       "sheet": "figures/boss-ceo-moves-gold-c3.png",
+       "glow": "figures/boss-ceo-moves-gold-c3-glow.png"
+      },
+      "keynote_ring": {
+       "sheet": "figures/boss-ceo-moves-gold-c3.png",
+       "glow": "figures/boss-ceo-moves-gold-c3-glow.png"
+      },
+      "reorg": {
+       "sheet": "figures/boss-ceo-moves-gold-c3.png",
+       "glow": "figures/boss-ceo-moves-gold-c3-glow.png"
       }
      }
     }
@@ -25714,11 +26030,35 @@
      -62
     ]
    },
+   "variants": {
+    "3": "c3"
+   },
    "phase": {
     "below": 0.5,
-    "skin": "hot"
+    "skin": "hot",
+    "stage": {
+     "3": "hot-c3"
+    }
    },
    "skins": {
+    "c3": {
+     "sheet": "figures/boss-printer-c3.png",
+     "glow": "figures/boss-printer-c3-glow.png",
+     "moves": {
+      "paper_jam": {
+       "sheet": "figures/boss-printer-moves-c3.png",
+       "glow": "figures/boss-printer-moves-c3-glow.png"
+      },
+      "printer_bounce": {
+       "sheet": "figures/boss-printer-moves-c3.png",
+       "glow": "figures/boss-printer-moves-c3-glow.png"
+      },
+      "toner_spray": {
+       "sheet": "figures/boss-printer-moves-c3.png",
+       "glow": "figures/boss-printer-moves-c3-glow.png"
+      }
+     }
+    },
     "hot": {
      "sheet": "figures/boss-printer-hot.png",
      "glow": "figures/boss-printer-glow.png",
@@ -25734,6 +26074,24 @@
       "toner_spray": {
        "sheet": "figures/boss-printer-moves-hot.png",
        "glow": "figures/boss-printer-moves-glow.png"
+      }
+     }
+    },
+    "hot-c3": {
+     "sheet": "figures/boss-printer-hot-c3.png",
+     "glow": "figures/boss-printer-c3-glow.png",
+     "moves": {
+      "paper_jam": {
+       "sheet": "figures/boss-printer-moves-hot-c3.png",
+       "glow": "figures/boss-printer-moves-c3-glow.png"
+      },
+      "printer_bounce": {
+       "sheet": "figures/boss-printer-moves-hot-c3.png",
+       "glow": "figures/boss-printer-moves-c3-glow.png"
+      },
+      "toner_spray": {
+       "sheet": "figures/boss-printer-moves-hot-c3.png",
+       "glow": "figures/boss-printer-moves-c3-glow.png"
       }
      }
     }

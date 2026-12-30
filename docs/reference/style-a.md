@@ -469,7 +469,9 @@ with a sheet of its own, below, and worn items wait for their own style A strips
   the skin ramps a sickly grey-beige, one palette colour for one palette colour) and `phase`
   (`{below, skin}`: a boss's look under that share of its hit points, as the game's
   `phase_sprite`, at or under its `below`). `StyleFigures.skin_for` picks one per enemy; the Core
-  does not know. A freed colleague is a person again and leaves in its own colours.
+  does not know. A freed colleague is a person again and leaves in its own colours. Stage 2 (floors 5-7) is `c2`,
+  stage 3 (phase 4, "eldritch", floors 9-16) `c3`: the skin a deep violet, extra eyes and more, longer tendrils drawn
+  by rule behind the figure; a boss's late phase on stage 3 is drawn on its `c3` (`phase.stage`).
 - **`strike_cycle`** (phase 3; on a figure, or on one of its `moves`): ticks a drawing (true: 4).
   While the blow lasts every strike drawing plays in turn, the last one in the recovery, in place
   of the two contact drawings alternating: a blow that is a walk of a kind (the Picket Line's march).

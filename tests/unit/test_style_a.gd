@@ -260,12 +260,66 @@ func test_the_figure_sheets_fit_their_table() -> void:
 			# (phase 3: stage 2, floors 5-7, has a skin of its own where the game has a stage-2 sprite)
 			if v.has("2"):
 				eq(f.skin_for(id, 2, 1.0), str(v["2"]), "%s: corruption stage 2 shows its skin" % id)
-			var top := str(v["2"]) if v.has("2") else str(v["1"])
-			eq(f.skin_for(id, 3, 1.0), top, "%s: a later stage without a skin of its own keeps the highest below it" % id)
+			if not v.has("3"):
+				var top := str(v["2"]) if v.has("2") else str(v["1"])
+				eq(f.skin_for(id, 3, 1.0), top, "%s: a later stage without a skin of its own keeps the highest below it" % id)
 		var ph: Dictionary = f.meta(id).get("phase", {})
 		if not ph.is_empty():
 			eq(f.skin_for(id, 0, 1.0), "", "%s: at full health its own sheet" % id)
 			eq(f.skin_for(id, 0, float(ph["below"]) * 0.5), str(ph["skin"]), "%s: under its phase's share the phase skin" % id)
+
+
+## Phase 4: corruption stage 3 ("eldritch", floors 9-16) has a skin of its own, `c3`, made by rule
+## (art/stylea/figures/skins.py `abyss()`): every colleague with a stage-3 sprite in the game and every
+## boss with one that meets the player on a stage-3 floor (a floor's bosses, an elite group) wears it
+## there, a boss's late phase is drawn on it, and its sheets (main, moves, glow) keep the figures' colours.
+func test_corruption_stage_three_has_its_own_skin() -> void:
+	var pack := ThemePack.open("b_helpdesk")
+	pack.style = "a"
+	var f := StyleFigures.open(pack)
+	if not check(f != null, "the look has figures"):
+		return
+	var met := {}
+	for fl in (JSON.parse_string(FileAccess.get_file_as_string("res://themes/b_helpdesk/floors.json"))["floors"] as Array):
+		if int(fl.get("corruption", 0)) >= 3:
+			for b in fl.get("bosses", []):
+				met[str(b)] = true
+			for gr in fl.get("elite", {}).get("groups", []):
+				for t in gr.get("types", []):
+					met[str(t)] = true
+	var want := 0
+	for e in pack.enemy_defs():
+		var id := StyleFigures.id_of(str(e["id"]))
+		if not f.has(id) or not (e.get("variants", {}) as Dictionary).has("3"):
+			continue
+		if bool(e.get("boss", false)) and not met.has(str(e["id"])):
+			continue
+		want += 1
+		eq(f.skin_for(id, 3, 1.0), "c3", "%s: corruption stage 3 shows its stage-3 skin" % id)
+		eq(f.skin_for(id, 2, 1.0), str(f.meta(id).get("variants", {}).get("2", "")), "%s: stage 2 keeps what it had" % id)
+		var sk: Dictionary = f.meta(id)["skins"]["c3"]
+		var sheets := [str(sk["sheet"]), str(sk.get("glow", ""))]
+		for mv in sk.get("moves", {}):
+			sheets.append(str(sk["moves"][mv]["sheet"]))
+			sheets.append(str(sk["moves"][mv].get("glow", "")))
+		eq((sk.get("moves", {}) as Dictionary).size(), (f.meta(id).get("moves", {}) as Dictionary).size(), "%s: every move has its stage-3 drawing" % id)
+		for rel in sheets:
+			if rel.is_empty():
+				continue
+			var img := _image(DIR + rel)
+			if not check(img != null, "%s: %s loads" % [id, rel]):
+				continue
+			var data := img.get_data()
+			var bad := 0
+			for i in range(0, data.size(), 4):
+				if data[i + 3] != 0 and data[i + 3] != 255:
+					bad += 1
+			eq(bad, 0, "%s: alpha 0 or 255" % rel)
+		var ph: Dictionary = f.meta(id).get("phase", {})
+		if not ph.is_empty():
+			eq(f.skin_for(id, 3, float(ph["below"]) * 0.5), "%s-c3" % str(ph["skin"]), "%s: the late phase on stage 3 is drawn on its stage-3 skin" % id)
+			eq(f.skin_for(id, 2, float(ph["below"]) * 0.5), str(ph["skin"]), "%s: the late phase below stage 3 is as it was" % id)
+	check(want >= 25, "the colleagues and the floor-9+ bosses with a stage-3 skin (%d)" % want)
 
 
 func _play(look: String) -> Array:
