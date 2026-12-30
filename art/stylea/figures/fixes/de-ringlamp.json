@@ -22,7 +22,7 @@
   ],
   "_doc": "the ring's middle (the phone's eye): where its flashes leave it"
  },
- "note": "Phase 3 (30 Dec 2026): made again with the image model (walk and action pictures; phase 2's were drawn in code by things.py, removed in phase 3, when the quota was out). The side row is a three-quarter view (the ring an oval four fifths as wide as the front's circle), so a turn to the front does not pop. The walk keeps one ring (head lock) on the pictures' own legs, the ring a pixel lower on the two all-legs-down frames.",
+ "note": "Phase 3 (30 Dec 2026): made again with the image model (walk and action pictures; phase 2's were drawn in code by things.py, removed in phase 3, when the quota was out). The side row is a three-quarter view (the ring an oval four fifths as wide as the front's circle), so a turn to the front does not pop. The walk is a hop from the one stance (f4 gate 1: the pictures' legs barely moved and it slid): the outer legs close in as it lifts one, then two pixels, the ring a pixel lower on the landing.",
  "drift": {
   "props": [
    "#FFFFFF",
@@ -36,38 +36,6 @@
    "#53595E",
    "#A8F0FF",
    "#85A2AB"
-  ]
- },
- "bob": {
-  "s": [
-   0,
-   0,
-   0,
-   1,
-   0,
-   0,
-   1,
-   0
-  ],
-  "d": [
-   0,
-   0,
-   0,
-   1,
-   0,
-   0,
-   1,
-   0
-  ],
-  "u": [
-   0,
-   0,
-   0,
-   1,
-   0,
-   0,
-   1,
-   0
   ]
  },
  "ops": [
@@ -382,68 +350,6 @@
    }
   },
   {
-   "tag": "ring-in",
-   "op": "recolour",
-   "at": [
-    [
-     0,
-     16
-    ],
-    [
-     1,
-     16
-    ]
-   ],
-   "map": {
-    "#FFE4C8": "#FFFFFF",
-    "#E0CBA3": "#FFE4C8"
-   }
-  },
-  {
-   "tag": "ring-hot",
-   "op": "recolour",
-   "at": [
-    [
-     0,
-     10
-    ],
-    [
-     0,
-     17
-    ],
-    [
-     0,
-     23
-    ],
-    [
-     0,
-     24
-    ],
-    [
-     1,
-     10
-    ],
-    [
-     1,
-     17
-    ],
-    [
-     1,
-     23
-    ],
-    [
-     1,
-     24
-    ]
-   ],
-   "map": {
-    "#FFE4C8": "#FFFFFF",
-    "#F4F1E8": "#FFFFFF",
-    "#E0CBA3": "#F4F1E8",
-    "#C8B48E": "#E0CBA3"
-   }
-  },
-  {
    "tag": "glare",
    "op": "loose",
    "at": [
@@ -472,7 +378,1438 @@
      19
     ]
    ]
+  },
+  {
+   "tag": "lit-attack",
+   "op": "cell",
+   "from": [
+    0,
+    8
+   ],
+   "to": [
+    [
+     0,
+     20
+    ],
+    [
+     0,
+     12
+    ]
+   ]
+  },
+  {
+   "tag": "lit-attack",
+   "op": "cell",
+   "from": [
+    1,
+    8
+   ],
+   "to": [
+    [
+     1,
+     20
+    ],
+    [
+     1,
+     12
+    ]
+   ]
+  },
+  {
+   "tag": "lit-attack",
+   "op": "cell",
+   "from": [
+    2,
+    8
+   ],
+   "to": [
+    [
+     2,
+     20
+    ],
+    [
+     2,
+     12
+    ]
+   ]
+  },
+  {
+   "tag": "lit-attack",
+   "op": "recolour",
+   "at": [
+    [
+     0,
+     20
+    ],
+    [
+     1,
+     20
+    ]
+   ],
+   "map": {
+    "#FFE4C8": "#FFFFFF",
+    "#F4F1E8": "#FFFFFF",
+    "#E0CBA3": "#F4F1E8",
+    "#C8B48E": "#E0CBA3"
+   }
+  },
+  {
+   "tag": "lit-attack",
+   "op": "recolour",
+   "at": [
+    [
+     0,
+     12
+    ],
+    [
+     1,
+     12
+    ]
+   ],
+   "map": {
+    "#E0CBA3": "#C8B48E",
+    "#FFE4C8": "#E0CBA3",
+    "#F4F1E8": "#E0CBA3",
+    "#FFFFFF": "#F4F1E8"
+   }
+  },
+  {
+   "tag": "charge",
+   "op": "recolour",
+   "at": [
+    [
+     0,
+     16
+    ],
+    [
+     0,
+     10
+    ],
+    [
+     0,
+     23
+    ],
+    [
+     1,
+     16
+    ],
+    [
+     1,
+     10
+    ],
+    [
+     1,
+     23
+    ]
+   ],
+   "map": {
+    "#E0CBA3": "#C8B48E",
+    "#FFE4C8": "#E0CBA3",
+    "#F4F1E8": "#E0CBA3",
+    "#FFFFFF": "#F4F1E8"
+   }
+  },
+  {
+   "tag": "charge",
+   "op": "recolour",
+   "at": [
+    [
+     0,
+     17
+    ],
+    [
+     0,
+     24
+    ],
+    [
+     1,
+     17
+    ],
+    [
+     1,
+     24
+    ]
+   ],
+   "map": {
+    "#C8B48E": "#937A5D",
+    "#E0CBA3": "#C8B48E",
+    "#FFE4C8": "#C8B48E",
+    "#F4F1E8": "#E0CBA3",
+    "#FFFFFF": "#E0CBA3"
+   }
+  },
+  {
+   "tag": "hop",
+   "op": "cell",
+   "from": [
+    0,
+    8
+   ],
+   "to": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     0,
+     7
+    ]
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "cell",
+   "from": [
+    1,
+    8
+   ],
+   "to": [
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     1,
+     7
+    ]
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "cell",
+   "from": [
+    2,
+    8
+   ],
+   "to": [
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     2,
+     7
+    ]
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "move",
+   "at": [
+    0,
+    1
+   ],
+   "box": [
+    -13,
+    -9,
+    -4,
+    0
+   ],
+   "by": [
+    1,
+    0
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "move",
+   "at": [
+    0,
+    1
+   ],
+   "box": [
+    4,
+    -9,
+    14,
+    0
+   ],
+   "by": [
+    -1,
+    0
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "cell",
+   "from": [
+    0,
+    1
+   ],
+   "to": [
+    0,
+    1
+   ],
+   "by": [
+    0,
+    -1
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "move",
+   "at": [
+    1,
+    1
+   ],
+   "box": [
+    -13,
+    -9,
+    -4,
+    0
+   ],
+   "by": [
+    1,
+    0
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "move",
+   "at": [
+    1,
+    1
+   ],
+   "box": [
+    4,
+    -9,
+    14,
+    0
+   ],
+   "by": [
+    -1,
+    0
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "cell",
+   "from": [
+    1,
+    1
+   ],
+   "to": [
+    1,
+    1
+   ],
+   "by": [
+    0,
+    -1
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "move",
+   "at": [
+    2,
+    1
+   ],
+   "box": [
+    -13,
+    -9,
+    -4,
+    0
+   ],
+   "by": [
+    1,
+    0
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "move",
+   "at": [
+    2,
+    1
+   ],
+   "box": [
+    4,
+    -9,
+    14,
+    0
+   ],
+   "by": [
+    -1,
+    0
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "cell",
+   "from": [
+    2,
+    1
+   ],
+   "to": [
+    2,
+    1
+   ],
+   "by": [
+    0,
+    -1
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "move",
+   "at": [
+    0,
+    2
+   ],
+   "box": [
+    -13,
+    -9,
+    -4,
+    0
+   ],
+   "by": [
+    2,
+    0
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "move",
+   "at": [
+    0,
+    2
+   ],
+   "box": [
+    4,
+    -9,
+    14,
+    0
+   ],
+   "by": [
+    -2,
+    0
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "cell",
+   "from": [
+    0,
+    2
+   ],
+   "to": [
+    0,
+    2
+   ],
+   "by": [
+    0,
+    -2
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "move",
+   "at": [
+    1,
+    2
+   ],
+   "box": [
+    -13,
+    -9,
+    -4,
+    0
+   ],
+   "by": [
+    2,
+    0
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "move",
+   "at": [
+    1,
+    2
+   ],
+   "box": [
+    4,
+    -9,
+    14,
+    0
+   ],
+   "by": [
+    -2,
+    0
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "cell",
+   "from": [
+    1,
+    2
+   ],
+   "to": [
+    1,
+    2
+   ],
+   "by": [
+    0,
+    -2
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "move",
+   "at": [
+    2,
+    2
+   ],
+   "box": [
+    -13,
+    -9,
+    -4,
+    0
+   ],
+   "by": [
+    2,
+    0
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "move",
+   "at": [
+    2,
+    2
+   ],
+   "box": [
+    4,
+    -9,
+    14,
+    0
+   ],
+   "by": [
+    -2,
+    0
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "cell",
+   "from": [
+    2,
+    2
+   ],
+   "to": [
+    2,
+    2
+   ],
+   "by": [
+    0,
+    -2
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "move",
+   "at": [
+    0,
+    3
+   ],
+   "box": [
+    -13,
+    -9,
+    -4,
+    0
+   ],
+   "by": [
+    1,
+    0
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "move",
+   "at": [
+    0,
+    3
+   ],
+   "box": [
+    4,
+    -9,
+    14,
+    0
+   ],
+   "by": [
+    -1,
+    0
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "cell",
+   "from": [
+    0,
+    3
+   ],
+   "to": [
+    0,
+    3
+   ],
+   "by": [
+    0,
+    -1
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "move",
+   "at": [
+    1,
+    3
+   ],
+   "box": [
+    -13,
+    -9,
+    -4,
+    0
+   ],
+   "by": [
+    1,
+    0
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "move",
+   "at": [
+    1,
+    3
+   ],
+   "box": [
+    4,
+    -9,
+    14,
+    0
+   ],
+   "by": [
+    -1,
+    0
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "cell",
+   "from": [
+    1,
+    3
+   ],
+   "to": [
+    1,
+    3
+   ],
+   "by": [
+    0,
+    -1
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "move",
+   "at": [
+    2,
+    3
+   ],
+   "box": [
+    -13,
+    -9,
+    -4,
+    0
+   ],
+   "by": [
+    1,
+    0
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "move",
+   "at": [
+    2,
+    3
+   ],
+   "box": [
+    4,
+    -9,
+    14,
+    0
+   ],
+   "by": [
+    -1,
+    0
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "cell",
+   "from": [
+    2,
+    3
+   ],
+   "to": [
+    2,
+    3
+   ],
+   "by": [
+    0,
+    -1
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "move",
+   "at": [
+    0,
+    5
+   ],
+   "box": [
+    -13,
+    -9,
+    -4,
+    0
+   ],
+   "by": [
+    1,
+    0
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "move",
+   "at": [
+    0,
+    5
+   ],
+   "box": [
+    4,
+    -9,
+    14,
+    0
+   ],
+   "by": [
+    -1,
+    0
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "cell",
+   "from": [
+    0,
+    5
+   ],
+   "to": [
+    0,
+    5
+   ],
+   "by": [
+    0,
+    -1
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "move",
+   "at": [
+    1,
+    5
+   ],
+   "box": [
+    -13,
+    -9,
+    -4,
+    0
+   ],
+   "by": [
+    1,
+    0
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "move",
+   "at": [
+    1,
+    5
+   ],
+   "box": [
+    4,
+    -9,
+    14,
+    0
+   ],
+   "by": [
+    -1,
+    0
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "cell",
+   "from": [
+    1,
+    5
+   ],
+   "to": [
+    1,
+    5
+   ],
+   "by": [
+    0,
+    -1
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "move",
+   "at": [
+    2,
+    5
+   ],
+   "box": [
+    -13,
+    -9,
+    -4,
+    0
+   ],
+   "by": [
+    1,
+    0
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "move",
+   "at": [
+    2,
+    5
+   ],
+   "box": [
+    4,
+    -9,
+    14,
+    0
+   ],
+   "by": [
+    -1,
+    0
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "cell",
+   "from": [
+    2,
+    5
+   ],
+   "to": [
+    2,
+    5
+   ],
+   "by": [
+    0,
+    -1
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "move",
+   "at": [
+    0,
+    6
+   ],
+   "box": [
+    -13,
+    -9,
+    -4,
+    0
+   ],
+   "by": [
+    2,
+    0
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "move",
+   "at": [
+    0,
+    6
+   ],
+   "box": [
+    4,
+    -9,
+    14,
+    0
+   ],
+   "by": [
+    -2,
+    0
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "cell",
+   "from": [
+    0,
+    6
+   ],
+   "to": [
+    0,
+    6
+   ],
+   "by": [
+    0,
+    -2
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "move",
+   "at": [
+    1,
+    6
+   ],
+   "box": [
+    -13,
+    -9,
+    -4,
+    0
+   ],
+   "by": [
+    2,
+    0
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "move",
+   "at": [
+    1,
+    6
+   ],
+   "box": [
+    4,
+    -9,
+    14,
+    0
+   ],
+   "by": [
+    -2,
+    0
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "cell",
+   "from": [
+    1,
+    6
+   ],
+   "to": [
+    1,
+    6
+   ],
+   "by": [
+    0,
+    -2
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "move",
+   "at": [
+    2,
+    6
+   ],
+   "box": [
+    -13,
+    -9,
+    -4,
+    0
+   ],
+   "by": [
+    2,
+    0
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "move",
+   "at": [
+    2,
+    6
+   ],
+   "box": [
+    4,
+    -9,
+    14,
+    0
+   ],
+   "by": [
+    -2,
+    0
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "cell",
+   "from": [
+    2,
+    6
+   ],
+   "to": [
+    2,
+    6
+   ],
+   "by": [
+    0,
+    -2
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "move",
+   "at": [
+    0,
+    7
+   ],
+   "box": [
+    -13,
+    -9,
+    -4,
+    0
+   ],
+   "by": [
+    1,
+    0
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "move",
+   "at": [
+    0,
+    7
+   ],
+   "box": [
+    4,
+    -9,
+    14,
+    0
+   ],
+   "by": [
+    -1,
+    0
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "cell",
+   "from": [
+    0,
+    7
+   ],
+   "to": [
+    0,
+    7
+   ],
+   "by": [
+    0,
+    -1
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "move",
+   "at": [
+    1,
+    7
+   ],
+   "box": [
+    -13,
+    -9,
+    -4,
+    0
+   ],
+   "by": [
+    1,
+    0
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "move",
+   "at": [
+    1,
+    7
+   ],
+   "box": [
+    4,
+    -9,
+    14,
+    0
+   ],
+   "by": [
+    -1,
+    0
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "cell",
+   "from": [
+    1,
+    7
+   ],
+   "to": [
+    1,
+    7
+   ],
+   "by": [
+    0,
+    -1
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "move",
+   "at": [
+    2,
+    7
+   ],
+   "box": [
+    -13,
+    -9,
+    -4,
+    0
+   ],
+   "by": [
+    1,
+    0
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "move",
+   "at": [
+    2,
+    7
+   ],
+   "box": [
+    4,
+    -9,
+    14,
+    0
+   ],
+   "by": [
+    -1,
+    0
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "cell",
+   "from": [
+    2,
+    7
+   ],
+   "to": [
+    2,
+    7
+   ],
+   "by": [
+    0,
+    -1
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "move",
+   "at": [
+    0,
+    0
+   ],
+   "box": [
+    -24,
+    -60,
+    24,
+    -10
+   ],
+   "by": [
+    0,
+    1
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "move",
+   "at": [
+    1,
+    0
+   ],
+   "box": [
+    -24,
+    -60,
+    24,
+    -10
+   ],
+   "by": [
+    0,
+    1
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "move",
+   "at": [
+    2,
+    0
+   ],
+   "box": [
+    -24,
+    -60,
+    24,
+    -10
+   ],
+   "by": [
+    0,
+    1
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "move",
+   "at": [
+    0,
+    4
+   ],
+   "box": [
+    -24,
+    -60,
+    24,
+    -10
+   ],
+   "by": [
+    0,
+    1
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "move",
+   "at": [
+    1,
+    4
+   ],
+   "box": [
+    -24,
+    -60,
+    24,
+    -10
+   ],
+   "by": [
+    0,
+    1
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "move",
+   "at": [
+    2,
+    4
+   ],
+   "box": [
+    -24,
+    -60,
+    24,
+    -10
+   ],
+   "by": [
+    0,
+    1
+   ]
+  },
+  {
+   "tag": "hop",
+   "op": "ink",
+   "at": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     0,
+     7
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     1,
+     7
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     2,
+     7
+    ]
+   ]
   }
  ],
- "note_p3": "Gate f4-r3: the ring is lit warm white with a near-white inner edge (ring-lit), white-hot through the windup (ring-in, ring-hot) and the flash; it is grey only when spent just after its flash (12, 20) and when freed; a hit keeps it lit (the eye shut), so no grey frame comes without a cause."
+ "note_p3": "Gate f4-r3 and f4 gate 1: the ring is lit warm white with a near-white inner edge (ring-lit). The windup charges: the ring dims and dims further in turn; the release blazes white with glare (11, 19), the ring stays white (20) and then cools, still lit (12): it never goes grey in an attack (gate 1: grey while its ring of shots formed read as switching off). Grey only when freed; a hit keeps it lit."
 }

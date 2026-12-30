@@ -5300,8 +5300,8 @@ func _a_ghost(k: int, s: Sprite2D, fid: String) -> void:
 	g.visible = true
 
 
-## Phase 2: ticks a summoned colleague takes to flicker in.
-const A_ARRIVE := 15
+## Phase 2: ticks a summoned colleague takes to arrive (phase 3: to rise out of the floor).
+const A_ARRIVE := 24
 ## Phase 2: the least ticks between two white hit frames of one figure.
 const A_FLASH_GAP := 15
 ## Phase 3: the same for a big figure (a boss, a group): its outline flash, at most twice a second.
@@ -5546,12 +5546,20 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 	if hurt and since < 4 and en.rank[k] < 1:
 		s.position.x += signf(en.pos[k].x - sim.player_pos.x) * (2.0 if since < 2 else 1.0) / GameView.A_K
 	s.modulate = Color.WHITE
-	# (phase 2, the gate: a summoned colleague popped in whole; it arrives by flicker, as a freed one
-	# leaves: the whole drawing on or off, more often on as it comes, A_ARRIVE ticks)
+	# (phase 2, the gate: a summoned colleague popped in whole; it arrived by flicker, as a freed one
+	# leaves.)
+	# (phase 3, f4 gate 1: the flicker still read as popping in whole at play speed; a summoned
+	# colleague now rises out of the floor: its drawing comes up from the foot line in whole pixels
+	# over A_ARRIVE ticks, what is still below the floor not drawn, its shadow there from the start)
 	var arriving := false
 	if in_arrival:
-		var age: int = arrive_age
-		if (age / 2) % 2 == 0 if age < A_ARRIVE * 2 / 3 else (age / 2) % 3 == 0:
+		var rise_h := float(_afig.meta(fid).get("height", 50)) + 4.0
+		var down := int(ceil(rise_h * (1.0 - float(arrive_age + 1) / float(A_ARRIVE))))
+		var keep_h := s.region_rect.size.y - float(down)
+		if down > 0 and keep_h >= 1.0:
+			s.region_rect = Rect2(s.region_rect.position, Vector2(s.region_rect.size.x, keep_h))
+			s.offset.y += float(down) / GameView.A_K
+		elif down > 0:
 			s.modulate.a = 0.0
 			arriving = true
 	var sh := _shadow_child(s)

@@ -1614,7 +1614,7 @@ References: `frames/frame-a-pixel-office.jpg`, `src/de-printer-walk.jpg`, `ref/d
 
 Tries: one (30 Dec 2026, phase 3; replaces the code-drawn picture of phase 2). The first call of the evening failed on the service's quota (no picture).
 
-Hand fixes (`fixes/de-ringlamp.json`): Phase 3 (30 Dec 2026): made again with the image model (walk and action pictures; phase 2's were drawn in code by things.py, removed in phase 3, when the quota was out). The side row is a three-quarter view (the ring an oval four fifths as wide as the front's circle), so a turn to the front does not pop. The walk keeps one ring (head lock) on the pictures' own legs, the ring a pixel lower on the two all-legs-down frames.
+Hand fixes (`fixes/de-ringlamp.json`): Phase 3 (30 Dec 2026): made again with the image model (walk and action pictures; phase 2's were drawn in code by things.py, removed in phase 3, when the quota was out). The side row is a three-quarter view (the ring an oval four fifths as wide as the front's circle), so a turn to the front does not pop. The walk is a hop from the one stance (f4 gate 1: the pictures' legs barely moved and it slid): the outer legs close in as it lifts one, then two pixels, the ring a pixel lower on the landing.
 
 Prompt (`prompts/de-ringlamp-walk.txt`):
 
@@ -1764,7 +1764,7 @@ References: `frames/frame-a-pixel-office.jpg`, `src/de-printer-walk.jpg`, `ref/d
 
 Tries: two (30 Dec 2026): the first copied the older sprite's turquoise, its cable and its faceless caps (not used); the prompt was made stricter (pale mint green, squat, a face, no cable) and the second is used.
 
-Hand fixes (`fixes/de-zwam.json`): Phase 3 (30 Dec 2026): made again with the image model (walk and action pictures, the adapter without the cable that read as a shadow coming and going; phase 2's were drawn in code by things.py, removed in phase 3, when the quota was out). It never walks (speed 0): its walk columns are its idle, made from the one stance by ops (breath): the big cap two pixels wider and a pixel up with a puff of spores, back, then a pixel lower and two wider (a deliberate squash), back; the face and the adapter never change. The held windup of its summon pulses (16 the stance swelling, then the drawn swell and that a pixel wider and taller in turn); its strike is the pop (the caps burst open, spores out), then the deflated caps. One adapter in every drawing (pasted from the stance).
+Hand fixes (`fixes/de-zwam.json`): Phase 3 (30 Dec 2026): made again with the image model (walk and action pictures, the adapter without the cable that read as a shadow coming and going; phase 2's were drawn in code by things.py, removed in phase 3, when the quota was out). It never walks (speed 0): its walk columns are its idle, made from the one stance by ops (breath): the big cap two pixels wider and one, then two pixels up with a puff of spores, back, then a pixel lower and four wider with a blink (a deliberate squash), back, a mote drifting off between the puffs (f4 gate 1: the first breath did not show at play speed); the face and the adapter never change. The held windup of its summon pulses (16 the stance swelling, then the drawn swell and that a pixel wider and taller in turn); its strike is the pop (the caps burst open, spores out), then the deflated caps. One adapter in every drawing (pasted from the stance).
 
 Prompt (`prompts/de-zwam-walk.txt`):
 

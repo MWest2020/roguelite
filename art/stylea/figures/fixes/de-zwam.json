@@ -59,17 +59,17 @@
   ],
   "_doc": "the caps: where the spores leave it"
  },
- "note": "Phase 3 (30 Dec 2026): made again with the image model (walk and action pictures, the adapter without the cable that read as a shadow coming and going; phase 2's were drawn in code by things.py, removed in phase 3, when the quota was out). It never walks (speed 0): its walk columns are its idle, made from the one stance by ops (breath): the big cap two pixels wider and a pixel up with a puff of spores, back, then a pixel lower and two wider (a deliberate squash), back; the face and the adapter never change. The held windup of its summon pulses (16 the stance swelling, then the drawn swell and that a pixel wider and taller in turn); its strike is the pop (the caps burst open, spores out), then the deflated caps. One adapter in every drawing (pasted from the stance).",
+ "note": "Phase 3 (30 Dec 2026): made again with the image model (walk and action pictures, the adapter without the cable that read as a shadow coming and going; phase 2's were drawn in code by things.py, removed in phase 3, when the quota was out). It never walks (speed 0): its walk columns are its idle, made from the one stance by ops (breath): the big cap two pixels wider and one, then two pixels up with a puff of spores, back, then a pixel lower and four wider with a blink (a deliberate squash), back, a mote drifting off between the puffs (f4 gate 1: the first breath did not show at play speed); the face and the adapter never change. The held windup of its summon pulses (16 the stance swelling, then the drawn swell and that a pixel wider and taller in turn); its strike is the pop (the caps burst open, spores out), then the deflated caps. One adapter in every drawing (pasted from the stance).",
  "clips": {
   "idle": [
    0,
    1,
    2,
    3,
-   0,
+   4,
    5,
    6,
-   0
+   7
   ],
   "wind": [
    16,
@@ -261,6 +261,39 @@
    "at": [
     [
      0,
+     1
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     3
+    ]
+   ],
+   "axis": "y",
+   "line": -17,
+   "by": 1
+  },
+  {
+   "tag": "breath",
+   "op": "stretch",
+   "at": [
+    [
+     0,
      2
     ],
     [
@@ -274,7 +307,7 @@
    ],
    "axis": "y",
    "line": -17,
-   "by": 1
+   "by": 2
   },
   {
    "tag": "breath",
@@ -307,7 +340,7 @@
    ],
    "axis": "x",
    "line": 0,
-   "by": 2,
+   "by": 4,
    "rows": [
     -31,
     -16
@@ -856,121 +889,6 @@
    ]
   },
   {
-   "tag": "eyes-side",
-   "op": "recolour",
-   "at": [
-    [
-     0,
-     0
-    ],
-    [
-     0,
-     1
-    ],
-    [
-     0,
-     2
-    ],
-    [
-     0,
-     3
-    ],
-    [
-     0,
-     4
-    ],
-    [
-     0,
-     5
-    ],
-    [
-     0,
-     6
-    ],
-    [
-     0,
-     7
-    ],
-    [
-     0,
-     8
-    ],
-    [
-     0,
-     9
-    ],
-    [
-     0,
-     10
-    ],
-    [
-     0,
-     11
-    ],
-    [
-     0,
-     12
-    ],
-    [
-     0,
-     13
-    ],
-    [
-     0,
-     14
-    ],
-    [
-     0,
-     15
-    ],
-    [
-     0,
-     16
-    ],
-    [
-     0,
-     17
-    ],
-    [
-     0,
-     18
-    ],
-    [
-     0,
-     19
-    ],
-    [
-     0,
-     20
-    ],
-    [
-     0,
-     21
-    ],
-    [
-     0,
-     22
-    ],
-    [
-     0,
-     23
-    ],
-    [
-     0,
-     24
-    ]
-   ],
-   "box": [
-    1,
-    -23,
-    10,
-    -19
-   ],
-   "map": {
-    "#5F828D": "#00E5FF"
-   }
-  },
-  {
    "tag": "no-cable",
    "op": "erase",
    "at": [
@@ -1401,6 +1319,147 @@
    ]
   },
   {
+   "tag": "eyes-side",
+   "op": "recolour",
+   "at": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     0,
+     7
+    ],
+    [
+     0,
+     8
+    ],
+    [
+     0,
+     9
+    ],
+    [
+     0,
+     10
+    ],
+    [
+     0,
+     11
+    ],
+    [
+     0,
+     12
+    ],
+    [
+     0,
+     13
+    ],
+    [
+     0,
+     14
+    ],
+    [
+     0,
+     15
+    ],
+    [
+     0,
+     16
+    ],
+    [
+     0,
+     17
+    ],
+    [
+     0,
+     18
+    ],
+    [
+     0,
+     19
+    ],
+    [
+     0,
+     20
+    ],
+    [
+     0,
+     21
+    ],
+    [
+     0,
+     22
+    ],
+    [
+     0,
+     23
+    ],
+    [
+     0,
+     24
+    ]
+   ],
+   "box": [
+    1,
+    -23,
+    10,
+    -19
+   ],
+   "map": {
+    "#5F828D": "#00E5FF"
+   }
+  },
+  {
+   "tag": "blink",
+   "op": "recolour",
+   "at": [
+    [
+     0,
+     6
+    ],
+    [
+     1,
+     6
+    ]
+   ],
+   "box": [
+    -12,
+    -26,
+    13,
+    -17
+   ],
+   "map": {
+    "#00E5FF": "#2D4A54",
+    "#A8F0FF": "#2D4A54",
+    "#2DE2C4": "#2D4A54",
+    "#12A5B0": "#2D4A54"
+   }
+  },
+  {
    "tag": "puff",
    "op": "art",
    "at": [
@@ -1455,6 +1514,62 @@
     "a........a",
     "..........",
     "....a....."
+   ],
+   "key": {
+    "a": "#E8F5C8"
+   }
+  },
+  {
+   "tag": "puff",
+   "op": "art",
+   "at": [
+    [
+     0,
+     5
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     2,
+     5
+    ]
+   ],
+   "pt": [
+    6,
+    -34
+   ],
+   "rows": [
+    "a"
+   ],
+   "key": {
+    "a": "#E8F5C8"
+   }
+  },
+  {
+   "tag": "puff",
+   "op": "art",
+   "at": [
+    [
+     0,
+     7
+    ],
+    [
+     1,
+     7
+    ],
+    [
+     2,
+     7
+    ]
+   ],
+   "pt": [
+    7,
+    -37
+   ],
+   "rows": [
+    "a"
    ],
    "key": {
     "a": "#E8F5C8"

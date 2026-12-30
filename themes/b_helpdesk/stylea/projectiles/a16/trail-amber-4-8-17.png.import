@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://w3yl43blmtks"
-path="res://.godot/imported/trail-amber-4-8-15.png-46c78ac80a33a0b8bbca501aaae5a158.ctex"
+uid="uid://48eb58kqhkiu"
+path="res://.godot/imported/trail-amber-4-8-17.png-46449f6f43400941d27b216422460e56.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://themes/b_helpdesk/stylea/projectiles/a16/trail-amber-4-8-15.png"
-dest_files=["res://.godot/imported/trail-amber-4-8-15.png-46c78ac80a33a0b8bbca501aaae5a158.ctex"]
+source_file="res://themes/b_helpdesk/stylea/projectiles/a16/trail-amber-4-8-17.png"
+dest_files=["res://.godot/imported/trail-amber-4-8-17.png-46449f6f43400941d27b216422460e56.ctex"]
 
 [params]
 
