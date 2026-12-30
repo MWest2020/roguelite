@@ -101,40 +101,40 @@
     84
    ]
   ],
-  "props/service/screen.png": [
+  "props/board/screen.png": [
    [
-    50,
-    96
+    59,
+    73
    ],
    [
     56,
     64
    ]
   ],
-  "props/service/crt.png": [
+  "props/board/crt.png": [
    [
-    50,
-    93
+    59,
+    72
    ],
    [
     56,
     64
    ]
   ],
-  "props/service/tower.png": [
+  "props/board/tower.png": [
    [
-    50,
-    83
+    59,
+    60
    ],
    [
     56,
     64
    ]
   ],
-  "props/service/terminal-c.png": [
+  "props/board/terminal-c.png": [
    [
-    50,
-    89
+    39,
+    60
    ],
    [
     40,
@@ -181,40 +181,40 @@
     56
    ]
   ],
-  "props/board/screen.png": [
+  "props/service/screen.png": [
    [
-    59,
-    73
+    50,
+    96
    ],
    [
     56,
     64
    ]
   ],
-  "props/board/crt.png": [
+  "props/service/crt.png": [
    [
-    59,
-    72
+    50,
+    93
    ],
    [
     56,
     64
    ]
   ],
-  "props/board/tower.png": [
+  "props/service/tower.png": [
    [
-    59,
-    60
+    50,
+    83
    ],
    [
     56,
     64
    ]
   ],
-  "props/board/terminal-c.png": [
+  "props/service/terminal-c.png": [
    [
-    39,
-    60
+    50,
+    89
    ],
    [
     40,

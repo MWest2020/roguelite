@@ -407,9 +407,23 @@ def computers(sizes: dict) -> None:
 # lit look (game/object_layer.gd looks there first on that department's floors). Style A shows
 # only the low terminal (terminal-c), so that is the one a department has. Where each screen's
 # middle lies goes to screens-looks.json for the room's light (art/stylea/room/light.py).
-LOOK_COMPUTERS = ("service", "server", "board")
-LOOK_TINT = {"service": "blue", "server": "green", "board": "blue"}
+# (the departments are the sheets there are: src/computers-<look>.*; a terminal's text is blue
+# unless named here)
+LOOK_TINT = {"server": "green"}
 BROKEN_LOOK = (56, 48)
+
+
+def _one_screen(a: np.ndarray) -> np.ndarray:
+    """A department's computer with a second, smaller screen (Marketing's tablet beside its monitor):
+    the face goes on the largest; any other magenta field is a dark glass, not a violet glow."""
+    scr = is_screen(a)
+    lab, n = ndi.label(scr)
+    if n < 2:
+        return a
+    big = 1 + int(np.argmax(ndi.sum(scr, lab, range(1, n + 1))))
+    out = a.copy()
+    out[scr & (lab != big), :3] = (30, 34, 48)
+    return out
 
 
 def _screen_mid(scr: np.ndarray) -> list:
@@ -418,7 +432,7 @@ def _screen_mid(scr: np.ndarray) -> list:
 
 
 def _plain_chin(a: np.ndarray, scr: np.ndarray) -> np.ndarray:
-    """The board's and the service desk's all-in-ones came with a maker's mark on the chin under its screen (AGENTS.md: no
+    """The departments' all-in-ones come with a maker's mark on the chin under the screen (AGENTS.md: no
     logos): the chin's darker pixels inside its outline take the chin's own colour."""
     out = a.copy()
     ys, xs = np.where(scr)
@@ -446,7 +460,7 @@ def computers_look(sizes: dict) -> None:
     strength = {"": ("cyan", 1.0), "-pane": ("cyan", 1.0), "-fruit": ("cyan", 0.8), "-penguin": ("cyan", 0.7),
                 "-sus": ("amber", 0.9), "-hidden": ("cyan", 1.0)}
     screens = {}
-    for look in LOOK_COMPUTERS:
+    for look in sorted({p.stem.split("-", 1)[1] for p in SRC.glob("computers-*.*")}):
         try:
             pcs = cut(f"computers-{look}", 5)
         except SystemExit as e:
@@ -454,8 +468,9 @@ def computers_look(sizes: dict) -> None:
             continue
         # (left to right: the three computers, the broken heap, the terminal)
         for kind, src in (("screen", pcs[0]), ("crt", pcs[1]), ("tower", pcs[2])):
+            src = _one_screen(src)
             base, scr = piece(src, *COMPUTER)
-            if look in ("board", "service") and kind == "crt":
+            if kind == "crt":
                 base = _plain_chin(base, scr)
             sizes[f"props/{look}/{kind}.png"] = [list(src.shape[1::-1]), list(COMPUTER)]
             variants = dict(faces)
@@ -475,8 +490,8 @@ def computers_look(sizes: dict) -> None:
         tw, th, _ = TERMINALS["terminal-c"]
         base, scr = piece(pcs[4], tw, th)
         sizes[f"props/{look}/terminal-c.png"] = [list(pcs[4].shape[1::-1]), [tw, th]]
-        save(_paint(base, scr, _lines(False, LOOK_TINT[look])), f"props/{look}/terminal-c.png")
-        save(_paint(base, scr, _lines(True, LOOK_TINT[look])), f"props/{look}/terminal-c-lit.png")
+        save(_paint(base, scr, _lines(False, LOOK_TINT.get(look, "blue"))), f"props/{look}/terminal-c.png")
+        save(_paint(base, scr, _lines(True, LOOK_TINT.get(look, "blue"))), f"props/{look}/terminal-c-lit.png")
         screens[f"props/{look}/terminal-c.png"] = [_screen_mid(scr) + ["cyan", 0.7]]
     if screens:
         (HERE / "screens-looks.json").write_text(json.dumps(screens, indent=0) + "\n")

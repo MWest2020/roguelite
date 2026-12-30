@@ -1,120 +1,120 @@
 {
-"props/service/screen.png": [
+"props/board/screen.png": [
 [
-28,
+26,
 10,
 "cyan",
 1.0
 ]
 ],
-"props/service/screen-pane.png": [
+"props/board/screen-pane.png": [
 [
-28,
+26,
 10,
 "cyan",
 1.0
 ]
 ],
-"props/service/screen-fruit.png": [
+"props/board/screen-fruit.png": [
 [
-28,
+26,
 10,
 "cyan",
 0.8
 ]
 ],
-"props/service/screen-penguin.png": [
+"props/board/screen-penguin.png": [
 [
-28,
+26,
 10,
 "cyan",
 0.7
 ]
 ],
-"props/service/screen-sus.png": [
+"props/board/screen-sus.png": [
 [
-28,
+26,
 10,
 "amber",
 0.9
 ]
 ],
-"props/service/screen-hidden.png": [
+"props/board/screen-hidden.png": [
 [
-28,
+26,
 10,
 "cyan",
 1.0
 ]
 ],
-"props/service/crt.png": [
+"props/board/crt.png": [
 [
-28,
+26,
 10,
 "cyan",
 1.0
 ]
 ],
-"props/service/crt-pane.png": [
+"props/board/crt-pane.png": [
 [
-28,
+26,
 10,
 "cyan",
 1.0
 ]
 ],
-"props/service/crt-fruit.png": [
+"props/board/crt-fruit.png": [
 [
-28,
+26,
 10,
 "cyan",
 0.8
 ]
 ],
-"props/service/crt-penguin.png": [
+"props/board/crt-penguin.png": [
 [
-28,
+26,
 10,
 "cyan",
 0.7
 ]
 ],
-"props/service/tower.png": [
+"props/board/tower.png": [
 [
-35,
-7,
-"cyan",
-1.0
-]
-],
-"props/service/tower-pane.png": [
-[
-35,
-7,
-"cyan",
-1.0
-]
-],
-"props/service/tower-fruit.png": [
-[
-35,
-7,
-"cyan",
-0.8
-]
-],
-"props/service/tower-penguin.png": [
-[
-35,
-7,
-"cyan",
-0.7
-]
-],
-"props/service/terminal-c.png": [
-[
+40,
 12,
-4,
+"cyan",
+1.0
+]
+],
+"props/board/tower-pane.png": [
+[
+40,
+12,
+"cyan",
+1.0
+]
+],
+"props/board/tower-fruit.png": [
+[
+40,
+12,
+"cyan",
+0.8
+]
+],
+"props/board/tower-penguin.png": [
+[
+40,
+12,
+"cyan",
+0.7
+]
+],
+"props/board/terminal-c.png": [
+[
+20,
+5,
 "cyan",
 0.7
 ]
@@ -239,122 +239,122 @@
 0.7
 ]
 ],
-"props/board/screen.png": [
+"props/service/screen.png": [
 [
-26,
+28,
 10,
 "cyan",
 1.0
 ]
 ],
-"props/board/screen-pane.png": [
+"props/service/screen-pane.png": [
 [
-26,
+28,
 10,
 "cyan",
 1.0
 ]
 ],
-"props/board/screen-fruit.png": [
+"props/service/screen-fruit.png": [
 [
-26,
+28,
 10,
 "cyan",
 0.8
 ]
 ],
-"props/board/screen-penguin.png": [
+"props/service/screen-penguin.png": [
 [
-26,
+28,
 10,
 "cyan",
 0.7
 ]
 ],
-"props/board/screen-sus.png": [
+"props/service/screen-sus.png": [
 [
-26,
+28,
 10,
 "amber",
 0.9
 ]
 ],
-"props/board/screen-hidden.png": [
+"props/service/screen-hidden.png": [
 [
-26,
+28,
 10,
 "cyan",
 1.0
 ]
 ],
-"props/board/crt.png": [
+"props/service/crt.png": [
 [
-26,
+28,
 10,
 "cyan",
 1.0
 ]
 ],
-"props/board/crt-pane.png": [
+"props/service/crt-pane.png": [
 [
-26,
+28,
 10,
 "cyan",
 1.0
 ]
 ],
-"props/board/crt-fruit.png": [
+"props/service/crt-fruit.png": [
 [
-26,
+28,
 10,
 "cyan",
 0.8
 ]
 ],
-"props/board/crt-penguin.png": [
+"props/service/crt-penguin.png": [
 [
-26,
+28,
 10,
 "cyan",
 0.7
 ]
 ],
-"props/board/tower.png": [
+"props/service/tower.png": [
 [
-40,
-12,
+35,
+7,
 "cyan",
 1.0
 ]
 ],
-"props/board/tower-pane.png": [
+"props/service/tower-pane.png": [
 [
-40,
-12,
+35,
+7,
 "cyan",
 1.0
 ]
 ],
-"props/board/tower-fruit.png": [
+"props/service/tower-fruit.png": [
 [
-40,
-12,
+35,
+7,
 "cyan",
 0.8
 ]
 ],
-"props/board/tower-penguin.png": [
+"props/service/tower-penguin.png": [
 [
-40,
-12,
+35,
+7,
 "cyan",
 0.7
 ]
 ],
-"props/board/terminal-c.png": [
+"props/service/terminal-c.png": [
 [
-20,
-5,
+12,
+4,
 "cyan",
 0.7
 ]
