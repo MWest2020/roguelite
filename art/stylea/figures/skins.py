@@ -80,8 +80,27 @@ PHASE = {
     "boss-purpose": ("grey", None, {"#415161": "#6A7182", "#3A3F4E": "#56607A", "#2B3140": "#3A3F4E", "#1E2230": "#2B3140"}),
     # (phase 3, f5 gate g1: the late phases of floor 5's bosses barely showed) the CFO in the red: his green visor and
     # grey-green vest go red and maroon; the Big Printer overheats: its cream body goes hot amber
-    "boss-cfo": ("red", {"#22603A": "#9E2A36", "#3C9A48": "#E5484D", "#2D4A54": "#5A1A26", "#315E70": "#7A1848", "#284350": "#5A1A26"}),
-    "boss-printer": ("hot", {"#F4F1E8": "#FFC56B", "#E0CBA3": "#FFC56B", "#FFE4C8": "#FFE4C8", "#C8B48E": "#D9A51E", "#937A5D": "#C45623"}),
+    # (f5 gate g2: #315E70 is his possessed skin's shade now, and stays: the vest has none)
+    "boss-cfo": ("red", {"#22603A": "#9E2A36", "#3C9A48": "#E5484D", "#2D4A54": "#5A1A26", "#284350": "#5A1A26"}),
+    # (f5 gate g2: two cream steps went to one amber and the casing's light greys stayed grey, blotches on the lid and the
+    # top-left light gone) one warm step for each step of the casing, its light greys included, lightness for lightness,
+    # so the box keeps its shading: pale yellow lit faces, amber, ochre, orange edges, rust shade; the dark greys (feet,
+    # face panel) and the paper stay
+    "boss-printer": ("hot", {"#F4F1E8": "#FFF2A8", "#FFE4C8": "#FFD84A", "#E0CBA3": "#FFC56B", "#C4C8CC": "#E9C46A",
+                             "#C8B48E": "#D9A51E", "#828C91": "#D9A51E", "#937A5D": "#C45623", "#6C5949": "#8A3A0C"}),
+}
+# (phase 3, f5 gate g2: the CFO read as the least possessed figure of his floor, warm tan skin and dull violet tentacles
+# among stage-2 colleagues in grey-teal with bright cyan tendrils) A boss that is possessed as far as its floor: its own
+# sheets (main, moves) take the stage-2 skin in place, before any phase is drawn from them: SEA, the darkest step to the
+# deep teal (#2D4A54 is the CFO's vest line, which goes maroon in the red), the darker ramp's patches that touch the skin
+# (his scissor fist, lips, brows: at most `most` pixels) as the grow map says, and his tentacles in the possession's cyan.
+# A colour map only (palette to palette), so a second run changes nothing.
+POSSESS = {
+    "boss-cfo": {
+        "map": dict(SEA, **{"#7A4A3A": "#213845", "#75617F": "#00E5FF", "#483B58": "#12A5B0"}),
+        "grow": dict(SEA_GROW, **{"#5C3626": "#315E70", "#4B3F3A": "#315E70", "#86523A": "#315E70", "#3A2218": "#213845"}),
+        "most": 60,
+    },
 }
 # (phase 3, f4 gate round 3: the grey phase kept his warm skin, so the overhead drawing read as another man than
 # the grey suit; in these phases the skin and hair go the way of corruption stage 1, SICK, too)
@@ -336,6 +355,10 @@ def apply(ids=None) -> None:
         m.pop("phase", None)
         skins = {}
         sheets = [("sheet", m["sheet"], m.get("glow"))] + [(k, mv["sheet"], mv.get("glow")) for k, mv in m.get("moves", {}).items()]
+        if fid in POSSESS:
+            pz = POSSESS[fid]
+            for rel in sorted({rel for _, rel, _ in sheets}):
+                _remap_grown(OUT / rel, OUT / rel, pz["map"], pz.get("grow", {}), int(pz.get("most", 16)))
         if fid in want and m.get("class") != "hero":
             sk = {}
             for key, rel, glow in sheets:
