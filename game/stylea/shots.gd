@@ -306,6 +306,187 @@ static func ahead_fit(d: float, speed: float, ahead: float) -> float:
 	return clampf(room / 2.0 / ahead, 0.0, 1.0)
 
 
+## Buffer pixels across from a shot's line (a fan's band, deal_fan) within which the hero is in its
+## way (his half width and the shot's, with air): only such a shot's lead is fitted short of him.
+const HERO_SIDE := 22.0
+## Floor 7's gate round 2: buffer pixels a fitted fan shot is spread across at most beyond the one
+## inside it (code review f7-2 M5: by order from the anchor, not one cap for all).
+const FAN_SPREAD_MAX := 16.0
+## Buffer pixels two dealt pictures of a fitted fan keep apart across their flight, or along it (a
+## coin shot is about 20 long and 7 wide).
+const FAN_LAT := 11.0
+const FAN_LONG := 22.0
+
+
+## Floor 7's gate round 2: whether two dealt pictures `d` apart (buffer pixels), the shot flying
+## along `dir`, lie clear of each other: FAN_LAT across its flight or FAN_LONG along it.
+static func fan_clear(d: Vector2, dir: Vector2) -> bool:
+	return absf(d.dot(Vector2(-dir.y, dir.x))) >= FAN_LAT or absf(d.dot(dir)) >= FAN_LONG
+
+
+## How a fan is dealt from the hand (main.gd _a_release; floor 7's gate round 2 and code review
+## f7-2), decided at the throw, pure: `at` and `vel` the shots' true places at the throw and their
+## velocities (world units), in their order across the fan; `reach` each shot's hit reach (its
+## radius and the hero's, world units); `hero` where the hero is and `hero_vel` how he walks (world
+## units, a second); `hand` the way from the body's middle to the hand (layout units,
+## release_shift); `gap` and `levels` as fan_levels. Returns [hand per shot (layout units,
+## release_shift `hand`), lead (buffer pixels), side (layout units)].
+## Only a shot that passes the hero is fitted short of him (ahead_fit), one cut for all of those:
+## he is within HERO_SIDE across of the band its picture is drawn in while it is dealt (between its
+## true line and the line through the hand), where he is or where he walks to before its lead has
+## landed. Every other shot keeps its whole lead. Where a cut picture comes close to a neighbour,
+## the shots are spread across, outwards from the fitted shot whose line passes closest to the hero
+## and never towards him, until two neighbours lie clear (fan_clear), FAN_SPREAD_MAX beyond the one
+## inside it at most; a shot whose line passes within its hit reach of the hero (2 px of air) is
+## never spread.
+static func deal_fan(at: PackedVector2Array, vel: PackedVector2Array, reach: PackedFloat32Array, hero: Vector2, hero_vel: Vector2, hand: Vector2, gap: float, levels: PackedInt32Array) -> Array:
+	var n := at.size()
+	var dirs := PackedVector2Array()
+	var lead_full := PackedFloat32Array()
+	var along_full := PackedFloat32Array()
+	var in_way := PackedByteArray()
+	var near := PackedByteArray()
+	var cut := 0.0
+	for j in n:
+		var dj := vel[j].normalized()
+		dirs.append(dj)
+		var lj := fan_lead(n, gap, levels[j])
+		var aj := maxf(hand.dot(dj), 0.0)
+		lead_full.append(lj)
+		along_full.append(aj)
+		var sl := vel[j].length() * GameView.SCALE
+		var ahead := lj / GameView.A_K + aj
+		# (code review f7-2: where the hero is now and where he walks to before the shot's whole lead
+		# has landed, release_shift's hold and fade; a hero walking into a fan's band is in its way)
+		var t_land := FAN_HOLD + clampf(2.0 * ahead / maxf(sl, 1.0), FAN_FADE, YOUNG - FAN_HOLD)
+		var to0 := hero - at[j]
+		var to1 := hero + hero_vel * t_land - at[j]
+		var perp_f := Vector2(-dj.y, dj.x)
+		var a0 := to0.dot(perp_f) * GameView.SCALE
+		var a1 := to1.dot(perp_f) * GameView.SCALE
+		var lo_h := minf(a0, a1)
+		var hi_h := maxf(a0, a1)
+		# (code review f7-2 H1: the picture is dealt at the hand, not on the true line: while it is
+		# dealt it lies across the flight between the true line and the line through the hand (the
+		# hand's part across, release_shift), so the hero is in its way when he is within HERO_SIDE
+		# of that band, not only of the true line; a shot whose band passes him further out keeps its
+		# lead and is drawn at least that far from him)
+		var ac := hand.dot(perp_f)
+		var band := maxf(maxf(minf(0.0, ac) - hi_h, lo_h - maxf(0.0, ac)), 0.0) * GameView.A_K
+		var way := band < HERO_SIDE
+		in_way.append(1 if way else 0)
+		# (code review f7-2 M1: its line within its hit reach, with 2 px of air, of the hero's way)
+		var lat := 0.0 if lo_h <= 0.0 and hi_h >= 0.0 else minf(absf(lo_h), absf(hi_h))
+		near.append(1 if lat * GameView.A_K < reach[j] * GameView.SCALE * GameView.A_K + 2.0 else 0)
+		if way:
+			var al_h := minf(to0.dot(dj), to1.dot(dj))
+			var keep := ahead * ahead_fit(al_h * GameView.SCALE, sl, ahead)
+			cut = maxf(cut, (ahead - keep) * GameView.A_K)
+	var lead_of := PackedFloat32Array()
+	var hands := PackedVector2Array()
+	for j in n:
+		lead_of.append(maxf(lead_full[j] - cut, 0.0) if in_way[j] != 0 else lead_full[j])
+		var along := along_full[j]
+		if in_way[j] != 0 and cut > 0.0:
+			# (what the cut takes beyond the lead comes off the hand's part along the flight)
+			along = maxf(along - maxf(cut - lead_full[j], 0.0) / GameView.A_K, 0.0)
+		hands.append(hand - dirs[j] * (maxf(hand.dot(dirs[j]), 0.0) - along))
+	# (the fitted shot whose line passes closest to the hero stays on its line; the others of the
+	# fitted few are spread away from it, so away from the hero too)
+	var anchor := -1
+	var anchor_side := INF
+	for j in n:
+		if in_way[j] != 0:
+			var sd := absf((hero - at[j]).dot(Vector2(-dirs[j].y, dirs[j].x)))
+			if sd < anchor_side:
+				anchor_side = sd
+				anchor = j
+	# (how far each shot is spread across, buffer pixels: from the anchor outwards each is moved away
+	# from it, a pixel at a time, until its picture is clear (fan_clear) of every one placed before it,
+	# where they are dealt at the throw and at the end of the hold (release_shift holds a spread whole
+	# until then; code review f7-2 M5: the hand's part across the flight moves them in between, so
+	# where they really are, not on a circle round the middle), FAN_SPREAD_MAX beyond the one inside it
+	# at most and never less than that one once it must move)
+	var side_px := PackedFloat32Array()
+	side_px.resize(n)
+	side_px.fill(0.0)
+	if anchor >= 0 and cut > 0.0:
+		var da := dirs[anchor]
+		var snap0 := PackedVector2Array()
+		var snap1 := PackedVector2Array()
+		for j in n:
+			var sl := vel[j].length() * GameView.SCALE
+			snap0.append((at[j] * GameView.SCALE + release_shift(hands[j], dirs[j], lead_of[j], 0.0, sl)) * GameView.A_K)
+			snap1.append((at[j] * GameView.SCALE + vel[j] * (FAN_HOLD * GameView.SCALE) + release_shift(hands[j], dirs[j], lead_of[j], FAN_HOLD, sl)) * GameView.A_K)
+		var done := PackedInt32Array([anchor])
+		for pass_s in [1, -1]:
+			var j: int = anchor + pass_s
+			while j >= 0 and j < n:
+				var dir := dirs[j]
+				var sgn := signf(da.cross(dir))
+				var perp := Vector2(-dir.y, dir.x) * sgn
+				if sgn != 0.0 and perp.dot(hero - at[j]) <= 0.0 and near[j] == 0:
+					var inner := side_px[j - pass_s]
+					# (code review f7-2 M5: with the hero close the whole fan is cut to the hand, and one
+					# cap for all piled the outer three of a side at it; each shot may go FAN_SPREAD_MAX
+					# further than the one inside it, so every neighbour can come clear)
+					var cap := FAN_SPREAD_MAX + inner
+					var sp := 0.0
+					while true:
+						var ok := true
+						var q0 := snap0[j] + perp * sp
+						var q1 := snap1[j] + perp * sp
+						for k in done:
+							if not fan_clear(q0 - snap0[k], dir) or not fan_clear(q1 - snap1[k], dir):
+								ok = false
+								break
+						if ok or sp >= cap:
+							break
+						sp = maxf(sp + 1.0, inner) if sp == 0.0 else sp + 1.0
+					# (code review f7-2: away from its true line is not always away from the hero: a
+					# picture dealt at a hand beyond him was pushed onto him. Less, down to none, until
+					# the pushed picture comes no nearer him than the unpushed one or stays HERO_CLEAR
+					# from him, where he is and where he walks to, until its lead has landed)
+					while sp > 0.0 and not _push_ok(at[j], vel[j], hands[j], lead_of[j], perp * (sp / GameView.A_K), hero, hero_vel):
+						sp -= 1.0
+					side_px[j] = sp
+					snap0[j] = snap0[j] + perp * sp
+					snap1[j] = snap1[j] + perp * sp
+				done.append(j)
+				j += pass_s
+	var sides := PackedVector2Array()
+	for j in n:
+		var dir := dirs[j]
+		var side := Vector2.ZERO
+		if side_px[j] > 0.0:
+			side = Vector2(-dir.y, dir.x) * signf(dirs[anchor].cross(dir)) * side_px[j] / GameView.A_K
+		sides.append(side)
+	return [hands, lead_of, sides]
+
+
+## Seconds between the moments _push_ok looks at.
+const PUSH_DT := 1.0 / 30.0
+
+
+## Code review f7-2: whether a dealt picture spread `side` (layout units) across its flight comes no
+## nearer the hero than unspread, or stays HERO_CLEAR from him (layout units), from the throw until its
+## lead has landed (release_shift's hold and fade); the hero `hero` walking on at `hero_vel` (world).
+static func _push_ok(at: Vector2, vel: Vector2, hand: Vector2, lead: float, side: Vector2, hero: Vector2, hero_vel: Vector2) -> bool:
+	var d := vel.normalized()
+	var sl := vel.length() * GameView.SCALE
+	var ahead := lead / GameView.A_K + maxf(hand.dot(d), 0.0)
+	var t_end := FAN_HOLD + clampf(2.0 * ahead / maxf(sl, 1.0), FAN_FADE, YOUNG - FAN_HOLD)
+	var t := 0.0
+	while t <= t_end + 0.000001:
+		var base := (at + vel * t - hero - hero_vel * t) * GameView.SCALE
+		var d0 := (base + release_shift(hand, d, lead, t, sl)).length()
+		var d1 := (base + release_shift(hand, d, lead, t, sl, side)).length()
+		if d1 < d0 and d1 < HERO_CLEAR:
+			return false
+		t += PUSH_DT
+	return true
+
+
 ## Seconds an enemy's shot is drawn under the figures after it is fired.
 const E_UNDER_TIME := 0.15
 const E_UNDER_UP := 0.24

@@ -316,18 +316,22 @@ Phase 3, floor 7 (the CTO after the floor-6 gate round 2; no new pictures, all b
   the hovering deck. cto_bounce's windup now plays a list (`mv_meta` `wind`): the crouch (0), the drone coming down from
   behind him with its wake above it (0, 1: from his upper left, 17 px a drawing), hovering behind his legs beside him with
   its shadow, the rotors' blur alternating with a pixel of bob (2, 3), the hop (4: the crouch 8 px up, the drone sliding in
-  under his soles), landed crouched on the deck (5: the crouch 10 px up). The engine plays a windup's first drawing three
-  ticks and the others in turn six ticks each, so the 0.8 s windup runs once through the list and the mount lands in its
-  last 9 ticks. The bounce is four drawings a hop: the deck crouch (5, the push-off, the landing's squash), stretched (6,
+  under his soles), landed crouched on the deck (5: the crouch 10 px up). The list goes by the windup's fill, not by ticks
+  (`mv_meta` `"wind_fill": true`, code review f7-2 M4): entry floor(fill x 16) of the 16 entries [0, 1, 1, 2, 2, 3, 3, 2, 2,
+  3, 3, 2, 2, 4, 4, 5], three ticks each in the 0.8 s windup, the timing it had (the mount lands in its last 9 ticks); a
+  feint into the move (its windup x 0.6, phase 3's `feint` 0.3), a tell multiplier or a phase's haste runs the whole mount
+  faster or slower, never pops onto the deck. The bounce is four drawings a hop: the deck crouch (5, the push-off, the landing's squash), stretched (6,
   the main sheet's ready stance on the deck), a pixel's sway (7), the knees giving (8, two pixels), which the landing holds;
   every ride drawing has the drone's cyan jet under it, in the glow sheet, so it breathes with the glow's pulse through the
   hold. The way back (9) steps down four pixels up with soft knees while the drone rises away up behind him, its wake below
   it. Ops tagged `p3g3-ride`, `p3g3-drone` (they replace `p3g2-*`).
-- **Why the main wind clip is four times round.** The engine counts a boss move's windup drawings by the figure's own `wind`
-  clip (`wind_frame` with the main sheet's count) and clamps the move's list to that count, so a longer move list needs a
-  longer main clip: fixes `"clips": {"wind": [16] + [10, 17, 23, 24] * 4}` (the same loop of the same four hold drawings, so
-  the main windups look as they did), and hire_devs and migration_ring carry their own loops four times round (`mv_meta`).
-  A windup longer than 1.65 s would loop back to the drone coming in; one cut short (a phase roar) drops the drone at once.
+- **The main wind clip is the boss's own five again** ([16, 10, 17, 23, 24]) and hire_devs and migration_ring their own five:
+  the earlier workaround (the main clip four times round, so a longer move list was not clamped) is gone with `wind_fill`.
+  Every other move still counts its windup drawings by the main clip (`wind_frame`).
+- **Measured tops** (`mv_meta` `"top": true`, code review f7-2 M3/L2): build.py measures each of cto_bounce's ten drawings'
+  top per row (buffer pixels above the foot point, after the grow; figures.json `top`, `top_from`), for the push under the
+  top bar at the back wall and the status icon over his head: 61-64 in the crouch and the drone's coming, 68-72 on the hop
+  and the deck, 79-82 in the ride. A taller moves cell alone says nothing (the Printer's bounce stands on no deck).
 - **The moves cell is 140 x 84** (`mv_pad` [34, 4]): the drone comes in and leaves from 68 px left of the foot point, inside the cell.
 - **migration_ring's hold coils** (`mv_live` sinks 1, 2, 1): it held one static pose about 8 frames.
 - **The side blow's front tentacle** (11, 19, 20; op tag `p3g3-tentacle`): the pull-back's, laid where his collar moved with

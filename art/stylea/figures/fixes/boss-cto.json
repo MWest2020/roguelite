@@ -5024,66 +5024,25 @@
   "cto_bounce": {
    "strike_cycle": 7,
    "lift": 10,
+   "wind_fill": true,
+   "top": true,
    "wind": [
     0,
     1,
+    1,
+    2,
     2,
     3,
+    3,
+    2,
     2,
     3,
+    3,
+    2,
     2,
     4,
-    5,
-    5,
-    8,
-    8,
-    5,
-    5,
-    8,
-    8,
+    4,
     5
-   ]
-  },
-  "hire_devs": {
-   "wind": [
-    10,
-    11,
-    12,
-    13,
-    14,
-    11,
-    12,
-    13,
-    14,
-    11,
-    12,
-    13,
-    14,
-    11,
-    12,
-    13,
-    14
-   ]
-  },
-  "migration_ring": {
-   "wind": [
-    20,
-    21,
-    22,
-    23,
-    24,
-    21,
-    22,
-    23,
-    24,
-    21,
-    22,
-    23,
-    24,
-    21,
-    22,
-    23,
-    24
    ]
   }
  },
@@ -5134,29 +5093,7 @@
   4
  ],
  "mv_pad_doc": "f6 code review M1: the moves cell 6 px more each side of the foot point (84 wide, the foot at 42) and 4 px taller, so the ride (pasted onto the deck, 10 px up) keeps the top of his head and the drone keeps its left rotor arm, also where it flies off in the recovery (drawn from 40 px left of the foot); the ops count from the foot point",
- "clips": {
-  "wind": [
-   16,
-   10,
-   17,
-   23,
-   24,
-   10,
-   17,
-   23,
-   24,
-   10,
-   17,
-   23,
-   24,
-   10,
-   17,
-   23,
-   24
-  ]
- },
- "clips_doc": "the windup clip four times round (the same loop of the four hold drawings, so it looks as it did): the engine counts a boss move's windup drawings by the figure's own wind clip (game/main.gd, wind_frame with the main sheet's count) and clamps the move's list to it, so this length is what lets cto_bounce's windup (mv_meta) run once through the mount; hire_devs and migration_ring carry their own loops four times round to match",
- "mv_meta_doc": "cto_bounce's windup is the mount (ops p3g3-*): the engine plays a windup's first drawing three ticks, then the others in turn six ticks each, so a list longer than the windup (0.8 s: the way in and eight drawings; 17 entries, the length of the figure's own wind clip, see clips_doc) runs once and never loops back to the drone coming in; after the landing on the deck it pumps there if a slow tell lengthens it",
+ "mv_meta_doc": "cto_bounce's windup is the mount (ops p3g3-*). code review f7-2 M4: its drawings are picked by how far the windup has gone (wind_fill: entry floor(fill x 16), EnemyPhase.fill), not by ticks, so a feint into the move (its windup x 0.6) or a tell multiplier still runs the whole mount, the crouch to the landing on the deck; each of the 16 entries is a sixteenth of the windup, three ticks of the 0.8 s one, which keeps the timing it had: the crouch (0), the drone coming down (1), hovering behind his legs, the rotors alternating (2, 3, 2, 3, 2), the hop (4), landed on its deck (5). top: build.py measures each of the move's drawings' top (buffer pixels above the foot point, per row) for the engine's top bar push and the status icon over his head (code review f7-2 M3/L2): the ride stands up to 15 px over his own height",
  "mv_live": {
   "migration_ring": {
    "all": {
