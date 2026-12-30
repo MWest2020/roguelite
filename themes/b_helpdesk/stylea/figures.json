@@ -23136,11 +23136,11 @@
    "sheet": "figures/de-ringlamp.png",
    "class": "colleague",
    "cell": [
-    32,
+    48,
     60
    ],
    "foot": [
-    16,
+    24,
     59
    ],
    "cols": 25,
@@ -23222,14 +23222,14 @@
    "class": "small",
    "cell": [
     36,
-    28
+    36
    ],
    "foot": [
     18,
-    27
+    35
    ],
    "cols": 25,
-   "height": 25,
+   "height": 31,
    "stride": 3.0,
    "facings": [
     "s",
@@ -23292,15 +23292,15 @@
    "sheet": "figures/de-zwam.png",
    "class": "small",
    "cell": [
-    40,
-    32
+    36,
+    44
    ],
    "foot": [
-    20,
-    31
+    18,
+    43
    ],
    "cols": 25,
-   "height": 27,
+   "height": 30,
    "stride": 1.0,
    "facings": [
     "s",
@@ -23323,17 +23323,17 @@
      1,
      2,
      3,
-     2,
-     1
-    ],
-    "wind": [
-     10,
-     4,
+     0,
      5,
      6,
-     7,
-     6,
-     5
+     0
+    ],
+    "wind": [
+     16,
+     10,
+     17,
+     23,
+     24
     ],
     "strike": [
      11,
