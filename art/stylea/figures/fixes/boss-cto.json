@@ -19,7 +19,17 @@
   "edge": "#56607A",
   "toe": "#6A7182",
   "still_d": "R",
-  "still_u": "L"
+  "still_u": "L",
+  "leg": [
+   "#213845",
+   "#284350",
+   "#3B6379"
+  ],
+  "shoe": [
+   "#828C91",
+   "#DCE6EC",
+   4
+  ]
  },
  "meta": {
   "mirror_du": false
@@ -44,9 +54,13 @@
     [
      2,
      13
+    ],
+    [
+     2,
+     22
     ]
    ],
-   "_doc": "the back hit came with the tablet in his right hand (the picture's right from behind): mirrored, so it stays in his left"
+   "_doc": "the back hit came with the tablet in his right hand (the picture's right from behind): mirrored, so it stays in his left (22 is the recoil held, by rule)"
   },
   {
    "tag": "tablet-spin",
@@ -61,6 +75,227 @@
     27
    ],
    "_doc": "migration_ring seen from behind: its drawing after the blow came without the tablet; the spin's blow (the tablet out in his left hand) is held one drawing longer instead"
+  },
+  {
+   "tag": "drone-ride",
+   "sheet": "moves",
+   "op": "cell",
+   "from": [
+    0,
+    8
+   ],
+   "to": [
+    0,
+    9
+   ],
+   "_doc": "cto_bounce rides the drone for the whole bounce: its four strike drawings are the two riding drawings in turn (mv_meta strike_cycle, the engine's hop one leg a round), the landing on bent knees is the recovery (the picture's way back up is not used)"
+  },
+  {
+   "tag": "drone-ride",
+   "sheet": "moves",
+   "op": "cell",
+   "from": [
+    0,
+    5
+   ],
+   "to": [
+    0,
+    7
+   ]
+  },
+  {
+   "tag": "drone-ride",
+   "sheet": "moves",
+   "op": "cell",
+   "from": [
+    0,
+    6
+   ],
+   "to": [
+    0,
+    8
+   ]
+  },
+  {
+   "tag": "drone-come",
+   "sheet": "moves",
+   "op": "paste",
+   "from": [
+    0,
+    5
+   ],
+   "box": [
+    -36,
+    -13,
+    36,
+    0
+   ],
+   "to": [
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ]
+   ],
+   "under": true,
+   "_doc": "the drone hovers in behind his legs through the crouch, so the bounce's drone does not come from nowhere"
+  },
+  {
+   "tag": "drone-ride",
+   "sheet": "moves",
+   "op": "cell",
+   "from": [
+    1,
+    8
+   ],
+   "to": [
+    1,
+    9
+   ]
+  },
+  {
+   "tag": "drone-ride",
+   "sheet": "moves",
+   "op": "cell",
+   "from": [
+    1,
+    5
+   ],
+   "to": [
+    1,
+    7
+   ]
+  },
+  {
+   "tag": "drone-ride",
+   "sheet": "moves",
+   "op": "cell",
+   "from": [
+    1,
+    6
+   ],
+   "to": [
+    1,
+    8
+   ]
+  },
+  {
+   "tag": "drone-come",
+   "sheet": "moves",
+   "op": "paste",
+   "from": [
+    1,
+    5
+   ],
+   "box": [
+    -36,
+    -13,
+    36,
+    0
+   ],
+   "to": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     4
+    ]
+   ],
+   "under": true
+  },
+  {
+   "tag": "drone-ride",
+   "sheet": "moves",
+   "op": "cell",
+   "from": [
+    2,
+    8
+   ],
+   "to": [
+    2,
+    9
+   ]
+  },
+  {
+   "tag": "drone-ride",
+   "sheet": "moves",
+   "op": "cell",
+   "from": [
+    2,
+    5
+   ],
+   "to": [
+    2,
+    7
+   ]
+  },
+  {
+   "tag": "drone-ride",
+   "sheet": "moves",
+   "op": "cell",
+   "from": [
+    2,
+    6
+   ],
+   "to": [
+    2,
+    8
+   ]
+  },
+  {
+   "tag": "drone-come",
+   "sheet": "moves",
+   "op": "paste",
+   "from": [
+    2,
+    5
+   ],
+   "box": [
+    -36,
+    -13,
+    36,
+    0
+   ],
+   "to": [
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     4
+    ]
+   ],
+   "under": true
   }
  ],
  "drift": {
@@ -90,5 +325,32 @@
    -52
   ],
   "_doc": "drone_strafe, the main blow: the open hand flicking at full stretch in the contact drawing (column 11), from where the five shots leave; buffer pixels from the foot point of the grown sheet. migration_ring throws a ring (it leaves the body by the ring rule); hire_devs and cto_bounce throw nothing."
- }
+ },
+ "swap_head": {
+  "s": [
+   13
+  ],
+  "d": [
+   13,
+   22
+  ],
+  "_doc": "the recoil and the stagger (hurt picture) came with a wince, no cyan eyes and the goggles slipping: they take the walk's head (possessed, the goggles on the forehead)"
+ },
+ "mv_meta": {
+  "cto_bounce": {
+   "strike_cycle": 5,
+   "lift": 4
+  }
+ },
+ "src": {
+  "u": {
+   "22": "keep",
+   "18": "keep"
+  },
+  "s": {
+   "22": "keep"
+  }
+ },
+ "src_doc": "from behind the stagger and the way back up came without the tablet: by rule (the recoil held, the ready stance a pixel lower); the side stagger's head did not fit the turned body: the recoil held",
+ "rig_doc": "the side walk's drawn legs in the ready stance's jeans and white sneakers (read from the generated walk they came slate grey with grey shoes, and went violet with the hoodie in the late phase)"
 }

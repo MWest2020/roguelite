@@ -25115,7 +25115,7 @@
     40,
     71
    ],
-   "cols": 25,
+   "cols": 27,
    "height": 67,
    "stride": 3.0,
    "facings": [
@@ -25136,7 +25136,9 @@
     ],
     "idle": [
      8,
-     9
+     9,
+     25,
+     26
     ],
     "wind": [
      16,
@@ -25166,6 +25168,94 @@
    },
    "mirror_du": false,
    "glow": "figures/boss-cto-glow.png",
+   "moves": {
+    "cto_bounce": {
+     "sheet": "figures/boss-cto-moves.png",
+     "glow": "figures/boss-cto-moves-glow.png",
+     "cell": [
+      72,
+      72
+     ],
+     "foot": [
+      36,
+      71
+     ],
+     "wind": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "strike": [
+      5,
+      6,
+      7,
+      8
+     ],
+     "recover": [
+      9
+     ],
+     "strike_cycle": 5,
+     "lift": 4
+    },
+    "hire_devs": {
+     "sheet": "figures/boss-cto-moves.png",
+     "glow": "figures/boss-cto-moves-glow.png",
+     "cell": [
+      72,
+      72
+     ],
+     "foot": [
+      36,
+      71
+     ],
+     "wind": [
+      10,
+      11,
+      12,
+      13,
+      14
+     ],
+     "strike": [
+      15,
+      16,
+      17,
+      18
+     ],
+     "recover": [
+      19
+     ]
+    },
+    "migration_ring": {
+     "sheet": "figures/boss-cto-moves.png",
+     "glow": "figures/boss-cto-moves-glow.png",
+     "cell": [
+      72,
+      72
+     ],
+     "foot": [
+      36,
+      71
+     ],
+     "wind": [
+      20,
+      21,
+      22,
+      23,
+      24
+     ],
+     "strike": [
+      25,
+      26,
+      27,
+      28
+     ],
+     "recover": [
+      29
+     ]
+    }
+   },
    "hand": {
     "s": [
      36,
@@ -25187,7 +25277,21 @@
    "skins": {
     "glitch": {
      "sheet": "figures/boss-cto-glitch.png",
-     "glow": "figures/boss-cto-glow.png"
+     "glow": "figures/boss-cto-glow.png",
+     "moves": {
+      "cto_bounce": {
+       "sheet": "figures/boss-cto-moves-glitch.png",
+       "glow": "figures/boss-cto-moves-glow.png"
+      },
+      "hire_devs": {
+       "sheet": "figures/boss-cto-moves-glitch.png",
+       "glow": "figures/boss-cto-moves-glow.png"
+      },
+      "migration_ring": {
+       "sheet": "figures/boss-cto-moves-glitch.png",
+       "glow": "figures/boss-cto-moves-glow.png"
+      }
+     }
     }
    }
   },

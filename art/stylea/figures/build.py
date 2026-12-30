@@ -78,7 +78,7 @@ FIGURES.update({"de-consultant": "colleague", "de-accountmanager": "colleague", 
 SKIP.update({"de-consultant": ORANGE + AMBER, "de-accountmanager": ORANGE + AMBER, "de-loodgieter": ORANGE})
 # Phase 3 (floors 5-7): the CFO, the CTO, the CEO and the Big Printer (a copier on four stubby feet, walking by rule).
 FIGURES.update({"boss-cfo": "boss", "boss-cto": "boss", "boss-ceo": "boss", "boss-printer": "boss"})
-SKIP.update({"boss-cfo": ORANGE + AMBER, "boss-cto": ORANGE + AMBER, "boss-ceo": ORANGE + AMBER, "boss-printer": ORANGE + AMBER})
+SKIP.update({"boss-cfo": ORANGE + AMBER, "boss-cto": ORANGE + AMBER + ["#E9C46A"], "boss-ceo": ORANGE + AMBER, "boss-printer": ORANGE + AMBER})
 FACINGS = ["s", "d", "u"]
 # Columns past the sixteen of the first sheets (phase 1b, made by rule from the frames beside them):
 # 16 the way into the windup, 17 the windup's second hold drawing (it alternates with column 10
