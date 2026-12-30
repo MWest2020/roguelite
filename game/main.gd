@@ -5304,6 +5304,8 @@ func _a_ghost(k: int, s: Sprite2D, fid: String) -> void:
 const A_ARRIVE := 24
 ## Phase 2: the least ticks between two white hit frames of one figure.
 const A_FLASH_GAP := 15
+## Phase 3: ticks after its last blow in which a big figure does not turn (between two blows).
+const A_BIG_FACE_HOLD := 8
 ## Phase 3: the same for a big figure (a boss, a group): its outline flash, at most twice a second.
 const A_FLASH_GAP_BIG := 30
 ## Phase 2: the least ticks between two hit recoils of one figure (the white frame comes with every hit).
@@ -5491,7 +5493,11 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 				st[13] = true
 	else:
 		st[10] = false
-		StyleFigures.face(facing, look_dir, sim.tick, look_dead, StyleFigures.TURN_TICKS)
+		# (phase 3, f4 gate 2: "between two blows Purpose walks sideways for a tick or three, then the
+		# next windup turns him back: a one-frame pivot": a big figure keeps the last blow's facing
+		# for A_BIG_FACE_HOLD ticks after it; a windup that starts in that time faces anew)
+		if not ((en.rank[k] >= 2 or _afig.big(fid)) and sim.tick - int(st[7]) < A_BIG_FACE_HOLD):
+			StyleFigures.face(facing, look_dir, sim.tick, look_dead, StyleFigures.TURN_TICKS)
 	st[0] = facing[0]
 	# (phase 2: a figure that carries something in one hand is not mirrored seen from the front or
 	# from behind, figures.json `mirror_du` false: a mirrored front drawing put the prop in the
