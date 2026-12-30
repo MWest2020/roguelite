@@ -75,5 +75,8 @@
  "de-influencer-act": "six (phase 2, floor 4): the first five calls were refused by the image service's quota (429), sent again unchanged.",
  "de-influencer-side": "two (the first refused by the quota).",
  "de-marketeer-act": "two (the first refused by the quota).",
- "de-moderator-fix2": "one (floor 4 gate): the side row's overhead swing in the near (right) arm from pull-back to contact, and the side hit with the hammer kept in the right hand."
+ "de-moderator-fix2": "one (floor 4 gate): the side row's overhead swing in the near (right) arm from pull-back to contact, and the side hit with the hammer kept in the right hand.",
+ "boss-cfo-hurt": "two (the first call failed on the service's capacity; sent again unchanged ten minutes later).",
+ "boss-cfo-mv-cfo_slam": "two (the first call failed on the service's capacity; sent again unchanged ten minutes later).",
+ "boss-cfo-mv-audit_ring": "one; it came with eight poses a row; five are used per row (`mv_grid`), the seventh (drawn not possessed) is not."
 }

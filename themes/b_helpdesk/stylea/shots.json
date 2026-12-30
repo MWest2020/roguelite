@@ -101,6 +101,13 @@
    "trail": "projectiles/a16/trail-pink-6-8-17.png",
    "reach": 23
   },
+  "projectiles/e-budget.png": {
+   "atlas": "projectiles/a16/e-budget.png",
+   "frame": 28,
+   "cols": 16,
+   "trail": "projectiles/a16/trail-pink-10-7-23.png",
+   "reach": 33
+  },
   "projectiles/e-doom.png": {
    "atlas": "projectiles/a16/e-doom.png",
    "frame": 28,
@@ -347,6 +354,10 @@
    "frame": 64,
    "rows": 4
   },
+  "projectiles/a16/trail-pink-10-7-23.png": {
+   "frame": 84,
+   "rows": 4
+  },
   "projectiles/a16/trail-pink-4-8-15.png": {
    "frame": 56,
    "rows": 4
@@ -461,6 +472,10 @@
   },
   "projectiles/a16/trail-amber-6-8-17.png": {
    "frame": 64,
+   "rows": 4
+  },
+  "projectiles/a16/trail-amber-10-7-23.png": {
+   "frame": 84,
    "rows": 4
   },
   "projectiles/a16/trail-amber-4-8-15.png": {
@@ -634,6 +649,13 @@
    "cols": 16,
    "trail": "projectiles/a16/trail-amber-6-8-17.png",
    "reach": 23
+  },
+  "projectiles/e-budget.png": {
+   "atlas": "projectiles/a16/swap/e-budget.png",
+   "frame": 28,
+   "cols": 16,
+   "trail": "projectiles/a16/trail-amber-10-7-23.png",
+   "reach": 33
   },
   "projectiles/e-doom.png": {
    "atlas": "projectiles/a16/swap/e-doom.png",

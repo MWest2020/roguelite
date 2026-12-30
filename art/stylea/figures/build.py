@@ -51,7 +51,7 @@ FIGURES = {
     "de-influencer": "colleague", "de-marketeer": "colleague",
 }
 # A figure's own height inside its class's range (the Intern is slight, the Manager tall).
-HEIGHT = {"de-ambassadeur": 54, "de-melding": 23, "de-zwam": 27, "de-ringlamp": 54, "de-stagiair": 48, "de-jurist": 48, "boss-manager": 66, "sysadmin": 51, "vera": 49, "boss-klant": 65, "de-influencer": 48}
+HEIGHT = {"boss-printer": 68, "de-ambassadeur": 54, "de-melding": 23, "de-zwam": 27, "de-ringlamp": 54, "de-stagiair": 48, "de-jurist": 48, "boss-manager": 66, "sysadmin": 51, "vera": 49, "boss-klant": 65, "de-influencer": 48}
 ORANGE = ["#FF9F1C", "#FFC56B", "#D9621A", "#ED812D", "#C45623"]
 # Palette colours a figure does not use (it has nothing orange; its skin is the skin ramp's).
 AMBER = ["#C89440", "#D9A51E"]
@@ -73,6 +73,9 @@ CLASS_HEIGHT["part"] = 64
 CLASS_RANGE["part"] = (60, 68)
 FIGURES.update({"picket-drum": "part", "picket-mega": "part", "picket-green": "part", "boss-picket": "boss"})
 SKIP.update({"picket-drum": ORANGE, "picket-mega": ORANGE + AMBER, "picket-green": ORANGE + AMBER})
+# Phase 3 (floors 5-7): the CFO, the CTO, the CEO and the Big Printer (a copier on four stubby feet, walking by rule).
+FIGURES.update({"boss-cfo": "boss", "boss-cto": "boss", "boss-ceo": "boss", "boss-printer": "boss"})
+SKIP.update({"boss-cfo": ORANGE + AMBER, "boss-cto": ORANGE + AMBER, "boss-ceo": ORANGE + AMBER, "boss-printer": ORANGE + AMBER})
 FACINGS = ["s", "d", "u"]
 # Columns past the sixteen of the first sheets (phase 1b, made by rule from the frames beside them):
 # 16 the way into the windup, 17 the windup's second hold drawing (it alternates with column 10
