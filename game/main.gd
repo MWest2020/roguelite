@@ -5539,7 +5539,8 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 		st[18] = int(en.hurt_tick[k]) - int(st[16]) >= (A_FLASH_GAP_BIG if big else A_FLASH_GAP)
 		if st[18]:
 			st[16] = int(en.hurt_tick[k])
-	s.material = (_a_rim if big else _a_white) if flash and bool(st[18]) else null
+	# (phase 3, f4 gate 2: a small thing keeps its drawing too, its outline flashes)
+	s.material = (_a_rim if big or _afig.small(fid) else _a_white) if flash and bool(st[18]) else null
 	s.z_index = 0
 	s.position = GameView.to_screen(en.pos[k]) + Vector2(0, FEET)
 	# A hit: a white frame, and a step back from the player in whole pixels (less for a boss).

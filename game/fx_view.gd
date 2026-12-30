@@ -16,6 +16,20 @@ var status_icons: Array = []
 var _parts: Array = []
 ## v0.17 the hit sprite: [where (world), the shot's direction, age s, variant]; IMPACT_LIFE long.
 var _impacts: Array = []
+## Phase 3 (f4 gate 2: "the purple pop of a freed colleague lands on a Notification that is just
+## arriving"): the bodies of the colleagues still arriving (summoned A_ARRIVING ticks ago or less),
+## world units; a pop over one of them is not drawn (StyleFx.draw_puffs).
+const A_ARRIVING := 30
+func _a_arriving() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var en := sim.enemies
+	for e in en.count:
+		if en.alive[e] != 0 and en.summoned[e] != 0 and sim.tick - en.born_tick[e] >= 0 and sim.tick - en.born_tick[e] <= A_ARRIVING:
+			var r: float = en.hurt_r[e]
+			out.append(Rect2(en.pos[e].x - r, en.pos[e].y - en.hurt_up[e] - 8.0, r * 2.0, en.hurt_up[e] + en.hurt_down[e] + 8.0))
+	return out
+
+
 ## Phase 3: world units of hurtbox height under which a target counts as a small thing (its hit's
 ## knot lands on its edge). A colleague's is 47 and more.
 const A_SMALL_UP := 46.0
@@ -819,7 +833,7 @@ func _draw() -> void:
 		PixelDraw.ring(self, GameView.to_screen(a[0]), a[1] * GameView.SCALE * (1.0 - a[2] / AURA_LIFE), c)
 	if GameView.style_a:
 		StyleFx.parts(self, _parts, spark_tex)
-		StyleFx.draw_puffs(self)
+		StyleFx.draw_puffs(self, _a_arriving())
 	for p in _parts:
 		if GameView.style_a:
 			break
@@ -1163,7 +1177,11 @@ func _body_tells() -> void:
 			draw_arc(mid, 9.0, 0.2, PI - 0.2, 10, tc, 1.0)
 			draw_arc(mid + Vector2(0, -5), 8.0, 0.3, PI - 0.3, 10, ink, 3.0)
 			draw_arc(mid + Vector2(0, -5), 8.0, 0.3, PI - 0.3, 10, tc, 1.0)
-		elif en.stun[e] > 0.2 and en.mv_state[e] == EnemyPool.MV_NONE:
+		elif en.stun[e] > 0.2 and en.mv_state[e] == EnemyPool.MV_NONE \
+				and (not GameView.style_a or en.daze_tick[e] >= en.strike_tick[e]):
+			# (phase 3, style A, f4 gate 2: "two white specks over the Ring Light as it flashes": the
+			# stars of a daze circle a head that was dazed, a dash into a wall, not every colleague
+			# that stands still after its own blow)
 			for k in 2:
 				var a := sim.tick * 0.25 + PI * k
 				if GameView.style_a:

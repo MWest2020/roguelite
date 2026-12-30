@@ -31,6 +31,8 @@ const MUZZLE_OUT := 5.0
 const FAMILIAR_APART := 13.0
 const PUFF_LIFE := 0.4
 const PUFF_FRAMES := 5
+## Phase 3: world units from a pop's middle to its edge (its frame is 40 pixels).
+const PUFF_HALF := 30.0
 
 static var hit_tex: Texture2D
 static var muzzle_tex: Texture2D
@@ -244,8 +246,16 @@ static func step(dt: float) -> void:
 	puffs = keep_p
 
 
-static func draw_puffs(ci: CanvasItem) -> void:
+## `avoid` (phase 3): world rectangles of colleagues still arriving; a pop over one is not drawn.
+static func draw_puffs(ci: CanvasItem, avoid: Array[Rect2] = []) -> void:
 	for p in puffs:
+		var hide := false
+		for r in avoid:
+			if r.grow(PUFF_HALF).has_point(p[0]):
+				hide = true
+				break
+		if hide:
+			continue
 		frame(ci, puff_tex, PUFF_FRAMES, clampi(int(p[1] / PUFF_LIFE * PUFF_FRAMES), 0, PUFF_FRAMES - 1), GameView.to_screen_f(p[0]))
 
 
