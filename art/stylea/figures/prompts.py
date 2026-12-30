@@ -969,6 +969,21 @@ FIX["de-ambassadeur-fix"] = dict(fid="de-ambassadeur", ref="blow",
            "the way back up seen from behind: straightening, half upright, the sign coming back upright in both hands, the white sign rising on the picture's left"]),
 ])
 
+# Phase 3 (floor 4 gate g1: from the side his hair turned tall and spiky and his body turned to the front in the windup): the side
+# windup drawn again, his walk's head and hair in profile.
+FIX["de-ambassadeur-fix2"] = dict(fid="de-ambassadeur", ref="side",
+    keep="The ONE blank white sign on its brown stick is held with BOTH hands in EVERY sprite (never a second sign, never doubled); his head is the walk sheet's side head in EVERY sprite: the same neat short flat-top brown hair (never tall, never spiky), the same face in profile, the small cyan earpiece; the body stays in profile, turned to the right, never to the front; the violet tentacles curl from behind the collar in every sprite. ",
+    rows=[
+    ("s", ["{ready} (in profile facing right; the sign held upright with both hands in front of him)",
+           "the way into the windup in profile: both hands on the stick lifting it, the white sign tipping back over his shoulder, the head and hair exactly as in the walk sheet",
+           "the windup in profile: the sign drawn far back over his shoulder with both hands, the white sign behind his head, the elbows up, leaning back a little, the head in profile as in the walk sheet, gritting his teeth",
+           "the windup held a moment longer in profile: the same pose, leaning back one step more, the sign a little lower behind him"]),
+    ("s", ["{ready} (in profile facing right)",
+           "the SLAM in profile: the body bent forward to the right, both arms swung down, the white sign at the end of them in front of him",
+           "just after the slam in profile: bent forward, the sign low in front of him",
+           "the way back up in profile: straightening, the sign coming back upright in both hands"]),
+])
+
 # ---- Phase 2, floor 4 (Marketing): the Influencer and the Marketeer. One prop each, in the hand that strikes with it.
 FIGS["de-influencer"] = dict(cls="colleague", size="one fifth", ref="slice-stagiair", costume=True,
     who="'the Influencer': a slim young woman with a short fluffy pastel-pink bob, round dark-rimmed glasses, a lilac hoodie, light blue jeans and white sneakers, holding ONE small black smartphone in her RIGHT hand in every sprite, always the right; her left hand is free." + POSSESSED_F,
