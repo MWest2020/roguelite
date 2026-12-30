@@ -184,3 +184,14 @@ Phase 3, floor 5 gate round 2 (the two floor-5 bosses; no new pictures, all by r
   `main:8`, a `paste` `from_sheet` for the recovery); printer_bounce crouches before the hop and lands in the crouch
   (op `stretch`); toner_spray opens a hatch with a nozzle and bursts pink toner from it (ops `p3g2-toner`), and its
   shots leave the nozzle (`hand`); the hot phase is one warm step per casing step, its light greys included.
+
+- **Stage 2 by rule, behind the figure** (phase 3, floor-5 gate round 2, `skins.py`): a tendril pixel is never laid on any
+  pixel of the figure, so a raised arm or a raised prop (the Consultant's invoice, the Customer's fist) is in front of it and
+  the tendril shows again beyond it (drawn over clothes, it lay across them). Paper white `#F4F1E8` is not in `SEA_GROW`
+  (the c2 sheets come from the base sheets, where it is real white: teeth and eye whites went grey, and the Account Manager's
+  grin flickered from white to grey with the frame). `SEA_FIG` per figure: `hair` keeps a head of hair drawn with skin-ramp
+  browns brown (the colours joined to the hair's main colour, from a patch of it of 12 pixels and more), `grow` remaps more
+  warm specks (the Consultant).
+- **One card** (the Account Manager): the white contract was his card's drawing in white; it is drawn in the card's pink and
+  he throws with the hand that holds it (front and back windups and throws mirrored, the other hand's prop taken out; from the
+  side the card stays in the front hand, at the chest in the windup).

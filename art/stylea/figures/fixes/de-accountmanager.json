@@ -25,7 +25,7 @@
  "meta": {
   "mirror_du": false
  },
- "note": "phase 3 (floors 5-7): one prop, the white contract in his LEFT hand in every drawing (mirror_du false); he throws the pink card (the game's KPI shot) with the right hand.",
+ "note": "phase 3 (floors 5-7): one prop, ONE pink card (the game's KPI shot) in his LEFT hand in every drawing (mirror_du false); he throws it with that hand (f5 gate round 2: the white contract is the card's drawing in pink).",
  "ops": [
   {
    "tag": "walk-s",
@@ -475,6 +475,1085 @@
     "#5A1A26": "#5C3626"
    },
    "note": "one brown for the shoes (the first walk sheet had them a dark red)"
+  },
+  {
+   "tag": "one-card",
+   "op": "flip",
+   "at": [
+    [
+     1,
+     16
+    ],
+    [
+     1,
+     10
+    ],
+    [
+     1,
+     17
+    ],
+    [
+     1,
+     23
+    ],
+    [
+     1,
+     24
+    ],
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     19
+    ],
+    [
+     1,
+     20
+    ],
+    [
+     2,
+     16
+    ],
+    [
+     2,
+     10
+    ],
+    [
+     2,
+     17
+    ],
+    [
+     2,
+     23
+    ],
+    [
+     2,
+     24
+    ],
+    [
+     2,
+     11
+    ],
+    [
+     2,
+     19
+    ],
+    [
+     2,
+     20
+    ]
+   ],
+   "note": "f5 gate round 2: one card, one colour, one hand. A white contract in his left hand and a pink card in his right read as one card that turned pink and jumped hands at the windup. He holds ONE pink card (the contract's drawing in the shot's pink) in his left hand in every drawing and throws it with that hand: the front and back windups and throws, drawn with the right arm, mirrored ..."
+  },
+  {
+   "tag": "one-card",
+   "op": "recolour",
+   "at": [
+    [
+     1,
+     16
+    ],
+    [
+     1,
+     10
+    ],
+    [
+     1,
+     17
+    ],
+    [
+     1,
+     23
+    ],
+    [
+     1,
+     24
+    ]
+   ],
+   "box": [
+    -11,
+    -26,
+    1,
+    -15
+   ],
+   "map": {
+    "#FFFFFF": "#A8D8FF",
+    "#F4F1E8": "#A8D8FF",
+    "#DCE6EC": "#A8D8FF",
+    "#C4C8CC": "#85A2AB",
+    "#828C91": "#56607A"
+   },
+   "note": "... the contract the other arm held at the chest in the front windup (after the mirror on the picture's left) is the shirt's sleeve ..."
+  },
+  {
+   "tag": "one-card",
+   "op": "erase",
+   "at": [
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     19
+    ],
+    [
+     1,
+     20
+    ]
+   ],
+   "box": [
+    -16,
+    -16,
+    -6,
+    -10
+   ],
+   "colours": [
+    "#FFFFFF",
+    "#F4F1E8",
+    "#DCE6EC",
+    "#C4C8CC",
+    "#828C91",
+    "#14121C"
+   ],
+   "note": "... and what hung of it below the other hand in the front throw and just after it goes ..."
+  },
+  {
+   "tag": "one-card",
+   "op": "erase",
+   "at": [
+    [
+     2,
+     11
+    ],
+    [
+     2,
+     19
+    ]
+   ],
+   "box": [
+    7,
+    -18,
+    16,
+    -11
+   ],
+   "colours": [
+    "#FFFFFF",
+    "#F4F1E8",
+    "#DCE6EC",
+    "#C4C8CC",
+    "#828C91",
+    "#14121C"
+   ],
+   "note": "... from behind too"
+  },
+  {
+   "tag": "one-card",
+   "op": "outline",
+   "at": [
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     19
+    ],
+    [
+     1,
+     20
+    ]
+   ],
+   "box": [
+    -18,
+    -18,
+    -4,
+    -8
+   ]
+  },
+  {
+   "tag": "one-card",
+   "op": "outline",
+   "at": [
+    [
+     2,
+     11
+    ],
+    [
+     2,
+     19
+    ]
+   ],
+   "box": [
+    5,
+    -20,
+    18,
+    -9
+   ]
+  },
+  {
+   "tag": "one-card",
+   "op": "erase",
+   "at": [
+    [
+     0,
+     16
+    ],
+    [
+     0,
+     10
+    ],
+    [
+     0,
+     17
+    ],
+    [
+     0,
+     23
+    ],
+    [
+     0,
+     24
+    ]
+   ],
+   "box": [
+    -26,
+    -26,
+    -8,
+    -12
+   ],
+   "colours": [
+    "#FF2E88",
+    "#C22670",
+    "#7A1848",
+    "#FF8CC0",
+    "#FFD0E4"
+   ],
+   "note": "side: the card stays in the front hand: the arm swung back in the windup is empty, the card is held at the chest (the contract's place) and is in the hand at full stretch in the throw ..."
+  },
+  {
+   "tag": "one-card",
+   "op": "outline",
+   "at": [
+    [
+     0,
+     16
+    ],
+    [
+     0,
+     10
+    ],
+    [
+     0,
+     17
+    ],
+    [
+     0,
+     23
+    ],
+    [
+     0,
+     24
+    ]
+   ],
+   "box": [
+    -28,
+    -28,
+    -6,
+    -10
+   ]
+  },
+  {
+   "tag": "one-card",
+   "op": "recolour",
+   "at": [
+    [
+     0,
+     11
+    ],
+    [
+     0,
+     19
+    ]
+   ],
+   "box": [
+    12,
+    -23,
+    23,
+    -12
+   ],
+   "map": {
+    "#FFFFFF": "#A8D8FF",
+    "#F4F1E8": "#A8D8FF",
+    "#DCE6EC": "#A8D8FF",
+    "#C4C8CC": "#85A2AB",
+    "#828C91": "#56607A"
+   },
+   "note": "... where the front hand held the contract by the waist in the throw it is the sleeve ..."
+  },
+  {
+   "tag": "one-card",
+   "op": "recolour",
+   "at": [
+    [
+     0,
+     20
+    ]
+   ],
+   "box": [
+    14,
+    -23,
+    24,
+    -13
+   ],
+   "map": {
+    "#FFFFFF": "#A8D8FF",
+    "#F4F1E8": "#A8D8FF",
+    "#DCE6EC": "#A8D8FF",
+    "#C4C8CC": "#85A2AB",
+    "#828C91": "#56607A"
+   },
+   "note": "... and just after it (the card has gone)"
+  },
+  {
+   "tag": "one-card",
+   "op": "paste",
+   "from": [
+    2,
+    8
+   ],
+   "box": [
+    -11,
+    -15,
+    -6,
+    -10
+   ],
+   "to": [
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     2,
+     7
+    ]
+   ],
+   "at": [
+    -11,
+    -14
+   ],
+   "note": "the back walk (made from a standing frame without it) gets the card in the left hand, as the stance has it"
+  },
+  {
+   "tag": "one-card",
+   "op": "paste",
+   "from": [
+    2,
+    8
+   ],
+   "box": [
+    -11,
+    -15,
+    -6,
+    -10
+   ],
+   "to": [
+    2,
+    21
+   ],
+   "at": [
+    -12,
+    -14
+   ],
+   "note": "... and the way back up from behind"
+  },
+  {
+   "tag": "one-card",
+   "op": "recolour",
+   "at": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     0,
+     7
+    ],
+    [
+     0,
+     8
+    ],
+    [
+     0,
+     9
+    ],
+    [
+     0,
+     14
+    ],
+    [
+     0,
+     15
+    ]
+   ],
+   "box": [
+    14,
+    -25,
+    23,
+    -12
+   ],
+   "map": {
+    "#FFFFFF": "#FF8CC0",
+    "#F4F1E8": "#FFD0E4",
+    "#DCE6EC": "#FF2E88",
+    "#C4C8CC": "#C22670",
+    "#828C91": "#7A1848"
+   },
+   "note": "the contract's white drawn in the card's pink (the shot's ramp), in every drawing that holds it"
+  },
+  {
+   "tag": "one-card",
+   "op": "recolour",
+   "at": [
+    [
+     0,
+     16
+    ],
+    [
+     0,
+     10
+    ],
+    [
+     0,
+     17
+    ],
+    [
+     0,
+     23
+    ],
+    [
+     0,
+     24
+    ]
+   ],
+   "box": [
+    9,
+    -26,
+    23,
+    -13
+   ],
+   "map": {
+    "#FFFFFF": "#FF8CC0",
+    "#F4F1E8": "#FFD0E4",
+    "#DCE6EC": "#FF2E88",
+    "#C4C8CC": "#C22670",
+    "#828C91": "#7A1848"
+   }
+  },
+  {
+   "tag": "one-card",
+   "op": "recolour",
+   "at": [
+    [
+     0,
+     12
+    ]
+   ],
+   "box": [
+    11,
+    -19,
+    20,
+    -10
+   ],
+   "map": {
+    "#FFFFFF": "#FF8CC0",
+    "#F4F1E8": "#FFD0E4",
+    "#DCE6EC": "#FF2E88",
+    "#C4C8CC": "#C22670",
+    "#828C91": "#7A1848"
+   }
+  },
+  {
+   "tag": "one-card",
+   "op": "recolour",
+   "at": [
+    [
+     0,
+     21
+    ]
+   ],
+   "box": [
+    8,
+    -27,
+    16,
+    -15
+   ],
+   "map": {
+    "#FFFFFF": "#FF8CC0",
+    "#F4F1E8": "#FFD0E4",
+    "#DCE6EC": "#FF2E88",
+    "#C4C8CC": "#C22670",
+    "#828C91": "#7A1848"
+   }
+  },
+  {
+   "tag": "one-card",
+   "op": "recolour",
+   "at": [
+    [
+     0,
+     13
+    ]
+   ],
+   "box": [
+    6,
+    -30,
+    13,
+    -20
+   ],
+   "map": {
+    "#FFFFFF": "#FF8CC0",
+    "#F4F1E8": "#FFD0E4",
+    "#DCE6EC": "#FF2E88",
+    "#C4C8CC": "#C22670",
+    "#828C91": "#7A1848"
+   }
+  },
+  {
+   "tag": "one-card",
+   "op": "recolour",
+   "at": [
+    [
+     0,
+     18
+    ]
+   ],
+   "box": [
+    10,
+    -22,
+    18,
+    -14
+   ],
+   "map": {
+    "#FFFFFF": "#FF8CC0",
+    "#F4F1E8": "#FFD0E4",
+    "#DCE6EC": "#FF2E88",
+    "#C4C8CC": "#C22670",
+    "#828C91": "#7A1848"
+   }
+  },
+  {
+   "tag": "one-card",
+   "op": "recolour",
+   "at": [
+    [
+     0,
+     22
+    ]
+   ],
+   "box": [
+    9,
+    -27,
+    15,
+    -20
+   ],
+   "map": {
+    "#FFFFFF": "#FF8CC0",
+    "#F4F1E8": "#FFD0E4",
+    "#DCE6EC": "#FF2E88",
+    "#C4C8CC": "#C22670",
+    "#828C91": "#7A1848"
+   }
+  },
+  {
+   "tag": "one-card",
+   "op": "recolour",
+   "at": [
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     1,
+     7
+    ]
+   ],
+   "box": [
+    4,
+    -17,
+    10,
+    -10
+   ],
+   "map": {
+    "#FFFFFF": "#FF8CC0",
+    "#F4F1E8": "#FFD0E4",
+    "#DCE6EC": "#FF2E88",
+    "#C4C8CC": "#C22670",
+    "#828C91": "#7A1848"
+   }
+  },
+  {
+   "tag": "one-card",
+   "op": "recolour",
+   "at": [
+    [
+     1,
+     8
+    ],
+    [
+     1,
+     9
+    ]
+   ],
+   "box": [
+    5,
+    -17,
+    11,
+    -11
+   ],
+   "map": {
+    "#FFFFFF": "#FF8CC0",
+    "#F4F1E8": "#FFD0E4",
+    "#DCE6EC": "#FF2E88",
+    "#C4C8CC": "#C22670",
+    "#828C91": "#7A1848"
+   }
+  },
+  {
+   "tag": "one-card",
+   "op": "recolour",
+   "at": [
+    [
+     1,
+     21
+    ]
+   ],
+   "box": [
+    6,
+    -17,
+    12,
+    -11
+   ],
+   "map": {
+    "#FFFFFF": "#FF8CC0",
+    "#F4F1E8": "#FFD0E4",
+    "#DCE6EC": "#FF2E88",
+    "#C4C8CC": "#C22670",
+    "#828C91": "#7A1848"
+   }
+  },
+  {
+   "tag": "one-card",
+   "op": "recolour",
+   "at": [
+    [
+     1,
+     18
+    ]
+   ],
+   "box": [
+    6,
+    -16,
+    12,
+    -10
+   ],
+   "map": {
+    "#FFFFFF": "#FF8CC0",
+    "#F4F1E8": "#FFD0E4",
+    "#DCE6EC": "#FF2E88",
+    "#C4C8CC": "#C22670",
+    "#828C91": "#7A1848"
+   }
+  },
+  {
+   "tag": "one-card",
+   "op": "recolour",
+   "at": [
+    [
+     1,
+     12
+    ]
+   ],
+   "box": [
+    7,
+    -14,
+    12,
+    -9
+   ],
+   "map": {
+    "#FFFFFF": "#FF8CC0",
+    "#F4F1E8": "#FFD0E4",
+    "#DCE6EC": "#FF2E88",
+    "#C4C8CC": "#C22670",
+    "#828C91": "#7A1848"
+   }
+  },
+  {
+   "tag": "one-card",
+   "op": "recolour",
+   "at": [
+    [
+     1,
+     13
+    ]
+   ],
+   "box": [
+    13,
+    -45,
+    24,
+    -33
+   ],
+   "map": {
+    "#FFFFFF": "#FF8CC0",
+    "#F4F1E8": "#FFD0E4",
+    "#DCE6EC": "#FF2E88",
+    "#C4C8CC": "#C22670",
+    "#828C91": "#7A1848"
+   }
+  },
+  {
+   "tag": "one-card",
+   "op": "recolour",
+   "at": [
+    [
+     1,
+     22
+    ]
+   ],
+   "box": [
+    2,
+    -31,
+    12,
+    -18
+   ],
+   "map": {
+    "#FFFFFF": "#FF8CC0",
+    "#F4F1E8": "#FFD0E4",
+    "#DCE6EC": "#FF2E88",
+    "#C4C8CC": "#C22670",
+    "#828C91": "#7A1848"
+   }
+  },
+  {
+   "tag": "one-card",
+   "op": "recolour",
+   "at": [
+    [
+     1,
+     14
+    ],
+    [
+     1,
+     15
+    ]
+   ],
+   "box": [
+    3,
+    -17,
+    16,
+    -9
+   ],
+   "map": {
+    "#FFFFFF": "#FF8CC0",
+    "#F4F1E8": "#FFD0E4",
+    "#DCE6EC": "#FF2E88",
+    "#C4C8CC": "#C22670",
+    "#828C91": "#7A1848"
+   }
+  },
+  {
+   "tag": "one-card",
+   "op": "recolour",
+   "at": [
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     2,
+     7
+    ],
+    [
+     2,
+     8
+    ],
+    [
+     2,
+     9
+    ]
+   ],
+   "box": [
+    -12,
+    -16,
+    -5,
+    -8
+   ],
+   "map": {
+    "#FFFFFF": "#FF8CC0",
+    "#F4F1E8": "#FFD0E4",
+    "#DCE6EC": "#FF2E88",
+    "#C4C8CC": "#C22670",
+    "#828C91": "#7A1848"
+   }
+  },
+  {
+   "tag": "one-card",
+   "op": "recolour",
+   "at": [
+    [
+     2,
+     12
+    ]
+   ],
+   "box": [
+    -14,
+    -14,
+    -8,
+    -9
+   ],
+   "map": {
+    "#FFFFFF": "#FF8CC0",
+    "#F4F1E8": "#FFD0E4",
+    "#DCE6EC": "#FF2E88",
+    "#C4C8CC": "#C22670",
+    "#828C91": "#7A1848"
+   }
+  },
+  {
+   "tag": "one-card",
+   "op": "recolour",
+   "at": [
+    [
+     2,
+     13
+    ]
+   ],
+   "box": [
+    -25,
+    -45,
+    -15,
+    -32
+   ],
+   "map": {
+    "#FFFFFF": "#FF8CC0",
+    "#F4F1E8": "#FFD0E4",
+    "#DCE6EC": "#FF2E88",
+    "#C4C8CC": "#C22670",
+    "#828C91": "#7A1848"
+   }
+  },
+  {
+   "tag": "one-card",
+   "op": "recolour",
+   "at": [
+    [
+     2,
+     22
+    ]
+   ],
+   "box": [
+    -21,
+    -22,
+    -16,
+    -16
+   ],
+   "map": {
+    "#FFFFFF": "#FF8CC0",
+    "#F4F1E8": "#FFD0E4",
+    "#DCE6EC": "#FF2E88",
+    "#C4C8CC": "#C22670",
+    "#828C91": "#7A1848"
+   }
+  },
+  {
+   "tag": "one-card",
+   "op": "recolour",
+   "at": [
+    [
+     2,
+     14
+    ]
+   ],
+   "box": [
+    -14,
+    -16,
+    -9,
+    -9
+   ],
+   "map": {
+    "#FFFFFF": "#FF8CC0",
+    "#F4F1E8": "#FFD0E4",
+    "#DCE6EC": "#FF2E88",
+    "#C4C8CC": "#C22670",
+    "#828C91": "#7A1848"
+   }
+  },
+  {
+   "tag": "one-card",
+   "op": "recolour",
+   "at": [
+    2,
+    21
+   ],
+   "box": [
+    -14,
+    -16,
+    -5,
+    -8
+   ],
+   "map": {
+    "#FFFFFF": "#FF8CC0",
+    "#F4F1E8": "#FFD0E4",
+    "#DCE6EC": "#FF2E88",
+    "#C4C8CC": "#C22670",
+    "#828C91": "#7A1848"
+   }
+  },
+  {
+   "tag": "walk-s",
+   "op": "erase",
+   "at": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     0,
+     7
+    ]
+   ],
+   "box": [
+    -17,
+    -16,
+    -12,
+    -15
+   ],
+   "colours": [
+    "#14121C"
+   ],
+   "note": "f5 gate round 2: the seam of the graft left the walk's own waistline sticking out behind the back fist (ink only)"
   }
  ],
  "drift": {
@@ -515,11 +1594,11 @@
    -29
   ],
   "d": [
-   -11,
+   10,
    -12
   ],
   "u": [
-   10,
+   -11,
    -49
   ],
   "_doc": "phase 1d: where a shot leaves the figure in its strike (the pink card in the throwing hand), per row, from the foot point of the finished sheet"
