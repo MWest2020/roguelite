@@ -165,3 +165,12 @@ Phase 3 (floor 4 polish; no new pictures, all by rule or as fixes data):
   are part of the body's bulk has no limb for the rule to push; fixes `"mv_live": {attack: {"all": {"sinks": [1, 2, 1]}}}`
   makes it coil and ease instead. Given to the boss moves whose hold barely moved by rule (the Purpose boss's five, the
   Kater's keyboard and coffee, the Customer's call and slam, HR's form burst, the Manager's memo ring and dash).
+- **The CTO** (floors 6 and 7; `fixes/boss-cto.json`): his tablet in his left hand in every drawing (the back hit, its
+  stagger and the way back up mirrored or made by rule; its edge laid into the back in-between and recovery). The recoil
+  and the stagger take the walk's head (possessed, the goggles on the forehead). `cto_bounce` rides the drone for the
+  whole bounce: its strike drawings are the two riding drawings in turn (`mv_meta` `strike_cycle` 5, `lift` 4: the
+  engine's hop, one leg a round), the landing is the recovery, and the drone hovers in behind his legs through the
+  windup (op `drone-come`), so it never comes from nowhere. The side walk's drawn legs are the stance's jeans and
+  sneakers (`rig` `leg`, `shoe`). His late phase (`skins.PHASE` "glitch") turns the hoodie violet only above
+  `PHASE_ABOVE` (0.26 of his height over each cell's foot point): the hoodie's slate greys also shade his jeans and the
+  drone, which keep theirs.
