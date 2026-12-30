@@ -977,6 +977,30 @@ Floor 7 is at floor 1's level with both reviewers, flat over the last two rounds
 - Some halos still read as flat ovals.
 - The CTO's landing hold and fly-off need an engine change: alternate drawings while a strike_cycle move recovers.
 
+### Mark's feedback of 30 Dec: rooms 15% smaller, and no old mechanic lost (30 Dec 2026)
+
+Mark on floors 2-4: "Yes, ik denk de room 15% kleiner, maar zeker de goede richting. Daarna checken dat we oude mechanics niet verliezen, zoals super senior of de lunch lady (canteen) die een baas kan worden."
+
+**The zoom.** In style A the world is drawn in its own 544x306 buffer, a SubViewport, at one buffer pixel per sprite pixel. The palette pass maps it once at that size and draws it 20/17 larger (`GameView.A_ZOOM`), unfiltered, under the HUD, which keeps its own pixel size. The room reads 15% smaller and the figures 18% bigger. No sprite is scaled and every colour stays on the palette; at 1080p an art pixel is 3 or 4 screen pixels wide.
+- **Camera:** it follows the hero 60% of the way down under the band, pulls towards a boss, moves in whole buffer pixels and stops at the walls. A test checks the clamp for every room shape and door combination.
+- **Off screen:** edge arrows point to enemies and open doors, and a pip marks a shot about to fly in.
+- **Aim:** mouse aim goes through the camera; twin-stick and touch aim are unchanged.
+- **Unchanged:** collision, room sizes, seeds and goldens.
+- **Off switch:** `?zoom=0` / `--no-zoom`, or `A_ZOOM` 1.0, restores the old view exactly.
+- **Cost:** on the host's software renderer the zoom costs about a third of the frame rate (49.5 fps against 78 at 1080p headless).
+- **Open:** Mark's choices are in issue #175.
+
+**The audit.** 65 mechanics with a visual side were checked in style A against `?look=off` (table: `~/.local/state/experiments/roguelite-stylea-phase3/mechanics-audit.md`).
+- **Before:** 51 drawn in style A, 12 in the old art, 2 broken.
+- **After:** 55 drawn in style A, 10 in the old art, 0 broken. Of the 10 still in the old art, three are on floors 1-7 (the Super Senior forms and glow, the living tentacle); the other seven are on floors 8-16, which aren't converted yet.
+- **Fixed:**
+  - The mood looks (Monday, Weekend, Deadline Panic) are drawn again in style A.
+  - The Super Senior's blink no longer turns into a brown double exposure.
+  - The canteen host's eldritch turn (tentacle, eyes, chanting by depth) has style A drawings (`host_stages.py`).
+  - The performance review's envelope is drawn.
+- **The Lunch Lady:** she never becomes a boss in v017; nothing in the data, code or history does it. That would be a new feature (issue #174, default: not now).
+- **Still to draw in style A:** the 20 Super Senior forms (1-1.5 days) and the living tentacle's rise and lash (0.5 day).
+
 ### What is left, per floor
 
 Counted from `floors.json` and `stylea/figures.json` after floor 4 (29 Dec 2026, late; colleagues
