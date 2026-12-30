@@ -329,6 +329,60 @@
     "#0E1B23": "#1E2230"
    },
    "_doc": "migration_ring's spin from behind came with the hoodie in the floor's dark teals: brought to the hoodie's own slate ramp (the late phase's violet then takes it too)"
+  },
+  {
+   "tag": "tablet-left",
+   "op": "flip",
+   "at": [
+    2,
+    21
+   ],
+   "_doc": "the back way back up came with the tablet in his right hand: mirrored"
+  },
+  {
+   "tag": "tablet-back",
+   "op": "paste",
+   "from": [
+    2,
+    8
+   ],
+   "box": [
+    -16,
+    -35,
+    -11,
+    -29
+   ],
+   "to": [
+    2,
+    20
+   ],
+   "at": [
+    -15,
+    -35
+   ],
+   "_doc": "from behind the in-between and the recovery came without the tablet's edge at his left elbow: laid in from the ready stance"
+  },
+  {
+   "tag": "tablet-back",
+   "op": "paste",
+   "from": [
+    2,
+    8
+   ],
+   "box": [
+    -16,
+    -35,
+    -11,
+    -29
+   ],
+   "to": [
+    2,
+    12
+   ],
+   "at": [
+    -13,
+    -35
+   ]
   }
  ],
  "drift": {
