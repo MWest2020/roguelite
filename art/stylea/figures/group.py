@@ -63,10 +63,6 @@ GROUPS = {
         "phase": [0, 0, 0],
         "banner": {"h": 21, "gap": 3, "knob": 3, "below": 12},
         "hand": "picket-mega",
-        # (phase 3, f4 gate 2: where the group's own strike, the megaphone's slogans, leaves: the bell, measured on
-        # the composed sheet's strike columns (11, 19, 20, 12); the speaker's part hand moved by dx put the side
-        # row's at his belly, 44 px short of the bell. The back row keeps the computed point: the bell is not seen.)
-        "hand_at": {"s": [66, -39], "d": [4, -40]},
     },
 }
 TILT = 14
@@ -573,8 +569,6 @@ def compose(gid, parts_meta, fx=None):
     if hp:
         i = g["parts"].index(g["hand"])
         meta["hand"] = {f: [int(hp[f][0]) * (-1 if i in g["flip"].get(f, []) else 1) + g["dx"][f][i], int(hp[f][1]) + g["dy"][f][i]] for f in FACINGS if f in hp}
-    for f, at in g.get("hand_at", {}).items():
-        meta.setdefault("hand", {})[f] = list(at)
     # (the shadow under the whole file: as wide as the group, against the boss shadow style A draws
     # (26 units, 26 x 4/3 buffer pixels: game/main.gd _shadow_child); game/main.gd reads it)
     meta["shadow"] = round(min(max((max(g["dx"]["d"]) - min(g["dx"]["d"]) + 30) / (26.0 * 4.0 / 3.0), 1.0), 3.0), 2)

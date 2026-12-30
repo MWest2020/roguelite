@@ -688,7 +688,7 @@ func _new_run(seed_code: String) -> void:
 	_room_view._room_index = -1
 	_room_front._room_index = -1
 	# (code review 2, L4: a new run hangs its walls anew)
-	_room_view._hang_key = []
+	_room_view._hang_room = -1
 	_drift.reset()
 	if _tentacle != null:
 		_tentacle.reset()
@@ -1555,9 +1555,13 @@ func _build_nodes() -> void:
 	_objects.rim_mat = _rim_mat
 	_objects.sort_root = _enemy_root
 	# (phase 3: the wall pieces keep clear of the objects and the furniture in the back-wall row)
-	_room_view.a_more = func() -> Array:
+	# (code review 3 L3: everything the objects and the template stand in the room, read once per
+	# room when both layers are built for it; null until then)
+	_room_view.a_more = func():
+		if not _objects.ready_for(sim.room) or not _props.ready_for(sim.room):
+			return null
 		var out: Array = []
-		for sp in _objects.a_solid() + _props.a_standing():
+		for sp in _objects.a_standing() + _props.a_standing():
 			out.append(Rect2((sp as Sprite2D).position + (sp as Sprite2D).offset, (sp as Sprite2D).texture.get_size()))
 		return out
 	add_child(_objects)
@@ -4123,7 +4127,9 @@ func _render(stepped := true) -> void:
 		if gs != null:
 			gs.visible = false
 	# (the room's solid objects, once a frame, for the outlines)
-	_a_solid_now = _objects.a_solid() if _afig != null and _objects != null else []
+	_a_solid_now.clear()
+	if _afig != null and _objects != null:
+		_objects.a_solid(_a_solid_now)
 	for k in _enemy_sprites.size():
 		var s := _enemy_sprites[k]
 		_aim_sprites[k].visible = false
@@ -5605,7 +5611,8 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 	# (code review 2 L3: after a blow; a windup cut off by a stun or a phase change ends there, except
 	# when a hit cut it: f4 gate 2, "the hit cue showed his standing drawing for a frame in the middle
 	# of a held move": the cue keeps the drawing shown)
-	var held_on := prev_clip == "strike" and en.stun[k] <= 0.0 or prev_clip == "wind" and hurt
+	# (code review 3 L1: and not a windup the Core broke off with a stun)
+	var held_on := (prev_clip == "strike" or prev_clip == "wind" and hurt) and en.stun[k] <= 0.0
 	# (a windup of the main sheet's own, a move without a sheet, holds too: prev_mv "")
 	if big and (clip == "idle" or clip == "walk") and held_on and (prev_mv.is_empty() and prev_clip == "wind" or _afig.has_move(fid, prev_mv)) \
 			and int(_a_gap.get(id, 0)) < A_GAP_HOLD:
@@ -5668,7 +5675,8 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 	# moves while it holds a windup, a ranged one weaving, hops on its way: the drawing a pixel or two
 	# up on each step, by the ground covered, its shadow staying on the floor; the windup's drawing,
 	# the tell, stays)
-	if clip == "wind" and moved and not big:
+	# (code review 3 L7: not while it rises out of the floor, its cut stays on the floor)
+	if clip == "wind" and moved and not big and not in_arrival:
 		st[1] += step.length() * GameView.SCALE / _afig.stride(fid)
 		var hop: int = [0, 1, 2, 1][int(st[1]) % 4]
 		s.position.y -= float(hop) / GameView.A_K
@@ -5827,10 +5835,12 @@ func _a_release() -> Dictionary:
 			continue
 		out[i] = StyleShots.release_shift(c[0], (es.vel[i] as Vector2).normalized(), c[1], es.age[i], es.vel[i].length() * GameView.SCALE)
 		# (phase 3, f4 gate 2: "the megaphone's slogans appear over the group's legs and bellies": a
-		# boss's or a group's shot drawn inside its thrower's drawing is under the figures, as a wall's
-		# is, E_UNDER_MAX at most)
+		# boss's or a group's shot drawn inside its thrower's drawing and flying away from the viewer,
+		# up the screen, is under the figures, as a wall's is, E_UNDER_MAX at most. Code review 3 M1:
+		# one thrown down the screen, at a hero in front, leaves the hand in front of the body and is
+		# over the figures from its first frame, as phase 1d decided)
 		var who := int(_a_rel_who.get(keys[i], -1))
-		if who >= 0:
+		if who >= 0 and (es.vel[i] as Vector2).y < 0.0:
 			var tk := en.slot_of(who)
 			if tk >= 0 and en.type[tk] < _afig_ids.size() and _afig_ids[en.type[tk]] != "" and (en.rank[tk] >= 2 or _afig.big(_afig_ids[en.type[tk]])) \
 					and _a_inside(tk, es.pos[i] + (out[i] as Vector2) / GameView.SCALE, _afig_ids[en.type[tk]]):
