@@ -309,3 +309,30 @@ Phase 3, floor 7 gate round 2 (the CEO and the Board's colleagues; no new pictur
   throws the form from the hand that comes forward (it is in that hand in the first contact drawing, gone in the second;
   `strike_loop` false so the two do not alternate). **The Scrum Master**: the side way in and the hold take the walk's head,
   the card sits in his fingers, and from behind his hair stays brown and his hands go grey (`skins.SEA_FIG`).
+
+Phase 3, floor 7 (the CTO after the floor-6 gate round 2; no new pictures, all by rule or as fixes data):
+
+- **The windup is the mount.** The drone came and went in one frame five times and he popped 15 px from the floor crouch onto
+  the hovering deck. cto_bounce's windup now plays a list (`mv_meta` `wind`): the crouch (0), the drone coming down from
+  behind him with its wake above it (0, 1: from his upper left, 17 px a drawing), hovering behind his legs beside him with
+  its shadow, the rotors' blur alternating with a pixel of bob (2, 3), the hop (4: the crouch 8 px up, the drone sliding in
+  under his soles), landed crouched on the deck (5: the crouch 10 px up). The engine plays a windup's first drawing three
+  ticks and the others in turn six ticks each, so the 0.8 s windup runs once through the list and the mount lands in its
+  last 9 ticks. The bounce is four drawings a hop: the deck crouch (5, the push-off, the landing's squash), stretched (6,
+  the main sheet's ready stance on the deck), a pixel's sway (7), the knees giving (8, two pixels), which the landing holds;
+  every ride drawing has the drone's cyan jet under it, in the glow sheet, so it breathes with the glow's pulse through the
+  hold. The way back (9) steps down four pixels up with soft knees while the drone rises away up behind him, its wake below
+  it. Ops tagged `p3g3-ride`, `p3g3-drone` (they replace `p3g2-*`).
+- **Why the main wind clip is four times round.** The engine counts a boss move's windup drawings by the figure's own `wind`
+  clip (`wind_frame` with the main sheet's count) and clamps the move's list to that count, so a longer move list needs a
+  longer main clip: fixes `"clips": {"wind": [16] + [10, 17, 23, 24] * 4}` (the same loop of the same four hold drawings, so
+  the main windups look as they did), and hire_devs and migration_ring carry their own loops four times round (`mv_meta`).
+  A windup longer than 1.65 s would loop back to the drone coming in; one cut short (a phase roar) drops the drone at once.
+- **The moves cell is 140 x 84** (`mv_pad` [34, 4]): the drone comes in and leaves from 68 px left of the foot point, inside the cell.
+- **migration_ring's hold coils** (`mv_live` sinks 1, 2, 1): it held one static pose about 8 frames.
+- **The side blow's front tentacle** (11, 19, 20; op tag `p3g3-tentacle`): the pull-back's, laid where his collar moved with
+  the lunge, behind the arm (only the rear one showed through the strike).
+- **Still engine-bound** (game/main.gd, not touched here): the landing hold is the strike's last drawing for the whole
+  recovery (0.4 s), and the way back is one `recover` drawing for six ticks, after which the drone is gone; in a combo
+  (cto_bounce, then migration_ring or drone_strafe) the next windup starts straight from the hold, so he drops off the deck
+  and the drone vanishes in one frame.
