@@ -109,6 +109,46 @@ func test_every_picture_of_the_look_is_on_the_grid_and_the_palette() -> void:
 		eq(bad_colour, 0, "%s: every pixel is one of the palette's first %d colours (the pink floor tones are the light's only)" % [rel, StyleFx.SPRITE_COLOURS])
 
 
+## Code review f6, H1: the figures keep to the palette's first 96 colours (art/stylea/palette.json order,
+## index 95 and below, art/stylea/figures/build.py FIGURE_COLOURS); the in-between tones after them are
+## the room light's alone (the violet beam's floor tints, the pinks). Fast: per sheet, one native search
+## of its pixels for each of those few colours (the test above has every pixel on the palette already).
+func test_every_figure_sheet_keeps_to_the_figure_colours() -> void:
+	const FIGURE_COLOURS := 96
+	var doc = JSON.parse_string(FileAccess.get_file_as_string("res://art/stylea/palette.json"))
+	if not check(doc is Dictionary and (doc as Dictionary).get("colors", []).size() > FIGURE_COLOURS, "palette.json has the light's own tones after the figures' 96"):
+		return
+	var colors: Array = doc["colors"]
+	var light: Array = []      # [index, the pixel as PackedInt32Array holds it]
+	for i in range(FIGURE_COLOURS, colors.size()):
+		light.append([i, _opaque_int32(Color(str(colors[i])))])
+	var ink := _opaque_int32(Color(str(colors[0])))
+	var files: Array = []
+	_pngs(DIR + "figures", files)
+	check(files.size() >= 100, "the figure sheets are there (%d)" % files.size())
+	var inked := 0
+	for path in files:
+		var img := _image(path)
+		if not check(img != null, "%s loads" % path):
+			continue
+		var px := img.get_data().to_int32_array()
+		if px.has(ink):
+			inked += 1
+		var found := PackedStringArray()
+		for l in light:
+			if px.has(l[1]):
+				found.append("%d (%s)" % [l[0], colors[l[0]]])
+		check(found.is_empty(), "%s: only the figures' colours (index 95 and below), not %s" % [path.trim_prefix(DIR), ", ".join(found)])
+	# (the search itself works: the ink outline, index 0, is found in the sheets this way)
+	check(inked >= 50, "the ink outline is found in the sheets (all but the glow sheets) by the same search (%d)" % inked)
+
+
+## An opaque colour as PackedByteArray.to_int32_array() holds it: the bytes R G B A, little-endian, signed.
+static func _opaque_int32(c: Color) -> int:
+	var v := c.r8 | (c.g8 << 8) | (c.b8 << 16) | (255 << 24)
+	return v - (1 << 32) if v >= (1 << 31) else v
+
+
 func test_the_figure_sheets_fit_their_table() -> void:
 	var pack := ThemePack.open("b_helpdesk")
 	pack.style = "a"

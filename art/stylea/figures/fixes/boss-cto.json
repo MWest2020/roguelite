@@ -4705,5 +4705,10 @@
    }
   },
   "_doc": "cto_bounce: the ride's stance stands on the drone's deck (10 px), the way back four pixels off the floor"
- }
+ },
+ "mv_pad": [
+  6,
+  4
+ ],
+ "mv_pad_doc": "f6 code review M1: the moves cell 6 px more each side of the foot point (84 wide, the foot at 42) and 4 px taller, so the ride (pasted onto the deck, 10 px up) keeps the top of his head and the drone keeps its left rotor arm, also where it flies off in the recovery (drawn from 40 px left of the foot); the ops count from the foot point"
 }

@@ -274,8 +274,15 @@ Phase 3, floor 6 gate round 2 (the CTO; no new pictures, all by rule or as fixes
   straddled it). The way back is the stance four pixels up with soft knees (half the drop) and the drone rising away
   behind his legs. The ops are tagged `p3g2-ride`, `p3g2-drone` and `p3g2-dismount`.
 - **New keys**: fixes `"mv_lift": {attack: {row or "all": {column: px}}}` stands a move's drawing that many pixels off the
-  floor (the cell grows to hold it: the CTO's moves cell is 72 x 80); op `art` takes `"under"`; op `lean` takes `"feet"` (the
+  floor (the cell grows to hold it); op `art` takes `"under"`; op `lean` takes `"feet"` (the
   soles' row of a drawing that stands off the floor, so its legs are found).
+- **Nothing cut by its cell** (f6 code review M1/L1): fixes `"mv_pad": n` or `[sides, top]` gives a moves cell that many more
+  pixels left and right of the foot point and above it, for what the sheet ops draw past the read drawings (the ops count from
+  the foot point, so they keep their places). The CTO's is `[6, 4]`: his moves cell is 84 x 84 (it was 72 x 80, and the ride's
+  head top and the drone's left rotor arm were cut). The Big Printer's `turn` has `dx` -2 (at -3 its side hit's tray was cut;
+  the side row now sits one pixel right of the front's middle). The build fails when a cell of a figure's main or moves sheet
+  has a pixel other than the ink outline on its top, left or right border (`CUT` lines; the bottom border, the foot line, is
+  reported only), and `turn` raises when `dx` or the flank would push a drawing past its cell.
 - **The side blow's in-between** (column 20) has the held contact's tablet at his chest (it dropped out for a frame).
 - **The goggles stay grey in the late phase** (`skins.PHASE_HEAD`): a patch of the mapped colours that lies wholly within
   17 rows of the drawing's top keeps its colours.
