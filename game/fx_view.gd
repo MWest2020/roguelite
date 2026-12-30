@@ -572,7 +572,30 @@ const A_WALL_FACE := 18.0
 func a_floor_rect() -> Rect2:
 	if sim == null or sim.room == null:
 		return Rect2(-4096, -4096, 8192, 8192)
-	var r := GameView.rect(Rect2(sim.room.inner))
+	var inner := Rect2(sim.room.inner)
+	# (phase 3, f4 gate 3: "the shockwave ring climbs over the back wall into the void above": in a
+	# closet or a hall the floor is the open part inside the inner walls, the box round the room's
+	# middle out to the nearest wall blocks, not the whole room)
+	if not sim.room.wall_blocks.is_empty():
+		var c := inner.get_center()
+		var x0 := inner.position.x
+		var x1 := inner.end.x
+		var y0 := inner.position.y
+		var y1 := inner.end.y
+		for b in sim.room.wall_blocks:
+			var br := Rect2(b)
+			if br.position.y <= c.y and br.end.y >= c.y:
+				if br.end.x <= c.x:
+					x0 = maxf(x0, br.end.x)
+				elif br.position.x >= c.x:
+					x1 = minf(x1, br.position.x)
+			if br.position.x <= c.x and br.end.x >= c.x:
+				if br.end.y <= c.y:
+					y0 = maxf(y0, br.end.y)
+				elif br.position.y >= c.y:
+					y1 = minf(y1, br.position.y)
+		inner = Rect2(x0, y0, x1 - x0, y1 - y0)
+	var r := GameView.rect(inner)
 	return Rect2(r.position + Vector2(0, A_WALL_FACE), r.size - Vector2(0, A_WALL_FACE))
 
 

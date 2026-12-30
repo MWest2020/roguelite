@@ -172,7 +172,10 @@ corner and no green, red, cyan or white; it stays with the slice and is not used
   a wall's shot is drawn inside its thrower's drawing it stays under the figures, 0.6 s at most (the
   banner wall lay across the protesters' faces). So does a boss's or a group's other shot flying up
   the screen, away from the viewer, inside its thrower's drawing; one thrown down the screen, at a
-  hero in front, is over the figures from its first frame (phase 1d).
+  hero in front, is over the figures from its first frame (phase 1d); a group's shots (the Picket
+  Line's slogans, from the speaker among the others) any way they fly. A wall's shot born inside
+  its thrower's drawing is drawn from where its line leaves that drawing and let go as a dealt shot
+  is (ahead of where it is, never behind; none for one born near the hero).
 - **An enemy shot's trail and sparks** are under the figures, always; the shot itself is over them.
 - **A fan of three** keeps its aimed middle shot at the hand and deals the outer two only as far out
   as keeps every pair of the three 13 pixels (FAN_CLEAR) apart (the Marketeer's shout started well
@@ -185,6 +188,11 @@ corner and no green, red, cyan or white; it stays with the slice and is not used
   Notification behind the mood board was gone entirely; rule 8). The room's computers on their
   pedestals and the lore terminal count as solid pieces too. `prop_layer.gd` `a_cover`, main.gd
   `_a_ghost`, `object_layer.gd` `a_solid`.
+- **A windup that follows a blow at once** (the second of two dashes) holds the pose: it skips the
+  way into it, which is drawn from the standing pose (Purpose showed his standing drawing for a
+  frame between his two dashes).
+- **Floor rings** are cut at the floor's edge: in a closet or a hall at the open box round the
+  room's middle, inside the inner walls.
 - **A colleague that walks while it holds a windup** (a ranged one weaving) hops on its way: its
   drawing a pixel or two up per step, by the ground covered, its shadow on the floor; the windup's
   drawing, the tell, stays (the Ring Light slid for 18 frames on one drawing).
