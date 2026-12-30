@@ -132,7 +132,7 @@ def register(b) -> None:
             cx, cy, w, h = spots[(variant + 2 * k) % 4]
             puddle(img, cx, cy, w, h, rgb("#1B2E38"), rgb("#284350"), rgb("#3B6379"), variant + k)
         # (a raised-floor tile lifted out, its cables showing)
-        tx, ty = ((13, 8), (4, 5), (15, 2))[variant % 3]
+        tx, ty = ((13, 8), (4, 5), (11, 7))[variant % 3]
         open_tile(img, tx, ty, variant)
 
     def cloud_stage(K):
