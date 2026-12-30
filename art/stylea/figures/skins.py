@@ -84,6 +84,9 @@ PHASE = {
     "boss-printer": ("hot", {"#F4F1E8": "#FFC56B", "#E0CBA3": "#FFC56B", "#FFE4C8": "#FFE4C8", "#C8B48E": "#D9A51E", "#937A5D": "#C45623"}),
     # Phase 3 (floors 6-7; the game has no late sprite for these: the share is the default half): the CTO's black hoodie
     # turns the violet of what possesses him, step for step, so the late phase shows at a glance.
+    # The CEO's navy pinstripe suit turns gold, step for step (he shares floor 7 with the CTO, whose late phase is violet,
+    # and the board room's floor is a dark crimson, so a red suit would sink into it).
+    "boss-ceo": ("gold", {"#1E2230": "#282419", "#2B3140": "#413917", "#3A3F4E": "#8A6A10", "#415161": "#C89440", "#56607A": "#D9A51E"}),
     "boss-cto": ("glitch", {"#1E2230": "#24163F", "#2B3140": "#3F2578", "#3A3F4E": "#624C8C", "#415161": "#9558C0"}),
 }
 # (phase 3, f4 gate round 3: the grey phase kept his warm skin, so the overhead drawing read as another man than

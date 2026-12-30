@@ -1,7 +1,906 @@
 {
  "note": "phase 3 (floor 7, 30 Dec 2026): the CEO carries one golf club in his RIGHT hand, resting on his right shoulder, in every drawing but the swing (both hands) (mirror_du false; that arm does not swing in the front and back walks).",
- "rig": {"rows": ["s", "d", "u"], "hip": 18, "A": 6, "w": [6.0, 4.6], "joint": -2, "raise": 1.6, "arm_w": 5, "ready_own_legs": true, "edge": "#56607A", "toe": "#6A7182", "still_d": "L", "still_u": "R"},
- "meta": {"mirror_du": false},
- "head_from_idle": ["s"],
- "grow": {"rows": [8, 16, 26, 34], "_doc": "a boss a third taller than a colleague (68 px against 49-50), rows doubled in the legs and the body, never the head (build.py grow_figure)"}
+ "rig": {
+  "rows": [
+   "s",
+   "d",
+   "u"
+  ],
+  "hip": 18,
+  "A": 6,
+  "w": [
+   6.0,
+   4.6
+  ],
+  "joint": -2,
+  "raise": 1.6,
+  "arm_w": 5,
+  "ready_own_legs": true,
+  "edge": "#56607A",
+  "toe": "#6A7182",
+  "still_d": "L",
+  "still_u": "R"
+ },
+ "meta": {
+  "mirror_du": false
+ },
+ "head_from_idle": [
+  "s"
+ ],
+ "grow": {
+  "rows": [
+   8,
+   16,
+   26,
+   34
+  ],
+  "_doc": "a boss a third taller than a colleague (68 px against 49-50), rows doubled in the legs and the body, never the head (build.py grow_figure)"
+ },
+ "ops": [
+  {
+   "tag": "club-right",
+   "op": "flip",
+   "at": [
+    [
+     2,
+     13
+    ]
+   ],
+   "_doc": "the back hit came with the club in his left hand (the picture's left from behind): mirrored, so it stays in his right"
+  },
+  {
+   "tag": "club-keynote",
+   "sheet": "moves",
+   "op": "cell",
+   "from": [
+    0,
+    15
+   ],
+   "to": [
+    0,
+    17
+   ]
+  },
+  {
+   "tag": "club-keynote",
+   "sheet": "moves",
+   "op": "cell",
+   "from": [
+    1,
+    15
+   ],
+   "to": [
+    1,
+    17
+   ]
+  },
+  {
+   "tag": "club-keynote",
+   "sheet": "moves",
+   "op": "cell",
+   "from": [
+    2,
+    15
+   ],
+   "to": [
+    2,
+    17
+   ]
+  },
+  {
+   "tag": "no-cyan",
+   "op": "recolour",
+   "at": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     0,
+     7
+    ],
+    [
+     0,
+     8
+    ],
+    [
+     0,
+     9
+    ],
+    [
+     0,
+     10
+    ],
+    [
+     0,
+     11
+    ],
+    [
+     0,
+     12
+    ],
+    [
+     0,
+     13
+    ],
+    [
+     0,
+     14
+    ],
+    [
+     0,
+     15
+    ],
+    [
+     0,
+     16
+    ],
+    [
+     0,
+     17
+    ],
+    [
+     0,
+     18
+    ],
+    [
+     0,
+     19
+    ],
+    [
+     0,
+     20
+    ],
+    [
+     0,
+     21
+    ],
+    [
+     0,
+     22
+    ],
+    [
+     0,
+     23
+    ],
+    [
+     0,
+     24
+    ],
+    [
+     0,
+     25
+    ],
+    [
+     0,
+     26
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     1,
+     7
+    ],
+    [
+     1,
+     8
+    ],
+    [
+     1,
+     9
+    ],
+    [
+     1,
+     10
+    ],
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     12
+    ],
+    [
+     1,
+     13
+    ],
+    [
+     1,
+     14
+    ],
+    [
+     1,
+     15
+    ],
+    [
+     1,
+     16
+    ],
+    [
+     1,
+     17
+    ],
+    [
+     1,
+     18
+    ],
+    [
+     1,
+     19
+    ],
+    [
+     1,
+     20
+    ],
+    [
+     1,
+     21
+    ],
+    [
+     1,
+     22
+    ],
+    [
+     1,
+     23
+    ],
+    [
+     1,
+     24
+    ],
+    [
+     1,
+     25
+    ],
+    [
+     1,
+     26
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     2,
+     7
+    ],
+    [
+     2,
+     8
+    ],
+    [
+     2,
+     9
+    ],
+    [
+     2,
+     10
+    ],
+    [
+     2,
+     11
+    ],
+    [
+     2,
+     12
+    ],
+    [
+     2,
+     13
+    ],
+    [
+     2,
+     14
+    ],
+    [
+     2,
+     15
+    ],
+    [
+     2,
+     16
+    ],
+    [
+     2,
+     17
+    ],
+    [
+     2,
+     18
+    ],
+    [
+     2,
+     19
+    ],
+    [
+     2,
+     20
+    ],
+    [
+     2,
+     21
+    ],
+    [
+     2,
+     22
+    ],
+    [
+     2,
+     23
+    ],
+    [
+     2,
+     24
+    ],
+    [
+     2,
+     25
+    ],
+    [
+     2,
+     26
+    ]
+   ],
+   "box": [
+    -40,
+    -47,
+    40,
+    0
+   ],
+   "map": {
+    "#2DE2C4": "#828C91",
+    "#12A5B0": "#53595E"
+   },
+   "_doc": "stray pixels of the possession's cyan on the club and the back (only the eyes glow)"
+  },
+  {
+   "tag": "no-cyan",
+   "sheet": "moves",
+   "op": "recolour",
+   "at": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     0,
+     7
+    ],
+    [
+     0,
+     8
+    ],
+    [
+     0,
+     9
+    ],
+    [
+     0,
+     10
+    ],
+    [
+     0,
+     11
+    ],
+    [
+     0,
+     12
+    ],
+    [
+     0,
+     13
+    ],
+    [
+     0,
+     14
+    ],
+    [
+     0,
+     15
+    ],
+    [
+     0,
+     16
+    ],
+    [
+     0,
+     17
+    ],
+    [
+     0,
+     18
+    ],
+    [
+     0,
+     19
+    ],
+    [
+     0,
+     20
+    ],
+    [
+     0,
+     21
+    ],
+    [
+     0,
+     22
+    ],
+    [
+     0,
+     23
+    ],
+    [
+     0,
+     24
+    ],
+    [
+     0,
+     25
+    ],
+    [
+     0,
+     26
+    ],
+    [
+     0,
+     27
+    ],
+    [
+     0,
+     28
+    ],
+    [
+     0,
+     29
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     1,
+     7
+    ],
+    [
+     1,
+     8
+    ],
+    [
+     1,
+     9
+    ],
+    [
+     1,
+     10
+    ],
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     12
+    ],
+    [
+     1,
+     13
+    ],
+    [
+     1,
+     14
+    ],
+    [
+     1,
+     15
+    ],
+    [
+     1,
+     16
+    ],
+    [
+     1,
+     17
+    ],
+    [
+     1,
+     18
+    ],
+    [
+     1,
+     19
+    ],
+    [
+     1,
+     20
+    ],
+    [
+     1,
+     21
+    ],
+    [
+     1,
+     22
+    ],
+    [
+     1,
+     23
+    ],
+    [
+     1,
+     24
+    ],
+    [
+     1,
+     25
+    ],
+    [
+     1,
+     26
+    ],
+    [
+     1,
+     27
+    ],
+    [
+     1,
+     28
+    ],
+    [
+     1,
+     29
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     2,
+     7
+    ],
+    [
+     2,
+     8
+    ],
+    [
+     2,
+     9
+    ],
+    [
+     2,
+     10
+    ],
+    [
+     2,
+     11
+    ],
+    [
+     2,
+     12
+    ],
+    [
+     2,
+     13
+    ],
+    [
+     2,
+     14
+    ],
+    [
+     2,
+     15
+    ],
+    [
+     2,
+     16
+    ],
+    [
+     2,
+     17
+    ],
+    [
+     2,
+     18
+    ],
+    [
+     2,
+     19
+    ],
+    [
+     2,
+     20
+    ],
+    [
+     2,
+     21
+    ],
+    [
+     2,
+     22
+    ],
+    [
+     2,
+     23
+    ],
+    [
+     2,
+     24
+    ],
+    [
+     2,
+     25
+    ],
+    [
+     2,
+     26
+    ],
+    [
+     2,
+     27
+    ],
+    [
+     2,
+     28
+    ],
+    [
+     2,
+     29
+    ]
+   ],
+   "box": [
+    -40,
+    -47,
+    40,
+    0
+   ],
+   "map": {
+    "#2DE2C4": "#828C91",
+    "#12A5B0": "#53595E"
+   }
+  }
+ ],
+ "drift": {
+  "low": [
+   [
+    1,
+    11
+   ],
+   [
+    1,
+    19
+   ],
+   [
+    1,
+    20
+   ],
+   [
+    0,
+    20
+   ]
+  ],
+  "_doc": "the drive's club head sweeps past the ankles (front contact and after, side after); the side way into the pull-back shades his face under the raised arms",
+  "tone_ok": [
+   [
+    0,
+    16
+   ]
+  ]
+ },
+ "own_head": {
+  "d": [
+   10,
+   11,
+   12,
+   20,
+   21
+  ],
+  "u": [
+   10,
+   11,
+   12,
+   20,
+   21,
+   13
+  ],
+  "_doc": "the walk's head carries the club head that rests on his shoulder: the swing's drawings keep their own heads, or the club shows twice"
+ },
+ "hand": {
+  "s": [
+   30,
+   -10
+  ],
+  "d": [
+   -14,
+   -8
+  ],
+  "u": [
+   -30,
+   -14
+  ],
+  "_doc": "golf_drive, the main blow: the club head at the bottom of the swing in the contact drawing (column 11), from where the three KPI diamonds leave; buffer pixels from the foot point of the grown sheet. keynote_ring throws a ring (it leaves the body by the ring rule); reorg and ceo_dash throw nothing."
+ },
+ "src": {
+  "s": {
+   "21": "keep"
+  },
+  "_doc": "the side way back up came without the club: made by rule from the drawings beside it"
+ },
+ "note_keynote": "keynote_ring: the drawing after the blow came without the club in every row; the blow (arms wide, the club out in his right hand) is held one drawing longer instead (ops club-keynote).",
+ "mv_mirror": {
+  "ceo_dash": {
+   "u": [
+    3
+   ]
+  },
+  "_doc": "ceo_dash's back follow-through came with the club in his left hand: mirrored"
+ },
+ "mv_src": {
+  "reorg": {
+   "s": {
+    "3": "main:8"
+   },
+   "d": {
+    "3": "main:8"
+   },
+   "u": {
+    "3": "main:8"
+   }
+  },
+  "_doc": "reorg's follow-through (both hands on the club planted like a cane) came drawn not possessed from the side and front, and the walk's head would add a second club head over his shoulder: the ready stance (the club on his shoulder) stands in for it in every row"
+ },
+ "move_own_head": [
+  "keynote_ring",
+  "ceo_dash",
+  "reorg:s3",
+  "reorg:d3",
+  "reorg:u3"
+ ],
+ "note_heads": "the walk's head carries the club head that rests on his shoulder: the swing (own_head) and the moves where the club is elsewhere (keynote_ring, ceo_dash) keep their own heads, or the club shows twice."
 }

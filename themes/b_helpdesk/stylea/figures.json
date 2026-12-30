@@ -25295,6 +25295,195 @@
     }
    }
   },
+  "boss-ceo": {
+   "sheet": "figures/boss-ceo.png",
+   "class": "boss",
+   "cell": [
+    84,
+    84
+   ],
+   "foot": [
+    42,
+    83
+   ],
+   "cols": 27,
+   "height": 67,
+   "stride": 3.0,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9,
+     25,
+     26
+    ],
+    "wind": [
+     16,
+     10,
+     17,
+     23,
+     24
+    ],
+    "strike": [
+     11,
+     19,
+     20,
+     12
+    ],
+    "recover": [
+     21
+    ],
+    "hit": [
+     13,
+     22,
+     18
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "mirror_du": false,
+   "glow": "figures/boss-ceo-glow.png",
+   "moves": {
+    "ceo_dash": {
+     "sheet": "figures/boss-ceo-moves.png",
+     "glow": "figures/boss-ceo-moves-glow.png",
+     "cell": [
+      88,
+      80
+     ],
+     "foot": [
+      44,
+      79
+     ],
+     "wind": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "strike": [
+      5,
+      6,
+      7,
+      8
+     ],
+     "recover": [
+      9
+     ]
+    },
+    "keynote_ring": {
+     "sheet": "figures/boss-ceo-moves.png",
+     "glow": "figures/boss-ceo-moves-glow.png",
+     "cell": [
+      88,
+      80
+     ],
+     "foot": [
+      44,
+      79
+     ],
+     "wind": [
+      10,
+      11,
+      12,
+      13,
+      14
+     ],
+     "strike": [
+      15,
+      16,
+      17,
+      18
+     ],
+     "recover": [
+      19
+     ]
+    },
+    "reorg": {
+     "sheet": "figures/boss-ceo-moves.png",
+     "glow": "figures/boss-ceo-moves-glow.png",
+     "cell": [
+      88,
+      80
+     ],
+     "foot": [
+      44,
+      79
+     ],
+     "wind": [
+      20,
+      21,
+      22,
+      23,
+      24
+     ],
+     "strike": [
+      25,
+      26,
+      27,
+      28
+     ],
+     "recover": [
+      29
+     ]
+    }
+   },
+   "hand": {
+    "s": [
+     30,
+     -10
+    ],
+    "d": [
+     -14,
+     -8
+    ],
+    "u": [
+     -30,
+     -14
+    ]
+   },
+   "phase": {
+    "below": 0.5,
+    "skin": "gold"
+   },
+   "skins": {
+    "gold": {
+     "sheet": "figures/boss-ceo-gold.png",
+     "glow": "figures/boss-ceo-glow.png",
+     "moves": {
+      "ceo_dash": {
+       "sheet": "figures/boss-ceo-moves-gold.png",
+       "glow": "figures/boss-ceo-moves-glow.png"
+      },
+      "keynote_ring": {
+       "sheet": "figures/boss-ceo-moves-gold.png",
+       "glow": "figures/boss-ceo-moves-glow.png"
+      },
+      "reorg": {
+       "sheet": "figures/boss-ceo-moves-gold.png",
+       "glow": "figures/boss-ceo-moves-glow.png"
+      }
+     }
+    }
+   }
+  },
   "boss-printer": {
    "sheet": "figures/boss-printer.png",
    "class": "boss",
