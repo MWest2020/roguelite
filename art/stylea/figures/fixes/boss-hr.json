@@ -1030,7 +1030,14 @@
    "#E0CBA3",
    "#C8B48E",
    "#FFE4C8"
-  ]
+  ],
+  "tone_ok": [
+   [
+    0,
+    13
+   ]
+  ],
+  "_doc_tone_ok": "main [0, 13]: her side recoil, the eyes shut and the glasses without their glow: looked at, the face is hers (flagged since phase 3's rebuilds, the main sheet unchanged)"
  },
  "note_1c": "1c hand work on the finished sheets (ops by tag): h-12, h-flip, h-flip-mv, h-legs, h-mv-back, h-mv-folder, h-point, h-side22, h-sleeve, tone",
  "grow": {
@@ -1063,5 +1070,17 @@
  },
  "meta": {
   "mirror_du": false
+ },
+ "mv_live": {
+  "form_burst": {
+   "all": {
+    "sinks": [
+     1,
+     2,
+     1
+    ]
+   }
+  },
+  "_doc_p3": "phase 3 (f4 gate g2: long holds read as stopped frames): holds whose limb barely moves by rule coil a pixel, two, one (live() sinks)"
  }
 }

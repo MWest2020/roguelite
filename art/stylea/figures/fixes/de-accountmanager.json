@@ -1,0 +1,529 @@
+{
+ "rig": {
+  "rows": [
+   "s",
+   "d",
+   "u"
+  ],
+  "hip": 15,
+  "A": 6,
+  "w": [
+   5.4,
+   4.2
+  ],
+  "raise": 2.0,
+  "still_d": "R",
+  "still_u": "L",
+  "ready_own_legs": true,
+  "arm": 1.5,
+  "shoe": [
+   "#7A4A3A",
+   "#3A2218",
+   4
+  ]
+ },
+ "meta": {
+  "mirror_du": false
+ },
+ "note": "phase 3 (floors 5-7): one prop, the white contract in his LEFT hand in every drawing (mirror_du false); he throws the pink card (the game's KPI shot) with the right hand.",
+ "ops": [
+  {
+   "tag": "walk-s",
+   "op": "graft",
+   "to": [
+    0,
+    0
+   ],
+   "legs": [
+    0,
+    0
+   ],
+   "upper": [
+    0,
+    8
+   ],
+   "cut": [
+    39,
+    39
+   ],
+   "note": "floor-5 gate: the side walk's torso was front-on and redrawn in the passing frames, the contract came and went: one body, the side stance's (turned to the side, the contract in the left hand), over the walk's drawn legs in every frame"
+  },
+  {
+   "tag": "walk-s",
+   "op": "graft",
+   "to": [
+    0,
+    1
+   ],
+   "legs": [
+    0,
+    1
+   ],
+   "upper": [
+    0,
+    8
+   ],
+   "cut": [
+    39,
+    39
+   ]
+  },
+  {
+   "tag": "walk-s",
+   "op": "graft",
+   "to": [
+    0,
+    2
+   ],
+   "legs": [
+    0,
+    2
+   ],
+   "upper": [
+    0,
+    8
+   ],
+   "cut": [
+    39,
+    39
+   ]
+  },
+  {
+   "tag": "walk-s",
+   "op": "graft",
+   "to": [
+    0,
+    3
+   ],
+   "legs": [
+    0,
+    3
+   ],
+   "upper": [
+    0,
+    8
+   ],
+   "cut": [
+    39,
+    39
+   ]
+  },
+  {
+   "tag": "walk-s",
+   "op": "graft",
+   "to": [
+    0,
+    4
+   ],
+   "legs": [
+    0,
+    4
+   ],
+   "upper": [
+    0,
+    8
+   ],
+   "cut": [
+    39,
+    39
+   ]
+  },
+  {
+   "tag": "walk-s",
+   "op": "graft",
+   "to": [
+    0,
+    5
+   ],
+   "legs": [
+    0,
+    5
+   ],
+   "upper": [
+    0,
+    8
+   ],
+   "cut": [
+    39,
+    39
+   ]
+  },
+  {
+   "tag": "walk-s",
+   "op": "graft",
+   "to": [
+    0,
+    6
+   ],
+   "legs": [
+    0,
+    6
+   ],
+   "upper": [
+    0,
+    8
+   ],
+   "cut": [
+    39,
+    39
+   ]
+  },
+  {
+   "tag": "walk-s",
+   "op": "graft",
+   "to": [
+    0,
+    7
+   ],
+   "legs": [
+    0,
+    7
+   ],
+   "upper": [
+    0,
+    8
+   ],
+   "cut": [
+    39,
+    39
+   ]
+  },
+  {
+   "tag": "card-d",
+   "op": "erase",
+   "at": [
+    1,
+    20
+   ],
+   "box": [
+    -30,
+    -30,
+    30,
+    2
+   ],
+   "colours": [
+    "#C22670",
+    "#7A1848",
+    "#FF2E88",
+    "#FF8CC0",
+    "#FFD0E4"
+   ],
+   "note": "the pink card has left the hand by the drawing after the throw (the shot is the card from there)"
+  },
+  {
+   "tag": "card-d",
+   "op": "outline",
+   "at": [
+    1,
+    20
+   ],
+   "box": [
+    -30,
+    -30,
+    30,
+    2
+   ]
+  },
+  {
+   "tag": "shirt-u",
+   "op": "recolour",
+   "at": [
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     2,
+     7
+    ],
+    [
+     2,
+     8
+    ],
+    [
+     2,
+     9
+    ],
+    [
+     2,
+     10
+    ],
+    [
+     2,
+     11
+    ],
+    [
+     2,
+     12
+    ],
+    [
+     2,
+     13
+    ],
+    [
+     2,
+     16
+    ],
+    [
+     2,
+     17
+    ],
+    [
+     2,
+     18
+    ],
+    [
+     2,
+     19
+    ],
+    [
+     2,
+     20
+    ],
+    [
+     2,
+     21
+    ],
+    [
+     2,
+     22
+    ],
+    [
+     2,
+     23
+    ],
+    [
+     2,
+     24
+    ]
+   ],
+   "box": [
+    -14,
+    -27,
+    14,
+    -21
+   ],
+   "map": {
+    "#1E2230": "#85A2AB",
+    "#15242D": "#85A2AB",
+    "#151F20": "#85A2AB",
+    "#2B3140": "#85A2AB",
+    "#18305C": "#85A2AB"
+   },
+   "note": "from behind a dark band ran across the middle of the light blue shirt (a shadow in the picture read as navy): the shirt's own shade"
+  },
+  {
+   "tag": "freed-s",
+   "op": "cell",
+   "to": [
+    0,
+    14
+   ],
+   "from": [
+    0,
+    8
+   ],
+   "by": [
+    0,
+    1
+   ],
+   "note": "polish: the side row's freed drawings were his first action sheet's, facing front: the side stance in profile, a pixel lower (dazed) ..."
+  },
+  {
+   "tag": "freed-s",
+   "op": "cell",
+   "to": [
+    0,
+    15
+   ],
+   "from": [
+    0,
+    8
+   ],
+   "note": "... and as it stands (relieved)"
+  },
+  {
+   "tag": "freed-s",
+   "op": "recolour",
+   "at": [
+    [
+     0,
+     14
+    ],
+    [
+     0,
+     15
+    ]
+   ],
+   "box": [
+    -30,
+    -60,
+    30,
+    -30
+   ],
+   "map": {
+    "#A8F0FF": "#2B3140",
+    "#2DE2C4": "#2B3140",
+    "#12A5B0": "#1E2230",
+    "#00E5FF": "#2B3140"
+   },
+   "note": "... no longer possessed: dark eyes"
+  },
+  {
+   "tag": "freed-s",
+   "op": "erase",
+   "at": [
+    [
+     0,
+     14
+    ],
+    [
+     0,
+     15
+    ]
+   ],
+   "box": [
+    -30,
+    -60,
+    30,
+    -24
+   ],
+   "colours": [
+    "#483B58",
+    "#75617F",
+    "#3F2578",
+    "#24163F"
+   ],
+   "note": "... and no tentacles"
+  },
+  {
+   "tag": "freed-s",
+   "op": "erase",
+   "at": [
+    [
+     0,
+     14
+    ],
+    [
+     0,
+     15
+    ]
+   ],
+   "box": [
+    -12,
+    -41,
+    -4,
+    -27
+   ],
+   "note": "... and what the tentacle left behind the neck"
+  },
+  {
+   "tag": "freed-s",
+   "op": "outline",
+   "at": [
+    [
+     0,
+     14
+    ],
+    [
+     0,
+     15
+    ]
+   ],
+   "box": [
+    -30,
+    -60,
+    30,
+    0
+   ]
+  },
+  {
+   "tag": "shoes",
+   "op": "recolour",
+   "at": "all",
+   "box": [
+    -40,
+    -6,
+    40,
+    2
+   ],
+   "map": {
+    "#5A1A26": "#5C3626"
+   },
+   "note": "one brown for the shoes (the first walk sheet had them a dark red)"
+  }
+ ],
+ "drift": {
+  "low": [
+   [
+    1,
+    11
+   ],
+   [
+    1,
+    19
+   ]
+  ],
+  "props": [
+   "#FF2E88",
+   "#C22670",
+   "#7A1848",
+   "#FF8CC0"
+  ]
+ },
+ "swap_head": {
+  "s": [
+   16,
+   10,
+   17,
+   11,
+   19,
+   20,
+   12,
+   21,
+   23,
+   24
+  ]
+ },
+ "hand": {
+  "s": [
+   33,
+   -29
+  ],
+  "d": [
+   -11,
+   -12
+  ],
+  "u": [
+   10,
+   -49
+  ],
+  "_doc": "phase 1d: where a shot leaves the figure in its strike (the pink card in the throwing hand), per row, from the foot point of the finished sheet"
+ },
+ "note_r1": "phase 3: the first walk sheet's side heads came out blocky and darker than the front; the walk was made again with 'light skin' and a side-profile sentence. The blow, side and hurt pictures follow it. The pink card leaves the hand at the contact (erased from the drawing after it); from behind a dark band across the shirt (a shadow read as navy) is the shirt's own shade.",
+ "note_f5": "floor-5 gate: the side walk is one body (the side stance's, its contract in the left hand) grafted over the walk's drawn legs, so the torso and the contract hold in every frame; the side picture made again in strict-profile wording (it came back three-quarter, turned to the side); shoes one brown."
+}

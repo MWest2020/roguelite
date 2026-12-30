@@ -149,6 +149,10 @@ const FAN_FADE := 0.2
 const YOUNG := 1.4
 ## A fan's shots, centre to centre, at least this far apart (buffer pixels) while dealt.
 const FAN_CLEAR := 13.0
+## Phase 3: per fan of three dealt by _three_r, its outer shots' lead (buffer pixels), by fan_levels' key.
+static var _three := {}
+## Phase 3: per fan of eight to eleven (fan_levels' key) its near row's lead (buffer pixels).
+static var _wide := {}
 static var _levels := {}
 
 
@@ -159,9 +163,19 @@ static func fan_levels(n: int, gap: float) -> PackedInt32Array:
 	var key := "%d|%d" % [n, int(round(gap))]
 	if _levels.has(key):
 		return _levels[key]
+	_three.erase(key)
 	var best := PackedInt32Array()
 	best.resize(maxi(n, 0))
 	best.fill(0)
+	# (floor 5 gate 1: a fan of eight to eleven, the CFO's budget cut of nine, is dealt too: in two
+	# rows, every other shot a step further out, the near row as far out as keeps every other shot
+	# FAN_CLEAR apart (fan_lead), so no two shots of the fan touch; the search is for seven and fewer)
+	if n > 7 and n <= 11 and FAN_R0 * deg_to_rad(gap) < FAN_CLEAR:
+		for j in n:
+			best[j] = j % 2
+		_wide[key] = maxf(FAN_R0, ceilf(FAN_CLEAR / maxf(2.0 * sin(deg_to_rad(gap)), 0.001)))
+		_levels[key] = best
+		return best
 	if n >= 2 and n <= 7 and FAN_R0 * deg_to_rad(gap) < FAN_CLEAR:
 		var best_score := [-1.0, 0, 1 << 30]
 		for code in int(pow(3, n)):
@@ -188,8 +202,41 @@ static func fan_levels(n: int, gap: float) -> PackedInt32Array:
 			if d > best_score[0] or (d == best_score[0] and (sym > best_score[1] or (sym == best_score[1] and sum < best_score[2]))):
 				best_score = [d, sym, sum]
 				best = lv
+	# (phase 3, f4 gate 1: "the Marketeer's shout starts 10 px ahead of the megaphone": in a fan of
+	# three the middle shot, the one aimed at the hero, leaves at the hand and the two outer ones are
+	# dealt out only as far as keeps them FAN_CLEAR apart, fan_lead; code review 2 L2: never closer,
+	# so no two shots of the fan touch at the hand)
+	if n == 3 and best.size() == 3 and best[1] == 0 and best[0] == best[2] and best[0] > 0:
+		var r := _three_r(gap)
+		if r < FAN_R0 + best[0] * FAN_STEP:
+			best = PackedInt32Array([1, 0, 1])
+			_three[key] = r
 	_levels[key] = best
 	return best
+
+
+## Phase 3: buffer pixels out for the outer two shots of a fan of three `gap` degrees apart with its
+## middle at FAN_R0: the least that keeps every pair of the three FAN_CLEAR apart.
+static func _three_r(gap: float) -> float:
+	var ang := deg_to_rad(gap)
+	var r := ceilf(FAN_CLEAR / maxf(2.0 * sin(ang), 0.001))
+	while sqrt(FAN_R0 * FAN_R0 + r * r - 2.0 * FAN_R0 * r * cos(ang)) < FAN_CLEAR:
+		r += 1.0
+	return r
+
+
+## Phase 3: how far out (buffer pixels) shot `j`'s level `level` puts it in a fan of `n` shots `gap`
+## degrees apart: FAN_R0 + level steps, or a fan of three's own lead (_three_r).
+static func fan_lead(n: int, gap: float, level: int) -> float:
+	if n > 7:
+		var wkey := "%d|%d" % [n, int(round(gap))]
+		if _wide.has(wkey):
+			return float(_wide[wkey]) + level * FAN_STEP
+	if n == 3 and level == 1:
+		var key := "%d|%d" % [n, int(round(gap))]
+		if _three.has(key):
+			return float(_three[key])
+	return FAN_R0 + level * FAN_STEP
 
 
 ## The levels of every fan the theme's attacks throw (enemies.json `attacks`: a shot of 2 to 7),
@@ -203,7 +250,7 @@ static func warm(p: ThemePack) -> void:
 			continue
 		var n := int(a.get("count", 1))
 		var spread := float(a.get("spread", 0.0))
-		if n >= 2 and n <= 7 and spread > 0.0:
+		if n >= 2 and n <= 11 and spread > 0.0 and spread < 250.0:
 			fan_levels(n, spread / (n - 1))
 
 
@@ -315,8 +362,10 @@ static func open(p: ThemePack) -> StyleShots:
 	out.enemy_root.name = "StyleShotsEnemy"
 	out.player_root.add_child(out._p_trails)
 	out.player_root.add_child(out._p_faces)
+	# (phase 3, f4 gate 2: "the pink spark trails paint over his face": an enemy shot's trail and its
+	# sparks are under the figures, always; the shot itself is over them, rule 8)
+	out.player_root.add_child(out._e_trails)
 	out.player_root.add_child(out._e_young)
-	out.enemy_root.add_child(out._e_trails)
 	out.enemy_root.add_child(out._e_faces)
 	out._crowd.resize(1024)
 	out._crowd_prev.resize(1024)
@@ -358,7 +407,8 @@ func _tinted(tex: Texture2D, tint: Color) -> Texture2D:
 		var pt: Texture2D = pack.texture("palette.png")
 		var pimg: Image = pt.get_image() if pt != null else null
 		if pimg != null:
-			for x in pimg.get_width():
+			# (code review f5, M2: the sprites' colours only; the two pink floor tones are the light's)
+			for x in mini(pimg.get_width(), StyleFx.SPRITE_COLOURS):
 				_palette.append(pimg.get_pixel(x, 0))
 	var img := tex.get_image()
 	img.convert(Image.FORMAT_RGBA8)
@@ -498,7 +548,10 @@ func player(at: Vector2, dir: Vector2, frame: int, scale_: int, age: float, spee
 ## (the game draws it).
 ## `shift` (phase 1d, release_shift): where it is drawn relative to its true place while it
 ## leaves the hand; null: the old rule (a figure the look has no hand for).
-func enemy(look: int, at: Vector2, vel: Vector2, age: float, i: int, tick: int, near_hero := false, shift = null) -> bool:
+## `under` (phase 3): a wall's shot still inside its thrower's drawing, under the figures whatever its age.
+## `over` (code review 4): over the figures from its first frame (a wall's shot born near the hero).
+## `parity` (code review f5-2 M2): 0 or 1, stable for the shot's life; which of crowded shots show a streak.
+func enemy(look: int, at: Vector2, vel: Vector2, age: float, i: int, tick: int, near_hero := false, shift = null, under := false, over := false, parity := -1) -> bool:
 	if look < 0 or look >= _e_looks.size() or _e_looks[look] == null:
 		return false
 	var e: Array = _e_looks[look]
@@ -531,7 +584,8 @@ func enemy(look: int, at: Vector2, vel: Vector2, age: float, i: int, tick: int, 
 		under_t = clampf(E_UNDER_PX / px_speed, under_t, E_UNDER_MAX)
 	# (a slam's ring, drawn where it is (a shift of zero), leaves the body too: under the figures as well)
 	var from_body: bool = shift == null or (shift is Vector2 and (shift as Vector2).is_zero_approx() and age < E_UNDER_TIME)
-	var young: bool = from_body and age < under_t and not near_hero
+	# (code review 2 M3: a wall's shot inside its thrower stays under for E_UNDER_MAX at most, rule 8)
+	var young: bool = ((from_body and age < under_t) or (under and age < E_UNDER_MAX)) and not near_hero and not over
 	var face: Layer = e[3] if young else e[0]
 	var crowd := _crowded(at)
 	face.put(p, col % face.cols)
@@ -540,10 +594,16 @@ func enemy(look: int, at: Vector2, vel: Vector2, age: float, i: int, tick: int, 
 	# sparks lay over the one who threw it)
 	if e[1] != null and not young:
 		var row := _row(age, vel.length(), e[2], i, tick)
+		# (floor 5 gate 1: "side-by-side trails dissolve into pixel dust": shots side by side show the
+		# short streak, one phase, and only every other one of them: the streaks stay lines)
+		# (code review f5-2 M2: every other by the shot's own `parity`, stable for its life; the pool
+		# index shifts each time a shot before it dies, and the streaks blinked between neighbours)
+		if crowd and (parity if parity >= 0 else i & 1) == 1:
+			row = -1
 		if row >= 0:
 			# (enemy shots side by side: the short streaks)
 			if crowd:
-				row &= 1
+				row = 0
 			(e[1] as Layer).put(p, col, row)
 			_note(e[1], col, row)
 	return true

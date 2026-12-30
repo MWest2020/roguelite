@@ -42,12 +42,12 @@
    [
     1,
     2,
-    3,
     4,
+    5,
     7
    ]
   ],
-  "_doc": "audit_ring came with eight poses a row: arms crossed (no scissors), arms crossed over the scissors, the burst, the arms dropping, low, the glasses pushed up, not possessed (not used), the stance; used: the windup over the scissors, the burst, the drop, the glasses, the stance as the way back up"
+  "_doc": "audit_ring (phase 3, drawn again with the closed scissors flat on his chest in the windup) came with eight poses a row: a stance, the windup (arms crossed over the closed scissors), the burst, the arms wide without the scissors (not used), low with the scissors, the glasses pushed up, not possessed (not used), the stance; used: the windup, the burst, low, the glasses, the stance as the way back up"
  },
  "swap_head": {
   "s": [
@@ -93,6 +93,10 @@
     ".#wc#.",
     ".#wc#.",
     ".#wc#.",
+    ".#wc#.",
+    ".#wc#.",
+    "#wc#..",
+    "#wc#..",
     "#w##..",
     ".##..."
    ],
@@ -119,6 +123,10 @@
     ".#wc#.",
     ".#wc#.",
     ".#wc#.",
+    ".#wc#.",
+    ".#wc#.",
+    "#wc#..",
+    "#wc#..",
     "#w##..",
     ".##..."
    ],
@@ -145,6 +153,10 @@
     ".#wc#.",
     ".#wc#.",
     ".#wc#.",
+    ".#wc#.",
+    ".#wc#.",
+    "#wc#..",
+    "#wc#..",
     "#w##..",
     ".##..."
    ],
@@ -171,6 +183,10 @@
     ".#wc#.",
     ".#wc#.",
     ".#wc#.",
+    ".#wc#.",
+    ".#wc#.",
+    "#wc#..",
+    "#wc#..",
     "#w##..",
     ".##..."
    ],
@@ -197,6 +213,10 @@
     ".#wc#.",
     ".#wc#.",
     ".#wc#.",
+    ".#wc#.",
+    ".#wc#.",
+    "#wc#..",
+    "#wc#..",
     "#w##..",
     ".##..."
    ],
@@ -223,6 +243,10 @@
     ".#wc#.",
     ".#wc#.",
     ".#wc#.",
+    ".#wc#.",
+    ".#wc#.",
+    "#wc#..",
+    "#wc#..",
     "#w##..",
     ".##..."
    ],
@@ -249,6 +273,10 @@
     ".#wc#.",
     ".#wc#.",
     ".#wc#.",
+    ".#wc#.",
+    ".#wc#.",
+    "#wc#..",
+    "#wc#..",
     "#w##..",
     ".##..."
    ],
@@ -275,6 +303,10 @@
     ".#wc#.",
     ".#wc#.",
     ".#wc#.",
+    ".#wc#.",
+    ".#wc#.",
+    "#wc#..",
+    "#wc#..",
     "#w##..",
     ".##..."
    ],
@@ -301,6 +333,9 @@
     "#wc#",
     "#wc#",
     "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
     "#w##",
     ".##."
    ],
@@ -321,6 +356,9 @@
     -16
    ],
    "rows": [
+    "#wc#",
+    "#wc#",
+    "#wc#",
     "#wc#",
     "#wc#",
     "#wc#",
@@ -353,6 +391,9 @@
     "#wc#",
     "#wc#",
     "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
     "#w##",
     ".##."
    ],
@@ -373,6 +414,9 @@
     -17
    ],
    "rows": [
+    "#wc#",
+    "#wc#",
+    "#wc#",
     "#wc#",
     "#wc#",
     "#wc#",
@@ -405,6 +449,9 @@
     "#wc#",
     "#wc#",
     "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
     "#w##",
     ".##."
    ],
@@ -425,6 +472,9 @@
     -16
    ],
    "rows": [
+    "#wc#",
+    "#wc#",
+    "#wc#",
     "#wc#",
     "#wc#",
     "#wc#",
@@ -457,6 +507,9 @@
     "#wc#",
     "#wc#",
     "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
     "#w##",
     ".##."
    ],
@@ -477,6 +530,9 @@
     -17
    ],
    "rows": [
+    "#wc#",
+    "#wc#",
+    "#wc#",
     "#wc#",
     "#wc#",
     "#wc#",
@@ -509,6 +565,9 @@
     "#wc#",
     "#wc#",
     "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
     "#w##",
     ".##."
    ],
@@ -529,6 +588,9 @@
     -17
    ],
    "rows": [
+    "#wc#",
+    "#wc#",
+    "#wc#",
     "#wc#",
     "#wc#",
     "#wc#",
@@ -561,6 +623,9 @@
     "#wc#",
     "#wc#",
     "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
     "#w##",
     ".##."
    ],
@@ -581,6 +646,9 @@
     -18
    ],
    "rows": [
+    "#wc#",
+    "#wc#",
+    "#wc#",
     "#wc#",
     "#wc#",
     "#wc#",
@@ -613,6 +681,9 @@
     "#wc#",
     "#wc#",
     "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
     "#w##",
     ".##."
    ],
@@ -633,6 +704,9 @@
     -17
    ],
    "rows": [
+    "#wc#",
+    "#wc#",
+    "#wc#",
     "#wc#",
     "#wc#",
     "#wc#",
@@ -665,6 +739,9 @@
     "#wc#",
     "#wc#",
     "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
     "#w##",
     ".##."
    ],
@@ -691,6 +768,9 @@
     "#wc#",
     "#wc#",
     "#wc#",
+    "#wc#",
+    "#wc#",
+    "#wc#",
     "#w##",
     ".##."
    ],
@@ -698,7 +778,75 @@
     "w": "#DCE6EC",
     "c": "#99AFBA"
    }
+  },
+  {
+   "tag": "p3-recover",
+   "op": "cell",
+   "to": [
+    [
+     1,
+     12
+    ]
+   ],
+   "from": [
+    1,
+    21
+   ],
+   "by": [
+    0,
+    0
+   ]
+  },
+  {
+   "tag": "p3-tendril",
+   "op": "edge_light",
+   "at": "all",
+   "map": {
+    "#483B58": "#75617F"
+   }
+  },
+  {
+   "tag": "p3-tendril",
+   "sheet": "moves",
+   "op": "edge_light",
+   "at": "all",
+   "map": {
+    "#483B58": "#75617F"
+   }
   }
  ],
- "note_walk": "the walks are built from parts (rig.py), which cut the closed scissors' blades below the hand (side: below the hips; front and back: they went in with the legs, in the legs' colours): they are drawn again under the hand in every walk drawing (ops blades-walk, the hand found on the sheet), straight down from the front and behind, slanting back from the side."
+ "note_walk": "the walks are built from parts (rig.py), which cut the closed scissors' blades below the hand (side: below the hips; front and back: they went in with the legs, in the legs' colours): they are drawn again under the hand in every walk drawing (ops blades-walk, the hand found on the sheet), straight down from the front and behind, slanting back from the side.",
+ "mv_live": {
+  "audit_ring": {
+   "all": {
+    "sinks": [
+     1,
+     2,
+     1
+    ]
+   }
+  },
+  "cfo_slam": {
+   "all": {
+    "sinks": [
+     1,
+     2,
+     1
+    ]
+   }
+  },
+  "_doc_p3": "phase 3 (integration, as floor 4's bosses): holds whose limb barely moves by rule coil a pixel, two, one (live() sinks)"
+ },
+ "src": {
+  "s": {
+   "18": "keep"
+  },
+  "d": {
+   "18": "keep"
+  },
+  "u": {
+   "18": "keep"
+  }
+ },
+ "note_p3": "phase 3 (f5 gate g1): the hit's way back up (column 18) came squatting about 6 px with the scissors gone and the visor over shut eyes: made by rule from the ready stance (src keep); the front blow's recovery (column 12) showed an empty hand: it is the drawing after it (21), the closed scissors in the hand; the walk's closed blades three rows longer, the length of the stance's; the tendrils lit on their upper and left edge (op edge_light) so they read on the navy floor"
 }

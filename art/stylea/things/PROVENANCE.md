@@ -109,3 +109,12 @@ of them generated) are no longer in the game; how they were made stays in
   `"sides"` in `shots.json` picks the set (`"game"`: as it is, the default; `"frame-a"`).
   Change `SIDES` here and rebuild, or edit the one word in `shots.json`.
 - A trail sheet no shot asks for any more is removed by the build (with its `.import`).
+
+## Phase 3: a department's own computers and lore terminal (30 Dec 2026)
+
+`build.py` `computers_look`: one sheet per department (`src/computers-<look>.*`): three computers and the broken heap on the department's own stand, and its low lore terminal, under `props/<look>/` with the Helpdesk's names, faces, cracks and lit look; `game/object_layer.gd` takes a department's own file on its floors. Style A shows only the low terminal (`terminal-c`), so that is the one a department has. The screens' middles go to `screens-looks.json` for the room's light.
+
+- **Marketing** (`src/computers-marketing.jpg`): a white display plinth with a muted violet band under a white monitor, a white all-in-one, a tablet beside a small monitor; the heap on the plinth; a white laptop on a slim standing table with a succulent. Floor 4's gate saw the halls and closets carry only the Helpdesk's hazard carts and beige monitors. Two tries (the first failed at the service, no capacity).
+- **Floors 5-7** (`src/computers-service.jpg`, `computers-server.jpg`, `computers-board.jpg`): the same three computers on a grey drawer pedestal, a black server cart and a dark wood side table, their heaps, and a laptop on a grey standing table, a rugged laptop on a black metal table, a silver laptop on a wood lectern. Server and board one try each, service two (the first failed at the service, no picture).
+- **Model:** agy `generate_image`, `gen.sh` (phase-3 quota logger); 30 Dec 2026; reference `frames/frame-a-pixel-office.jpg`. **Prompts:** `prompts/computers-<look>.txt` (magenta screens, no hazard stripes, no beige, no bright pink, no text or logos).
+- **Edits:** none on the pictures. An all-in-one's maker's mark on its chin takes the chin's colour (`_plain_chin`); a second, smaller screen (Marketing's tablet, the server room's drawer) is dark glass and the face goes on the largest (`_one_screen`); a department's heap stays on its whole stand (56 x 48); `fit` takes up to three passes where one cannot reach the size (no two touching lines go in one pass).

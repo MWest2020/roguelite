@@ -15,8 +15,8 @@ for _fid in ("de-projectmanager", "de-scrum-master", "de-developer", "de-printer
              "de-ringlamp", "de-marketeer", "de-melding", "boss-purpose", "boss-picket"):
     SRC[_fid] = (_fid + ".png", 4)
 SRC["de-zwam"] = ("de-zwam.png", 4)
-# Phase 3 (floors 5-7): the bosses of Service, the server room and the board.
-for _fid in ("boss-printer", "boss-cfo", "boss-cto", "boss-ceo"):
+# Phase 3, floors 5-7: the colleagues and the bosses of Service, the server room and the board.
+for _fid in ("de-consultant", "de-accountmanager", "de-loodgieter", "boss-printer", "boss-cfo", "boss-cto", "boss-ceo"):
     SRC[_fid] = (_fid + ".png", 4)
 for fid, (name, n) in SRC.items():
     im = Image.open(CH / name).convert("RGBA")

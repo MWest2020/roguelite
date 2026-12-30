@@ -28,10 +28,22 @@ Motion on top of the frames is allowed only in whole pixels: a one-pixel drop, a
 knock-back, a white frame for a hit, flicker for leaving. No squash, no lean, no rotation, no
 fade through half-transparent pixels (alpha is 0 or 255 in every sprite).
 
+A big figure shows no recoil drawing in a move, while dazed after one or within 24 ticks of a blow:
+its outline flashes on the drawing it shows. Through a gap of a tick or two inside a move (between
+two dashes, a windup and its blow) it holds the move's last drawing (four ticks at most). Only a
+blow that carries the figure (a dash, a bounce) turns it the way it flies.
+
+The hit's white frame (phase 3): two ticks, at most one every 15 ticks for a colleague or a small
+thing. A big figure (a boss, a group, anything 60 pixels and taller: `StyleFigures.big`) shows only
+its outline in white, the drawing unchanged, at most one every 30 ticks: a whole white boss, or a
+banner of three people, strobed as a block under steady fire. On a small thing (a hurtbox under a
+colleague's height) a shot's impact sparks sit on its edge towards the shot, without the knot, so the
+thing stays in sight.
+
 ## 2. The palette
 
-**103 colours, one palette for the whole game**: `art/stylea/palette.json`, written by
-`art/stylea/palette.py` (run it again and nothing changes). Four parts:
+**105 colours, one palette for the whole game**: `art/stylea/palette.json`, written by
+`art/stylea/palette.py` (run it again and nothing changes). Five parts:
 
 1. the theme's 22 colour tokens (`theme.json` `palette`: the HUD, the statuses and the effects
    are written in them);
@@ -45,6 +57,9 @@ fade through half-transparent pixels (alpha is 0 or 255 in every sprite).
    on the frame: the floor under the violet of the way on (`#3D4768`, `#624C8C`, `#9558C0`),
    the floor under an amber screen (`#3F4D4A`, `#5A5C50`), the back wall's mid tone (`#5B6D74`)
    and a floor dark between the two darkest teals (`#1B2E38`).
+5. two pink floor tones, appended in phase 3 (issue #170): a pink sign's pool on a teal floor
+   (`#5B3556`, `#75345E`), dark tints and never the shots' pink; the light has a fourth hue,
+   `pink`, used by Marketing's neon heart.
 
 The first 96 (parts 1 to 3) and their order never change, and a new colour is only ever
 appended: a picture made on the palette stays on it.
@@ -151,8 +166,42 @@ corner and no green, red, cyan or white; it stays with the slice and is not used
   ring stays whole, and the hero is not cut out.
 - **A raised shield** (phase 2) is a two-pixel arc in the enemy's dark pink with a darker rim, on
   the floor layer under the figures; a slam ring's first flash is the pink's light step, not white.
+  Phase 3: at rest the arc is quiet, one pixel of `#7A1848` with no rim (where the shield is stays
+  readable, rule 8); for 18 ticks after it stops a shot it is the bold two-pixel arc (a bold arc
+  that was always up read as a swing that never came).
+- **A wall of shots** (phase 3; side by side, one flight, CoreSim form "wall") starts drawn across
+  its thrower's own width and spreads to its true places within 0.15 s, across its flight only, so
+  no shot is shown later than it is (a row of thirteen appeared at full width in one frame). While
+  a wall's shot is drawn inside its thrower's drawing it stays under the figures, 0.6 s at most (the
+  banner wall lay across the protesters' faces). So does a boss's or a group's other shot flying up
+  the screen, away from the viewer, inside its thrower's drawing; one thrown down the screen, at a
+  hero in front, is over the figures from its first frame (phase 1d); a group's shot (the Picket
+  Line's slogans) also when it flies mostly sideways, through the file. A wall's shot is drawn where
+  it is (no lead along its flight); one born near the hero is over the figures from the start.
+- **An enemy shot's trail and sparks** are under the figures, always; the shot itself is over them.
+- **A fan of three** keeps its aimed middle shot at the hand and deals the outer two only as far out
+  as keeps every pair of the three 13 pixels (FAN_CLEAR) apart (the Marketeer's shout started well
+  ahead of the megaphone).
 - **A burst is one mass** that grows from the wreck: a white knot, cyan, then grey smoke, with
   shards in the prop's own colours; a brief light on the floor. No full-screen flash.
+- **A figure hidden behind furniture** (phase 3): a colleague that stands behind a solid piece of the
+  room's furniture with at least half of its body behind it shows its outline over the piece, a pixel
+  of `#C22670` on its edge and a pixel of ink outside it, only on the piece's own pixels (a
+  Notification behind the mood board was gone entirely; rule 8). The room's computers on their
+  pedestals and the lore terminal count as solid pieces too. `prop_layer.gd` `a_cover`, main.gd
+  `_a_ghost`, `object_layer.gd` `a_solid`.
+- **A windup that follows a blow at once** (the second of two dashes) holds the pose: it skips the
+  way into it, which is drawn from the standing pose (Purpose showed his standing drawing for a
+  frame between his two dashes).
+- **Floor rings** are cut at the floor's edge: in a closet or a hall at the Core's open box or band
+  (`RoomLayout.open_rect`, read only).
+- **A bounce hops** (move kind "bounce": the Printer rattling across the room, Purpose going viral):
+  each leg a parabola of whole pixels, 6 at its top (figures.json moves.<attack>.`lift`), a leg one
+  round of the move's strike drawings when it has a `strike_cycle`, else 24 ticks; the shadow stays
+  on the floor and is narrower at the top.
+- **A colleague that walks while it holds a windup** (a ranged one weaving) hops on its way: its
+  drawing a pixel or two up per step, by the ground covered, its shadow on the floor; the windup's
+  drawing, the tell, stays (the Ring Light slid for 18 frames on one drawing).
 - Shadows: a flat ellipse of the darkest floor colour under a figure, two pixels high for a
   colleague, three for a boss. No soft shadows.
 
@@ -245,6 +294,9 @@ with a sheet of its own, below, and worn items wait for their own style A strips
   (`{below, skin}`: a boss's look under that share of its hit points, as the game's
   `phase_sprite`, at or under its `below`). `StyleFigures.skin_for` picks one per enemy; the Core
   does not know. A freed colleague is a person again and leaves in its own colours.
+- **`strike_cycle`** (phase 3; on a figure, or on one of its `moves`): ticks a drawing (true: 4).
+  While the blow lasts every strike drawing plays in turn, the last one in the recovery, in place
+  of the two contact drawings alternating: a blow that is a walk of a kind (the Picket Line's march).
 - **`mirror_du`** (phase 2, fixes `meta`): false for a figure that carries something in one hand.
   Its front and back drawings are then never mirrored (a mirrored front drawing put the prop in the
   other hand whenever the hero crossed its middle); the side row still faces the way it goes, and a
@@ -397,6 +449,14 @@ Phase 1c rules:
   code is copied by hand.
 - Every rectangle, border and bar lands on whole buffer pixels with one-pixel borders
   (`game/stylea/ui.gd`). Menus are screens in a monitor bezel; in-run panels are flat slate.
+- Phase 3: in a fight the ticker (the floor's banner, a boss's card, a toast) takes the first of its
+  two places (the bottom of the room, under the band) that is clear of the whole fight, as a bubble
+  does; with neither clear it is not drawn and its clock stands still (three seconds at most).
+  A figure's box for this counts its shadow too (eight pixels under a boss's feet, six under a
+  colleague's), and so do every enemy shot's lane (where it flies in the next 0.4 s) and the hero's
+  line of fire (160 world units along his aim), each a row of small boxes along the line. Speech bubbles keep clear of each other and of the ticker, and stay where they were put while
+  their speaker stays within 20 layout units of where it spoke. In a boss fight the room line makes
+  way: every boss's name stands centred over its bar, one layout for one boss or three.
 - Banners, toasts, prompts and the boss card sit in the lower third, the boss bar in the HUD
   band: nothing covers the back wall or the door.
 - **Nothing of the HUD lies over the fight** (phase 1d). While a colleague is possessed, a speech

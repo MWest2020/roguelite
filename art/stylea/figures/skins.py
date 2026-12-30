@@ -10,6 +10,14 @@ Run it after build.py (build.py writes a figure's entry anew and calls this at i
   grey-beige, one ramp step for one ramp step (SICK), on every sheet of the figure (main, glow
   untouched, moves). Floor 4's own types and every colleague with a stage-1 sprite in the game
   (enemies.json `variants` "1") get it; `variants` {"1": "c1"} says so.
+- `c2`, corruption stage 2 ("elder", floors 5-7): the skin a drowned grey-teal (SEA, one palette colour for one),
+  and drawn additions by rule (`tendrils()`): cyan tendrils (12 px, two thick at the root) from both shoulders
+  (front, back) and from the back of the neck and the back shoulder (side), up to about the eyes, behind the figure
+  only (never over a face, a hand or a prop), the small things two short ones from the top,
+  placed on the head of every drawing (found by matching the walk's and the stance's head, so they stay on the
+  same point of the face from drawing to drawing), a pixel of sway per column, a darker cyan underside and an
+  ink outline where they leave the figure. Every colleague with a stage-2 sprite in the game (variants "2");
+  `variants` {"1": "c1", "2": "c2"}. The freed columns (14, 15) get the skin but no tendrils.
 - a boss's late phase (enemies.json `phase_sprite`, under `below` of its hit points): a skin named
   in PHASE, its colours mapped as written there (Purpose's rainbow scarf goes grey).
 Only palette colours are used (a map from palette colour to palette colour), so the sheets stay on
@@ -33,16 +41,54 @@ SICK = {
     "#7A4A3A": "#6C5949", "#B8765A": "#937A5D", "#E0A07A": "#C8B48E", "#F6C8A0": "#E0CBA3", "#FFE4C8": "#F4F1E8",
     "#3A2218": "#302A2F", "#5C3626": "#4B3F3A", "#86523A": "#6C5949", "#AE7450": "#937A5D", "#B88466": "#937A5D",
 }
+# Stage 2: the skin a cold grey-teal, drowned rather than sick (the game's stage-2 sprites go sea-green; the
+# palette's figure colours have no mint, and the possessing cyan stays for the tendrils and the eyes).
+SEA = {
+    "#FFE4C8": "#99AFBA", "#F6C8A0": "#85A2AB", "#E0A07A": "#5F828D", "#B8765A": "#315E70", "#7A4A3A": "#2D4A54",
+    "#B88466": "#5F828D", "#AE7450": "#5F828D",
+}
+# (the darker ramp's three dark steps are left: on these sheets they are mostly hair, brows and beards)
+# (floor-5 review: in the possession cyans of the glow sheets, never the player shots' cyan-white #A8F0FF or their rim)
+T_CORE, T_SHADE, T_TIP, INKC = (0x00, 0xE5, 0xFF), (0x12, 0xA5, 0xB0), (0x00, 0xE5, 0xFF), (0x14, 0x12, 0x1C)
+T_BLOCK = {tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) for h in list(SEA.values()) + list(SEA.keys()) + ["#FFFFFF", "#F4F1E8", "#DCE6EC", "#00E5FF", "#2DE2C4", "#A8F0FF", "#12A5B0"]}
+# Warm tones the build snapped some skin pixels to (and stage 1's own targets): remapped where they touch the skin, so
+# no tan speck stays on a stage-2 face or hand (floor-5 gate); a vest stripe in the same tone elsewhere keeps its colour.
+SEA_GROW = {"#937A5D": "#5F828D", "#C8B48E": "#85A2AB", "#6C5949": "#315E70", "#E0CBA3": "#99AFBA", "#F4F1E8": "#99AFBA",
+            "#86523A": "#315E70", "#A57438": "#5F828D", "#8D6036": "#315E70"}
+# Stage 2's tentacles are the possession's cyan, not the violet of stages 0-1 (a violet one read as a scarf).
+SEA_TENT = {"#75617F": "#12A5B0", "#483B58": "#315E70", "#3F2578": "#315E70", "#24163F": "#2D4A54"}
+# (figures whose clothes are in those violets: the Influencer's lilac hoodie, the Moderator's hoodie, the Intern's tie,
+# the Notification's shading; their tentacles keep the violet)
+SEA_TENT_SKIP = {"de-influencer", "de-moderator", "de-stagiair", "de-melding"}
+FREED_COLS = (14, 15)
+# Tendril paths (dx, dy) from their root, the root on the head's lower edge; "hang" curls outward going down,
+# "rise" leaves the neck outward and curls up. The last two points sway a pixel per column.
+HANG = [(0, 0), (0, 1), (1, 2), (1, 3), (2, 4), (3, 4)]
+# "gill" leaves the jaw's edge outward, like a gill or a whisker, and hooks down (nothing runs over the mouth)
+GILL = [(0, 0), (1, 1), (2, 1), (3, 2), (3, 3), (2, 4)]
+RISE = [(0, 0), (1, 0), (2, -1), (3, -2), (3, -3), (2, -4)]
+# (polish pass) the tendrils as a clear trait: from the shoulders (front, back) and the back of the neck (side), up
+# past the chin to about the eyes in an S, the tip hooked outward; two pixels thick for two thirds; behind the figure only.
+UP = [(0, 0), (1, -1), (2, -1), (3, -2), (3, -3), (3, -4), (2, -5), (2, -6), (2, -7), (2, -8), (3, -9), (4, -10), (5, -10)]
+SHORT = [(0, 0), (1, -1), (2, -1), (3, -2), (3, -3), (3, -4), (2, -5)]
+SMALL_UP = [(0, 0), (1, -1), (2, -1), (2, -2), (2, -3), (2, -4), (3, -5), (4, -5)]
 # A boss's late phase: skin name and a colour map (None: its saturated colours to greys); the share
 # of hit points at or under which it shows is the game's own (enemies.json `phase_sprite.below`).
 PHASE = {
     # (floor 4 gate round 1: only the lanyard and the heart went grey; the suit goes a silver grey too, as the
     # game's own grey sprite has it, so the late phase shows at a glance)
     "boss-purpose": ("grey", None, {"#415161": "#6A7182", "#3A3F4E": "#56607A", "#2B3140": "#3A3F4E", "#1E2230": "#2B3140"}),
+    # (phase 3, f5 gate g1: the late phases of floor 5's bosses barely showed) the CFO in the red: his green visor and
+    # grey-green vest go red and maroon; the Big Printer overheats: its cream body goes hot amber
+    "boss-cfo": ("red", {"#22603A": "#9E2A36", "#3C9A48": "#E5484D", "#2D4A54": "#5A1A26", "#315E70": "#7A1848", "#284350": "#5A1A26"}),
+    "boss-printer": ("hot", {"#F4F1E8": "#FFC56B", "#E0CBA3": "#FFC56B", "#FFE4C8": "#FFE4C8", "#C8B48E": "#D9A51E", "#937A5D": "#C45623"}),
     # Phase 3 (floors 6-7; the game has no late sprite for these: the share is the default half): the CTO's black hoodie
     # turns the violet of what possesses him, step for step, so the late phase shows at a glance.
     "boss-cto": ("glitch", {"#1E2230": "#24163F", "#2B3140": "#3F2578", "#3A3F4E": "#624C8C", "#415161": "#9558C0"}),
 }
+# (phase 3, f4 gate round 3: the grey phase kept his warm skin, so the overhead drawing read as another man than
+# the grey suit; in these phases the skin and hair go the way of corruption stage 1, SICK, too)
+PHASE_SICK = {"boss-purpose"}
 
 
 def _hex(c) -> str:
@@ -59,6 +105,184 @@ def _remap(path: pathlib.Path, out: pathlib.Path, cmap: dict) -> None:
         m = solid & np.all(rgb == src, axis=-1)
         res[m] = dst
     a[..., :3] = res
+    Image.fromarray(a, "RGBA").save(out, optimize=True)
+
+
+def _head_patch(cell: np.ndarray, height: int):
+    """The head of a drawing: its top rows (0.29 of the standing height), cut to what is drawn there."""
+    m = cell[..., 3] > 0
+    ys = np.where(m.any(1))[0]
+    if len(ys) == 0:
+        return None
+    y0, hh = int(ys[0]), max(8, int(round(0.29 * height)))
+    rows = cell[y0:y0 + hh - 2]
+    xs = np.where((rows[..., 3] > 0).any(0))[0]
+    return rows[:, xs[0]:xs[-1] + 1], hh
+
+
+def _match(cell: np.ndarray, p: np.ndarray):
+    ph, pw = p.shape[:2]
+    pm = p[..., 3] > 0
+    n = max(1, int(pm.sum()))
+    H, W = cell.shape[:2]
+    best = (-1.0, 0, 0)
+    same = None
+    for y in range(0, H - ph + 1):
+        for x in range(0, W - pw + 1):
+            c = cell[y:y + ph, x:x + pw]
+            sc = float((np.all(c[..., :3] == p[..., :3], -1) & pm & (c[..., 3] > 0)).sum()) / n
+            if sc > best[0]:
+                best = (sc, y, x)
+    return best
+
+
+def tendrils(path: pathlib.Path, out: pathlib.Path, meta: dict, skip_cols=(), tent=True) -> None:
+    """Stage 2's drawn additions on one sheet (same layout): see the module's doc."""
+    a = np.array(Image.open(path).convert("RGBA"))
+    cw, ch = meta["cell"]
+    rows = a.shape[0] // ch
+    cols = a.shape[1] // cw
+    height = int(meta.get("height", 50))
+    small = meta.get("class") == "small"
+    facings = meta.get("facings", ["s", "d", "u"])
+    for r in range(rows):
+        fc = facings[r] if r < len(facings) else "d"
+        cells = [a[r * ch:(r + 1) * ch, c * cw:(c + 1) * cw].copy() for c in range(cols)]
+        refs = []
+        for rc in (0, 8):
+            if rc < cols:
+                hp = _head_patch(cells[rc], height)
+                # (a reference is a head: never wider than a head, or a raised hand was taken for one)
+                if hp is not None and hp[0].shape[1] <= 22:
+                    refs.append(hp)
+        for c in range(cols):
+            if c in skip_cols:
+                continue
+            cell = cells[c]
+            m = cell[..., 3] > 0
+            if not m.any():
+                continue
+            if small:
+                # (a thing: from its sides a third of the way down, out and up; the rows above may be its own feelers)
+                ys = np.where(m.any(1))[0]
+                h_ = int(ys[-1] - ys[0] + 1)
+                row = int(ys[0]) + max(3, h_ // 3)
+                xs = np.where(m[row])[0]
+                left, right = int(xs[0]) - 1, int(xs[-1]) + 1
+                roots = [(left, row, SMALL_UP, -1), (right, row, SMALL_UP, 1)]
+            else:
+                best = (-1.0, 0, 0, None)
+                for p, hh in refs:
+                    sc, y, x = _match(cell, p)
+                    if sc > best[0]:
+                        best = (sc, y, x, (p, hh))
+                if best[0] < 0.25:
+                    # (no head like the reference's: the drawing's own top, cut to a head's width round its top pixel)
+                    p, hh = best[3] if best[3] is not None else _head_patch(cell, height)
+                    ys = np.where(m.any(1))[0]
+                    xt = int(np.where(m[ys[0]])[0].mean())
+                    band = m[ys[0]:ys[0] + hh - 2, max(0, xt - 8):xt + 9]
+                    xs = np.where(band.any(0))[0] + max(0, xt - 8)
+                    y, x = int(ys[0]), int(xs[0])
+                    p = p[:, :int(xs[-1] - xs[0] + 1)] if p.shape[1] > xs[-1] - xs[0] + 1 else np.zeros((p.shape[0], int(xs[-1] - xs[0] + 1), 4), np.uint8)
+                else:
+                    p, hh = best[3]
+                    y, x = best[1], best[2]
+                hx0, hx1, chin = x, x + p.shape[1] - 1, y + hh - 1
+                mid = (hx0 + hx1) // 2
+
+                def edge(row, sgn):
+                    """The first empty pixel outside the figure's outline on that row, on that side of the head's middle,
+                    kept near the head's edge (an arm out wide does not carry the root away)."""
+                    row = min(max(row, 0), ch - 1)
+                    lim = hx0 - 6 if sgn < 0 else hx1 + 6
+                    xs_ = range(mid, max(lim, 0) - 1, -1) if sgn < 0 else range(mid, min(lim, cw - 1) + 1)
+                    last = None
+                    for xx in xs_:
+                        if m[row, xx]:
+                            last = xx
+                    if last is None:
+                        return hx0 - 1 if sgn < 0 else hx1 + 1
+                    return last + sgn
+                if fc in ("d", "u"):
+                    roots = [(edge(chin + 5, -1), chin + 5, UP, -1), (edge(chin + 5, 1), chin + 5, UP, 1)]
+                else:
+                    # facing right: from the back of the neck and the back shoulder, up and back, behind the figure
+                    roots = [(edge(chin + 2, -1), chin + 2, UP, -1), (edge(chin + 7, -1), chin + 7, SHORT, -1)]
+            # (stage 2: the violet tentacles at the collar turn the possession's cyan, in the upper part of the drawing)
+            ys_ = np.where(m.any(1))[0]
+            top_rows = slice(int(ys_[0]), int(ys_[0]) + int(0.45 * height))
+            for k_, v_ in (SEA_TENT.items() if tent else ()):
+                kk = tuple(int(k_[i:i + 2], 16) for i in (1, 3, 5))
+                vv = tuple(int(v_[i:i + 2], 16) for i in (1, 3, 5))
+                part = cell[top_rows]
+                mm = (part[..., 3] > 0) & np.all(part[..., :3] == kk, axis=-1)
+                part[..., :3][mm] = vv
+            sway = (0, 1, 0, -1)[c % 4]
+            body = m.copy()
+            new = np.zeros(m.shape, bool)
+            for rx, ry, shape, sgn in roots:
+                n = len(shape)
+                for k, (dx, dy) in enumerate(shape):
+                    sx = sway if k >= n // 2 else 0
+                    px, py = rx + sgn * (dx + sx), ry + dy
+                    # (never over a face, a hand or what is held: over clothes and the outline, as in front of a raised
+                    # sleeve, but not over skin, whites or the eyes' glow, so a raised arm does not hide the tendrils)
+                    if 0 <= px < cw and 0 <= py < ch and (not body[py, px] or tuple(int(v) for v in cell[py, px, :3]) not in T_BLOCK):
+                        cell[py, px, :3] = T_TIP if k == n - 1 else T_CORE
+                        cell[py, px, 3] = 255
+                        new[py, px] = True
+                    # (the lower part two pixels thick: a darker cyan on its outer side)
+                    qx = px + sgn
+                    if k < (2 * n) // 3 and 0 <= qx < cw and 0 <= py < ch and not body[py, qx] and not new[py, qx]:
+                        cell[py, qx, :3] = T_SHADE
+                        cell[py, qx, 3] = 255
+                        new[py, qx] = True
+            # an ink outline round the tendrils, on empty pixels only
+            for py, px in zip(*np.where(new)):
+                for qy, qx in ((py - 1, px), (py + 1, px), (py, px - 1), (py, px + 1)):
+                    if 0 <= qy < ch and 0 <= qx < cw and cell[qy, qx, 3] == 0:
+                        cell[qy, qx, :3] = INKC
+                        cell[qy, qx, 3] = 255
+            a[r * ch:(r + 1) * ch, c * cw:(c + 1) * cw] = cell
+    Image.fromarray(a, "RGBA").save(out, optimize=True)
+
+
+def _remap_grown(path: pathlib.Path, out: pathlib.Path, cmap: dict, grow: dict, most: int = 16) -> None:
+    """`_remap`, then every small patch (at most `most` pixels, 4-connected) of the `grow` colours that touches what was
+    remapped: the tan specks a face or a fist was snapped to, never a shirt or a vest in the same tones (large patches)."""
+    a = np.array(Image.open(path).convert("RGBA"))
+    hx = lambda c: tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
+    rgb = a[..., :3].copy()
+    solid = a[..., 3] > 0
+    done = np.zeros(solid.shape, bool)
+    for k, v in cmap.items():
+        m = solid & np.all(rgb == hx(k), axis=-1)
+        a[..., :3][m] = hx(v)
+        done |= m
+    warm = np.zeros(solid.shape, bool)
+    for k in grow:
+        warm |= solid & np.all(rgb == hx(k), axis=-1)
+    seen = np.zeros_like(warm)
+    H, W = warm.shape
+    for y0, x0 in zip(*np.where(warm)):
+        if seen[y0, x0]:
+            continue
+        comp, stack, touch = [], [(y0, x0)], False
+        seen[y0, x0] = True
+        while stack:
+            y, x = stack.pop()
+            comp.append((y, x))
+            for yy, xx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)):
+                if 0 <= yy < H and 0 <= xx < W:
+                    if done[yy, xx]:
+                        touch = True
+                    if warm[yy, xx] and not seen[yy, xx]:
+                        seen[yy, xx] = True
+                        stack.append((yy, xx))
+        if touch and len(comp) <= most:
+            for y, x in comp:
+                a[y, x, :3] = hx(grow["#%02X%02X%02X" % tuple(int(v) for v in rgb[y, x])])
     Image.fromarray(a, "RGBA").save(out, optimize=True)
 
 
@@ -88,6 +312,11 @@ def stage_one_ids() -> list:
     return [e["id"].replace("_", "-") for e in data["enemies"] if not e.get("boss") and "1" in e.get("variants", {})]
 
 
+def stage_two_ids() -> list:
+    data = json.loads(ENEMIES.read_text())
+    return [e["id"].replace("_", "-") for e in data["enemies"] if not e.get("boss") and "2" in e.get("variants", {})]
+
+
 def phase_below(fid: str) -> float:
     data = json.loads(ENEMIES.read_text())
     for e in data["enemies"]:
@@ -101,6 +330,7 @@ def apply(ids=None) -> None:
     data = json.loads(path.read_text())
     figs = data["figures"]
     want = set(stage_one_ids())
+    want2 = set(stage_two_ids())
     for fid, m in figs.items():
         if ids and fid not in ids:
             continue
@@ -123,12 +353,30 @@ def apply(ids=None) -> None:
                     sk.setdefault("moves", {})[key] = ent
             skins["c1"] = sk
             m["variants"] = {"1": "c1"}
+        if fid in want2 and m.get("class") != "hero":
+            sk = {}
+            for key, rel, glow in sheets:
+                new = rel.replace(".png", "-c2.png")
+                _remap_grown(OUT / rel, OUT / new, SEA, SEA_GROW)
+                lay = m if key == "sheet" else dict(m["moves"][key], height=m.get("height", 50), facings=m.get("facings"), **{"class": m.get("class")})
+                tendrils(OUT / new, OUT / new, lay, FREED_COLS if key == "sheet" else (), fid not in SEA_TENT_SKIP)
+                ent = {"sheet": new}
+                if glow:
+                    ent["glow"] = glow
+                if key == "sheet":
+                    sk.update(ent)
+                else:
+                    sk.setdefault("moves", {})[key] = ent
+            skins["c2"] = sk
+            m.setdefault("variants", {})["2"] = "c2"
         if fid in PHASE:
             name, cmap = PHASE[fid][:2]
             below = phase_below(fid)
             cmap = dict(cmap or _grey_map([OUT / rel for _, rel, _ in sheets]))
             # (a third entry: colours mapped on top of that, what else changes in the phase)
             cmap.update(PHASE[fid][2] if len(PHASE[fid]) > 2 else {})
+            if fid in PHASE_SICK:
+                cmap.update({k: v for k, v in SICK.items() if k not in cmap})
             sk = {}
             for key, rel, glow in sheets:
                 new = rel.replace(".png", f"-{name}.png")

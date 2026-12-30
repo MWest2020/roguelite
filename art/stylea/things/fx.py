@@ -471,13 +471,26 @@ def enemy_shots(hue: str = "pink", swap: bool = False) -> None:
     sc = Scene().disc(0, -0.5, 5.6, ramp=_face(H)).disc(0, -0.5, 3.8, colour=dark)
     sc.rect(-2, 3, -1, 5.5, dark).rect(1.5, 3, 2.5, 4.5, dark).rect(-2, -3, -0.5, -2, H[1])
     shot("e-toner", sc, "pink", turn=False)
-    # A like: a heart in a pale disc (the circle family's disc, its heart bold and hot).
-    sc = Scene().disc(0, 0, 5.8, ramp=_face(H))
-    sc.disc(-1.6, -1, 1.9, colour=hot).disc(1.6, -1, 1.9, colour=hot).poly([(-3.4, -0.4), (3.4, -0.4), (0, 3.4)], hot)
+    # A like: a heart (phase 3, f4 gate: it was a heart in the circle family's disc and read as the Ring
+    # Light's flash and the spore, AGENTS.md rule 8; now the outline itself is the heart), a white shine
+    # in its upper left lobe.
+    heart = [(16 * math.sin(t) ** 3 * 0.4, -(13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)) * 0.4 - 0.4)
+             for t in (i * math.tau / 48 for i in range(48))]
+    sc = Scene().poly(heart, ramp=_face(H))
+    sc.rect(-4, -3, -2, -1, WHITE).rect(1, -1, 3, 1, hot)
     shot("e-like", sc, "pink", turn=False)
-    # The Ring Light's flash: a white four-point star with a pink ring round it.
-    sc = Scene().disc(0, 0, 5.8, ramp=_face(H)).disc(0, 0, 4.2, colour=H[1])
-    sc.poly([(0, -5.5), (1.2, -1.2), (5.5, 0), (1.2, 1.2), (0, 5.5), (-1.2, 1.2), (-5.5, 0), (-1.2, -1.2)], WHITE, thr=0.4)
+    # The Ring Light's flash: a hollow ring (its own lamp in small) with four short flare points, a white
+    # inner edge (phase 3: it was a star in a disc, the same round outline as the like and the spore).
+    flare = []
+    for i in range(64):
+        t = i * math.tau / 64
+        spike = max(0.0, math.cos(4 * t)) ** 40
+        r = 5.0 + 3.0 * spike
+        flare.append((math.cos(t) * r, math.sin(t) * r))
+    sc = Scene().poly(flare, ramp=_face(H)).disc(0, 0, 3.0, cut=True)
+    for t in range(0, 40, 5):
+        a = t * math.tau / 40
+        sc.dot(round(math.cos(a) * 3.8), round(math.sin(a) * 3.8), WHITE)
     shot("e-flash", sc, "pink", turn=False)
     # A KPI: the diamond with a rising bar chart in it.
     sc = Scene().poly(dia(7.5), ramp=_face(H))
@@ -487,10 +500,28 @@ def enemy_shots(hue: str = "pink", swap: bool = False) -> None:
     sc = Scene().poly(dia(7.5), ramp=_face(H))
     sc.rect(-1, -4.5, 1, 1, hot).rect(-1, 2.2, 1, 4, hot)
     shot("e-objection", sc, "pink", turn=False)
-    # The Fungus's spore (floor 4's spawner): a pale pod with three dark seeds in it.
-    sc = Scene().disc(0, 0, 5.4, ramp=_face(H))
+    # The Fungus's spore (floor 4's spawner): an irregular puff, lumpy all round, three dark seeds in it
+    # (phase 3, f4 gate: it was a round pod, the like's and the flash's outline).
+    puff = []
+    for i in range(48):
+        t = i * math.tau / 48
+        r = 5.2 + 1.3 * math.sin(3 * t + 0.6) + 0.6 * math.sin(5 * t + 1.9)
+        puff.append((math.cos(t) * r, math.sin(t) * r * 0.9))
+    sc = Scene().poly(puff, ramp=_face(H))
     sc.rect(-3, -2, -1, 0, dark).rect(1, -3, 3, -1, dark).rect(-1, 1, 1, 3, dark)
     shot("e-spore", sc, "pink", turn=False)
+
+    # Phase 3 (floors 5-7). The Consultant's invoice (also the Printer's and the CFO's): the diamond with a bold
+    # price tag in it, its point to the left, a dark hole for the string.
+    sc = Scene().poly(dia(7.5), ramp=_face(H))
+    sc.poly([(-5.5, 0), (-2, -3.6), (4.5, -3.6), (4.5, 3.6), (-2, 3.6)], hot)
+    sc.disc(-2, 0, 1.3, colour=dark).rect(1, -1.5, 3, 1.5, H[1])
+    shot("e-invoice", sc, "pink", turn=False)
+    # The Plumber's fitting: the diamond with a bold pipe elbow in it, a dark collar at each end.
+    sc = Scene().poly(dia(7.5), ramp=_face(H))
+    sc.rect(-5, 0, 2, 3, hot).rect(-1, -5, 2, 3, hot)
+    sc.rect(-5.5, -0.5, -4, 3.5, dark).rect(-1.5, -5.5, 2.5, -4, dark)
+    shot("e-fitting", sc, "pink", turn=False)
 
 
 # ------------------------------------------------------------------ the player's shots (cyan-white)
@@ -1282,6 +1313,15 @@ def check(folder: pathlib.Path, CHECK: dict = None, table: dict = None, tag: str
     img.resize((img.width * 4, img.height * 4), Image.NEAREST).save(folder / "bursts.png")
 
 
+# Phase 3: shots only style A draws (game/main.gd `_enemy_shot_specs`, `_enemy_shot_looks`): the game's own look keeps
+# the theme's mapping (the Plumber throws the plain diamond there).
+LOOK_ONLY = {
+    "_doc_looks": "Shot pictures and who throws them, in style A only (theme.json enemyShots / enemyShotLooks stay the game's own).",
+    "enemy_shots": {"fitting": {"sprite": "projectiles/e-fitting.png", "orient": "fixed"}},
+    "looks": {"de_loodgieter": {"diamond": "fitting"}},
+}
+
+
 def main(check_folder: pathlib.Path = None) -> None:
     enemy_shots()
     player_shots()
@@ -1294,7 +1334,7 @@ def main(check_folder: pathlib.Path = None) -> None:
     dust()
     small_fx()
     familiars()
-    (OUT / "shots.json").write_text(json.dumps({"_doc": "Style A's shots (art/stylea/things/fx.py writes this file; game/stylea/shots.gd reads it): per shot picture its 16 directions and its trail.", "sides": SIDES, "_doc_sides": "Who throws what: \"game\" (the player cyan-white, the enemy pink: the game's rule) or \"frame-a\" (the player pink, the enemy amber: `swap` replaces `shots`). art/stylea/things/fx.py SIDES.", **TABLE}, indent=1) + "\n")
+    (OUT / "shots.json").write_text(json.dumps({"_doc": "Style A's shots (art/stylea/things/fx.py writes this file; game/stylea/shots.gd reads it): per shot picture its 16 directions and its trail.", "sides": SIDES, "_doc_sides": "Who throws what: \"game\" (the player cyan-white, the enemy pink: the game's rule) or \"frame-a\" (the player pink, the enemy amber: `swap` replaces `shots`). art/stylea/things/fx.py SIDES.", **TABLE, **LOOK_ONLY}, indent=1) + "\n")
     # (a trail sheet no shot asks for any more goes, with Godot's import note)
     for f in sorted((OUT / "projectiles" / "a16").glob("trail-*.png")):
         if f"projectiles/a16/{f.name}" not in TABLE["trails"]:

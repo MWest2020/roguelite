@@ -748,6 +748,65 @@ the Picket Line's march slides and its side row reads flat; the Fungus and the N
 drawn motion (both are code-drawn things; agy pictures would help); the Ambassador's slam and back
 row; a white impact puff covers most of a small figure on a hit; banners and barks over a boss fight.
 
+### Phase 3, floor 4 polish, and the floor 2-3 points (30 Dec 2026)
+
+Mark: "Werk maar uit"; "quality over quantity, always". Floor 4 was half a point under floor 1 after
+phase 2, so it was taken first, by four pipelines side by side (figures, things, engine, the
+Marketing kit), each answering every gate round and three independent code reviews.
+
+**What changed**
+
+- **The Purpose boss is one man.** The build gave the main sheet's windups and blows white eyes; they
+  are possessed cyan now. His grey phase greys his skin and hair too. The chest-high, squat and dash
+  drawings were generated again after his overhead row (the same slim build, head and lanyard; 4 agy
+  pictures), the tablet is one size in every drawing (`prop_swap`) and reads as a tablet from the side
+  (`tablet_side`), and a long held windup coils a pixel at a time (`live()` `sinks`, also on the
+  long holds of floors 1-3's bosses). The viral bounce no longer strobes.
+- **The Picket Line marches:** a four-beat step per protester, a beat apart, the banner rising a pixel
+  per step and the drum struck on the beat, played by the engine's new `strike_cycle` (every strike
+  drawing of a move in turn). The megaphone points at the hero; the shout leaves the bell.
+- **The Fungus, the Notification and the Ring Light** are drawn from generated pictures now (7 agy
+  pictures), with motion of their own: the Notification bounces and pings before its dash, the Fungus
+  breathes, puffs spores and swells before a volley, the Ring Light hops and dims, blazes and cools on
+  one drawing (no size pop, grey only when freed). Their shots differ by shape (rule 8): a heart, a
+  hollow ring with flare points, a lumpy puff.
+- **Floors 2-3:** the Trainee's flinch no longer turns her; the Manager keeps his briefcase in his memo
+  move; every colleague and boss idles in four drawings (`idle_cycle`, the body above the hips a pixel
+  over, a hanging prop moving with its hand); the Ambassador's, Influencer's and Marketeer's props stay
+  in one hand through every move.
+- **Engine (view only):** a big figure (boss, group, 60 px and over) and a small thing flash only a white
+  outline when hit, at most every half second; a colleague hidden behind furniture or a room object
+  shows a pink outline over it; a shield shows a quiet arc at rest and a bold one after a block;
+  banners, toasts and bubbles take a place clear of the fight, of every shot's next 0.4 s and of the
+  hero's fire line, or wait; one boss top bar for every boss; a summoned colleague rises from the floor
+  in whole pixels; walls and a group's shots start under the group; trails and sparks under the
+  figures; the facing holds between a boss's blows; daze stars only for a real daze.
+- **Marketing's kit:** wall pieces are pictures of their own, hung only where they do not collide (lit
+  pieces move along the wall instead of dropping out); sticky notes on a cork board in paper tones; a
+  softbox instead of a ring light on the wall; its own double desk, computers and lore terminal; the
+  play screen in blues; pools in their screen's hue.
+
+**The gate** (O = Opus, a = agy, P/F; fresh reviewers each round)
+
+| Round | Rooms, light | Shots, effects | Motion (cast) | Overall |
+|---|---|---|---|---|
+| phase 2, round 3 (before) | O 7/6.5, a 7.5/7 | O 7/6.5, a 7/6.5 | O 6.5/6, a 6.5/6 | O 6.5/6, a 6.5/6 |
+| 1 | O 7.5/7, a 7/6.5 | O 7.5/7, a 7/6.5 | O 7/6.5, a 6.5/6 | O 7.5/7, a 6.5/6 |
+| 2 | O 7.5/7, a 7.5/7.5 | O 7.5/6.5, a 7/6.5 | O 7/6.5, a 7/6.5 | O 7/6.5, a 7/6.5 |
+| 3 | O 7/7, a 7.5/7 | O 7.5/7, a 7.5/7 | O 7/6.5, a 7/6.5 | O 7/6.5, a 7/6.5 |
+
+Per figure, round 3 (Opus P / agy P): Influencer 7.5 / 8.5, Ambassador 8 / 7.5, Ring Light 6.5 / 8,
+Marketeer 7.5 / 8.5, Notification 7 / 8.5, Fungus 7 / 8, Purpose 7 / 6, Picket Line 7.5 / 6.5. Floor 4 is
+at floor 1's level with both reviewers (it was half a point under), and the last two rounds are flat, so
+it ships here. Reviews: `~/.local/state/experiments/roguelite-stylea-phase3/f4-g*/`; code reviews
+`f4-code-review*-opus.md` there (each HIGH and MEDIUM fixed before the merge).
+
+**Left on floor 4:** Marketing has no floor tone of its own and no floor-standing pieces in the middle of
+a room (the Core decides what stands there: new template furniture or walk-through decor); the Purpose
+boss's tablet still changes hands between moves without an in-between and his side walk is thin; the
+Ring Light's turn from the lit ring to its dark back is one frame; the neon heart's pink floor pool waits
+on issue #170 (two pink tones appended to the palette, built on the floors 5-7 branch).
+
 ### What is left, per floor
 
 Counted from `floors.json` and `stylea/figures.json` after floor 4 (29 Dec 2026, late; colleagues
