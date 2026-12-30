@@ -2105,7 +2105,7 @@ func _offscreen_marks() -> void:
 				continue
 		elif v.x >= 0.0 and v.y >= BAND and v.x < GameView.SIZE.x and v.y < GameView.SIZE.y:
 			continue
-		_edge_arrow(v, lo, hi, Color("#C9B2FF") if piper else _c("alert"))
+		_edge_arrow(v, lo, hi, (Color("#D9B0FF") if GameView.zoom_on else Color("#C9B2FF")) if piper else _c("alert"))
 	if not GameView.zoom_on:
 		return
 	var es := sim.eshots
@@ -2136,7 +2136,8 @@ func _offscreen_marks() -> void:
 ## An arrow on the screen's edge (inside `lo`..`hi`) pointing at `v`, off the screen: an ink
 ## triangle with `col` inside.
 func _edge_arrow(v: Vector2, lo: Vector2, hi: Vector2, col: Color) -> void:
-	var at := GameView.snap(v.clamp(lo, hi))
+	# (code review L2: unzoomed on the layout's whole units, as before the zoom)
+	var at := GameView.snap(v.clamp(lo, hi)) if GameView.zoom_on else v.clamp(lo, hi).round()
 	var dir := (v - at).normalized()
 	if dir == Vector2.ZERO:
 		return

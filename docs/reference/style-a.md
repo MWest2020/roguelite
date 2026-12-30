@@ -31,10 +31,15 @@ world's nodes draw as before, every sprite pixel on one pixel of the 640 x 360 g
 buffer of their own: a SubViewport that shares the game's canvas and draws only the world (the
 HUD's nodes are on visibility layer 2, which it leaves out and the window's own picture alone
 shows; `game/stylea/world_zoom.gd`), 544 x 306 pixels, the window of the room the camera looks
-through. The window's own picture is the HUD alone on a see-through ground. The palette pass lays
-the two together in its one draw at the screen's own resolution (`palette_pass.gd` `SHADER_ZOOM`):
+through. The window's own picture is the HUD alone on a see-through ground. The palette pass puts
+the world through the look-up once at its own 544 x 306 (a small picture of its own) and then lays
+the two together in one draw at the screen's own resolution (`palette_pass.gd` `SHADER_ZOOM`):
 the HUD at its whole-number scale as before, the world's finished picture 20/17 as large, each
-screen pixel taking the world pixel at its centre, unfiltered, then the look-up. So no sprite is
+screen pixel taking the world pixel at its centre, unfiltered. Where the HUD is not, that is the
+world's finished pixel as it is; only the HUD's pixels, and the world under a see-through HUD (with
+the world's own dither cells there, so a block stays one colour under a menu's veil), go through the
+look-up at the screen's size (code review M2: the look-up per screen pixel was 9x the work at 1080p;
+under llvmpipe at 1920 x 1080 the frame rate went from about 43 to 49, unzoomed is about 78). So no sprite is
 ever scaled or drawn between pixels on its buffer, no colour comes between two pixels, and every
 world pixel is one block of the screen's pixels: at 1920 x 1080 three or four across (3.53 on
 average), at 1280 x 720 two or three. Which blocks are three and which four is fixed to the
@@ -43,20 +48,25 @@ column or a row one screen pixel wider or narrower as it goes: at 1080p one scre
 never a pixel of the art lost or doubled. At 1x (a window under 1280 x 720) a world pixel is one
 or two screen pixels: there the zoom costs evenness, as the touch layout's fractional stretch
 already does. A screenshot is made at 1920 x
-1080 and a recording at 1280 x 720, whatever the window. Without a screen (the tests) or without
+1080 and a recording at 1280 x 720, whatever the window (as the player sees it: `gate.sh` makes its
+GIF at 1x); a figure's reel (`--reel-of`) is cut from the world's own 544 x 306 after the look-up,
+128 x 128 whole world pixels as before the zoom (code review M4). Without a screen (the tests) or without
 the palette pass there is no zoom; `--no-zoom` / `?zoom=0` turns it off to compare, and
 `A_ZOOM = 1.0` turns it off for good (the one number to tune: 20/17 keeps the window whole
 pixels; 8/7 would be 560 x 315, 7/6 is not whole).
 
 The camera (`main.gd` `_update_zoom_cam`) keeps the hero in the middle of what is seen across and
-60% of the way down under the HUD's band (`ZOOM_FOCUS_Y`: the back wall, the room's face and its
+60% of the way down under the HUD's band (`StyleZoom.FOCUS_Y`: the back wall, the room's face and its
 doors, stays in sight longer than the front strip), pulled towards a boss as the hall camera is
-(arena `camera`), eased (0.12 a frame), on whole buffer pixels, and stops at the edges of the
+(arena `camera`), eased (0.12 a frame at 60 fps, as fast per second at any frame rate), on whole
+buffer pixels, and stops at the edges of the
 room's frame (an ordinary room's 640 x 360, a hall's own larger picture): a wall, and a door in
 it, is on the screen whenever the hero is near it. In a closet or a hall it keeps to the open part
 and its doors with their walls, and what of that fits on the screen stands in the middle of it (a
-corridor from top to bottom stays centred). The pointer aims through it (`main.gd`
-`_mouse_world`). What the screen does not show is marked on its edge (§11).
+corridor from top to bottom stays centred); what does not fit follows the hero between its walls,
+both bounds inside the frame (`StyleZoom.cam_want`; code review M1: a closet with a top door and no
+bottom door had them crossed, and the room slid against the hero; a test runs every shape and door
+combination). The pointer aims through it, less the screen shake (`main.gd` `_mouse_world`). What the screen does not show is marked on its edge (§11).
 
 Motion on top of the frames is allowed only in whole pixels: a one-pixel drop, a two-pixel
 knock-back, a white frame for a hit, flicker for leaving. No squash, no lean, no rotation, no

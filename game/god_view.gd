@@ -171,7 +171,11 @@ func update_view() -> void:
 	var radii := Vector2(float(g.get("rx", 150.0)), float(g.get("ry", 88.0)))
 	# his body under the HUD band: flattened from the top by what the camera hides of him
 	var ry0 := radii.y
-	var squash := squash_for(position.y - GameView.cam.y - radii.y - LUMP)
+	# (code review L7: zoomed, the band hides HUD_CLEAR / vk() of the world's units)
+	var top := position.y - GameView.cam.y - radii.y - LUMP
+	if GameView.zoom_on:
+		top += HUD_CLEAR - HUD_CLEAR / GameView.vk()
+	var squash := squash_for(top)
 	radii.y -= squash / 2.0
 	position.y += squash / 2.0
 	# (the rack's middle, 112 world units over its feet, in pixels from his centre)

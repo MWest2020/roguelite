@@ -24,7 +24,10 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[3]
 CHARS = ROOT / "themes/b_helpdesk/stylea/characters"
-PALETTE = {c.upper() for c in json.loads((ROOT / "art/stylea/palette.json").read_text())["colors"]}
+# (code review M3: a figure keeps to the palette's first 96 colours; the tones after them are the room
+# light's alone, figures/build.py FIGURE_COLOURS)
+FIGURE_COLOURS = 96
+PALETTE = {c.upper() for c in json.loads((ROOT / "art/stylea/palette.json").read_text())["colors"][:FIGURE_COLOURS]}
 FRAMES = 4
 CELL = 56
 # The breath moves the rows above this one down a pixel (build.py npc_strip: 45 % of a 50 high figure).
@@ -38,8 +41,9 @@ def rgb(h: str) -> tuple:
 
 INK = rgb("#14121C")
 # A tentacle: light, base, shade, and its suckers (the void's violet, greyed; e3's deep one brighter).
-GREY = (rgb("#9558C0"), rgb("#75617F"), rgb("#483B58"), rgb("#D9B0FF"))
-DEEP = (rgb("#B14DFF"), rgb("#9558C0"), rgb("#624C8C"), rgb("#D9B0FF"))
+# Figure tones only (code review M3: #9558C0 and #624C8C are the way on's beam on the floor).
+GREY = (rgb("#B14DFF"), rgb("#75617F"), rgb("#483B58"), rgb("#D9B0FF"))
+DEEP = (rgb("#B14DFF"), rgb("#6B3FD8"), rgb("#483B58"), rgb("#D9B0FF"))
 # Her own skin ramp (the style A strip's), for the finger that curls.
 SKIN = (rgb("#F6C8A0"), rgb("#E0A07A"), rgb("#B8765A"), None)
 EYE_WHITE, EYE_DARK = rgb("#F4F1E8"), rgb("#3A2218")

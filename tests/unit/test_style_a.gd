@@ -130,7 +130,7 @@ func test_the_old_mechanics_keep_their_style_a_pictures() -> void:
 			eq(img.get_size(), Vector2i(40, 32), "%s: the game's 30 x 22 at 4/3, to a multiple of 4" % k)
 
 
-## Code review f6, H1: the figures keep to the palette's first 96 colours (art/stylea/palette.json order,
+## Code review f6, H1 (phase 3 M3: and the characters' strips): the figures keep to the palette's first 96 colours (art/stylea/palette.json order,
 ## index 95 and below, art/stylea/figures/build.py FIGURE_COLOURS); the in-between tones after them are
 ## the room light's alone (the violet beam's floor tints, the pinks). Fast: per sheet, one native search
 ## of its pixels for each of those few colours (the test above has every pixel on the palette already).
@@ -147,6 +147,11 @@ func test_every_figure_sheet_keeps_to_the_figure_colours() -> void:
 	var files: Array = []
 	_pngs(DIR + "figures", files)
 	check(files.size() >= 100, "the figure sheets are there (%d)" % files.size())
+	# (code review M3: the characters' strips too, the canteen host's eldritch stages among them)
+	var chars: Array = []
+	_pngs(DIR + "characters", chars)
+	check(chars.size() >= 8 and chars.has(DIR + "characters/npc-kantine-e3.png"), "the characters' strips are there (%d)" % chars.size())
+	files.append_array(chars)
 	var inked := 0
 	for path in files:
 		var img := _image(path)
@@ -371,3 +376,63 @@ func test_the_zoom_shows_a_window_of_the_room() -> void:
 	GameView.zoom_on = false
 	GameView.style_a = false
 	GameView.cam = was_cam
+
+
+## Code review M1: the zoomed camera's sums (StyleZoom.cam_want) for every room shape (an ordinary
+## room, a closet, a hall across or down, a boss's larger arena) and every door combination: the
+## camera never off the frame (its lower bound never above its upper one, the closet with a top door
+## and no bottom door slid 13.5 units against the hero), the hero always in what is seen (under the
+## band, a few units inside), and the camera only ever following him (down when he walks down).
+func test_the_zoomed_camera_keeps_the_hero_in_view() -> void:
+	var was_style := GameView.style_a
+	GameView.style_a = true
+	GameView.zoom_on = true
+	var vs := GameView.view_size()
+	var band := StyleZoom.BAND / GameView.vk()
+	var rooms: Array = []
+	for shape in ["", "closet", "hall"]:
+		for mask in 16:
+			var r := RoomLayout.generate(RandomNumberGenerator.new(), 0, 1, [1], [], {"shape": shape, "door_mask": mask})
+			rooms.append(["%s/%d" % [shape if shape != "" else "room", mask], r])
+	var arena := RoomLayout.generate(RandomNumberGenerator.new(), 0, 1, [1], [], {"door_mask": 1})
+	arena.resize(Vector2i(1440, 810))
+	rooms.append(["arena/1", arena])
+	var bad := PackedStringArray()
+	var cases := 0
+	for pair in rooms:
+		var name: String = pair[0]
+		var room: RoomLayout = pair[1]
+		var frame := Vector2(GameView.SIZE).max(GameView.room_px(room))
+		var span := (frame - vs).max(Vector2.ZERO)
+		# where the hero can stand: the open floor on an 8-unit grid, in front of each door, and its door
+		# way up to where he leaves (the door's middle is the frame's own edge)
+		var spots: Array[Vector2] = []
+		for y in range(room.inner.position.y + 4, room.inner.end.y, 8):
+			for x in range(room.inner.position.x + 4, room.inner.end.x, 8):
+				var c := Vector2(x, y)
+				if room.is_open(c):
+					spots.append(c)
+		for d in room.doors.size():
+			if room.has_door(d):
+				spots.append(room.door_approach(d))
+				spots.append(room.door_approach(d).lerp(Vector2(room.doors[d].get_center()), 0.75))
+		for c in spots:
+			var f := GameView.to_screen_f(c)
+			var w := StyleZoom.cam_want(room, f, frame, vs, band)
+			cases += 1
+			if w.x < -0.001 or w.y < -0.001 or w.x > span.x + 0.001 or w.y > span.y + 0.001:
+				bad.append("%s at %s: the camera %s off the frame 0..%s" % [name, c, w, span])
+			var inset := 4.0
+			if f.x < w.x + inset or f.x > w.x + vs.x - inset or f.y < w.y + band + inset or f.y > w.y + vs.y - inset:
+				bad.append("%s at %s: the hero %s not in what is seen from %s" % [name, c, f, w])
+			# (a step down never moves the camera up, a step right never left)
+			var down := StyleZoom.cam_want(room, f + Vector2(0.0, 4.0), frame, vs, band)
+			var right := StyleZoom.cam_want(room, f + Vector2(4.0, 0.0), frame, vs, band)
+			if down.y < w.y - 0.001 or right.x < w.x - 0.001:
+				bad.append("%s at %s: the camera moves against the hero (%s, down %s, right %s)" % [name, c, w, down, right])
+			if bad.size() > 12:
+				break
+	GameView.zoom_on = false
+	GameView.style_a = was_style
+	check(cases > 5000, "every room shape and door combination, the hero all over its floor (%d)" % cases)
+	check(bad.is_empty(), "the camera keeps the hero in view and the frame on the screen: %s" % "; ".join(bad))

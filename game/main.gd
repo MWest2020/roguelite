@@ -2131,7 +2131,8 @@ func _update_cam() -> void:
 ## node's own position is the screen shake there, the camera is the world buffer's).
 func _mouse_world() -> Vector2:
 	if GameView.zoom_on:
-		return GameView.to_world(GameView.view_to_l(get_local_mouse_position() + position))
+		# (code review L1: the world's nodes draw at the shake `position` inside the zoomed buffer)
+		return GameView.to_world(GameView.view_to_l(get_local_mouse_position() + position) - position)
 	return GameView.to_world(get_local_mouse_position())
 
 
@@ -2142,19 +2143,12 @@ func _mouse_world() -> Vector2:
 ## (so a wall, a door at the edge, is on the screen whenever the hero is near it) and moves on whole
 ## buffer pixels. On the title screen and in the first frame of a room it stands where it wants.
 const ZOOM_EASE := 0.12
-## The HUD's band over the top of the screen (hud.gd BAND, layout units).
-const ZOOM_BAND := 18.0
-## How far down what is seen under the band the camera keeps the hero (0.5: the middle).
-const ZOOM_FOCUS_Y := 0.6
-## The walls round a room's walkable part (layout units): each side, above (the back wall), below.
-const ZOOM_WALL := Vector3(12.0, 40.0, 6.0)
 func _update_zoom_cam() -> void:
 	var room := sim.room
 	var frame := Vector2(GameView.SIZE)
 	if room != null:
 		frame = frame.max(GameView.room_px(room))
 	var vs := GameView.view_size()
-	var span := (frame - vs).max(Vector2.ZERO)
 	var focus := GameView.to_screen_f(sim.player_pos) if room != null else frame / 2.0
 	if room != null and sim.floor_mode and sim.floor != null and sim.floor.boss_type >= 0 and sim.floor.room(sim.room_id).kind == "boss":
 		var cam_cfg = sim.enemy_defs[sim.floor.boss_type].get("arena", {}).get("camera", null)
@@ -2165,35 +2159,38 @@ func _update_zoom_cam() -> void:
 					var pull := float(cam_cfg.get("pull", 0.3))
 					focus = Vector2(lerpf(focus.x, god.x, pull), lerpf(focus.y, god.y, float(cam_cfg.get("pull_y", pull))))
 					break
-	# (where the hero stands in what is seen: in the middle across, ZOOM_FOCUS_Y down under the band,
-	# so the back wall, the room's face and its doors, stays in sight longer than the front strip)
-	var band := ZOOM_BAND / GameView.vk()
-	var mid := Vector2(vs.x / 2.0, band + (vs.y - band) * ZOOM_FOCUS_Y)
-	var want := (focus - mid).clamp(Vector2.ZERO, span)
-	# (a closet or a hall: the camera keeps to its open part and the doors, with their walls; what
-	# fits on the screen stands in the middle of what is seen, as the unzoomed screen showed it)
-	if room != null and not room.shape.is_empty():
-		var open := Rect2(room.open_rect)
-		for d in room.doors.size():
-			if room.has_door(d):
-				open = open.merge(Rect2(room.doors[d]))
-		var a := GameView.to_screen_f(open.position)
-		var b := GameView.to_screen_f(open.end)
-		var lo := Vector2(maxf(0.0, a.x - ZOOM_WALL.x), maxf(0.0, a.y - ZOOM_WALL.y))
-		var hi := Vector2(minf(frame.x, b.x + ZOOM_WALL.x), minf(frame.y, b.y + ZOOM_WALL.z))
-		var seen_lo := Vector2(0.0, band)
-		for k in 2:
-			if hi[k] - lo[k] <= vs[k] - seen_lo[k]:
-				want[k] = clampf((lo[k] + hi[k]) / 2.0 - (seen_lo[k] + vs[k]) / 2.0, 0.0, span[k])
-			else:
-				# (a wall at the frame's top goes under the band, as in an ordinary room)
-				want[k] = clampf(focus[k] - mid[k], lo[k] - seen_lo[k] if lo[k] > 0.0 else 0.0, hi[k] - vs[k])
+	# (a figure's reel, --reel-of: the camera keeps that figure in the middle, so its crop, cut from
+	# the world's own buffer, _record, never runs off what the buffer holds)
+	var reel := _reel_world()
+	if room != null and reel.x > -1000.0:
+		focus = GameView.to_screen_f(reel)
+	# (the sums, with the band in the world's units: StyleZoom.cam_want)
+	var want := StyleZoom.cam_want(room, focus, frame, vs, StyleZoom.BAND / GameView.vk())
 	if _cam_room != room or _front_on:
 		_cam_f = want
 		_cam_room = room
 	else:
-		_cam_f = _cam_f.lerp(want, ZOOM_EASE)
+		# (code review L9: as fast per second at 30 fps on the Web or at 144 Hz as at 60; at 60, and
+		# so under --fixed-fps, the ease is ZOOM_EASE itself)
+		var ease := ZOOM_EASE
+		var n := get_process_delta_time() * 60.0
+		if n > 0.0 and absf(n - 1.0) > 0.01:
+			ease = 1.0 - pow(1.0 - ZOOM_EASE, minf(n, 10.0))
+		_cam_f = _cam_f.lerp(want, ease)
 	GameView.cam = (_cam_f * GameView.A_K).round() / GameView.A_K
+
+
+## Where the figure of `--reel-of` stands (world units; x -10000 without one, or none of its type
+## alive): the hero, or the first live enemy of that id.
+func _reel_world() -> Vector2:
+	var who := str(config.get("reel_of", ""))
+	if who == "player":
+		return sim.player_pos
+	if not who.is_empty():
+		for k in sim.enemies.count:
+			if sim.enemies.alive[k] != 0 and str(pack.enemy_defs()[sim.enemies.type[k]].get("id", "")) == who:
+				return sim.enemies.pos[k]
+	return Vector2(-10000.0, -10000.0)
 
 
 ## One drawing layer of enemy shots (a sprite and how it turns: fixed, velocity, velocity4).
@@ -4749,6 +4746,11 @@ func _record(path: String, last: bool) -> void:
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 	# `--reel-of=player|<enemy id>` (with --record): only a 128 x 128 crop of the buffer round that
 	# figure (the first one of that type alive), for a clip of one figure's motion in the game.
+	# Phase 3, the world zoomed (code review M4): the crop is cut from the world's own 544 x 306 after
+	# the look-up (PalettePass.world_shot), so a reel is whole world pixels, 128 x 128 of them, as
+	# before the zoom (the screen's 3- and 4-pixel blocks would read as jitter); without the HUD. The
+	# camera keeps that figure in the middle meanwhile (_update_zoom_cam).
+	# A clip without --reel-of is the screen as the player sees it, 1280 x 720 (comp_scale 2).
 	var who := str(config.get("reel_of", ""))
 	var at := Vector2(-1, -1)
 	if who == "player":
@@ -4758,27 +4760,27 @@ func _record(path: String, last: bool) -> void:
 			if sim.enemies.alive[k] != 0 and str(pack.enemy_defs()[sim.enemies.type[k]].get("id", "")) == who:
 				at = _enemy_sprites[k].position + position
 				break
-	# (phase 3: the zoomed world shows a node's place through its camera; the crop is as many
-	# screen pixels as 128 of the world's)
-	var crop_px := 128
-	if GameView.zoom_on and at.x >= 0.0:
-		at = GameView.l_to_view(at)
+	# (zoomed: where the node draws on the world's buffer, which looks through the camera)
+	var zoomed := GameView.zoom_on and at.x >= 0.0
+	if zoomed:
+		at = (at - GameView.cam) * GameView.A_K
 	await RenderingServer.frame_post_draw
 	if not is_inside_tree():
 		return
-	# (in style A the picture after the palette pass, which the window's own is not)
-	var img := PalettePass.shot(self)
 	if not who.is_empty():
 		if at.x >= 0.0:
-			var k := float(img.get_width()) / GameView.SIZE.x
-			if GameView.zoom_on:
-				crop_px = roundi(128.0 * k * GameView.A_ZOOM / GameView.A_K)
-			var c := Vector2i((at * k).round()) - Vector2i(crop_px / 2, crop_px * 3 / 4)
-			var crop := Image.create_empty(crop_px, crop_px, false, img.get_format())
-			crop.blit_rect(img, Rect2i(c, Vector2i(crop_px, crop_px)), Vector2i.ZERO)
+			# (in style A the picture after the palette pass, which the window's own is not)
+			var img: Image = PalettePass.world_shot(self) if zoomed else null
+			var k := 1.0
+			if img == null:
+				img = PalettePass.shot(self)
+				k = float(img.get_width()) / GameView.SIZE.x
+			var c := Vector2i((at * k).round()) - Vector2i(64, 96)
+			var crop := Image.create_empty(128, 128, false, img.get_format())
+			crop.blit_rect(img, Rect2i(c, Vector2i(128, 128)), Vector2i.ZERO)
 			crop.save_png(path)
 	else:
-		img.save_png(path)
+		PalettePass.shot(self).save_png(path)
 	if last:
 		get_tree().quit()
 
@@ -4842,10 +4844,9 @@ func _capture(path: String) -> void:
 	await RenderingServer.frame_post_draw
 	# (in style A the picture after the palette pass, which the window's own is not)
 	var img := PalettePass.shot(self)
-	# (4x the game's 480x270, 3x style A's 640x360: both 1920x1080)
-	var up := 3 if GameView.style_a else 4
-	# (phase 3: the zoomed world's picture is 1920 x 1080 already)
-	up = maxi(1, roundi(1920.0 / img.get_width()))
+	# (4x the game's 480x270, 3x style A's 640x360: both 1920x1080; phase 3: the zoomed world's
+	# picture is 1920 x 1080 already)
+	var up := maxi(1, roundi(1920.0 / img.get_width()))
 	img.resize(img.get_width() * up, img.get_height() * up, Image.INTERPOLATE_NEAREST)
 	img.save_png(path)
 	if config.get("look_report", false):
@@ -5425,7 +5426,8 @@ func _a_setup() -> void:
 		_zoom.is_hud_root = _zoom_hud_root
 		add_child(_zoom)
 		# (a screenshot is 1920 x 1080 and a recording 1280 x 720 whatever the window: the world's
-		# pixels as a screen of that size shows them)
+		# pixels as a screen of that size shows them; a figure's reel is cut from the world's own
+		# buffer, _record)
 		pp.comp_scale = 3 if config.has("screenshot") else (2 if config.has("record") else 0)
 		pp.set_world(_zoom.texture())
 
@@ -6442,8 +6444,9 @@ func _a_player(fid: String, moved: Vector2, stepped: bool) -> void:
 	var blink: bool = not sim.player_dead and sim.player_iframes > 0.0 and _player_hurt <= HIT_TICKS - 6 and (sim.tick / 3) % 2 == 0
 	_player.material = _a_white if flash else (_a_lit if blink else null)
 	_player.self_modulate = Color.WHITE
-	if not flash and not blink:
-		_a_mood()
+	# (code review L4: the mood's whole-pixel drop and jitter always, its outline not over the white
+	# frame or the blink)
+	_a_mood(not flash and not blink)
 	_fx.tentacle_worn = false
 	_player_idle = not walking
 	var sh := _shadow_child(_player)
@@ -6471,7 +6474,7 @@ const A_MOOD_EDGE := {"monday": Color("#99AFBA"), "weekend": Color("#D9A51E"), "
 var _a_mood_mat: ShaderMaterial = null
 
 
-func _a_mood() -> void:
+func _a_mood(edge_on: bool = true) -> void:
 	var mk := sim.statuses.index_of("monday")
 	var wk := sim.statuses.index_of("weekend")
 	var dk := sim.statuses.index_of("deadline")
@@ -6483,7 +6486,7 @@ func _a_mood() -> void:
 		edge = "weekend_hi" if (sim.tick / 20) % 2 == 0 else "weekend"
 	if dk >= 0 and sim.p_status[dk] > 0.0 and sim.tick % 8 < 2:
 		_player.position.x += (1.0 if sim.tick % 16 < 8 else -1.0) / GameView.A_K
-	if edge.is_empty():
+	if edge.is_empty() or not edge_on:
 		return
 	if _a_mood_mat == null:
 		_a_mood_mat = ShaderMaterial.new()
