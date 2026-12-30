@@ -97,8 +97,13 @@ PHASE = {
     # top-left light gone) one warm step for each step of the casing, its light greys included, lightness for lightness,
     # so the box keeps its shading: pale yellow lit faces, amber, ochre, orange edges, rust shade; the dark greys (feet,
     # face panel) and the paper stay
-    "boss-printer": ("hot", {"#F4F1E8": "#FFF2A8", "#FFE4C8": "#FFD84A", "#E0CBA3": "#FFC56B", "#C4C8CC": "#E9C46A",
-                             "#C8B48E": "#D9A51E", "#828C91": "#D9A51E", "#937A5D": "#C45623", "#6C5949": "#8A3A0C"}),
+    # (phase 3, f6, after the f5 gate round 3: Opus read the saturated yellow as the opposite of the floor's cold corruption,
+    # the largest warm field on screen, and agy saw the paper go cream with it) still an overheat, but scorched rather than
+    # lit: each casing step one muted warm step, lightness for lightness and two steps no longer one (the mid grey and the
+    # beige both went to one amber), peach lit edges, a dusty terracotta body, rust and a burnt brown in the shade; the
+    # paper white (the lid's top, the sheets in the mouth) and the dark greys stay, so the paper reads against the casing
+    "boss-printer": ("hot", {"#FFE4C8": "#F6C8A0", "#E0CBA3": "#E0A07A", "#C4C8CC": "#E0CBA3",
+                             "#C8B48E": "#B88466", "#828C91": "#AE7450", "#937A5D": "#86523A", "#6C5949": "#5C3626"}),
     # Phase 3 (floors 6-7; the game has no late sprite for these: the share is the default half): the CTO's black hoodie
     # turns the violet of what possesses him, step for step, so the late phase shows at a glance.
     # The CEO's navy pinstripe suit turns gold, step for step (he shares floor 7 with the CTO, whose late phase is violet,
