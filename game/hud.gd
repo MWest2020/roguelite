@@ -194,6 +194,8 @@ var _a_ticker_hold := 0.0
 const A_TICKER_HOLD := 3.0
 var _a_ticker_box := Rect2()
 var _a_ticker_last := Rect2()
+var _a_ticker_key := ""
+var _a_bubbles_last: Array[Rect2] = []
 ## Phase 3: the bubbles drawn so far in this frame (the next one keeps clear of them: two barks
 ## lay over each other, f4 gate 3).
 var _a_bubbles_drawn: Array[Rect2] = []
@@ -311,6 +313,7 @@ func toast(text: String, force := false, after_fight := false) -> void:
 		return
 	_toast_text = text
 	_toast_time = TICKER_TOAST
+	_a_ticker_key = ""
 
 
 ## v0.13: true while a banner, a title card, a toast, a note or a box is on screen (the intercom
@@ -323,6 +326,14 @@ func busy() -> bool:
 func reset_run() -> void:
 	# (v0.17: the down plate belongs to the run that ended; it never sits over the next one.)
 	_down_seed_time = 0.0
+	# (phase 3: what the style A ticker and bubbles kept of the last run)
+	_a_ticker_hold = 0.0
+	_a_ticker_key = ""
+	_a_ticker_hidden = false
+	_a_ticker_box = Rect2()
+	_a_ticker_last = Rect2()
+	_a_bubbles_drawn.clear()
+	_a_bubbles_last.clear()
 	_toast_pending = ""
 	_toast_later = ""
 	_taunts.clear()
@@ -390,6 +401,7 @@ func banner(title: String, line: String, quirk := "") -> void:
 		_banner_lines = _banner_lines.slice(0, TICKER_LINES)
 	_banner_time = TICKER_FLOOR
 	_toast_time = 0.0
+	_a_ticker_key = ""
 
 
 ## v0.3: a whiteboard, the fridge note or a sticky note, read with the action button.
@@ -608,6 +620,7 @@ func boss_intro(boss_name: String, line: String) -> void:
 	_intro_name = boss_name
 	_intro_line = line
 	_intro_time = TICKER_CARD
+	_a_ticker_key = ""
 	# One ticker at a time: a toast on screen waits until the card is gone.
 	if _toast_time > 0.0:
 		_toast_pending = _toast_text
@@ -877,6 +890,7 @@ func update_hud(dt: float, item_names: PackedStringArray) -> void:
 			_toast_text = _toast_pending
 			_toast_time = TICKER_TOAST
 			_toast_pending = ""
+			_a_ticker_key = ""
 		_hint_time -= dt
 		_lore_time -= dt
 		# (phase 1d: a plate that waits for a clear corner holds its clock, A_SAY_HOLD at most, so
@@ -1725,7 +1739,16 @@ func _ticker(title: String, lines: PackedStringArray, left: float, title_colour 
 			# for 50 frames": in a fight the ticker takes a place clear of the whole fight, every
 			# colleague, shot and zone, as a bubble does; with none clear it is not drawn and its
 			# clock stands still, A_TICKER_HOLD at most)
-			var kk := _a_fight_spot("ticker", spots, A_FIGHT_AIR)
+			# (a new ticker, a new title, gets its own hold; code review M4: one that had used up the
+			# hold left none for the next)
+			if title != _a_ticker_key:
+				_a_ticker_key = title
+				_a_ticker_hold = 0.0
+			# (and clear of the bubbles of this frame and the last, code review L2)
+			var round_b: Array[Rect2] = []
+			round_b.append_array(_a_bubbles_drawn)
+			round_b.append_array(_a_bubbles_last)
+			var kk := _a_fight_spot("ticker", spots, A_FIGHT_AIR, round_b)
 			if kk < 0:
 				_a_ticker_hidden = true
 				ticker_drawn = ""
@@ -1733,7 +1756,6 @@ func _ticker(title: String, lines: PackedStringArray, left: float, title_colour 
 			top = (spots[kk] as Rect2).position.y
 		else:
 			top = _a_clear("ticker", spots).position.y
-		_a_ticker_hold = 0.0
 		if top < 100.0:
 			# (the hint, drawn after it, goes under it)
 			_a_panel_end = top + h
@@ -1928,9 +1950,12 @@ func _a_fight_on() -> bool:
 
 
 ## Phase 1d: whether `box` lies clear of the fight (_a_fight), `air` layout units round it.
-func _a_fight_clear(box: Rect2, air := 0.0) -> bool:
+func _a_fight_clear(box: Rect2, air := 0.0, extra: Array[Rect2] = []) -> bool:
 	var b := box.grow(air)
 	for r in _a_fight():
+		if b.intersects(r):
+			return false
+	for r in extra:
 		if b.intersects(r):
 			return false
 	return true
@@ -1947,13 +1972,13 @@ const A_CLEAR_GAP := 10
 var _a_clear_since := {}
 
 
-func _a_fight_spot(key: String, spots: Array, air := 0.0) -> int:
+func _a_fight_spot(key: String, spots: Array, air := 0.0, extra: Array[Rect2] = []) -> int:
 	var f: int = sim.tick
 	var k := int(_a_spot.get(key + "#f", -1))
-	if k < 0 or k >= spots.size() or not _a_fight_clear(spots[k], air):
+	if k < 0 or k >= spots.size() or not _a_fight_clear(spots[k], air, extra):
 		k = -1
 		for j in spots.size():
-			if _a_fight_clear(spots[j], air):
+			if _a_fight_clear(spots[j], air, extra):
 				k = j
 				break
 	_a_spot[key + "#f"] = k
@@ -2022,6 +2047,7 @@ func _flush_bubbles() -> void:
 		_bubble_queue.clear()
 		return
 	_a_seen.clear()
+	_a_bubbles_last = _a_bubbles_drawn.duplicate()
 	_a_bubbles_drawn.clear()
 	for b in _bubble_queue:
 		if GameView.style_a and sim != null:
@@ -2102,10 +2128,12 @@ func _bubble_a(tip: Vector2, text: String, prompt: bool, key: String) -> void:
 	# where it spoke and that place is clear: it no longer slides along with a marching speaker)
 	var at: Vector2 = spots[k].clamp(lo, hi)
 	var pin = _a_spot.get(key + "#at", null)
-	if pin is Array and ((pin[1] as Vector2).distance_to(tip) <= A_BUBBLE_PIN) and clear.call(pin[0], air):
-		at = pin[0]
+	# (the place kept is clamped as it was checked, and only for a bubble of the same size: a new
+	# line under the same key is placed anew, code review L1)
+	if pin is Array and pin[2] == size and ((pin[1] as Vector2).distance_to(tip) <= A_BUBBLE_PIN) and clear.call(pin[0], air):
+		at = (pin[0] as Vector2).clamp(lo, hi)
 	else:
-		_a_spot[key + "#at"] = [at, tip]
+		_a_spot[key + "#at"] = [at, tip, size]
 	# (phase 1d: and only once its place has been clear for a few frames, so it does not blink
 	# while shots fly past)
 	var f: int = sim.tick

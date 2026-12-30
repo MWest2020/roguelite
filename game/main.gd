@@ -5048,7 +5048,8 @@ var _awear: StyleWear = null
 var _a_white: ShaderMaterial = null
 const A_WHITE := "shader_type canvas_item;
 void fragment() {
-	COLOR = vec4(1.0, 1.0, 1.0, texture(TEXTURE, UV).a);
+	// (phase 3: COLOR is the texture times the modulate: a figure flickering in stays unseen)
+	COLOR = vec4(1.0, 1.0, 1.0, COLOR.a);
 }"
 ## Phase 3: a big figure's hit (a boss, a group, StyleFigures.big): only its outline turns white
 ## (every drawn pixel with an empty pixel beside it), the drawing stays as it is: a whole white boss
@@ -5057,11 +5058,11 @@ void fragment() {
 var _a_rim: ShaderMaterial = null
 const A_RIM := "shader_type canvas_item;
 void fragment() {
-	vec4 c = texture(TEXTURE, UV);
+	vec4 c = COLOR;
 	vec2 px = 1.0 / vec2(textureSize(TEXTURE, 0));
 	float open = min(min(texture(TEXTURE, UV + vec2(px.x, 0.0)).a, texture(TEXTURE, UV - vec2(px.x, 0.0)).a),
 		min(texture(TEXTURE, UV + vec2(0.0, px.y)).a, texture(TEXTURE, UV - vec2(0.0, px.y)).a));
-	if (c.a > 0.5 && open < 0.5) {
+	if (texture(TEXTURE, UV).a > 0.5 && open < 0.5) {
 		c.rgb = vec3(1.0);
 	}
 	COLOR = c;
@@ -5074,6 +5075,8 @@ const A_SWING_TICKS := 14
 ## (_a_release, _a_wall_pull: by pool index, layout units).
 const A_WALL_FROM := 1.2
 const A_WALL_GROW := 0.15
+## World units a wall's shot is drawn at most across from its true place while it spreads.
+const A_WALL_PULL_MAX := 40.0
 ## World units from its thrower within which a wall's outer shot is still known as its own.
 const A_WALL_REACH := 420.0
 var _a_wall_pull := {}
@@ -5213,13 +5216,22 @@ uniform vec2 piece_at;
 uniform vec2 piece_size;
 uniform vec4 rim : source_color;
 uniform vec4 ink : source_color;
+uniform vec2 hero_at;
+uniform vec2 hero_size;
 varying vec2 world;
 void vertex() {
-	world = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
+	// (the sprite's own space: the piece and the hero are given in it, so the camera and the shake,
+	// which move the whole layer, change nothing)
+	world = VERTEX;
 }
 void fragment() {
 	vec2 q = (world - piece_at) / piece_size;
 	if (q.x < 0.0 || q.y < 0.0 || q.x >= 1.0 || q.y >= 1.0 || texture(piece, q).a < 0.5) {
+		discard;
+	}
+	// (never over the hero's drawing, rule 8)
+	vec2 h = world - hero_at;
+	if (h.x >= 0.0 && h.y >= 0.0 && h.x < hero_size.x && h.y < hero_size.y) {
 		discard;
 	}
 	vec2 px = 1.0 / vec2(textureSize(TEXTURE, 0));
@@ -5276,8 +5288,15 @@ func _a_ghost(k: int, s: Sprite2D, fid: String) -> void:
 	g.position = s.position
 	var gm := g.material as ShaderMaterial
 	gm.set_shader_parameter("piece", piece.texture)
-	gm.set_shader_parameter("piece_at", piece.position + piece.offset)
+	# (in the ghost's own space: the piece, the hero and the ghost share one parent space, main's)
+	gm.set_shader_parameter("piece_at", piece.position + piece.offset - g.position)
 	gm.set_shader_parameter("piece_size", piece.texture.get_size())
+	var hr := Rect2()
+	if _player != null and _player.visible and _player.texture != null:
+		var hs := _player.region_rect.size if _player.region_enabled else Vector2(_player.texture.get_width() / float(_player.hframes), _player.texture.get_height() / float(_player.vframes))
+		hr = Rect2(_player.position + _player.offset - g.position, hs)
+	gm.set_shader_parameter("hero_at", hr.position)
+	gm.set_shader_parameter("hero_size", hr.size)
 	g.visible = true
 
 
@@ -5643,7 +5662,14 @@ func _a_release() -> Dictionary:
 				widest = maxf(widest, absf(lat))
 			var s0 := clampf(en.hurt_r[k] * A_WALL_FROM / maxf(widest, 0.001), 0.0, 1.0)
 			for i in order:
-				_a_rel_cache[keys[i]] = [across * float(at0[i]), s0, true]
+				# (rule 8: a shot is never drawn more than A_WALL_PULL_MAX across from where it is, and
+				# not at all pulled when it is born near the hero: a hero at the wall's outer end saw
+				# the shot that hit him drawn near its middle, code review M3)
+				var lat := absf(float(at0[i]))
+				var si := maxf(s0, 1.0 - A_WALL_PULL_MAX / maxf(lat, 0.001))
+				if (es.pos[i] as Vector2).distance_to(sim.player_pos) < A_SHOT_NEAR * 2.0:
+					si = 1.0
+				_a_rel_cache[keys[i]] = [across * float(at0[i]), si, true]
 			continue
 		if order.size() >= 8 or gap < 1.0:
 			for j in order.size():
@@ -5669,7 +5695,7 @@ func _a_release() -> Dictionary:
 		if c.size() == 3:
 			# (a wall: drawn pulled in across its flight, less and less, _a_wall_pull)
 			var grow := float(c[1]) + (1.0 - float(c[1])) * clampf(es.age[i] / A_WALL_GROW, 0.0, 1.0)
-			if grow < 1.0:
+			if grow < 1.0 and (es.pos[i] as Vector2).distance_to(sim.player_pos) >= A_SHOT_NEAR * 2.0:
 				_a_wall_pull[i] = -(c[0] as Vector2) * (1.0 - grow) * GameView.SCALE
 			continue
 		out[i] = StyleShots.release_shift(c[0], (es.vel[i] as Vector2).normalized(), c[1], es.age[i], es.vel[i].length() * GameView.SCALE)
