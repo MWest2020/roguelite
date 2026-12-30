@@ -153,6 +153,32 @@ corner and no green, red, cyan or white; it stays with the slice and is not used
   the secondary light. In the Server room the console rack of the back-wall row (its screen lit
   cyan, `room/server/set.png`, in every room, on the copier's place first so the water cooler stays)
   throws the same cone (floor 6's gate round 2: "the server room barely glows on the floor").
+  On the Board (floor 7) it is a brass standing lamp in every room (drawn by
+  `build.py`, `room/board/lamp.png`), its cone amber.
+- **The Board's light** (floor 7's gate round 1: "sconce and lamp pools are flat brown-grey stains;
+  the halos behind screens opaque grey discs with a checkered edge; the red carpet one flat colour no
+  light touches"): its pools step out from their source as Service's (the same pool sizes, `hang_pool`
+  and floor seams): amber from a warm dark `#282419` through the warm greys `#4B3F3A`, `#6C5949` to
+  `#937A5D`, cyan from `#1B2E38` through the teals to `#3B6379`. On the wood every halo is two flat
+  steps with no seam and no fringe: amber the lit wood `#86523A` and `#AE7450` (a wall piece's band
+  round it `#C89440`), cyan the teal `#2D4A54` and `#3B6379` (round 2: "hard cyan wall halos"; the outer band near the wood's
+  value, a joint a step under it), never the grey `#677072`. The rug takes
+  the light: amber warms it to rust and a brighter crimson (its gold thread to brass), cyan washes it
+  to warm and cool greys, never the way on's violet.
+  Floor 7's gate round 2 ("screen halos are opaque flat ovals that read as plates behind the screens;
+  a hard grey-violet rectangle on the skirting; the cyan pool turns the rug's border into a grey
+  strip; the desk lamp drops an olive stain; the band along the south wall drops tiles to ink"): a
+  screen's halo on the panelling follows its frame, a rounded rectangle (a hung screen: a band of 2
+  pixels and one of 5 round the screen's own rows, `build.py` `halo_rect`; a desk's screen: a glow
+  round a box, look_geo `wall_halo_box`), the joints showing through both steps. Under a wall piece's
+  pool the skirting keeps its own colours in the pool's two outer steps and the rug in its three, so
+  only the pool's rounder middle washes them (the skirting to the teal's darks, the rug's gold to a pale
+  brass, never olive). A desk lamp lights the desk top, not the floor: its screen entry's fifth
+  number is -1, no pool. The amber pool's outer band is the warm grey `#302A2F`, not the olive
+  `#282419`, a fleck or joint in it a step under its tile, and its seams are thin; the standing
+  lamp's cone meets the floor 22 pixels wide round its foot (a sixth number), a little stronger. The
+  dark band's two darkest steps on the carpet are `#0E1B23`, a step above the joints' ink (they go
+  to `#0B0E14`), and the carpet has half the grain.
 - **The dark** is a narrow band along the walls in close steps (`#213845`, `#1B2E38`,
   `#15242D`), its edge shifted per tile; in the middle of an open floor whole tiles are a touch
   lighter. The back wall is shaded in flat steps towards its corners with a regular two-pixel
@@ -173,8 +199,27 @@ corner and no green, red, cyan or white; it stays with the slice and is not used
   A ring (eight shots and more spread over 250 degrees or more) and a wall keep the older rule: they
   leave the body, under the figures for their first moments, and a ring stays under its thrower
   while it is inside her drawing (0.6 s at most), so a ring round a boss never lies over her. A fan
-  of eight to eleven is dealt in two rows, one fit for the whole volley (every lead cut by the same
-  amount, so the rows stay 13 pixels apart however close the hero is). A dealt shot's streak shows
+  of eight to eleven is dealt in two rows. In every dealt fan only a shot that passes the hero (22 pixels across,
+  as a small ring's) is fitted short of him, one cut for all of those, so their rows stay 13 pixels
+  apart while room allows; every other shot of the fan keeps its whole lead. "Passes the hero" is
+  judged on the band the picture is drawn in while it is dealt, between the true line and the line
+  through the hand, where the hero is and where he walks to before its lead has landed (code review
+  f7-2 H1: judged on the true line alone, a picture dealt at the CFO's side hand landed on a hero its
+  shot never hit). Where a cut picture comes close to another, the shots are spread across instead,
+  outwards from the fitted shot whose line passes closest to the hero (that one stays on its line) and
+  away from their own lines' side of him, until each picture is 11 pixels across their flight or 22
+  along it from every one placed before it (a coin shot is about 20 long), where they really are at
+  the throw and at the end of the hold (the hand's part across moves them in between), each at most 16
+  pixels further than the one inside it (code review f7-2 M5: one cap of 16 for all piled the outer
+  three of a side 3 pixels apart with the hero close). A spread is made smaller, down to none, until
+  the picture comes no nearer the hero than unspread or stays 12 units (HERO_CLEAR) from him, and a
+  shot whose line passes within its hit reach of the hero (with 2 pixels of air) is never spread (M1:
+  the shot that hits him is drawn on its line). The spread is held and let go with the lead, across
+  the flight only, so nothing is shown later than it is (`release_shift` `side`;
+  `StyleShots.deal_fan`, tested in `test_style_a_p3.gd`). It shows on every dealt fan of floors 1-7 (the Marketeer,
+  the Klant, the Printer's toner spray, the CFO's budget cut, the CTO's drone strafe). Floor 7's
+  gate round 2: one fit for the whole volley cut the near row's lead to nothing when the hero was
+  close, and the CFO's fan of nine left as one pink pile at her feet for 4-8 frames. A dealt shot's streak shows
   from its first frame, pointing back at the hand: the picture has come that far from the hand
   (phase 3, floor 5's gate round 2: the budget cut's fan read as a row of cards loose under the
   CFO's feet). A small ring (five to seven shots over 250 degrees or more: a slam's ring of six)
@@ -209,6 +254,23 @@ corner and no green, red, cyan or white; it stays with the slice and is not used
   a fill that grows with the fuse inside a bold ring. A fill leaves the colleagues that stand on
   it bare, with a pixel of air (phase 1d: HR's slam fill lay round her like a pink disc); the
   ring stays whole, and the hero is not cut out.
+- **A boss's windup mark differs by shape** (phase 3, floor 7's gate round 1: "the two bosses' ring
+  telegraphs are identical"; rule 8): the CFO's is twelve coins that come one at a time round the ring,
+  the CEO's a double ring (a second, thinner arc five units inside the first: whole, three pixels
+  outside and one inside), the CTO's four brackets
+  (quarters with their ends turned in); the same dark pink closing from the top and the pink for the
+  last quarter (`fx_view.gd` `A_TELL_STYLE`). The CFO's coins are coins (floor 7's gate round 2: "tiny
+  dots in shot pink, far from her, stray pellets"; code review f7 M1: "a slam's zone outlined by
+  twelve sparse dots"): a disc nine pixels across lying on the floor with a rim, flat in the dark
+  pink with the darkest rim `#7A1848` while the mark closes, the pink with a light top in its last
+  quarter; round a ring of shots twelve at 24 units, round a slam's reach one every 18 pixels (twelve
+  at least) and, whole, the reach's two-pixel ring under them. These three bosses also mark a ring of shots (eight and
+  more over 250 degrees) round their feet while they wind up, at 30 layout units; every other figure
+  keeps the single arc below, and a ring of shots stays unmarked.
+- **The bosses' shots differ by outline, not by glyph** (floor 7, where two of them share a room): the
+  CFO's budget cut is three coins in a row (a scalloped edge), the CTO's (and the Developer's) code a
+  long hexagon pointed at both ends, the ticket a notched oblong; all three still turn with their
+  flight and keep the card family's size (`art/stylea/things/fx.py`).
 - **A slam's windup** (phase 3) marks where it will land without the red hints: a two-pixel arc in
   the enemy's dark pink at the slam's reach that closes round its thrower a twelfth at a time from
   the top as the fuse runs down, then the whole ring in the pink, three pixels (floor 6's gate round
@@ -236,6 +298,18 @@ corner and no green, red, cyan or white; it stays with the slice and is not used
   ahead of the megaphone).
 - **A burst is one mass** that grows from the wreck: a white knot, cyan, then grey smoke, with
   shards in the prop's own colours; a brief light on the floor. No full-screen flash.
+- **A tall figure at the back wall** (floor 7's gate round 2: "the CTO's head clips into the top HUD
+  box"): a big figure whose drawing would reach above the top bar (`object_layer.gd` `A_TOP`, as what
+  stands against the wall) first loses its hop, its shadow staying on the floor, then is drawn lower
+  with its shadow, 10 pixels at most, by the sprite's offset (code review f7-2 M2), so where it sorts,
+  is hit and stands does not change; the shot-under tests follow the lowered drawing. How tall the
+  drawing is: the figure's height, or a move's own measured tops (figures.json `moves.<attack>.top`,
+  build.py, fixes `mv_meta` `"top": true`: the CTO's mount and ride on his drone's deck, up to 15 px
+  over his height); a move's taller cell alone says nothing (M3: the Printer's bounce kept its hop).
+  It shows on every boss at the back wall (4-6 px on the 67 px bosses).
+- **A status icon over a colleague** sits right over the top of its drawing (floor 7's gate round 2:
+  the Weekend cocktail, 52 units over the middle, floated two tiles above a colleague's head and read
+  as a loose pickup).
 - **A figure hidden behind furniture** (phase 3): a colleague that stands behind a solid piece of the
   room's furniture with at least half of its body behind it shows its outline over the piece, a pixel
   of `#C22670` on its edge and a pixel of ink outside it, only on the piece's own pixels (a
@@ -440,6 +514,14 @@ tones another light tints a floor to (a floor in the amber pool's own colours lo
 - On floors 5-7 a closet's or a hall's wall piece (wall-a) moves along its face, or is not hung,
   where the lore terminal stands in front of it (agy, floor 6's round 1: the patch panel hung right
   behind the crash cart's laptop).
+- The Board (floor 7) has a red rug in every room but a closet or a hall, baked in its bases: seven
+  tiles by three on the joints in the lower middle (clear of what stands against the front wall), a
+  crimson field woven with a dark lattice and a rose at every crossing, a lit crimson band with a gold
+  thread whose lower and right side is a step darker; no medallion (a template desk cut it into an
+  arrow head); no crack over it. Its desks stand without the Helpdesk's partition post (`A_NO_POST`);
+  its front corners hold the sheet's palm small (the orchid on its thin stand came out of the cut as a
+  ghost); its closet and hall faces carry the panelling, and their piece is the painting at 20 x 16 (a
+  face is 32 high: the 36-high painting hung over the skirting).
 
 The camera is the game's (from the front, a unit is as long down the screen as across), not the
 slice's lower one: the Core's bodies are circles, its rooms rectangles, and a hall is larger

@@ -918,6 +918,65 @@ Floor 6 is at floor 1's level with both reviewers, so it ships. The CTO is its w
 - The rooms stay sparse in the middle (the Core decides what stands there).
 - Freed colleagues are not in the gate captures.
 
+### Phase 3, floor 7 (the Board) (30 Dec 2026)
+
+Floor 7 is the first floor with two bosses in one room: the CEO with the CFO or with the CTO. It went through three gate rounds and two code reviews, and every HIGH and MEDIUM finding was fixed before the merge.
+
+**What changed**
+
+- **The CEO:**
+  - Possessed as far as his floor, wearing one plain suit in every drawing (op `plain`).
+  - His club stays in one hand, travels through its holds and stands upright on the way back up.
+  - Every move has a windup tell, and the dash's hold coils.
+  - His gold late phase uses the palette's gold ramp, with a lit rim and its own glow; the club stays out of it.
+- **The CTO, taken further:** the drone flies in from behind him. He hops onto it and lands crouched on the deck, so he no longer jumps 15 px in a frame. Each hop of the ride is a crouch, a stretch, a sway and a landing.
+- **Colleagues:**
+  - The Account Manager holds a blue phone and the Scrum Master a yellow note, so the danger pink is kept for what leaves the hand.
+  - The Jurist's form is in her hand through the windup, and the Consultant's briefcase is there from the front.
+- **The Board:**
+  - Its pools step out from their source as on floor 5.
+  - A brass standing lamp is each room's focal light, with an amber cone that meets the floor at its foot.
+  - Screen halos follow their frames.
+  - A red rug takes the light, and small palms stand in the front corners.
+  - Closet and hall faces have wood panelling.
+- **Shots and telegraphs (rule 8):**
+  - The CFO's shot is three coins and the CTO's a hexagon tag, so the three bosses' shots differ by shape.
+  - Each boss has its own windup mark: coins for the CFO, a double ring for the CEO, brackets for the CTO. All three also mark their rings of shots.
+  - The CFO's fan stays apart at close range: only the shots whose line passes the hero are fitted, and neighbours are pushed sideways.
+  - A tall figure stays under the top HUD bar.
+  - The Weekend status sits over the drawn head.
+- **Visible on floors 2-6:** the CFO's coins (floor 5), the CTO's tag and brackets (floor 6), the Developer's tag (floors 2 and 6), the Account Manager's phone (floor 5) and the Weekend icon over heads.
+
+**The gate** (O = Opus, a = agy, P/F; a fresh reviewer each round)
+
+| Round | Rooms, light | Shots, effects | Motion (cast) | Overall |
+|---|---|---|---|---|
+| 1 | O 7/6, a 6/5.5 | O 6.5/7, a 8/7.5 | O 7/6.5, a 6.5/5.5 | O 7/6.5, a 6.5/5.5 |
+| 2 | O 7.5/6.5, a 7.5/7 | O 7/6, a 8.5/8 | O 7.5/7, a 7.5/7 | O 7.5/6.5, a 7.5/7.5 |
+| 3 | O 8/7.5, a 7.5/7 | O 7/6.5, a 8/7.5 | O 7.5/7, a 7.5/6.5 | O 7.5/7, a 7.5/7 |
+
+Round 3, per figure (Opus P / agy P):
+
+| Figure | Opus P | agy P |
+|---|---|---|
+| CEO | 7 | 7 |
+| Two-boss rooms | 7 | 8 |
+| Account Manager | 8 | 7 |
+| Scrum Master | 8 | 8.5 |
+| Consultant | 7.5 | 8 |
+| Jurist | 8 | 8 |
+| Stage-2 colleagues | 7.5 | 8 |
+
+Floor 7 is at floor 1's level with both reviewers, flat over the last two rounds, so it ships. The reviews are in `~/.local/state/experiments/roguelite-stylea-phase3/f7-g*/` and the code reviews in `f7-code-review*-opus.md`.
+
+**Left on floor 7:**
+- The CEO's ring windup mark isn't caught in the captures.
+- Big rings of about 20 shots weld into a wreath round a boss.
+- The CFO's slow coins hide the CEO in a two-boss room.
+- The CEO's club stands upright for a frame between some poses.
+- Some halos still read as flat ovals.
+- The CTO's landing hold and fly-off need an engine change: alternate drawings while a strike_cycle move recovers.
+
 ### What is left, per floor
 
 Counted from `floors.json` and `stylea/figures.json` after floor 4 (29 Dec 2026, late; colleagues

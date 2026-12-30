@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cpdxkaqh32yml"
-path="res://.godot/imported/trail-amber-10-7-23.png-c9f289c5735088b5c9cb6ee3347338d6.ctex"
+uid="uid://c6xvmv3xa6bur"
+path="res://.godot/imported/lamp.png-feb516ca7c536516355ca8db76a95272.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://themes/b_helpdesk/stylea/projectiles/a16/trail-amber-10-7-23.png"
-dest_files=["res://.godot/imported/trail-amber-10-7-23.png-c9f289c5735088b5c9cb6ee3347338d6.ctex"]
+source_file="res://themes/b_helpdesk/stylea/room/board/lamp.png"
+dest_files=["res://.godot/imported/lamp.png-feb516ca7c536516355ca8db76a95272.ctex"]
 
 [params]
 

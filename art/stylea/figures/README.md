@@ -286,3 +286,80 @@ Phase 3, floor 6 gate round 2 (the CTO; no new pictures, all by rule or as fixes
 - **The side blow's in-between** (column 20) has the held contact's tablet at his chest (it dropped out for a frame).
 - **The goggles stay grey in the late phase** (`skins.PHASE_HEAD`): a patch of the mapped colours that lies wholly within
   17 rows of the drawing's top keeps its colours.
+
+Phase 3, floor 7 gate round 2 (the CEO and the Board's colleagues; no new pictures, all by rule or as fixes data):
+
+- **The CEO's swing travels.** From the side the follow-through (12) replayed the backswing: the way into the pull-back's
+  drawing (arms high, the club up over his front) is now the follow-through, stood up to the stance's height (`stretch`), and
+  the way in (16) is the pull-back a pixel lower in the knees (it had the club on the other side). The drawing after contact
+  (20) has the club rising forward, the way back up (21) has it standing in his hands, so the club goes down, forward, up over
+  his front, up, onto his shoulder. The side contact drawings take the tentacles of the drawing after. From the front the
+  contact's club head is the club's own (a block twice his fist before), the club down between his feet, and the way back up
+  stands the club up at his right before it lies across his shoulders; the follow-through shows the shirt's V and the tie
+  below his crossed arms. The club planted like a cane in keynote_ring was a two-pixel ink stick (black in the gold phase): a
+  light shaft inside its ink (ops `f7g2-*`; the clubs are drawn with `art`, their pixels written by a scratch script).
+- **A late phase that glows** (`skins.PHASE_RIM`): the gold is the palette's gold ramp, one step per suit step (the two top
+  steps were a dusty tan and an ochre of one lightness); the pixels the phase changed that have ink or nothing above them or
+  to their left take a lit gold, and the phase has its own glow sheets (`<sheet>-gold-glow.png`: the figure's glow plus those
+  edges, drawn additively), so the gilt rim lights.
+- **The Account Manager**: one shirt tone (the front drawings' greys are the side's shirt ramp, step for step); from the side
+  the card is in the hand drawn back through the windup's holds (the contract at his chest that became a pink box is gone into
+  his shirt); from the front the throw's pink fan is the card he walks with, and the drawing after is the follow-through.
+- **The Consultant's case** under his left hand in the front walk (made from a standing frame without it). **The Jurist**
+  throws the form from the hand that comes forward (it is in that hand in the first contact drawing, gone in the second;
+  `strike_loop` false so the two do not alternate). **The Scrum Master**: the side way in and the hold take the walk's head,
+  the card sits in his fingers, and from behind his hair stays brown and his hands go grey (`skins.SEA_FIG`).
+
+Phase 3, floor 7 (the CTO after the floor-6 gate round 2; no new pictures, all by rule or as fixes data):
+
+- **The windup is the mount.** The drone came and went in one frame five times and he popped 15 px from the floor crouch onto
+  the hovering deck. cto_bounce's windup now plays a list (`mv_meta` `wind`): the crouch (0), the drone coming down from
+  behind him with its wake above it (0, 1: from his upper left, 17 px a drawing), hovering behind his legs beside him with
+  its shadow, the rotors' blur alternating with a pixel of bob (2, 3), the hop (4: the crouch 8 px up, the drone sliding in
+  under his soles), landed crouched on the deck (5: the crouch 10 px up). The list goes by the windup's fill, not by ticks
+  (`mv_meta` `"wind_fill": true`, code review f7-2 M4): entry floor(fill x 16) of the 16 entries [0, 1, 1, 2, 2, 3, 3, 2, 2,
+  3, 3, 2, 2, 4, 4, 5], three ticks each in the 0.8 s windup, the timing it had (the mount lands in its last 9 ticks); a
+  feint into the move (its windup x 0.6, phase 3's `feint` 0.3), a tell multiplier or a phase's haste runs the whole mount
+  faster or slower, never pops onto the deck. The bounce is four drawings a hop: the deck crouch (5, the push-off, the landing's squash), stretched (6,
+  the main sheet's ready stance on the deck), a pixel's sway (7), the knees giving (8, two pixels), which the landing holds;
+  every ride drawing has the drone's cyan jet under it, in the glow sheet, so it breathes with the glow's pulse through the
+  hold. The way back (9) steps down four pixels up with soft knees while the drone rises away up behind him, its wake below
+  it. Ops tagged `p3g3-ride`, `p3g3-drone` (they replace `p3g2-*`).
+- **The main wind clip is the boss's own five again** ([16, 10, 17, 23, 24]) and hire_devs and migration_ring their own five:
+  the earlier workaround (the main clip four times round, so a longer move list was not clamped) is gone with `wind_fill`.
+  Every other move still counts its windup drawings by the main clip (`wind_frame`).
+- **Measured tops** (`mv_meta` `"top": true`, code review f7-2 M3/L2): build.py measures each of cto_bounce's ten drawings'
+  top per row (buffer pixels above the foot point, after the grow; figures.json `top`, `top_from`), for the push under the
+  top bar at the back wall and the status icon over his head: 61-64 in the crouch and the drone's coming, 68-72 on the hop
+  and the deck, 79-82 in the ride. A taller moves cell alone says nothing (the Printer's bounce stands on no deck).
+- **The moves cell is 140 x 84** (`mv_pad` [34, 4]): the drone comes in and leaves from 68 px left of the foot point, inside the cell.
+- **migration_ring's hold coils** (`mv_live` sinks 1, 2, 1): it held one static pose about 8 frames.
+- **The side blow's front tentacle** (11, 19, 20; op tag `p3g3-tentacle`): the pull-back's, laid where his collar moved with
+  the lunge, behind the arm (only the rear one showed through the strike).
+- **Still engine-bound** (game/main.gd, not touched here): the landing hold is the strike's last drawing for the whole
+  recovery (0.4 s), and the way back is one `recover` drawing for six ticks, after which the drone is gone; in a combo
+  (cto_bounce, then migration_ring or drone_strafe) the next windup starts straight from the hold, so he drops off the deck
+  and the drone vanishes in one frame.
+
+Phase 3, floor 7 gate round 3 (the CEO and three of the Board's colleagues; no new pictures, all by rule or as fixes data):
+
+- **One plain suit** (op `plain`): the CEO's suit was plain in the walks and the dash and pinstriped in the stance and the
+  swing, so it flickered on every swing, the gold phase too. The stripe colour (`#56607A`) takes the commonest cloth colour
+  round it, and with `"lines"` a one-pixel vertical line of one cloth step between two of another (with its own step above
+  or below: never a diagonal fold or a dot) takes the rarer-to-commoner cloth, so alternate columns never swap. `keep_edge`
+  keeps the drawn legs' lit edge (rig `edge`). Every drawing of the main and the moves sheet; the gold follows by its map.
+- **The CEO's way back up** (21, and the dash's, which is the same drawing) lost the shoulder club's grip under the fist
+  and the stub of its shaft behind his neck (one club, standing up in his fist). reorg's follow-through is the drawing
+  before it settling a pixel (the club stays on his shoulder; planted like a cane it vanished at the south wall and
+  jumped shoulder-floor-shoulder). The dash's crouched hold coils deeper (`mv_live` sinks 1, 3, 2).
+- **Held props out of the shots' pink** (op `prop`: the pieces of some colours that hold a seed colour, so a prop that
+  shares two pinks with a tie is found by the pink only it has; where a drawing has no seed pink, a box per cell): the
+  Account Manager's card is a blue phone (light screen, dark blue case) in every drawing, the KPI shot that leaves it stays
+  pink; the Scrum Master's note is a yellow sticky note while held and becomes the pink ticket as it leaves.
+- **The Account Manager**: the contract taken into his shirt still read as a pale sheet at his belly through the windup
+  and the throw: it is the near forearm in the sleeve's shade, three pixels wide, the fist at its end; a pale sliver off
+  his back shoulder in the way into the windup is gone.
+- **The Scrum Master** throws the note from the hand that comes over: it is in the cocked back fist through the hold (in
+  the back hand at his side in the way in), the front hand is empty; his chest badge is the stance's lanyard and card in
+  the windup (it smeared into a wide pale V).
+- **The Jurist**: the form is in her back hand in the way into the windup (it popped in a drawing later).

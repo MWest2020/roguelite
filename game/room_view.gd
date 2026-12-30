@@ -588,7 +588,9 @@ func _a_companions(foot: Vector2) -> void:
 		if _a_free(room, cr, foot):
 			_put_tex(t, chair, cf)
 	var post := "room/post.png"
-	if pack.has_style(post):
+	# (floor 7's gate round 1: "a stray floor-1 cubicle post beside the mahogany desk": the board has
+	# no cubicles, A_NO_POST)
+	if pack.has_style(post) and not (look in A_NO_POST):
 		var t := pack.texture(post)
 		for side in [1.0, -1.0]:
 			var pf: Vector2 = foot + Vector2(side * 25.0, 0.0)
@@ -596,6 +598,10 @@ func _a_companions(foot: Vector2) -> void:
 			if _a_free(room, pr, foot):
 				_put_tex(t, post, pf)
 				break
+
+
+## Style A, phase 3: the departments whose desks stand without the Helpdesk's partition post.
+const A_NO_POST := ["board"]
 
 
 ## Whether layout rectangle `r` is free for a companion of the piece at `own` (its foot): inside
@@ -891,7 +897,9 @@ const A_SET := {"hr": ["", "room/hr/planter.png", "room/hr/planter.png"],
 	# (floor 6's gate round 1: "the server room barely glows": its set piece, the rack with the lit
 	# console, is the room's focal light as Service's kiosk is, light.json; in every room)
 	"server": ["room/server/set.png", "room/server/set.png", "room/server/set.png"],
-	"board": ["", "room/board/set.png", "room/board/set.png"]}
+	# (floor 7's gate round 1: "give the room a focal light": the standing brass lamp, whose warm cone
+	# is the room's strong light, in every board room, as Service's kiosk)
+	"board": ["room/board/lamp.png", "room/board/lamp.png", "room/board/lamp.png"]}
 ## (floor 6's gate round 2: the server room's console rack stands in every room, so it takes the
 ## copier's place first and leaves the water cooler, frame A's, where it was)
 const A_SET_SLOTS := {"server": [74.0, 412.0, 300.0, 160.0, 42.0]}

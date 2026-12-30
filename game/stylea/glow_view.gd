@@ -697,15 +697,30 @@ func _piece(rel: String, at: Vector2, flip: bool, strength: float, lights: Array
 		# its edge across, as wide as the foot at the foot and a third wider every pixel; and a
 		# halo on the wall a third larger than a desk screen's)
 		var cone: float = float(s[4]) if s.size() > 4 else 0.0
-		if pool_ok and cone > 0.0:
+		# (floor 7's gate round 2: "the desk lamp drops an olive stain in front of the desk with no
+		# source in sight": a desk lamp, a fifth number below 0, lights the desk top, not the floor)
+		if cone < 0.0:
+			pass
+		elif pool_ok and cone > 0.0:
 			# (once the way on is open its violet beam is the room's strongest light; the kiosk's cone
 			# steps back to a third less: two beams alike read as two ways on, the treasure room)
 			var kc := k * (A_CONE_WAY_ON if _way_on else 1.0)
-			lights.append([Vector4((x0 + x1) / 2.0, foot_y, (x1 - x0) / 2.0, cone), Vector4(BEAM, hue, kc, 0.0), Vector4(maxf(foot_y, FLOOR_Y), floor_end, 0.33, 0.0)])
+			# (floor 7's gate round 2: "the lamp's cone starts at its base, a spotlight in the
+			# pedestal": a sixth number is the cone's half width at its start, the light of a shade
+			# high up already wide where it meets the floor round the foot)
+			var half0: float = maxf((x1 - x0) / 2.0, float(s[5])) if s.size() > 5 else (x1 - x0) / 2.0
+			lights.append([Vector4((x0 + x1) / 2.0, foot_y, half0, cone), Vector4(BEAM, hue, kc, 0.0), Vector4(maxf(foot_y, FLOOR_Y), floor_end, 0.33, 0.0)])
 		elif pool_ok:
 			lights.append([Vector4(px, foot_y, rx, pool[1]), Vector4(ELLIPSE, hue, float(pool[2]) * k, pool[3]), Vector4(maxf(foot_y, FLOOR_Y), floor_end, 0.0, 0.0)])
 		var big := 1.0
-		if sy < FLOOR_Y:
+		if sy < FLOOR_Y and _geo.get("wall_halo_box", {}).has(str(s[2])):
+			# (floor 7's gate round 2: "screen halos are opaque flat ovals that read as plates behind
+			# the screens": on the board's panelling a screen's halo follows its frame, a glow round a
+			# box [half width, half height, reach, peak] per hue, its two steps a band each round the
+			# screen; a lamp's stays an oval)
+			var hb: Array = _geo["wall_halo_box"][str(s[2])]
+			lights.append([Vector4(sx, sy, float(hb[0]), float(hb[1])), Vector4(BOX, hue, float(hb[3]) * k, 0.0), Vector4(0.0, FLOOR_Y, float(hb[2]), 0.0)])
+		elif sy < FLOOR_Y:
 			lights.append([Vector4(sx, sy + 2.0, float(wh[0]) * big, float(wh[1]) * big), Vector4(ELLIPSE, hue, float(wh[2]) * k, wh[3]), Vector4(0.0, FLOOR_Y, 0.0, 0.0)])
 		elif rel.begins_with("props/"):
 			var ph: Array = _geo.get("prop_halo", {}).get(str(s[2]), [36.0, 26.0, 0.42, 1.0])
