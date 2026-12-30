@@ -74,6 +74,12 @@ banner of three people, strobed as a block under steady fire. On a small thing (
 colleague's height) a shot's impact sparks sit on its edge towards the shot, without the knot, so the
 thing stays in sight.
 
+A mood on the hero (v0.16's mood looks; mechanics audit, 30 Dec 2026) is never a tint, which the
+palette pass would dither on the figure: Monday drops the hero a pixel and turns its outline a cool
+grey (`#99AFBA`), Weekend turns the outline amber (`#D9A51E`, a step brighter by turns), Deadline
+Panic jitters it a pixel (main.gd `_a_mood`). A Senior form, still the game's own strip, blinks
+with the same pale outline as the hero's sheet, never half-transparent.
+
 ## 2. The palette
 
 **105 colours, one palette for the whole game**: `art/stylea/palette.json`, written by

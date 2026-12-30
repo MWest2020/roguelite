@@ -29,7 +29,7 @@ four-paned window, the pear, the console with the bird, the browser, the spreads
 terminal's dim or lit text), the cracks and dead band of the hit stages, the unlit vending
 machines (everything inside the outline a step dimmer).
 
-## Drawn in code (`draw.py`: 12 pictures; `fx.py`: shots, trails, bursts, dust)
+## Drawn in code (`draw.py`: 15 pictures; `fx.py`: shots, trails, bursts, dust)
 
 No model and no pixel of the game's sprites: each is drawn at its style A size from shapes and
 small pixel maps, with the game's sprite of the same path as the design to follow (what the
@@ -40,6 +40,8 @@ thing is, its shape family, its colour role).
 - `hud/hearts.png` (12 frames), `hud/backup-break.png` (3)
 - `props/uptime.png`, `firewall.png`, `coin.png`, `parcel.png`, `parcel-open.png`,
   `lunchbox.png`, `lunchbox-open.png`, `pedestal.png`, `lift.png`
+- `props/envelope.png`, `envelope-open.png`, `envelope-lit.png` (mechanics audit, 30 Dec 2026:
+  the performance review's envelope on its side table; the look had fallen back to the game's own)
 
 `fx.py` (phase 1b, 28 Dec 2026, drawn a third time after the second gate: "shots are small
 saturated icons with a stub tail", "bursts are flat vector-like stars, smoke is grey triangles"):

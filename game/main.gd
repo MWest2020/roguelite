@@ -4500,6 +4500,13 @@ func _render(stepped := true) -> void:
 	# (style A: the blink is a lighter drawing, never see-through: `_a_player`)
 	if not a_hero.is_empty():
 		_player.modulate.a = 1.0
+	elif GameView.style_a and _a_lit != null:
+		# (style A on the game's own strips, a Senior form: the same pale-outline blink, never
+		# see-through; at 45 % over the dark floor the palette pass dithered the form into a brown
+		# double exposure: mechanics audit, 30 Dec 2026)
+		var blink_on := _player.modulate.a < 1.0
+		_player.modulate.a = 1.0
+		_player.material = _a_lit if blink_on else _rim_mat
 	if a_hero.is_empty():
 		_update_ghost()
 	else:
@@ -6435,10 +6442,56 @@ func _a_player(fid: String, moved: Vector2, stepped: bool) -> void:
 	var blink: bool = not sim.player_dead and sim.player_iframes > 0.0 and _player_hurt <= HIT_TICKS - 6 and (sim.tick / 3) % 2 == 0
 	_player.material = _a_white if flash else (_a_lit if blink else null)
 	_player.self_modulate = Color.WHITE
+	if not flash and not blink:
+		_a_mood()
 	_fx.tentacle_worn = false
 	_player_idle = not walking
 	var sh := _shadow_child(_player)
 	sh.position = Vector2(0, -1)
+
+
+## v0.16 mood looks in style A (mechanics audit, 30 Dec 2026: the figure sheets had dropped them,
+## `_update_mood_look` draws only the game's strips). Whole pixels and palette colours only, never a
+## tint (the palette pass dithers a tinted figure): Monday a pixel lower and its outline a cool grey,
+## Weekend its outline warm amber, a step brighter by turns, Deadline Panic the game's one-pixel
+## jitter. A hit's white frame and the blink go first (the caller).
+const A_MOOD := "shader_type canvas_item;
+uniform vec3 edge = vec3(0.6, 0.686, 0.729);
+void fragment() {
+	float lum = dot(COLOR.rgb, vec3(0.3, 0.59, 0.11));
+	vec2 px = 1.0 / vec2(textureSize(TEXTURE, 0));
+	float open = min(min(texture(TEXTURE, UV + vec2(px.x, 0.0)).a, texture(TEXTURE, UV - vec2(px.x, 0.0)).a),
+		min(texture(TEXTURE, UV + vec2(0.0, px.y)).a, texture(TEXTURE, UV - vec2(0.0, px.y)).a));
+	if (lum < 0.16 && open < 0.5) {
+		COLOR.rgb = edge;
+	}
+}"
+## The outline per mood (palette colours): Monday's cool grey, Weekend's amber and its brighter step.
+const A_MOOD_EDGE := {"monday": Color("#99AFBA"), "weekend": Color("#D9A51E"), "weekend_hi": Color("#FFD84A")}
+var _a_mood_mat: ShaderMaterial = null
+
+
+func _a_mood() -> void:
+	var mk := sim.statuses.index_of("monday")
+	var wk := sim.statuses.index_of("weekend")
+	var dk := sim.statuses.index_of("deadline")
+	var edge := ""
+	if mk >= 0 and sim.p_status[mk] > 0.0:
+		edge = "monday"
+		_player.position.y += 1.0 / GameView.A_K
+	if wk >= 0 and sim.p_status[wk] > 0.0:
+		edge = "weekend_hi" if (sim.tick / 20) % 2 == 0 else "weekend"
+	if dk >= 0 and sim.p_status[dk] > 0.0 and sim.tick % 8 < 2:
+		_player.position.x += (1.0 if sim.tick % 16 < 8 else -1.0) / GameView.A_K
+	if edge.is_empty():
+		return
+	if _a_mood_mat == null:
+		_a_mood_mat = ShaderMaterial.new()
+		_a_mood_mat.shader = Shader.new()
+		_a_mood_mat.shader.code = A_MOOD
+	var c: Color = A_MOOD_EDGE[edge]
+	_a_mood_mat.set_shader_parameter("edge", Vector3(c.r, c.g, c.b))
+	_player.material = _a_mood_mat
 
 
 ## A colleague is freed: it stands dazed with nothing holding it, then relieved, on its shadow,

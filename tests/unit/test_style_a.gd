@@ -109,6 +109,27 @@ func test_every_picture_of_the_look_is_on_the_grid_and_the_palette() -> void:
 		eq(bad_colour, 0, "%s: every pixel is one of the palette's first %d colours (the pink floor tones are the light's only)" % [rel, StyleFx.SPRITE_COLOURS])
 
 
+## Mechanics audit (30 Dec 2026, Mark: "check that we don't lose old mechanics"): the canteen
+## host's three eldritch stages (floors 5, 9, 13: ObjectLayer.kantine_stage) and the performance
+## review's envelope have a style A picture by path, in the layout of the one they replace, so the
+## look never falls back to the game's own pictures for them on the converted floors.
+func test_the_old_mechanics_keep_their_style_a_pictures() -> void:
+	var pack := ThemePack.open("b_helpdesk")
+	var npcs: Dictionary = pack.meta.get("npcs", {})
+	var host := _image(DIR + str(npcs.get("host", "")))
+	if not check(host != null, "the canteen host has a style A strip"):
+		return
+	for k in ["host_e1", "host_e2", "host_e3"]:
+		var img := _image(DIR + str(npcs.get(k, "")))
+		if check(img != null, "the host's stage %s has a style A strip" % k):
+			eq(img.get_size(), host.get_size(), "%s: the same four-frame strip as the host's" % k)
+	var props: Dictionary = pack.meta.get("props", {})
+	for k in ["envelope", "envelope_open", "envelope_lit"]:
+		var img := _image(DIR + str(props.get(k, "")))
+		if check(img != null, "the review's %s has a style A picture" % k):
+			eq(img.get_size(), Vector2i(40, 32), "%s: the game's 30 x 22 at 4/3, to a multiple of 4" % k)
+
+
 ## Code review f6, H1: the figures keep to the palette's first 96 colours (art/stylea/palette.json order,
 ## index 95 and below, art/stylea/figures/build.py FIGURE_COLOURS); the in-between tones after them are
 ## the room light's alone (the violet beam's floor tints, the pinks). Fast: per sheet, one native search
