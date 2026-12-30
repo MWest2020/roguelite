@@ -1470,8 +1470,11 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
                     sk |= (v[..., :3] == c).all(-1)
                 # (the patch and its rim, o["rim"] pixels round it (2), what is not skin)
                 rim = ndi.binary_dilation(lab == big, iterations=int(o.get("rim", 2))) & al & ~sk
+                # (where the old prop was: only there may a stray bit of its outline be painted over)
+                near_old = ndi.binary_dilation(lab == big, iterations=int(o.get("rim", 2)) + 2)
                 v[rim] = 0
                 al2 = v[..., 3] > 0
+                before = v.copy()
                 cx, cy = (xs.min() + xs.max()) // 2 + int(o.get("dx", 0)), (ys.min() + ys.max()) // 2 + int(o.get("dy", 0))
                 bx, by = cx - w_ // 2, cy - h_ // 2
                 for j, line in enumerate(spr):
@@ -1484,7 +1487,11 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
                         if o.get("under") and al2[yy, xx]:
                             # (a stray bit of the old prop's outline inside the new one goes, but not the outline of the
                             # hand or the head that lies in front of it)
-                            stray = chh != "#" and (v[yy, xx, :3] == INK).all() and not sk[max(yy - 1, 0):yy + 2, max(xx - 1, 0):xx + 2].any()
+                            # (code review 3, L9: only ink that lay round the old prop, and none that outlines the hand, the
+                            # hair, the glasses or anything else still drawn there: no coloured pixel of the figure beside it)
+                            nb = before[max(yy - 1, 0):yy + 2, max(xx - 1, 0):xx + 2]
+                            figure_beside = ((nb[..., 3] > 0) & ~(nb[..., :3] == INK).all(-1)).any()
+                            stray = chh != "#" and near_old[yy, xx] and (v[yy, xx, :3] == INK).all() and not figure_beside
                             if not stray:
                                 continue
                         if not o.get("under") and al2[yy, xx] and sk[yy, xx]:
