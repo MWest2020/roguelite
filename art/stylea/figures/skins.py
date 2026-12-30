@@ -11,7 +11,9 @@ Run it after build.py (build.py writes a figure's entry anew and calls this at i
   untouched, moves). Floor 4's own types and every colleague with a stage-1 sprite in the game
   (enemies.json `variants` "1") get it; `variants` {"1": "c1"} says so.
 - `c2`, corruption stage 2 ("elder", floors 5-7): the skin a drowned grey-teal (SEA, one palette colour for one),
-  and drawn additions by rule (`tendrils()`): cyan tendrils from the jaw (front, side) and the neck (side, back),
+  and drawn additions by rule (`tendrils()`): cyan tendrils (12 px, two thick at the root) from both shoulders
+  (front, back) and from the back of the neck and the back shoulder (side), up to about the eyes, behind the figure
+  only (never over a face, a hand or a prop), the small things two short ones from the top,
   placed on the head of every drawing (found by matching the walk's and the stance's head, so they stay on the
   same point of the face from drawing to drawing), a pixel of sway per column, a darker cyan underside and an
   ink outline where they leave the figure. Every colleague with a stage-2 sprite in the game (variants "2");
@@ -54,6 +56,11 @@ HANG = [(0, 0), (0, 1), (1, 2), (1, 3), (2, 4), (3, 4)]
 # "gill" leaves the jaw's edge outward, like a gill or a whisker, and hooks down (nothing runs over the mouth)
 GILL = [(0, 0), (1, 1), (2, 1), (3, 2), (3, 3), (2, 4)]
 RISE = [(0, 0), (1, 0), (2, -1), (3, -2), (3, -3), (2, -4)]
+# (polish pass) the tendrils as a clear trait: from the shoulders (front, back) and the back of the neck (side), up
+# past the chin to about the eyes in an S, the tip hooked outward; two pixels thick for two thirds; behind the figure only.
+UP = [(0, 0), (1, -1), (2, -1), (3, -2), (3, -3), (3, -4), (2, -5), (2, -6), (2, -7), (2, -8), (3, -9), (4, -10), (5, -10)]
+SHORT = [(0, 0), (1, -1), (2, -1), (3, -2), (3, -3), (3, -4), (2, -5)]
+SMALL_UP = [(0, 0), (1, -1), (2, -1), (2, -2), (2, -3), (2, -4), (3, -5), (4, -5)]
 # A boss's late phase: skin name and a colour map (None: its saturated colours to greys); the share
 # of hit points at or under which it shows is the game's own (enemies.json `phase_sprite.below`).
 PHASE = {
@@ -135,10 +142,13 @@ def tendrils(path: pathlib.Path, out: pathlib.Path, meta: dict, skip_cols=()) ->
             if not m.any():
                 continue
             if small:
+                # (a thing: from its sides a third of the way down, out and up; the rows above may be its own feelers)
                 ys = np.where(m.any(1))[0]
-                xs = np.where(m[ys[0]:ys[0] + 3].any(0))[0]
-                hx0, hx1, chin = int(xs[0]), int(xs[-1]), int(ys[0]) + 3
-                roots = [(hx0 + 1, chin - 2, RISE, -1), (hx1 - 1, chin - 2, RISE, 1)]
+                h_ = int(ys[-1] - ys[0] + 1)
+                row = int(ys[0]) + max(3, h_ // 3)
+                xs = np.where(m[row])[0]
+                left, right = int(xs[0]) - 1, int(xs[-1]) + 1
+                roots = [(left, row, SMALL_UP, -1), (right, row, SMALL_UP, 1)]
             else:
                 best = (-1.0, 0, 0, None)
                 for p, hh in refs:
@@ -158,36 +168,49 @@ def tendrils(path: pathlib.Path, out: pathlib.Path, meta: dict, skip_cols=()) ->
                     p, hh = best[3]
                     y, x = best[1], best[2]
                 hx0, hx1, chin = x, x + p.shape[1] - 1, y + hh - 1
+                mid = (hx0 + hx1) // 2
+
+                def edge(row, sgn):
+                    """The first empty pixel outside the figure's outline on that row, on that side of the head's middle,
+                    kept near the head's edge (an arm out wide does not carry the root away)."""
+                    row = min(max(row, 0), ch - 1)
+                    lim = hx0 - 6 if sgn < 0 else hx1 + 6
+                    xs_ = range(mid, max(lim, 0) - 1, -1) if sgn < 0 else range(mid, min(lim, cw - 1) + 1)
+                    last = None
+                    for xx in xs_:
+                        if m[row, xx]:
+                            last = xx
+                    if last is None:
+                        return hx0 - 1 if sgn < 0 else hx1 + 1
+                    return last + sgn
                 if fc == "d":
-                    roots = [(hx0 + 1, chin - 3, GILL, -1), (hx1 - 1, chin - 3, GILL, 1)]
+                    roots = [(edge(chin + 5, -1), chin + 5, UP, -1), (edge(chin + 5, 1), chin + 5, UP, 1)]
                 elif fc == "u":
-                    roots = [(hx0 + 1, chin - 1, RISE, -1), (hx1 - 1, chin - 1, RISE, 1)]
+                    roots = [(edge(chin + 5, -1), chin + 5, UP, -1), (edge(chin + 5, 1), chin + 5, UP, 1)]
                 else:
-                    # facing right: the jaw's front and the back of the neck
-                    roots = [((hx0 + hx1) // 2 - 1, chin - 2, GILL, -1), (hx0 + 1, chin - 2, RISE, -1)]
+                    # facing right: from the back of the neck and the back shoulder, up and back, behind the figure
+                    roots = [(edge(chin + 2, -1), chin + 2, UP, -1), (edge(chin + 7, -1), chin + 7, SHORT, -1)]
             sway = (0, 1, 0, -1)[c % 4]
             body = m.copy()
-            add = []
-            for rx, ry, shape, sgn in roots:
-                pts = []
-                for k, (dx, dy) in enumerate(shape):
-                    sx = sway if k >= len(shape) - 2 else 0
-                    pts.append((rx + sgn * dx + sgn * sx, ry + dy))
-                add.append(pts)
             new = np.zeros(m.shape, bool)
-            for pts in add:
-                for k, (px, py) in enumerate(pts):
-                    if 0 <= px < cw and 0 <= py < ch:
-                        cell[py, px, :3] = T_TIP if k == len(pts) - 1 else T_CORE
+            for rx, ry, shape, sgn in roots:
+                n = len(shape)
+                for k, (dx, dy) in enumerate(shape):
+                    sx = sway if k >= n // 2 else 0
+                    px, py = rx + sgn * (dx + sx), ry + dy
+                    # (behind the figure: only on empty pixels, so never over a face, a hand or what is held)
+                    if 0 <= px < cw and 0 <= py < ch and not body[py, px]:
+                        cell[py, px, :3] = T_TIP if k == n - 1 else T_CORE
                         cell[py, px, 3] = 255
                         new[py, px] = True
-                # the underside a step darker (one pixel below each, inside what is drawn)
-                for k, (px, py) in enumerate(pts[:-1]):
-                    qy = py + 1
-                    if 0 <= px < cw and 0 <= qy < ch and not new[qy, px] and body[qy, px]:
-                        cell[qy, px, :3] = T_SHADE
-            # an ink outline where a tendril left the figure
-            for py, px in zip(*np.where(new & ~body)):
+                    # (the lower part two pixels thick: a darker cyan on its outer side)
+                    qx = px + sgn
+                    if k < (2 * n) // 3 and 0 <= qx < cw and 0 <= py < ch and not body[py, qx] and not new[py, qx]:
+                        cell[py, qx, :3] = T_SHADE
+                        cell[py, qx, 3] = 255
+                        new[py, qx] = True
+            # an ink outline round the tendrils, on empty pixels only
+            for py, px in zip(*np.where(new)):
                 for qy, qx in ((py - 1, px), (py + 1, px), (py, px - 1), (py, px + 1)):
                     if 0 <= qy < ch and 0 <= qx < cw and cell[qy, qx, 3] == 0:
                         cell[qy, qx, :3] = INKC

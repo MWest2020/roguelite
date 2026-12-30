@@ -169,6 +169,131 @@
     "#18305C": "#85A2AB"
    },
    "note": "from behind a dark band ran across the middle of the light blue shirt (a shadow in the picture read as navy): the shirt's own shade"
+  },
+  {
+   "tag": "freed-s",
+   "op": "cell",
+   "to": [
+    0,
+    14
+   ],
+   "from": [
+    0,
+    8
+   ],
+   "by": [
+    0,
+    1
+   ],
+   "note": "polish: the side row's freed drawings were his first action sheet's, facing front: the side stance in profile, a pixel lower (dazed) ..."
+  },
+  {
+   "tag": "freed-s",
+   "op": "cell",
+   "to": [
+    0,
+    15
+   ],
+   "from": [
+    0,
+    8
+   ],
+   "note": "... and as it stands (relieved)"
+  },
+  {
+   "tag": "freed-s",
+   "op": "recolour",
+   "at": [
+    [
+     0,
+     14
+    ],
+    [
+     0,
+     15
+    ]
+   ],
+   "box": [
+    -30,
+    -60,
+    30,
+    -30
+   ],
+   "map": {
+    "#A8F0FF": "#2B3140",
+    "#2DE2C4": "#2B3140",
+    "#12A5B0": "#1E2230",
+    "#00E5FF": "#2B3140"
+   },
+   "note": "... no longer possessed: dark eyes"
+  },
+  {
+   "tag": "freed-s",
+   "op": "erase",
+   "at": [
+    [
+     0,
+     14
+    ],
+    [
+     0,
+     15
+    ]
+   ],
+   "box": [
+    -30,
+    -60,
+    30,
+    -24
+   ],
+   "colours": [
+    "#483B58",
+    "#75617F",
+    "#3F2578",
+    "#24163F"
+   ],
+   "note": "... and no tentacles"
+  },
+  {
+   "tag": "freed-s",
+   "op": "erase",
+   "at": [
+    [
+     0,
+     14
+    ],
+    [
+     0,
+     15
+    ]
+   ],
+   "box": [
+    -12,
+    -41,
+    -4,
+    -27
+   ],
+   "note": "... and what the tentacle left behind the neck"
+  },
+  {
+   "tag": "freed-s",
+   "op": "outline",
+   "at": [
+    [
+     0,
+     14
+    ],
+    [
+     0,
+     15
+    ]
+   ],
+   "box": [
+    -30,
+    -60,
+    30,
+    0
+   ]
   }
  ],
  "drift": {
