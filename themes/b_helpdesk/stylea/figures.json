@@ -24765,11 +24765,11 @@
    "sheet": "figures/de-accountmanager.png",
    "class": "colleague",
    "cell": [
-    76,
+    80,
     56
    ],
    "foot": [
-    38,
+    40,
     55
    ],
    "cols": 27,
@@ -24827,8 +24827,8 @@
    "glow": "figures/de-accountmanager-glow.png",
    "hand": {
     "s": [
-     30,
-     -28
+     33,
+     -29
     ],
     "d": [
      -11,

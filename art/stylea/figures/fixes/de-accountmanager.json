@@ -15,13 +15,179 @@
   "still_d": "R",
   "still_u": "L",
   "ready_own_legs": true,
-  "arm": 1.5
+  "arm": 1.5,
+  "shoe": [
+   "#7A4A3A",
+   "#3A2218",
+   4
+  ]
  },
  "meta": {
   "mirror_du": false
  },
  "note": "phase 3 (floors 5-7): one prop, the white contract in his LEFT hand in every drawing (mirror_du false); he throws the pink card (the game's KPI shot) with the right hand.",
  "ops": [
+  {
+   "tag": "walk-s",
+   "op": "graft",
+   "to": [
+    0,
+    0
+   ],
+   "legs": [
+    0,
+    0
+   ],
+   "upper": [
+    0,
+    8
+   ],
+   "cut": [
+    39,
+    39
+   ],
+   "note": "floor-5 gate: the side walk's torso was front-on and redrawn in the passing frames, the contract came and went: one body, the side stance's (turned to the side, the contract in the left hand), over the walk's drawn legs in every frame"
+  },
+  {
+   "tag": "walk-s",
+   "op": "graft",
+   "to": [
+    0,
+    1
+   ],
+   "legs": [
+    0,
+    1
+   ],
+   "upper": [
+    0,
+    8
+   ],
+   "cut": [
+    39,
+    39
+   ]
+  },
+  {
+   "tag": "walk-s",
+   "op": "graft",
+   "to": [
+    0,
+    2
+   ],
+   "legs": [
+    0,
+    2
+   ],
+   "upper": [
+    0,
+    8
+   ],
+   "cut": [
+    39,
+    39
+   ]
+  },
+  {
+   "tag": "walk-s",
+   "op": "graft",
+   "to": [
+    0,
+    3
+   ],
+   "legs": [
+    0,
+    3
+   ],
+   "upper": [
+    0,
+    8
+   ],
+   "cut": [
+    39,
+    39
+   ]
+  },
+  {
+   "tag": "walk-s",
+   "op": "graft",
+   "to": [
+    0,
+    4
+   ],
+   "legs": [
+    0,
+    4
+   ],
+   "upper": [
+    0,
+    8
+   ],
+   "cut": [
+    39,
+    39
+   ]
+  },
+  {
+   "tag": "walk-s",
+   "op": "graft",
+   "to": [
+    0,
+    5
+   ],
+   "legs": [
+    0,
+    5
+   ],
+   "upper": [
+    0,
+    8
+   ],
+   "cut": [
+    39,
+    39
+   ]
+  },
+  {
+   "tag": "walk-s",
+   "op": "graft",
+   "to": [
+    0,
+    6
+   ],
+   "legs": [
+    0,
+    6
+   ],
+   "upper": [
+    0,
+    8
+   ],
+   "cut": [
+    39,
+    39
+   ]
+  },
+  {
+   "tag": "walk-s",
+   "op": "graft",
+   "to": [
+    0,
+    7
+   ],
+   "legs": [
+    0,
+    7
+   ],
+   "upper": [
+    0,
+    8
+   ],
+   "cut": [
+    39,
+    39
+   ]
+  },
   {
    "tag": "card-d",
    "op": "erase",
@@ -294,6 +460,21 @@
     30,
     0
    ]
+  },
+  {
+   "tag": "shoes",
+   "op": "recolour",
+   "at": "all",
+   "box": [
+    -40,
+    -6,
+    40,
+    2
+   ],
+   "map": {
+    "#5A1A26": "#5C3626"
+   },
+   "note": "one brown for the shoes (the first walk sheet had them a dark red)"
   }
  ],
  "drift": {
@@ -306,6 +487,12 @@
     1,
     19
    ]
+  ],
+  "props": [
+   "#FF2E88",
+   "#C22670",
+   "#7A1848",
+   "#FF8CC0"
   ]
  },
  "swap_head": {
@@ -324,8 +511,8 @@
  },
  "hand": {
   "s": [
-   30,
-   -28
+   33,
+   -29
   ],
   "d": [
    -11,
@@ -337,5 +524,6 @@
   ],
   "_doc": "phase 1d: where a shot leaves the figure in its strike (the pink card in the throwing hand), per row, from the foot point of the finished sheet"
  },
- "note_r1": "phase 3: the first walk sheet's side heads came out blocky and darker than the front; the walk was made again with 'light skin' and a side-profile sentence. The blow, side and hurt pictures follow it. The pink card leaves the hand at the contact (erased from the drawing after it); from behind a dark band across the shirt (a shadow read as navy) is the shirt's own shade."
+ "note_r1": "phase 3: the first walk sheet's side heads came out blocky and darker than the front; the walk was made again with 'light skin' and a side-profile sentence. The blow, side and hurt pictures follow it. The pink card leaves the hand at the contact (erased from the drawing after it); from behind a dark band across the shirt (a shadow read as navy) is the shirt's own shade.",
+ "note_f5": "floor-5 gate: the side walk is one body (the side stance's, its contract in the left hand) grafted over the walk's drawn legs, so the torso and the contract hold in every frame; the side picture made again in strict-profile wording (it came back three-quarter, turned to the side); shoes one brown."
 }

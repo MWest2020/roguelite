@@ -440,6 +440,179 @@
     -3,
     -6
    ]
+  },
+  {
+   "tag": "invoice-out",
+   "op": "erase",
+   "at": [
+    [
+     0,
+     11
+    ],
+    [
+     0,
+     19
+    ]
+   ],
+   "box": [
+    19,
+    -44,
+    44,
+    -22
+   ],
+   "note": "floor-5 gate: the invoice has left the hand at the contact (side)"
+  },
+  {
+   "tag": "invoice-out",
+   "op": "erase",
+   "at": [
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     19
+    ]
+   ],
+   "box": [
+    -34,
+    -44,
+    -21,
+    -18
+   ],
+   "note": "... front: beyond the fist (the throwing hand is on the picture's left after the flip)"
+  },
+  {
+   "tag": "invoice-out",
+   "op": "erase",
+   "at": [
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     19
+    ]
+   ],
+   "box": [
+    -21,
+    -44,
+    -9,
+    -18
+   ],
+   "colours": [
+    "#FFFFFF",
+    "#F4F1E8",
+    "#DCE6EC",
+    "#C4C8CC",
+    "#99AFBA"
+   ]
+  },
+  {
+   "tag": "invoice-out",
+   "op": "erase",
+   "at": [
+    [
+     2,
+     11
+    ],
+    [
+     2,
+     19
+    ]
+   ],
+   "box": [
+    11,
+    -48,
+    28,
+    -28
+   ],
+   "colours": [
+    "#FFFFFF",
+    "#F4F1E8",
+    "#DCE6EC",
+    "#C4C8CC",
+    "#99AFBA"
+   ],
+   "note": "... back"
+  },
+  {
+   "tag": "invoice-out",
+   "op": "erase",
+   "at": [
+    [
+     2,
+     11
+    ],
+    [
+     2,
+     19
+    ]
+   ],
+   "box": [
+    19,
+    -48,
+    30,
+    -36
+   ]
+  },
+  {
+   "tag": "invoice-out",
+   "op": "erase",
+   "at": [
+    [
+     2,
+     11
+    ],
+    [
+     2,
+     19
+    ]
+   ],
+   "box": [
+    11,
+    -46,
+    24,
+    -38
+   ]
+  },
+  {
+   "tag": "invoice-out",
+   "op": "outline",
+   "at": [
+    [
+     0,
+     11
+    ],
+    [
+     0,
+     19
+    ],
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     19
+    ],
+    [
+     2,
+     11
+    ],
+    [
+     2,
+     19
+    ]
+   ],
+   "box": [
+    -34,
+    -48,
+    44,
+    -16
+   ]
   }
  ],
  "blow_grid": [
@@ -478,5 +651,12 @@
    -38
   ],
   "_doc": "phase 1d: where a shot leaves the figure in its strike (the invoice in the throwing hand), per row, from the foot point of the finished sheet"
- }
+ },
+ "src": {
+  "s": {
+   "10": "act:1",
+   "16": "act:1"
+  }
+ },
+ "note_f5": "floor-5 gate: the side windup is the action sheet's side windup (the side picture's was a wide front-facing stance); the invoice leaves the hand at the contact: no white sheet in the strike drawings (the shot is the pink invoice from there)."
 }
