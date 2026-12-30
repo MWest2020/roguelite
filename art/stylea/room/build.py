@@ -452,6 +452,81 @@ def look_pieces(look: str) -> dict:
     out = {n: rim(finish(fit(p, w), False)) for (n, w), p in zip(names, got)}
     out["_raw"] = dict(zip([n for n, _ in names], got))
     out["sconce"] = rim(sconce())
+    if look == "marketing":
+        # (phase 3: the notes on a board, three layouts; a softbox for the ring light; the chart
+        # small enough for a closet's wall)
+        out["stickies"] = rim(sticky_board(0, 40, 28))
+        out["stickies-b"] = rim(sticky_board(1, 32, 20))
+        out["stickies-c"] = rim(sticky_board(2, 28, 16))
+        out["ring-light"] = rim(softbox())
+        out["chart-small"] = rim(finish(fit(got[5], 20), False))
+    return out
+
+
+# Phase 3 (floor 4's gate: "sticky-note clusters with ink outlines, in the hues kept for enemy
+# shots and possession, repeated verbatim"): notes drawn here on a cork board, in paper tones
+# (cream, pale yellow, one pale pink, a grey-blue), each with its curled lower edge a step
+# darker, no outline; three layouts, so no two walls show the same board.
+NOTE_TONES = [("#F4F1E8", "#C4C8CC"), ("#FFF2A8", "#E9C46A"), ("#F4F1E8", "#C4C8CC"), ("#DCE6EC", "#99AFBA"),
+              ("#FFF2A8", "#E9C46A"), ("#FFD0E4", "#C8B48E")]
+
+
+def sticky_board(variant: int, w: int, h: int) -> np.ndarray:
+    """A cork board w x h with notes in a loose grid (`variant` picks which and where)."""
+    out = np.zeros((h, w, 4), np.uint8)
+    out[..., 3] = 255
+    out[..., :3] = rgb("#6F4B32")
+    out[1:-1, 1:-1, :3] = rgb("#A57438")
+    out[1, 1:-1, :3] = rgb("#C89440")
+    out[-2, 1:-1, :3] = rgb("#8D6036")
+    k = 0
+    for gy in range(3, h - 6, 7):
+        for gx in range(3, w - 6, 7):
+            k += 1
+            if _hash(gx, gy, 97 + variant) % 5 == 0:
+                continue
+            nx = gx + _hash(gx, gy, 98 + variant) % 2
+            ny = gy + _hash(gx, gy, 99 + variant) % 2
+            face, curl = NOTE_TONES[_hash(gx, gy, 100 + variant) % len(NOTE_TONES)]
+            if nx + 5 > w - 2 or ny + 5 > h - 2:
+                continue
+            out[ny:ny + 4, nx:nx + 5, :3] = rgb(face)
+            out[ny + 4, nx:nx + 5, :3] = rgb(curl)
+    return out
+
+
+def softbox() -> np.ndarray:
+    """Phase 3 (floor 4's gate: "the wall's ring light reads as the enemy Ring Light"): a studio
+    softbox on a stand, a square lit panel in a dark housing angled down, a pole and three feet;
+    no ring, no eye. 20 x 44, standing on the floor line."""
+    rows = [
+        "....hhhhhhhhhhhh....",
+        "...hwwwwwwwwwwwwh...",
+        "...hwsssssssssswhh..",
+        "...hwsssssssssswhh..",
+        "...hwsssssssssswhh..",
+        "...hwsssssssssswhh..",
+        "...hwsssssssssswhh..",
+        "...hwwwwwwwwwwwwh...",
+        "....hhhhhhhhhhhh....",
+        ".........pp.........",
+        ".........pp.........",
+    ] + [".........pp........."] * 26 + [
+        "........pppp........",
+        ".......pp..pp.......",
+        "......pp....pp......",
+        ".....pp..pp..pp.....",
+        "....pp...pp...pp....",
+        "...pp....pp....pp...",
+        "..ff.....ff.....ff..",
+    ]
+    col = {"h": "#2B3140", "w": "#C4C8CC", "s": "#F4F1E8", "p": "#53595E", "f": "#14121C"}
+    out = np.zeros((len(rows), 20, 4), np.uint8)
+    for y, r in enumerate(rows):
+        for x, ch in enumerate(r[:20]):
+            if ch in col:
+                out[y, x, :3] = rgb(col[ch])
+                out[y, x, 3] = 255
     return out
 
 
@@ -539,7 +614,7 @@ def open_door(s: np.ndarray) -> np.ndarray:
     return out
 
 
-def base(variant: int, wall: dict, look: str = "") -> np.ndarray:
+def base(variant: int, wall: dict, look: str = "", hang: bool = True) -> np.ndarray:
     K = LOOKS[look]["C"] if look else C
     decor = LOOKS[look]["decor"] if look else DECOR
     img = np.zeros((H, W, 3), np.uint8)
@@ -658,20 +733,64 @@ def base(variant: int, wall: dict, look: str = "") -> np.ndarray:
     # What hangs on the wall. (Phase 2: a top of 0 stands the piece on the floor line, a tall
     # cabinet or a ring light; a piece that glows, HALO, lights the plaster round it in one flat
     # step.)
-    for name, cx, top in decor[variant]:
-        if name not in wall:
-            continue
-        pic = wall[name]
-        if top == 0:
-            top = WALL_FOOT - 1 - pic.shape[0]
-        if look and name in HALO:
-            if name == "sconce":
-                # (an up-light: a small wash above the cup, one step over the plaster, a short fringe)
-                halo(img, cx, top + 1, 8.0, 6.0, LOOKS[look]["halo"][HALO[name]], K, fringe=True)
-            else:
-                halo(img, cx, top + pic.shape[0] // 2, pic.shape[1] / 2 + 7, pic.shape[0] / 2 + 6, LOOKS[look]["halo"][HALO[name]], K)
-        put(img, pic, cx - pic.shape[1] // 2, top)
+    # (phase 3: a department's base is drawn without them; each is a picture of its own,
+    # hangings(), hung by game/room_view.gd only where nothing stands in front of it)
+    if hang:
+        for entry in decor[variant]:
+            if entry[0] in wall:
+                hang_one(img, entry, wall, look, K)
     return img
+
+
+def hang_one(img: np.ndarray, entry: list, wall: dict, look: str, K: dict) -> tuple:
+    """One wall piece [name, x of its middle, y of its top (0: on the floor line)] on the base `img`,
+    with its halo if it glows. Returns the piece's own box (x0, y0, x1, y1)."""
+    name, cx, top = entry
+    pic = wall[name]
+    if top == 0:
+        top = WALL_FOOT - 1 - pic.shape[0]
+    if look and name in HALO:
+        if name == "sconce":
+            # (an up-light: a small wash above the cup, one step over the plaster, a short fringe)
+            halo(img, cx, top + 1, 8.0, 6.0, LOOKS[look]["halo"][HALO[name]], K, fringe=True)
+        else:
+            halo(img, cx, top + pic.shape[0] // 2, pic.shape[1] / 2 + 7, pic.shape[0] / 2 + 6, LOOKS[look]["halo"][HALO[name]], K)
+    put(img, pic, cx - pic.shape[1] // 2, top)
+    return cx - pic.shape[1] // 2, top, cx - pic.shape[1] // 2 + pic.shape[1], top + pic.shape[0]
+
+
+def hangings(look: str, variant: int, plain: np.ndarray, wall: dict) -> tuple:
+    """Phase 3 (floor 4's gate: "back-wall hangings collide with and draw over wall furniture"):
+    each wall piece of a department's base as a picture of its own: what it changes on the plain
+    base (the piece and its halo on the plaster), cut to its box, and where it goes. Returns
+    ({path: picture}, [{"pic", "at", "span", "light"}]): `span` the piece's own columns (pixels),
+    `light` its pool on the floor [x, y, hue, strength, half width] or None."""
+    pics, rows = {}, []
+    K = LOOKS[look]["C"]
+    for i, entry in enumerate(LOOKS[look]["decor"][variant]):
+        if entry[0] not in wall:
+            continue
+        one = plain.copy()
+        x0, y0, x1, y1 = hang_one(one, entry, wall, look, K)
+        diff = (one != plain).any(-1)
+        ys, xs = np.where(diff)
+        if len(ys) == 0:
+            continue
+        bx0, by0 = int(xs.min()), int(ys.min())
+        bw, bh = -(-(int(xs.max()) + 1 - bx0) // 4) * 4, -(-(int(ys.max()) + 1 - by0) // 4) * 4
+        pic = np.zeros((bh, bw, 4), np.uint8)
+        sub = one[by0:by0 + bh, bx0:bx0 + bw]
+        m = diff[by0:by0 + bh, bx0:bx0 + bw]
+        pic[:sub.shape[0], :sub.shape[1], :3][m] = sub[m]
+        pic[:sub.shape[0], :sub.shape[1], 3][m] = 255
+        rel = f"room/{look}/hang-{variant}-{i}.png"
+        pics[rel] = pic
+        name, cx, _ = entry
+        light = None
+        if name in BASE_LIGHT:
+            light = [cx, (y0 + y1) // 2] + BASE_LIGHT[name] + [max((x1 - x0) // 2, 22)]
+        rows.append({"pic": rel, "at": [bx0, by0], "span": [x0, x1], "light": light})
+    return pics, rows
 
 
 def floor_pattern(img: np.ndarray, pat: str, variant: int, K: dict) -> None:
@@ -739,7 +858,10 @@ def floor_pattern(img: np.ndarray, pat: str, variant: int, K: dict) -> None:
 
 
 # Phase 2 (floor 4's gate): what hangs on a department's closet or hall wall besides the clock.
-WALL_A = {"open": "window", "hr": "sunset", "marketing": "stickies", "service": "cork", "server": "patch", "board": "painting"}
+WALL_A = {"open": "window", "hr": "sunset", "marketing": "stickies-b", "service": "cork", "server": "patch", "board": "painting"}
+# (phase 3: more pieces for a department's inner walls, wall-a-1.png, wall-a-2.png, which
+# game/room_view.gd takes in turn, so a closet's faces do not repeat one picture)
+WALL_A_MORE = {"marketing": ["chart-small", "stickies-c"]}
 # Phase 2: the wall pieces that glow, and the hue of their light (LOOKS[look]["halo"]: the plaster's lit step per hue).
 HALO = {"tv": "cyan", "neon-heart": "pink", "screen-play": "violet", "ring-light": "white", "sconce": "amber",
         # (phase 3)
@@ -1055,6 +1177,41 @@ LOOK_PIECE_DROP = {"service": {"desk-b": ["#9BE564", "#D6F5A0", "#E8F5C8", "#A8B
                    "board": {"desk-b": ["#9BE564", "#D6F5A0", "#E8F5C8", "#A8B34A"]}}
 
 
+# Phase 3 (floor 4's gate round 2: Marketing's template rooms still stood the Helpdesk's double
+# desk with beige monitors): a department's own double desk, front and back, from a sheet of two
+# (src/workstation-<look>.*), at the Helpdesk's footprint.
+LOOK_WORKSTATION = {"marketing": "workstation-marketing"}
+
+
+def look_workstation(look: str) -> dict:
+    if look not in LOOK_WORKSTATION:
+        return {}
+    try:
+        got = pieces(LOOK_WORKSTATION[look], 2, 3, smooth=5)
+    except SystemExit as e:
+        print(f"  {e}")
+        return {}
+    out = {}
+    drop = FURNITURE_DROP + FURNITURE_DROP_LOOK.get(look, [])
+    for name, p in zip(("workstation", "workstation-back"), got):
+        f = fit(p, 116)
+        if f.shape[0] > 56:
+            f = fit(p, round(p.shape[1] * 56 / p.shape[0]), 56)
+        out[f"room/{look}/{name}.png"] = canvas(finish(f, drop=drop), 116, 56)
+    # (and the single desks of the back-wall row by rule: the double desk's halves, each brought
+    # to the Helpdesk's 56 x 52 and outlined again; the left half is `desk`, the right one, with
+    # the mug, `desk-b`, the back's left half `desk-back`)
+    front, back = got
+    for name, src, side in (("desk", front, 0), ("desk-b", front, 1), ("desk-back", back, 0)):
+        w = src.shape[1] // 2
+        half = src[:, :w + 1] if side == 0 else src[:, w - 1:]
+        f = fit(crop(half), 56)
+        if f.shape[0] > 52:
+            f = fit(half, round(half.shape[1] * 52 / half.shape[0]), 52)
+        out[f"room/{look}/{name}.png"] = canvas(finish(f, drop=drop), 56, 52)
+    return out
+
+
 def companions() -> dict:
     """What stands with the kit's desks in style A (view only, no obstacle: game/room_view.gd
     and game/prop_layer.gd place them): an office chair from behind, from the front and from
@@ -1205,27 +1362,34 @@ def main() -> None:
         lw = dict(wall)
         lw.update(look_pieces(look))
         raw = lw.pop("_raw")
+        hung = {}
         for v, name in enumerate(("base", "base-1", "base-2", "base-bare")):
-            img = base(v, lw, look)
+            img = base(v, lw, look, hang=False)
             pics[f"room/{look}/{name}.png"] = img
+            if v < 3:
+                hp, rows = hangings(look, v, img, lw)
+                pics.update(hp)
+                hung[str(v)] = rows
             if check:
-                Image.fromarray(img).resize((W * 2, H * 2), Image.NEAREST).save(CHECK / f"{look}-{name}.png")
+                full = img.copy()
+                for entry in LOOKS[look]["decor"][v]:
+                    hang_one(full, entry, lw, look, LOOKS[look]["C"])
+                Image.fromarray(full).resize((W * 2, H * 2), Image.NEAREST).save(CHECK / f"{look}-{name}.png")
         pics[f"room/{look}/front-wall.png"] = front_wall(look)
         pics.update(look_furniture(look))
+        pics.update(look_workstation(look))
         pics.update(look_wallrow(look))
         # (a piece of the department's wall for a closet's or a hall's inner walls, game/room_view.gd)
         pics[f"room/{look}/wall-a.png"] = canvas(lw.get(WALL_A[look], lw["clock"]))
-        # (what glows on the wall, per base: read by light.py into light.json look_geo base_lights)
-        lights = {}
-        for v in range(3):
-            row = []
-            for name, cx, top in LOOKS[look]["decor"][v]:
-                if name in BASE_LIGHT and name in lw:
-                    pic = lw[name]
-                    top = WALL_FOOT - 1 - pic.shape[0] if top == 0 else top
-                    row.append([cx, top + pic.shape[0] // 2] + BASE_LIGHT[name] + [max(pic.shape[1] // 2, 22)])
-            lights[str(v)] = row
-        (HERE / f"lights-{look}.json").write_text(json.dumps(lights) + "\n")
+        for k, name in enumerate(WALL_A_MORE.get(look, [])):
+            pics[f"room/{look}/wall-a-{k + 1}.png"] = canvas(lw[name])
+        # (phase 3: what hangs on the wall per base, where, and the pool each throws on the floor:
+        # game/room_view.gd hangs a piece only where nothing stands in front of it, and
+        # game/stylea/glow_view.gd lights the floor under the ones it hung; it replaces light.json
+        # look_geo base_lights, lights-<look>.json, which the base's baked pieces needed)
+        hj = OUT / "room" / look / "hangings.json"
+        hj.parent.mkdir(parents=True, exist_ok=True)
+        hj.write_text(json.dumps({"_doc": "Written by art/stylea/room/build.py: per room base (0-2) the wall pieces as pictures of their own: pic, at (top left, pixels), span (the piece's own columns), light [x, y, hue, strength, half width] or null.", **hung}, indent=1) + "\n")
         pics.update(inner_walls(look))
         if look == "marketing":
             pics["props/rainbow.png"] = canvas(finish(fit(raw["rainbow"], 22, 28)), 28, 28)

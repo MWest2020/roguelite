@@ -1,0 +1,153 @@
+{
+ "_doc": "Written by art/stylea/room/build.py: per room base (0-2) the wall pieces as pictures of their own: pic, at (top left, pixels), span (the piece's own columns), light [x, y, hue, strength, half width] or null.",
+ "0": [
+  {
+   "pic": "room/board/hang-0-0.png",
+   "at": [
+    240,
+    26
+   ],
+   "span": [
+    240,
+    284
+   ],
+   "light": null
+  },
+  {
+   "pic": "room/board/hang-0-1.png",
+   "at": [
+    340,
+    27
+   ],
+   "span": [
+    346,
+    370
+   ],
+   "light": [
+    358,
+    40,
+    "amber",
+    1.0,
+    22
+   ]
+  },
+  {
+   "pic": "room/board/hang-0-2.png",
+   "at": [
+    460,
+    24
+   ],
+   "span": [
+    460,
+    500
+   ],
+   "light": [
+    480,
+    48,
+    "cyan",
+    0.25,
+    22
+   ]
+  }
+ ],
+ "1": [
+  {
+   "pic": "room/board/hang-1-0.png",
+   "at": [
+    250,
+    28
+   ],
+   "span": [
+    250,
+    274
+   ],
+   "light": null
+  },
+  {
+   "pic": "room/board/hang-1-1.png",
+   "at": [
+    340,
+    27
+   ],
+   "span": [
+    346,
+    370
+   ],
+   "light": [
+    358,
+    40,
+    "amber",
+    1.0,
+    22
+   ]
+  },
+  {
+   "pic": "room/board/hang-1-2.png",
+   "at": [
+    455,
+    25
+   ],
+   "span": [
+    460,
+    500
+   ],
+   "light": [
+    480,
+    43,
+    "cyan",
+    0.8,
+    22
+   ]
+  }
+ ],
+ "2": [
+  {
+   "pic": "room/board/hang-2-0.png",
+   "at": [
+    242,
+    24
+   ],
+   "span": [
+    242,
+    282
+   ],
+   "light": [
+    262,
+    48,
+    "cyan",
+    0.25,
+    22
+   ]
+  },
+  {
+   "pic": "room/board/hang-2-1.png",
+   "at": [
+    340,
+    27
+   ],
+   "span": [
+    346,
+    370
+   ],
+   "light": [
+    358,
+    40,
+    "amber",
+    1.0,
+    22
+   ]
+  },
+  {
+   "pic": "room/board/hang-2-2.png",
+   "at": [
+    462,
+    34
+   ],
+   "span": [
+    462,
+    498
+   ],
+   "light": null
+  }
+ ]
+}

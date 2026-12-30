@@ -40,6 +40,9 @@ PHASE = {
     # game's own grey sprite has it, so the late phase shows at a glance)
     "boss-purpose": ("grey", None, {"#415161": "#6A7182", "#3A3F4E": "#56607A", "#2B3140": "#3A3F4E", "#1E2230": "#2B3140"}),
 }
+# (phase 3, f4 gate round 3: the grey phase kept his warm skin, so the overhead drawing read as another man than
+# the grey suit; in these phases the skin and hair go the way of corruption stage 1, SICK, too)
+PHASE_SICK = {"boss-purpose"}
 
 
 def _hex(c) -> str:
@@ -126,6 +129,8 @@ def apply(ids=None) -> None:
             cmap = dict(cmap or _grey_map([OUT / rel for _, rel, _ in sheets]))
             # (a third entry: colours mapped on top of that, what else changes in the phase)
             cmap.update(PHASE[fid][2] if len(PHASE[fid]) > 2 else {})
+            if fid in PHASE_SICK:
+                cmap.update({k: v for k, v in SICK.items() if k not in cmap})
             sk = {}
             for key, rel, glow in sheets:
                 new = rel.replace(".png", f"-{name}.png")

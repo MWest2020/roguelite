@@ -1043,6 +1043,11 @@
   "src/de-ambassadeur-act.jpg",
   "src/de-ambassadeur-blow.jpg"
  ],
+ "de-ambassadeur-fix2": [
+  "src/de-ambassadeur-walk.jpg",
+  "src/de-ambassadeur-act.jpg",
+  "src/de-ambassadeur-side.jpg"
+ ],
  "de-moderator-fix2": [
   "src/de-moderator-walk.jpg",
   "src/de-moderator-act.jpg",
@@ -1067,34 +1072,34 @@
  ],
  "de-ringlamp-walk": [
   "frames/frame-a-pixel-office.jpg",
-  "ref/slice-klant.png",
+  "src/de-printer-walk.jpg",
   "ref/de-ringlamp-design.png"
  ],
  "de-ringlamp-act": [
   "frames/frame-a-pixel-office.jpg",
-  "ref/slice-klant.png",
+  "src/de-printer-walk.jpg",
   "ref/de-ringlamp-design.png",
   "src/de-ringlamp-walk.jpg"
  ],
  "de-melding-walk": [
   "frames/frame-a-pixel-office.jpg",
-  "ref/slice-klant.png",
+  "src/de-printer-walk.jpg",
   "ref/de-melding-design.png"
  ],
  "de-melding-act": [
   "frames/frame-a-pixel-office.jpg",
-  "ref/slice-klant.png",
+  "src/de-printer-walk.jpg",
   "ref/de-melding-design.png",
   "src/de-melding-walk.jpg"
  ],
  "de-zwam-walk": [
   "frames/frame-a-pixel-office.jpg",
-  "ref/slice-klant.png",
+  "src/de-printer-walk.jpg",
   "ref/de-zwam-design.png"
  ],
  "de-zwam-act": [
   "frames/frame-a-pixel-office.jpg",
-  "ref/slice-klant.png",
+  "src/de-printer-walk.jpg",
   "ref/de-zwam-design.png",
   "src/de-zwam-walk.jpg"
  ]

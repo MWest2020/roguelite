@@ -734,6 +734,136 @@
    "light": "#F6C8A0",
    "mid": "#E0A07A",
    "grow": 1
+  },
+  {
+   "tag": "p3-case",
+   "sheet": "moves",
+   "op": "paste",
+   "from_sheet": "main",
+   "from": [
+    0,
+    8
+   ],
+   "box": [
+    15,
+    -37,
+    27,
+    -16
+   ],
+   "to": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ]
+   ],
+   "at": [
+    15,
+    -37
+   ],
+   "under": true,
+   "_doc": "phase 3 (f3 gate r3: the briefcase was missing from his memo move): through the windup, while he hugs the memo stack, the briefcase hangs at his side as in the stance (the stance's piece, laid only where the windup draws nothing); the blow has it from its own picture"
+  },
+  {
+   "tag": "p3-case",
+   "sheet": "moves",
+   "op": "paste",
+   "from_sheet": "main",
+   "from": [
+    1,
+    8
+   ],
+   "box": [
+    13,
+    -37,
+    25,
+    -16
+   ],
+   "to": [
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     4
+    ]
+   ],
+   "at": [
+    13,
+    -37
+   ],
+   "under": true
+  },
+  {
+   "tag": "p3-case",
+   "sheet": "moves",
+   "op": "paste",
+   "from_sheet": "main",
+   "from": [
+    2,
+    8
+   ],
+   "box": [
+    -22,
+    -39,
+    -10,
+    -16
+   ],
+   "to": [
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     4
+    ]
+   ],
+   "at": [
+    -22,
+    -39
+   ],
+   "under": true
   }
  ],
  "head_from_idle": [

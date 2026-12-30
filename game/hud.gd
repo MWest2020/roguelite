@@ -187,6 +187,21 @@ var paused := false
 ## Phase 1d: the title of the ticker (a floor banner, an introduction, a toast) the last draw put
 ## on screen, "" none (the tests read it).
 var ticker_drawn := ""
+## Phase 3: the ticker was kept off the fight in the last frame (its clock stands still), seconds
+## it has stood still so far, and where it was drawn last (bubbles keep clear of it).
+var _a_ticker_hidden := false
+var _a_ticker_hold := 0.0
+const A_TICKER_HOLD := 3.0
+var _a_ticker_box := Rect2()
+var _a_ticker_last := Rect2()
+var _a_ticker_key := ""
+var _a_bubbles_last: Array[Rect2] = []
+## Phase 3: the bubbles drawn so far in this frame (the next one keeps clear of them: two barks
+## lay over each other, f4 gate 3).
+var _a_bubbles_drawn: Array[Rect2] = []
+## Phase 3: layout units a speaker may move before its bubble follows it (a bubble that slid two
+## or three pixels a frame with a marching group, f4 gate 3).
+const A_BUBBLE_PIN := 20.0
 ## The touch controls are on (main.gd): the first screen and the options menu show touch help.
 var touch_on := false
 ## Baselines of the menu's lines: the presets in SCHEMES order, then the languages in main.gd's
@@ -298,6 +313,7 @@ func toast(text: String, force := false, after_fight := false) -> void:
 		return
 	_toast_text = text
 	_toast_time = TICKER_TOAST
+	_a_ticker_key = ""
 
 
 ## v0.13: true while a banner, a title card, a toast, a note or a box is on screen (the intercom
@@ -310,6 +326,14 @@ func busy() -> bool:
 func reset_run() -> void:
 	# (v0.17: the down plate belongs to the run that ended; it never sits over the next one.)
 	_down_seed_time = 0.0
+	# (phase 3: what the style A ticker and bubbles kept of the last run)
+	_a_ticker_hold = 0.0
+	_a_ticker_key = ""
+	_a_ticker_hidden = false
+	_a_ticker_box = Rect2()
+	_a_ticker_last = Rect2()
+	_a_bubbles_drawn.clear()
+	_a_bubbles_last.clear()
 	_toast_pending = ""
 	_toast_later = ""
 	_taunts.clear()
@@ -377,6 +401,7 @@ func banner(title: String, line: String, quirk := "") -> void:
 		_banner_lines = _banner_lines.slice(0, TICKER_LINES)
 	_banner_time = TICKER_FLOOR
 	_toast_time = 0.0
+	_a_ticker_key = ""
 
 
 ## v0.3: a whiteboard, the fridge note or a sticky note, read with the action button.
@@ -595,6 +620,7 @@ func boss_intro(boss_name: String, line: String) -> void:
 	_intro_name = boss_name
 	_intro_line = line
 	_intro_time = TICKER_CARD
+	_a_ticker_key = ""
 	# One ticker at a time: a toast on screen waits until the card is gone.
 	if _toast_time > 0.0:
 		_toast_pending = _toast_text
@@ -844,6 +870,16 @@ func update_hud(dt: float, item_names: PackedStringArray) -> void:
 		_toast_time += dt
 		_intro_time += dt
 		_banner_time += dt
+	# (phase 3: a ticker kept off the fight holds its clock, A_TICKER_HOLD at most)
+	if _a_ticker_hidden and not waiting and not options_open and menu_page < 0 and not paused and _a_ticker_hold < A_TICKER_HOLD:
+		_a_ticker_hold += dt
+		if _toast_time > 0.0:
+			_toast_time += dt
+		if _intro_time > 0.0:
+			_intro_time += dt
+		elif _banner_time > 0.0:
+			_banner_time += dt
+	_a_ticker_hidden = false
 	if not waiting and not options_open and menu_page < 0 and not paused:
 		_toast_time -= dt
 		# (lore round 3: and never in the dark, the "On?" or the ending: they wait for the light)
@@ -854,6 +890,7 @@ func update_hud(dt: float, item_names: PackedStringArray) -> void:
 			_toast_text = _toast_pending
 			_toast_time = TICKER_TOAST
 			_toast_pending = ""
+			_a_ticker_key = ""
 		_hint_time -= dt
 		_lore_time -= dt
 		# (phase 1d: a plate that waits for a clear corner holds its clock, A_SAY_HOLD at most, so
@@ -1275,6 +1312,8 @@ func _slot(i: int, step: float, per_row: int) -> Vector2:
 
 func _draw() -> void:
 	ticker_drawn = ""
+	_a_ticker_last = _a_ticker_box
+	_a_ticker_box = Rect2()
 	if sim == null:
 		return
 	# Lore phase 4 improvement round: while the quarter 3 ending rolls, only its lines (no HUD).
@@ -1342,12 +1381,10 @@ func _draw() -> void:
 	# Style A: a boss's bar is a slim bar in the band's second row (where the last item's name
 	# stands otherwise), so nothing covers the back wall's furniture.
 	var bosses := _bosses() if GameView.style_a and sim.floor_mode and _small != null else []
-	var room_line := bosses.size() < 2
-	if bosses.size() == 1:
-		# (one boss: its name stands right of the room line, and wins when both do not fit)
-		var name_w := GameView.text_size(_small, tr(pack.enemy_defs()[sim.enemies.type[bosses[0]]]["name"]), SMALL_SIZE).x
-		var end_x := _a_band_end() * AUi.PX
-		room_line = 122.0 + GameView.text_size(_small, _room_text, SMALL_SIZE).x + 8.0 <= end_x - name_w
+	# (phase 3, f4 gate 3: "the boss top bar differs between bosses": one boss's name stood right
+	# of the room line, a longer one replaced it. Now one layout for every boss fight: the room
+	# line makes way, each boss's name stands centred over its bar)
+	var room_line := bosses.is_empty()
 	if room_line:
 		_say(_small, SMALL_SIZE, _room_text, Vector2(122, 7), _c("paper"))
 	if bosses.is_empty():
@@ -1696,7 +1733,29 @@ func _ticker(title: String, lines: PackedStringArray, left: float, title_colour 
 		# open down there it waits, see _a_held)
 		# (round 2: and never over the hero: while he stands where it would be, as when he comes
 		# in through the bottom door, it sits right under the band)
-		top = _a_clear("ticker", [ticker_box(w, GameView.SIZE.y - h - 13.0, h), ticker_box(w, maxf(BAND + 3.0, _a_panel_end + 3.0), h)]).position.y
+		var spots := [ticker_box(w, GameView.SIZE.y - h - 13.0, h), ticker_box(w, maxf(BAND + 3.0, _a_panel_end + 3.0), h)]
+		if _a_fight_on():
+			# (phase 3, f4 gate 3: "the floor's toast stays over the fight; the Fungus hidden under it
+			# for 50 frames": in a fight the ticker takes a place clear of the whole fight, every
+			# colleague, shot and zone, as a bubble does; with none clear it is not drawn and its
+			# clock stands still, A_TICKER_HOLD at most)
+			# (a new ticker, a new title, gets its own hold; code review M4: one that had used up the
+			# hold left none for the next)
+			if title != _a_ticker_key:
+				_a_ticker_key = title
+				_a_ticker_hold = 0.0
+			# (and clear of the bubbles of this frame and the last, code review L2)
+			var round_b: Array[Rect2] = []
+			round_b.append_array(_a_bubbles_drawn)
+			round_b.append_array(_a_bubbles_last)
+			var kk := _a_fight_spot("ticker", spots, A_FIGHT_AIR, round_b)
+			if kk < 0:
+				_a_ticker_hidden = true
+				ticker_drawn = ""
+				return
+			top = (spots[kk] as Rect2).position.y
+		else:
+			top = _a_clear("ticker", spots).position.y
 		if top < 100.0:
 			# (the hint, drawn after it, goes under it)
 			_a_panel_end = top + h
@@ -1704,6 +1763,7 @@ func _ticker(title: String, lines: PackedStringArray, left: float, title_colour 
 	var box := ticker_box(w, top, h)
 	if GameView.style_a:
 		box = AUi.panel(self, box, _c("ink"), _c("slate"), _c("ink"))
+		_a_ticker_box = box
 	else:
 		draw_rect(box, Color(_c("ink"), 0.72 * a))
 	var mid := box.position.x + box.size.x / 2.0
@@ -1811,8 +1871,10 @@ func _a_enemy_box(e: int) -> Rect2:
 	var feet := GameView.to_view(sim.enemies.pos[e]) + Vector2(0, A_FEET)
 	if sim.enemies.rank[e] == 2:
 		# (phase 1d: a boss stands 68, its tallest drawing 79, a pixel of air)
-		return Rect2(feet.x - 30.0 * AUi.PX, feet.y - 81.0 * AUi.PX, 60.0 * AUi.PX, 83.0 * AUi.PX)
-	return Rect2(feet.x - 16.0 * AUi.PX, feet.y - 52.0 * AUi.PX, 32.0 * AUi.PX, 54.0 * AUi.PX)
+		# (phase 3, f4 gate 1: "a bubble sits across the boss's boots": its shadow and boots, eight
+		# pixels under the feet, count too)
+		return Rect2(feet.x - 30.0 * AUi.PX, feet.y - 81.0 * AUi.PX, 60.0 * AUi.PX, 89.0 * AUi.PX)
+	return Rect2(feet.x - 16.0 * AUi.PX, feet.y - 52.0 * AUi.PX, 32.0 * AUi.PX, 58.0 * AUi.PX)
 
 
 ## Phase 1d (the gate: "speech bubbles and the dialogue plate cover the fight"): what of the
@@ -1890,9 +1952,12 @@ func _a_fight_on() -> bool:
 
 
 ## Phase 1d: whether `box` lies clear of the fight (_a_fight), `air` layout units round it.
-func _a_fight_clear(box: Rect2, air := 0.0) -> bool:
+func _a_fight_clear(box: Rect2, air := 0.0, extra: Array[Rect2] = []) -> bool:
 	var b := box.grow(air)
 	for r in _a_fight():
+		if b.intersects(r):
+			return false
+	for r in extra:
 		if b.intersects(r):
 			return false
 	return true
@@ -1909,13 +1974,13 @@ const A_CLEAR_GAP := 10
 var _a_clear_since := {}
 
 
-func _a_fight_spot(key: String, spots: Array, air := 0.0) -> int:
+func _a_fight_spot(key: String, spots: Array, air := 0.0, extra: Array[Rect2] = []) -> int:
 	var f: int = sim.tick
 	var k := int(_a_spot.get(key + "#f", -1))
-	if k < 0 or k >= spots.size() or not _a_fight_clear(spots[k], air):
+	if k < 0 or k >= spots.size() or not _a_fight_clear(spots[k], air, extra):
 		k = -1
 		for j in spots.size():
-			if _a_fight_clear(spots[j], air):
+			if _a_fight_clear(spots[j], air, extra):
 				k = j
 				break
 	_a_spot[key + "#f"] = k
@@ -1984,13 +2049,15 @@ func _flush_bubbles() -> void:
 		_bubble_queue.clear()
 		return
 	_a_seen.clear()
+	_a_bubbles_last = _a_bubbles_drawn.duplicate()
+	_a_bubbles_drawn.clear()
 	for b in _bubble_queue:
 		if GameView.style_a and sim != null:
 			_bubble_a(b[0], b[1], b[2], "bubble:" + str(b[3]))
 		else:
 			_bubble(b[0], b[1], b[2])
 	for key in _a_spot.keys():
-		if str(key).begins_with("bubble:") and not _a_seen.has(key):
+		if str(key).begins_with("bubble:") and not _a_seen.has(str(key).get_slice("#", 0)):
 			_a_spot.erase(key)
 	_bubble_queue.clear()
 
@@ -2018,7 +2085,13 @@ func _bubble_a(tip: Vector2, text: String, prompt: bool, key: String) -> void:
 	var hero := _a_hero_box()
 	# (phase 1d: clear of the whole fight, every colleague, every enemy shot and zone, not only
 	# of the hero and a colleague that acts)
-	var avoid: Array[Rect2] = _a_fight()
+	var avoid: Array[Rect2] = _a_fight().duplicate()
+	# (phase 3: and clear of the bubbles drawn before it and of the ticker, a boss's name card:
+	# two barks lay over each other and the first over the boss's card, f4 gate 3)
+	avoid.append_array(_a_bubbles_drawn)
+	for tb in [_a_ticker_box, _a_ticker_last]:
+		if (tb as Rect2).has_area():
+			avoid.append(tb)
 	var home := Vector2(floorf(tip.x - w / 2.0 - 3.0), floorf(tip.y - size.y - 3.0))
 	# (the side away from the hero: +1 right of the speaker, -1 left of it)
 	var far := 1.0 if tip.x >= hero.get_center().x else -1.0
@@ -2050,8 +2123,19 @@ func _bubble_a(tip: Vector2, text: String, prompt: bool, key: String) -> void:
 				break
 	if k < 0:
 		_a_clear_since.erase(key)
+		_a_spot.erase(key + "#at")
 		return
 	_a_spot[key] = k
+	# (phase 3: a bubble stays where it was put while its speaker stays within A_BUBBLE_PIN of
+	# where it spoke and that place is clear: it no longer slides along with a marching speaker)
+	var at: Vector2 = spots[k].clamp(lo, hi)
+	var pin = _a_spot.get(key + "#at", null)
+	# (the place kept is clamped as it was checked, and only for a bubble of the same size: a new
+	# line under the same key is placed anew, code review L1)
+	if pin is Array and pin[2] == size and ((pin[1] as Vector2).distance_to(tip) <= A_BUBBLE_PIN) and clear.call(pin[0], air):
+		at = (pin[0] as Vector2).clamp(lo, hi)
+	else:
+		_a_spot[key + "#at"] = [at, tip, size]
 	# (phase 1d: and only once its place has been clear for a few frames, so it does not blink
 	# while shots fly past)
 	var f: int = sim.tick
@@ -2060,7 +2144,8 @@ func _bubble_a(tip: Vector2, text: String, prompt: bool, key: String) -> void:
 	_a_clear_since[key][1] = f
 	if f - int(_a_clear_since[key][0]) < A_CLEAR_TICKS:
 		return
-	var box := AUi.snap(Rect2(spots[k].clamp(lo, hi), size))
+	var box := AUi.snap(Rect2(at, size))
+	_a_bubbles_drawn.append(box.grow(AUi.PX))
 	var bg := _c("ink") if prompt else AUi.FILE_SHEET
 	draw_rect(box.grow(AUi.PX), _c("ink"))
 	draw_rect(box, _c("slate") if prompt else bg)
@@ -2381,8 +2466,7 @@ func _bosses() -> Array:
 
 ## Style A: the bosses' bars in the HUD band, all in buffer pixels: the band's second row from
 ## the room line's start to the active item (or to the Super Senior bar), a bar each side by
-## side. One boss: its name right of the room line. More: each name over its bar (the room
-## line makes way).
+## side, each name centred over its bar (phase 3: the room line makes way for one boss too).
 func _boss_band(bosses: Array) -> void:
 	var x0 := AUi.to_px(Vector2(122, 0)).x
 	var x1 := _a_band_end()
@@ -2407,13 +2491,10 @@ func _boss_band(bosses: Array) -> void:
 				if ph is Dictionary and ph.has("below"):
 					draw_rect(AUi.px_rect(bx + 1 + floorf((w - 2.0) * float(ph["below"])), 13, 1, 7), _c("ink"))
 		var label := tr(def["name"])
-		if n == 1:
-			# (the room line ends before the name, or the name wins: main draws the room line)
-			_say(_small, SMALL_SIZE, label, Vector2((bx + w) * AUi.PX, 7), _c("alert"), true)
-		else:
-			while label.length() > 3 and GameView.text_size(_small, label, SMALL_SIZE).x > w * AUi.PX:
-				label = label.substr(0, label.length() - 2) + "."
-			_say(_small, SMALL_SIZE, label, Vector2(bx * AUi.PX, 7), _c("alert"))
+		while label.length() > 3 and GameView.text_size(_small, label, SMALL_SIZE).x > w * AUi.PX:
+			label = label.substr(0, label.length() - 2) + "."
+		var lw := GameView.text_size(_small, label, SMALL_SIZE).x
+		_say(_small, SMALL_SIZE, label, Vector2(floorf((bx + w / 2.0) * AUi.PX - lw / 2.0), 7), _c("alert"))
 
 
 ## The floor's boss (v0.3: bosses, the board floor has two) with a bar each; elites and summoned

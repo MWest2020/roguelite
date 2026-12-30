@@ -15,6 +15,10 @@ const HIT_TICKS := 8
 
 var pack: ThemePack
 var _meta := {}
+## Phase 3: per figure id whether it is big (worked out when the figures open, `big`).
+var _big := {}
+## Phase 3: per figure id whether it is a small thing (class "small" or 44 pixels and under).
+var _small := {}
 var _tex := {}
 var _glow := {}
 var _moves := {}
@@ -43,6 +47,8 @@ static func open(theme: ThemePack) -> StyleFigures:
 		if not theme.has_style(rel):
 			continue
 		f._meta[id] = m
+		f._big[id] = str(m.get("class", "")) in ["boss", "group", "great"] or float(m.get("shadow", 1.0)) > 1.0 or int(m.get("height", 0)) >= 60
+		f._small[id] = str(m.get("class", "")) == "small" or int(m.get("height", 50)) <= 44
 		f._tex[id] = theme.texture(rel)
 		var g := str(m.get("glow", ""))
 		if not g.is_empty() and theme.has_style(g):
@@ -134,6 +140,18 @@ func meta(id: String) -> Dictionary:
 ## false for a figure that carries something in one hand: mirrored, it would change hands).
 func mirrors_du(id: String) -> bool:
 	return bool(_meta[id].get("mirror_du", true))
+
+
+## Phase 3: a figure that is big on the screen (a boss's class, a group, or 60 pixels and taller):
+## its hit shows as a white outline, not a white figure (main.gd `_a_rim`).
+func big(id: String) -> bool:
+	return bool(_big.get(id, false))
+
+
+## Phase 3: a small thing (the Fungus, the Notification, the Printer): its hit shows as a white
+## outline too, a white figure that size was gone for the frame (f4 gate 2).
+func small(id: String) -> bool:
+	return bool(_small.get(id, false))
 
 
 ## Layout pixels the body travels per walk frame.
@@ -378,6 +396,26 @@ func has_move(id: String, attack: String) -> bool:
 ## Whether a move has drawings for `clip` ("wind", "strike", "recover").
 func move_has(id: String, attack: String, clip: String) -> bool:
 	return (_moves.get("%s|%s" % [id, attack], {}) as Dictionary).has(clip)
+
+
+## Phase 3: a move's entry in figures.json (`moves.<attack>`), {} when it has none.
+func move_meta(id: String, attack: String) -> Dictionary:
+	return _moves.get("%s|%s" % [id, attack], {})
+
+
+## Phase 3: how many drawings a move's clip has (its columns in figures.json).
+func move_count(id: String, attack: String, clip: String) -> int:
+	var d: Dictionary = _moves.get("%s|%s" % [id, attack], {})
+	return maxi((d.get(clip, d.get("wind", [0])) as Array).size(), 1)
+
+
+## Phase 3: `strike_cycle` in figures.json as ticks a drawing (true: 4, a number: that, else 0: off).
+static func cycle_ticks(v) -> int:
+	if v is bool:
+		return 4 if v else 0
+	if v is float or v is int:
+		return maxi(int(v), 0)
+	return 0
 
 
 ## The glow sheet of a move (may be null).

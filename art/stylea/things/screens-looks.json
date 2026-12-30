@@ -119,6 +119,126 @@
 0.7
 ]
 ],
+"props/marketing/screen.png": [
+[
+27,
+14,
+"cyan",
+1.0
+]
+],
+"props/marketing/screen-pane.png": [
+[
+27,
+14,
+"cyan",
+1.0
+]
+],
+"props/marketing/screen-fruit.png": [
+[
+27,
+14,
+"cyan",
+0.8
+]
+],
+"props/marketing/screen-penguin.png": [
+[
+27,
+14,
+"cyan",
+0.7
+]
+],
+"props/marketing/screen-sus.png": [
+[
+27,
+14,
+"amber",
+0.9
+]
+],
+"props/marketing/screen-hidden.png": [
+[
+27,
+14,
+"cyan",
+1.0
+]
+],
+"props/marketing/crt.png": [
+[
+27,
+12,
+"cyan",
+1.0
+]
+],
+"props/marketing/crt-pane.png": [
+[
+27,
+12,
+"cyan",
+1.0
+]
+],
+"props/marketing/crt-fruit.png": [
+[
+27,
+12,
+"cyan",
+0.8
+]
+],
+"props/marketing/crt-penguin.png": [
+[
+27,
+12,
+"cyan",
+0.7
+]
+],
+"props/marketing/tower.png": [
+[
+35,
+12,
+"cyan",
+1.0
+]
+],
+"props/marketing/tower-pane.png": [
+[
+35,
+12,
+"cyan",
+1.0
+]
+],
+"props/marketing/tower-fruit.png": [
+[
+35,
+12,
+"cyan",
+0.8
+]
+],
+"props/marketing/tower-penguin.png": [
+[
+35,
+12,
+"cyan",
+0.7
+]
+],
+"props/marketing/terminal-c.png": [
+[
+15,
+8,
+"cyan",
+0.7
+]
+],
 "props/server/screen.png": [
 [
 27,

@@ -108,12 +108,13 @@
   "viral_bounce:u3"
  ],
  "move_scale": {
-  "cause_call": 1.38,
-  "pivot_dash": 1.21,
+  "cause_call": 1.35,
+  "pivot_dash": 1.28,
   "repost_ring": 1.42,
   "_doc": "the moves keep their own heads (the tablet moves with the arms), so the head fit cannot size them: each is sized so its way back up (the tablet over his head again) stands as tall as the walk",
-  "allhands_slam": 1.18,
-  "viral_bounce": 1.4
+  "allhands_slam": 1.29,
+  "viral_bounce": 1.4,
+  "_doc_p3": "phase 3: allhands_slam, cause_call and pivot_dash drawn again; sized anew so the way back up stands as tall as the front idle (87 px with the tablet)"
  },
  "mv_grid": {
   "repost_ring": [
@@ -126,7 +127,18 @@
     6
    ]
   ],
-  "_doc": "repost_ring came with eight poses a row: windup (puffed, hugging the tablet), blow, the arms bending, the follow-through, the way back up; its sixth pose is drawn not possessed and is not used"
+  "_doc": "repost_ring came with eight poses a row: windup (puffed, hugging the tablet), blow, the arms bending, the follow-through, the way back up; its sixth pose is drawn not possessed and is not used",
+  "cause_call": [
+   8,
+   [
+    0,
+    2,
+    3,
+    4,
+    7
+   ]
+  ],
+  "_doc_p3": "phase 3: cause_call drawn again came with eight poses a row; used: the windup, the tablet swept out (the blow), at the chest (just after), at the chest turned (the follow-through: the screen still out; the hugged poses showed its blank back, f4 gate g1 agy), the way back up"
  },
  "ops": [
   {
@@ -201,10 +213,6 @@
     [
      1,
      16
-    ],
-    [
-     1,
-     17
     ],
     [
      1,
@@ -553,26 +561,6 @@
    "at": [
     [
      0,
-     0
-    ],
-    [
-     0,
-     1
-    ],
-    [
-     0,
-     2
-    ],
-    [
-     0,
-     3
-    ],
-    [
-     0,
-     4
-    ],
-    [
-     0,
      5
     ],
     [
@@ -582,18 +570,6 @@
     [
      0,
      7
-    ],
-    [
-     0,
-     8
-    ],
-    [
-     0,
-     9
-    ],
-    [
-     0,
-     18
     ],
     [
      0,
@@ -625,18 +601,6 @@
     ],
     [
      0,
-     27
-    ],
-    [
-     0,
-     28
-    ],
-    [
-     0,
-     29
-    ],
-    [
-     0,
      30
     ],
     [
@@ -654,30 +618,6 @@
     [
      0,
      34
-    ],
-    [
-     0,
-     35
-    ],
-    [
-     0,
-     36
-    ],
-    [
-     0,
-     37
-    ],
-    [
-     0,
-     38
-    ],
-    [
-     0,
-     39
-    ],
-    [
-     0,
-     40
     ],
     [
      0,
@@ -708,7 +648,8 @@
    ],
    "light": "#F6C8A0",
    "mid": "#E0A07A",
-   "grow": -1
+   "grow": -1,
+   "_doc_p3": "phase 3: the drawings with the tablet over his head (the walk's head and arms) are no longer darkened: with the side tablet drawn again (tablet-side) they measure as the stance does"
   },
   {
    "tag": "tone",
@@ -1844,46 +1785,6 @@
    ],
    "sheet": "moves",
    "cap": "#3A3F4E"
-  },
-  {
-   "tag": "spin",
-   "sheet": "moves",
-   "op": "cell",
-   "to": [
-    0,
-    46
-   ],
-   "from": [
-    0,
-    47
-   ],
-   "_doc": "viral_bounce: the blow's second drawing is the other side of the spin (the tablet out to the left), so the long bounce alternates the two sides every four ticks instead of holding one pose"
-  },
-  {
-   "tag": "spin",
-   "sheet": "moves",
-   "op": "cell",
-   "to": [
-    1,
-    46
-   ],
-   "from": [
-    1,
-    47
-   ]
-  },
-  {
-   "tag": "spin",
-   "sheet": "moves",
-   "op": "cell",
-   "to": [
-    2,
-    46
-   ],
-   "from": [
-    2,
-    47
-   ]
   },
   {
    "op": "screen",
@@ -3852,6 +3753,1126 @@
     "a": "#A8F0FF",
     "b": "#2DE2C4"
    }
+  },
+  {
+   "tag": "bounce-hold",
+   "sheet": "moves",
+   "op": "cell",
+   "to": [
+    0,
+    46
+   ],
+   "from": [
+    0,
+    45
+   ],
+   "by": [
+    1,
+    0
+   ],
+   "_doc": "phase 3 (f4 gate r3: the grey phase's bounce strobed left and right): the long flight alternates its blow with the same drawing a pixel on (a held pose that trembles), no longer the other side of the spin (op spin, phase 2), which flipped the tablet, the eyes and the facing every four ticks"
+  },
+  {
+   "tag": "bounce-hold",
+   "sheet": "moves",
+   "op": "cell",
+   "to": [
+    1,
+    46
+   ],
+   "from": [
+    1,
+    45
+   ],
+   "by": [
+    1,
+    0
+   ]
+  },
+  {
+   "tag": "bounce-hold",
+   "sheet": "moves",
+   "op": "cell",
+   "to": [
+    2,
+    46
+   ],
+   "from": [
+    2,
+    45
+   ],
+   "by": [
+    1,
+    0
+   ]
+  },
+  {
+   "tag": "eyes-act",
+   "op": "cyan_eyes",
+   "at": [
+    [
+     0,
+     10
+    ],
+    [
+     0,
+     11
+    ],
+    [
+     0,
+     12
+    ],
+    [
+     0,
+     13
+    ],
+    [
+     0,
+     16
+    ],
+    [
+     0,
+     17
+    ],
+    [
+     0,
+     18
+    ],
+    [
+     0,
+     19
+    ],
+    [
+     0,
+     20
+    ],
+    [
+     0,
+     21
+    ],
+    [
+     0,
+     22
+    ],
+    [
+     0,
+     23
+    ],
+    [
+     0,
+     24
+    ],
+    [
+     1,
+     10
+    ],
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     12
+    ],
+    [
+     1,
+     13
+    ],
+    [
+     1,
+     16
+    ],
+    [
+     1,
+     17
+    ],
+    [
+     1,
+     18
+    ],
+    [
+     1,
+     19
+    ],
+    [
+     1,
+     20
+    ],
+    [
+     1,
+     21
+    ],
+    [
+     1,
+     22
+    ],
+    [
+     1,
+     23
+    ],
+    [
+     1,
+     24
+    ]
+   ],
+   "box": [
+    -24,
+    -84,
+    24,
+    -38
+   ],
+   "_doc": "phase 3 (f4 gate r3: two characters): the main sheet's windups, blows and hits had white eyes where the walk and the moves have the possessed cyan; the freed drawings (14, 15) keep his own"
+  },
+  {
+   "tag": "eyes-act",
+   "op": "art",
+   "at": [
+    1,
+    12
+   ],
+   "pt": [
+    -12,
+    -48
+   ],
+   "rows": [
+    "aaaa",
+    "bbbb"
+   ],
+   "key": {
+    "a": "#A8F0FF",
+    "b": "#2DE2C4"
+   },
+   "_doc": "the recovery and the way out of the blow came with his own grey eyes (cyan_eyes found no pair under the dark brows): painted, as the walk's (pre-grow coordinates)"
+  },
+  {
+   "tag": "eyes-act",
+   "op": "art",
+   "at": [
+    1,
+    12
+   ],
+   "pt": [
+    -2,
+    -48
+   ],
+   "rows": [
+    "aaa",
+    "bbb"
+   ],
+   "key": {
+    "a": "#A8F0FF",
+    "b": "#2DE2C4"
+   }
+  },
+  {
+   "tag": "eyes-act",
+   "op": "art",
+   "at": [
+    1,
+    20
+   ],
+   "pt": [
+    -11,
+    -50
+   ],
+   "rows": [
+    "aaaa",
+    "bbbb"
+   ],
+   "key": {
+    "a": "#A8F0FF",
+    "b": "#2DE2C4"
+   }
+  },
+  {
+   "tag": "eyes-act",
+   "op": "art",
+   "at": [
+    1,
+    20
+   ],
+   "pt": [
+    -2,
+    -50
+   ],
+   "rows": [
+    "aaaa",
+    "bbbb"
+   ],
+   "key": {
+    "a": "#A8F0FF",
+    "b": "#2DE2C4"
+   }
+  },
+  {
+   "tag": "eyes-act",
+   "op": "recolour",
+   "at": [
+    0,
+    12
+   ],
+   "box": [
+    16,
+    -43,
+    32,
+    -37
+   ],
+   "map": {
+    "#FFFFFF": "#2DE2C4",
+    "#C4C8CC": "#2DE2C4",
+    "#DCE6EC": "#A8F0FF",
+    "#99AFBA": "#A8F0FF"
+   }
+  },
+  {
+   "tag": "eyes-act",
+   "sheet": "moves",
+   "op": "recolour",
+   "at": [
+    0,
+    47
+   ],
+   "box": [
+    0,
+    -70,
+    26,
+    -50
+   ],
+   "map": {
+    "#FFFFFF": "#A8F0FF",
+    "#F4F1E8": "#A8F0FF",
+    "#DCE6EC": "#A8F0FF",
+    "#99AFBA": "#2DE2C4",
+    "#C4C8CC": "#2DE2C4"
+   },
+   "_doc": "viral_bounce's way out from the side: white eyes to the possessed cyan (no tablet in this box)"
+  },
+  {
+   "tag": "one-face",
+   "op": "shade",
+   "at": [
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     1,
+     7
+    ],
+    [
+     1,
+     8
+    ],
+    [
+     1,
+     9
+    ]
+   ],
+   "box": [
+    -14,
+    -62,
+    12,
+    -44
+   ],
+   "light": "#F6C8A0",
+   "mid": "#E0A07A",
+   "grow": 1,
+   "_doc": "phase 3 (f4 gate r3: the overhead drawing read darker than the chest-high one): the lit patch of the front walk's face a ring larger, as the blow's face is lit"
+  },
+  {
+   "tag": "one-face",
+   "op": "recolour",
+   "at": [
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     1,
+     7
+    ],
+    [
+     1,
+     8
+    ],
+    [
+     1,
+     9
+    ]
+   ],
+   "box": [
+    -14,
+    -62,
+    12,
+    -44
+   ],
+   "map": {
+    "#B88466": "#E0A07A"
+   },
+   "_doc": "and the tablet's cast shadow on it (a band of the darker ramp's light tone) the face's mid tone: one skin ramp"
+  },
+  {
+   "tag": "one-face",
+   "sheet": "moves",
+   "op": "shade",
+   "at": [
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     9
+    ],
+    [
+     1,
+     10
+    ],
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     12
+    ],
+    [
+     1,
+     13
+    ],
+    [
+     1,
+     14
+    ],
+    [
+     1,
+     19
+    ],
+    [
+     1,
+     20
+    ],
+    [
+     1,
+     27
+    ],
+    [
+     1,
+     28
+    ],
+    [
+     1,
+     29
+    ],
+    [
+     1,
+     30
+    ],
+    [
+     1,
+     35
+    ],
+    [
+     1,
+     36
+    ],
+    [
+     1,
+     37
+    ],
+    [
+     1,
+     39
+    ],
+    [
+     1,
+     49
+    ]
+   ],
+   "box": [
+    -14,
+    -62,
+    12,
+    -44
+   ],
+   "light": "#F6C8A0",
+   "mid": "#E0A07A",
+   "grow": 1,
+   "_doc": "the moves' drawings with the tablet over his head (the walk's head) lit as the walk's now is"
+  },
+  {
+   "tag": "one-face",
+   "sheet": "moves",
+   "op": "recolour",
+   "at": [
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     9
+    ],
+    [
+     1,
+     10
+    ],
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     12
+    ],
+    [
+     1,
+     13
+    ],
+    [
+     1,
+     14
+    ],
+    [
+     1,
+     19
+    ],
+    [
+     1,
+     20
+    ],
+    [
+     1,
+     27
+    ],
+    [
+     1,
+     28
+    ],
+    [
+     1,
+     29
+    ],
+    [
+     1,
+     30
+    ],
+    [
+     1,
+     35
+    ],
+    [
+     1,
+     36
+    ],
+    [
+     1,
+     37
+    ],
+    [
+     1,
+     39
+    ],
+    [
+     1,
+     49
+    ]
+   ],
+   "box": [
+    -14,
+    -62,
+    12,
+    -44
+   ],
+   "map": {
+    "#B88466": "#E0A07A"
+   }
+  },
+  {
+   "tag": "tablet-side",
+   "op": "tablet_side",
+   "at": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     0,
+     7
+    ],
+    [
+     0,
+     8
+    ],
+    [
+     0,
+     9
+    ],
+    [
+     0,
+     10
+    ],
+    [
+     0,
+     11
+    ],
+    [
+     0,
+     12
+    ],
+    [
+     0,
+     13
+    ],
+    [
+     0,
+     14
+    ],
+    [
+     0,
+     15
+    ],
+    [
+     0,
+     16
+    ],
+    [
+     0,
+     17
+    ],
+    [
+     0,
+     18
+    ],
+    [
+     0,
+     19
+    ],
+    [
+     0,
+     20
+    ],
+    [
+     0,
+     21
+    ],
+    [
+     0,
+     22
+    ],
+    [
+     0,
+     23
+    ],
+    [
+     0,
+     24
+    ]
+   ],
+   "rows": [
+    ".........####################.",
+    "........#llllllllllllllllll#..",
+    ".......#lwwwwwrwrwwwwwwwwm#...",
+    "......#lwwwwrrrrrwwwwwwwm#....",
+    ".....#lwwwwwrrrwwwwwwwwm#.....",
+    "....#lwwwwwwrwwwwwwwwwm#......",
+    "...#lwwwwwwwwwwwwwwwwm#.......",
+    "..#lppppppppppppppppm#........",
+    ".#lddddddddddddddddd#.........",
+    "####################.........."
+   ],
+   "key": {
+    "l": "#6A7182",
+    "w": "#FFFFFF",
+    "r": "#E5484D",
+    "p": "#FFD0E4",
+    "d": "#2B3140",
+    "m": "#3A3F4E"
+   },
+   "_doc": "phase 3 (f4 gate r3: from the side his tablet over his head was a tall pink slab, read as a phone): drawn again in every side drawing that holds it overhead as the landscape tablet of the front view, seen three-quarter from below and leaning back, its screen with the heart glowing, resting on his hand"
+  },
+  {
+   "tag": "tablet-side",
+   "sheet": "moves",
+   "op": "tablet_side",
+   "at": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     0,
+     7
+    ],
+    [
+     0,
+     8
+    ],
+    [
+     0,
+     9
+    ],
+    [
+     0,
+     10
+    ],
+    [
+     0,
+     11
+    ],
+    [
+     0,
+     12
+    ],
+    [
+     0,
+     13
+    ],
+    [
+     0,
+     14
+    ],
+    [
+     0,
+     15
+    ],
+    [
+     0,
+     16
+    ],
+    [
+     0,
+     17
+    ],
+    [
+     0,
+     18
+    ],
+    [
+     0,
+     19
+    ],
+    [
+     0,
+     20
+    ],
+    [
+     0,
+     21
+    ],
+    [
+     0,
+     22
+    ],
+    [
+     0,
+     23
+    ],
+    [
+     0,
+     24
+    ],
+    [
+     0,
+     25
+    ],
+    [
+     0,
+     26
+    ],
+    [
+     0,
+     27
+    ],
+    [
+     0,
+     28
+    ],
+    [
+     0,
+     29
+    ],
+    [
+     0,
+     30
+    ],
+    [
+     0,
+     31
+    ],
+    [
+     0,
+     32
+    ],
+    [
+     0,
+     33
+    ],
+    [
+     0,
+     34
+    ],
+    [
+     0,
+     35
+    ],
+    [
+     0,
+     36
+    ],
+    [
+     0,
+     37
+    ],
+    [
+     0,
+     38
+    ],
+    [
+     0,
+     39
+    ],
+    [
+     0,
+     40
+    ],
+    [
+     0,
+     41
+    ],
+    [
+     0,
+     42
+    ],
+    [
+     0,
+     43
+    ],
+    [
+     0,
+     44
+    ],
+    [
+     0,
+     45
+    ],
+    [
+     0,
+     46
+    ],
+    [
+     0,
+     47
+    ],
+    [
+     0,
+     48
+    ],
+    [
+     0,
+     49
+    ]
+   ],
+   "rows": [
+    ".........####################.",
+    "........#llllllllllllllllll#..",
+    ".......#lwwwwwrwrwwwwwwwwm#...",
+    "......#lwwwwrrrrrwwwwwwwm#....",
+    ".....#lwwwwwrrrwwwwwwwwm#.....",
+    "....#lwwwwwwrwwwwwwwwwm#......",
+    "...#lwwwwwwwwwwwwwwwwm#.......",
+    "..#lppppppppppppppppm#........",
+    ".#lddddddddddddddddd#.........",
+    "####################.........."
+   ],
+   "key": {
+    "l": "#6A7182",
+    "w": "#FFFFFF",
+    "r": "#E5484D",
+    "p": "#FFD0E4",
+    "d": "#2B3140",
+    "m": "#3A3F4E"
+   },
+   "_doc": "the moves' side drawings that hold it over his head (phase 3 round 3: repost_ring's blow and recovery too, now that a screen cut in two is taken whole)"
+  },
+  {
+   "tag": "tone",
+   "op": "shade",
+   "at": [
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     19
+    ]
+   ],
+   "box": [
+    -24,
+    -84,
+    24,
+    -38
+   ],
+   "light": "#F6C8A0",
+   "mid": "#E0A07A",
+   "grow": -2,
+   "_doc": "phase 3: the blow drawn again came lighter in the face at the contact (drift tone +7): the lit patch two rings smaller"
+  },
+  {
+   "tag": "tone",
+   "op": "shade",
+   "at": [
+    [
+     1,
+     12
+    ],
+    [
+     1,
+     20
+    ]
+   ],
+   "box": [
+    -24,
+    -84,
+    24,
+    -38
+   ],
+   "light": "#F6C8A0",
+   "mid": "#E0A07A",
+   "grow": -1
+  },
+  {
+   "tag": "key-fringe",
+   "op": "recolour",
+   "at": "all",
+   "map": {
+    "#16382B": "#14121C"
+   },
+   "_doc": "phase 3 (f4 gate g1 agy: stray dark-green pixels along his hair, lapels and trousers): the green screen's fringe read as the darkest green; it is the outline"
+  },
+  {
+   "tag": "key-fringe",
+   "sheet": "moves",
+   "op": "recolour",
+   "at": "all",
+   "map": {
+    "#16382B": "#14121C"
+   }
+  },
+  {
+   "tag": "tone",
+   "sheet": "moves",
+   "op": "shade",
+   "at": [
+    [
+     1,
+     17
+    ]
+   ],
+   "box": [
+    -24,
+    -84,
+    24,
+    -38
+   ],
+   "light": "#F6C8A0",
+   "mid": "#E0A07A",
+   "grow": -1,
+   "_doc": "phase 3: the redrawn moves' faces lit as the stance (drift tone)"
+  },
+  {
+   "tag": "p3-shield",
+   "sheet": "moves",
+   "op": "recolour",
+   "at": [
+    [
+     1,
+     21
+    ],
+    [
+     1,
+     22
+    ],
+    [
+     1,
+     23
+    ],
+    [
+     1,
+     24
+    ]
+   ],
+   "box": [
+    -12,
+    -37,
+    13,
+    -21
+   ],
+   "map": {
+    "#2B3140": "#FFFFFF",
+    "#3A3F4E": "#F4F1E8"
+   },
+   "_doc": "phase 3 (f4 gate g1: from the front the pivot_dash windup held the tablet's blank black back out like a slab): the shield shows its glowing screen to the viewer, a slide with its heart (op screen below), as the dash does"
+  },
+  {
+   "tag": "p3-shield",
+   "sheet": "moves",
+   "op": "screen",
+   "at": [
+    [
+     1,
+     21
+    ],
+    [
+     1,
+     22
+    ],
+    [
+     1,
+     23
+    ],
+    [
+     1,
+     24
+    ]
+   ],
+   "colours": [
+    "#FFFFFF",
+    "#F4F1E8"
+   ],
+   "low": "#FFD0E4",
+   "band": 0.35,
+   "heart": "#E5484D",
+   "min": 30
   }
  ],
  "drift": {
@@ -3870,7 +4891,18 @@
    "#75617F",
    "#FFD0E4"
   ],
-  "_doc": "the rainbow scarf (stripes ops): its colours are one prop"
+  "_doc": "the rainbow scarf (stripes ops): its colours are one prop",
+  "tone_ok": [
+   [
+    0,
+    40
+   ],
+   [
+    0,
+    8
+   ]
+  ],
+  "_doc_tone_ok": "moves [0, 40]: the bounce's way in from the side is his front windup half turned (spin-turn); looked at, the face matches, its brown hair tips the measure; moves [0, 8]: allhands_slam's follow-through from the side, bent low: looked at, the face is the stance's, the brown hair tips the measure"
  },
  "hand": {
   "s": [

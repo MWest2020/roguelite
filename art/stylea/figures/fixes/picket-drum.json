@@ -46,5 +46,86 @@
  "meta": {
   "mirror_du": false
  },
- "note": "a part of the Picket Line (group.py). His right fist holds the banner's pole (drawn by the group) and stays up: the front and back walks keep that arm still (rig still_d/still_u). His own blow is a drum beat with the stick in his left hand; the act sheet's front windup and beat dropped the fist, so the front row's windup is his stance and the beat its fourth and fifth poses (the stick on the drum). The hit is his stance (the white frame and the build's sink carry it)."
+ "note": "a part of the Picket Line (group.py). His right fist holds the banner's pole (drawn by the group) and stays up: the front and back walks keep that arm still (rig still_d/still_u). His own blow is a drum beat with the stick in his left hand; the act sheet's front windup and beat dropped the fist, so the front row's windup is his stance and the beat its fourth and fifth poses (the stick on the drum). The hit is his stance (the white frame and the build's sink carry it).",
+ "ops": [
+  {
+   "tag": "p3-hit",
+   "op": "cell",
+   "to": [
+    [
+     0,
+     13
+    ],
+    [
+     0,
+     22
+    ],
+    [
+     0,
+     18
+    ]
+   ],
+   "from": [
+    0,
+    8
+   ],
+   "by": [
+    0,
+    0
+   ],
+   "_doc": "phase 3 (f4 gate g1 agy: the drummer's jacket flickered open in the hit): his hit is his stance, as the speaker's is (the white outline and the group's dip carry it), so the group keeps its places and his jacket stays shut"
+  },
+  {
+   "tag": "p3-hit",
+   "op": "cell",
+   "to": [
+    [
+     1,
+     13
+    ],
+    [
+     1,
+     22
+    ],
+    [
+     1,
+     18
+    ]
+   ],
+   "from": [
+    1,
+    8
+   ],
+   "by": [
+    0,
+    0
+   ]
+  },
+  {
+   "tag": "p3-hit",
+   "op": "cell",
+   "to": [
+    [
+     2,
+     13
+    ],
+    [
+     2,
+     22
+    ],
+    [
+     2,
+     18
+    ]
+   ],
+   "from": [
+    2,
+    8
+   ],
+   "by": [
+    0,
+    0
+   ]
+  }
+ ]
 }

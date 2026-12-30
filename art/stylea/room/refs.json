@@ -82,5 +82,9 @@
  "wall-board": [
   "frames/frame-a-pixel-office.jpg",
   "slices/src/room-a.jpg"
+ ],
+ "workstation-marketing": [
+  "frames/frame-a-pixel-office.jpg",
+  "slices/src/room-a.jpg"
  ]
 }

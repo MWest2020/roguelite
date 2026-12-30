@@ -167,6 +167,25 @@ func a_pieces() -> Array:
 	return out
 
 
+## Phase 3 (style A): the solid piece that stands in front of a figure whose feet are at layout y
+## `feet` and hides at least `share` of its body box `body` (layout units), the one that hides most;
+## null when none does (main.gd `_a_ghost` draws the figure's outline over it).
+func a_cover(body: Rect2, feet: float, share: float) -> Sprite2D:
+	var best: Sprite2D = null
+	var most := share * body.get_area()
+	for s in _sprites:
+		if not is_instance_valid(s) or not s.get_meta("solid", true) or not (s.get_meta("obstacle", Rect2()) as Rect2).has_area():
+			continue
+		# (in front: its foot line is lower on the screen than the figure's feet)
+		if s.position.y <= feet:
+			continue
+		var cut := Rect2(s.position + s.offset, s.texture.get_size()).intersection(body)
+		if cut.has_area() and cut.get_area() >= most:
+			most = cut.get_area()
+			best = s
+	return best
+
+
 ## The template obstacle a prop stands on: its x range holds the foot and its bottom edge is
 ## within 8 units of it. An empty Rect2 when there is none (decoration).
 func _obstacle_under(foot: Vector2) -> Rect2:
