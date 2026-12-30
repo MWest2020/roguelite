@@ -108,6 +108,20 @@ static func open(theme: ThemePack) -> StyleFigures:
 		var ph: Dictionary = m.get("phase", {})
 		if not ph.is_empty() and f._skin_tex.has("%s|%s" % [id, str(ph.get("skin", ""))]):
 			f._phase[id] = [float(ph.get("below", 0.5)), str(ph["skin"])]
+		# (phase 4: a boss of three phases, figures.json `phases` [{below, skin}, ...], C.T.H.U.L.H.U.'s tide and stars:
+		# [below, skin] pairs from the lowest share up, the first at or over the hit points wins)
+		var phs: Array = m.get("phases", [])
+		if not phs.is_empty():
+			var pairs := []
+			for p in phs:
+				if p is Dictionary and f._skin_tex.has("%s|%s" % [id, str(p.get("skin", ""))]):
+					pairs.append([float(p.get("below", 0.5)), str(p["skin"])])
+			pairs.sort_custom(func(a, b): return float(a[0]) < float(b[0]))
+			var flat := []
+			for p in pairs:
+				flat.append_array(p)
+			if not flat.is_empty():
+				f._phase[id] = flat
 	return f if not f._meta.is_empty() else null
 
 
@@ -139,9 +153,11 @@ func glow(id: String, skin := "") -> Texture2D:
 ## (`phase`: {below, skin}, which wins under its share).
 func skin_for(id: String, stage: int, hp_share: float) -> String:
 	var ph: Array = _phase.get(id, [])
-	# (the game's own rule for a phase sprite: at or under its share, main.gd)
-	if not ph.is_empty() and hp_share <= float(ph[0]):
-		return str(ph[1])
+	# (the game's own rule for a phase sprite: at or under its share, main.gd; phase 4: pairs from the
+	# lowest share up, `phases`)
+	for i in range(0, ph.size() - 1, 2):
+		if hp_share <= float(ph[i]):
+			return str(ph[i + 1])
 	var by: Array = _stage_skin.get(id, [])
 	return "" if by.is_empty() else str(by[clampi(stage, 0, by.size() - 1)])
 

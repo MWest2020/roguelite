@@ -79,6 +79,13 @@ SKIP.update({"de-consultant": ORANGE + AMBER, "de-accountmanager": ORANGE + AMBE
 # Phase 3 (floors 5-7): the CFO, the CTO, the CEO and the Big Printer (a copier on four stubby feet, walking by rule).
 FIGURES.update({"boss-cfo": "boss", "boss-cto": "boss", "boss-ceo": "boss", "boss-printer": "boss"})
 SKIP.update({"boss-cfo": ORANGE + AMBER, "boss-cto": ORANGE + AMBER + ["#E9C46A"], "boss-ceo": ORANGE + AMBER, "boss-printer": ORANGE + AMBER})
+# Phase 4 (floor 8): C.T.H.U.L.H.U., quarter 1's final boss, an elder one of the Great class (style-a.md §5: 88-104 px; he
+# stands at its low end, quarter 2's Greats taller). A great is a boss to the build (moves, the idle's sway, a boss's stride).
+CLASS_HEIGHT.setdefault("great", 96)
+CLASS_RANGE.setdefault("great", (88, 104))
+FIGURES.update({"boss-cthulhu": "great"})
+HEIGHT["boss-cthulhu"] = 90
+SKIP.update({"boss-cthulhu": ORANGE + AMBER})
 FACINGS = ["s", "d", "u"]
 # Columns past the sixteen of the first sheets (phase 1b, made by rule from the frames beside them):
 # 16 the way into the windup, 17 the windup's second hold drawing (it alternates with column 10
@@ -1001,6 +1008,11 @@ def build_moves(fid, palette, cols, fx, target, check, fw=1.0, extra=None, main=
         # "wind_fill": true, the engine picks the "wind" list's entry by the windup's fill, not by ticks; "top": true,
         # measured below, after the ops)
         table[mid].update(fx.get("mv_meta", {}).get(mid, {}))
+    # (phase 4: fixes "mv_same": {attack: attack drawn}: moves whose body does the same share one move's drawings, each with
+    # its own mv_meta and hand; C.T.H.U.L.H.U.'s doomscroll and cth_stars are chat_ring's swell, and so on)
+    for alias, drawn in fx.get("mv_same", {}).items():
+        if drawn in table:
+            table[alias] = {**{k: v for k, v in table[drawn].items() if k not in fx.get("mv_meta", {}).get(drawn, {})}, **fx.get("mv_meta", {}).get(alias, {})}
     px = np.asarray(sheet).copy()
     if main is not None:
         # One palette per figure (1c): a moves sheet uses the main sheet's colours and no others (fixes "move_colours"
@@ -2577,7 +2589,7 @@ def build_figure(fid, palette, check):
         return xs.max() - xs.min() + 1 if len(xs) else 0
     spread = max(feet_w(cols[0][0]), feet_w(cols[0][4])) - min(feet_w(cols[0][2]), feet_w(cols[0][6]))
     # (kept within what a figure of its class can step: a coat or a parcel hides the feet's spread)
-    lo_s, hi_s = (4.0, 5.5) if cls == "boss" else (3.0, 4.5)
+    lo_s, hi_s = (4.0, 5.5) if cls in ("boss", "great") else (3.0, 4.5)
     stride = max(lo_s, min(hi_s, round(spread / 4.0 * 2) / 2))
     if "s" in fx.get("rig", {}).get("rows", []):
         stride = rig_stride          # (the drawn legs' stance foot moves exactly this far a frame)
@@ -2603,7 +2615,7 @@ def build_figure(fid, palette, check):
     if cls == "hero":
         # Where worn items attach, per row and column (anchors.py), from the sheet as it is written.
         meta["anchors"] = anchors_mod.anchors(px, cw, ch, foot, FACINGS)
-    if cls == "boss" or list(SRC.glob(f"{fid}-move-*.*")):
+    if cls in ("boss", "great") or list(SRC.glob(f"{fid}-move-*.*")):
         moves = build_moves(fid, palette, cols, fx, target, check, fw, {k: [ink(x, refpal) for x in v[0]] for k, v in extra.items()}, (px, cw, ch, foot))
         if moves:
             meta["moves"] = moves
@@ -2676,7 +2688,7 @@ def sway(cell, hip, foot_y, loose_colours=(), by=(1, 0), neck=None, head_by=(0, 
 def idle_cycle(fid, meta):
     fx_path = HERE / "fixes" / f"{fid}.json"
     fx = json.loads(fx_path.read_text()) if fx_path.exists() else {}
-    if meta.get("class") not in ("colleague", "boss") or fx.get("idle_sway", True) is False or fid in SWAY_SKIP:
+    if meta.get("class") not in ("colleague", "boss", "great") or fx.get("idle_sway", True) is False or fid in SWAY_SKIP:
         return
     if list(meta["clips"].get("idle", [])) != [8, 9] or any(k.startswith("clips_") and "idle" in v for k, v in meta.items() if isinstance(v, dict)):
         return

@@ -5603,6 +5603,8 @@ var _a_wind_t0 := {}
 const A_BIG_FACE_HOLD := 8
 ## Phase 3: ticks after its last blow in which a big figure shows no hit recoil (its outline flashes).
 const A_BIG_CALM := 24
+## Phase 4: ticks of a drawn roar's hunch before the roar itself (moves.`roar`, C.T.H.U.L.H.U.'s phase change).
+const A_ROAR_WIND := 18
 ## Phase 3: ticks a big figure holds a move's last drawing through a gap in the move.
 const A_GAP_HOLD := 4
 var _a_gap := {}
@@ -5847,6 +5849,16 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 		st[11] = mv
 	elif clip == "recover":
 		mv = str(st[11])
+	# (phase 4: a boss with a drawn roar, figures.json moves.`roar` (C.T.H.U.L.H.U.), plays it at its phase change: the
+	# hunch, the roar's windup, for A_ROAR_WIND ticks, then the roar itself, its first two strike drawings in turn; the
+	# roar's way back up follows as any move's; every other boss keeps its main windup through the roar)
+	var roar_fk := -1
+	if ph == EnemyPhase.ROAR and clip == "wind" and _afig.has_move(fid, "roar"):
+		mv = "roar"
+		st[11] = mv
+		var since_r: int = sim.tick - int(st[5])
+		if since_r >= A_ROAR_WIND:
+			roar_fk = ((since_r - A_ROAR_WIND) / 4) % 2
 	# (code review f7-2 M4: "the mount is timed in ticks: a shortened windup never shows it": a move
 	# whose windup drawings go by its fill, figures.json `wind_fill` (the CTO's mount on his drone),
 	# shows the drawing for how far the windup has gone, so a feint into it (its windup x 0.6) or a
@@ -5892,6 +5904,8 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 		_afig.show(s, fid, st[0], "launch", launch_k, st[2], skin)
 	elif mv.is_empty():
 		_afig.show(s, fid, st[0], clip, fk, st[2], skin)
+	elif roar_fk >= 0:
+		_afig.show_move(s, fid, mv, st[0], "strike", roar_fk, st[2], skin)
 	else:
 		_afig.show_move(s, fid, mv, st[0], clip, fk, st[2], skin)
 	# A hit is one white frame (the figure's shape in white), not a tint.

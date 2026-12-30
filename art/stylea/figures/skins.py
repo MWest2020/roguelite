@@ -168,6 +168,24 @@ PHASE_THIN = {"boss-ceo": {"grow": 2, "below": 0.3}}
 # changed that have ink or nothing above them or to their left (the lit edges, light from the top left) take `light`,
 # and the phase has a glow sheet of its own: the figure's glow plus those edges in `glow` (drawn additively, a gilt rim)
 PHASE_RIM = {"boss-ceo": {"light": "#FFD84A", "glow": "#8A6A10"}}
+# Phase 4 (floor 8): a boss of three phases (enemies.json `pattern.phases`, under 0.6 and 0.3), C.T.H.U.L.H.U.: per late phase
+# (below, name, colour map, rim or None), from his own sheets each (never one phase drawn from the other), written to
+# figures.json `phases` (the game picks the lowest share at or over the hit points, figures.gd) and `phase` (the last).
+# Filled in below his maps (PHASES_CTH).
+PHASES = {}
+# C.T.H.U.L.H.U. (floor 8): 1, the helpdesk chat, his own violet suit, white bubbles and blue-grey cloud wings; 2, the tide of
+# the feed (under 0.6): the suit the deep blue of the sea, step for step (its lit step a muted blue-grey, a bright blue
+# read as a toy), the cloud wings a dark storm; 3, the stars are right
+# (under 0.3): the suit a deep void violet, the bubbles and the wings lilac, every lit edge of what changed a light violet
+# that glows (PHASE_RIM's rule), so he lights up in the last phase. The cyan eyes and the ink never change.
+PHASES_CTH = [
+    (0.6, "tide", {"#24163F": "#18305C", "#483B58": "#2458A6", "#75617F": "#3B6379", "#3F2578": "#18305C",
+                   "#85A2AB": "#56607A", "#5F828D": "#3A3F4E", "#3B6379": "#2B3140", "#A8D8FF": "#85A2AB"}, None),
+    (0.3, "stars", {"#483B58": "#3F2578", "#75617F": "#6B3FD8", "#DCE6EC": "#D9B0FF", "#C4C8CC": "#B14DFF", "#99AFBA": "#6B3FD8",
+                    "#85A2AB": "#483B58", "#5F828D": "#3F2578", "#3B6379": "#24163F", "#A8D8FF": "#D9B0FF", "#56607A": "#3F2578",
+                    "#6A7182": "#483B58", "#828C91": "#75617F"}, {"light": "#D9B0FF", "glow": "#6B3FD8"}),
+]
+PHASES["boss-cthulhu"] = PHASES_CTH
 
 
 def _hex(c) -> str:
@@ -595,6 +613,7 @@ def apply(ids=None) -> None:
         m.pop("skins", None)
         m.pop("variants", None)
         m.pop("phase", None)
+        m.pop("phases", None)
         skins = {}
         sheets = [("sheet", m["sheet"], m.get("glow"))] + [(k, mv["sheet"], mv.get("glow")) for k, mv in m.get("moves", {}).items()]
         if fid in POSSESS:
@@ -669,6 +688,26 @@ def apply(ids=None) -> None:
                     sk.setdefault("moves", {})[key] = ent
             skins[name] = sk
             m["phase"] = {"below": below, "skin": name}
+        if fid in PHASES:
+            plist = []
+            for below, name, cmap, rim in PHASES[fid]:
+                sk = {}
+                for key, rel, glow in sheets:
+                    new = rel.replace(".png", f"-{name}.png")
+                    _remap(OUT / rel, OUT / new, cmap)
+                    ent = {"sheet": new}
+                    if rim:
+                        glow = _rim(OUT / rel, OUT / new, rim, glow)
+                    if glow:
+                        ent["glow"] = glow
+                    if key == "sheet":
+                        sk.update(ent)
+                    else:
+                        sk.setdefault("moves", {})[key] = ent
+                skins[name] = sk
+                plist.append({"below": below, "skin": name})
+            m["phases"] = plist
+            m["phase"] = dict(min(plist, key=lambda p: p["below"]))
         if skins:
             m["skins"] = skins
         print(fid, ", ".join(skins) or "-")

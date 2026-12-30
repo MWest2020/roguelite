@@ -1194,6 +1194,115 @@ for _mid, _m in {
                                        BIGPRINTER_MOVE.format(**_m) + BIGPRINTER_ROWS)
 
 
+# Phase 4 (floor 8, the Cloud): C.T.H.U.L.H.U. (boss_cthulhu), floor 8's and quarter 1's final boss: the helpdesk chat AI that
+# read every company chat and became an elder god. NOT a person and not a colleague (nothing possesses him: he possesses).
+# Class "great" (docs/reference/style-a.md §5: 88-104 px), 90 px: his hurtbox (radius 40, up 96) is a third taller than a
+# 68-px boss's (up 70-78), as a boss is a third taller than a colleague; quarter 2's Greats stand taller still. A figure that
+# tall does not fit the pictures' three rows at a boss's quarter of the picture: every picture of his asks for him filling
+# his row (OWN below, the standard texts with the size said again), so the build scales him by a tenth, not by half.
+# His moves share drawings by what the body does (fixes "mv_same"): the swell (chat_ring, doomscroll, cth_stars), the spin
+# (cth_spiral, cth_spiral_fast), the rise and slam (cthulhu_slam, cth_tide), the beckon (possess), the lunge (cthulhu_dash);
+# feed_fan is the main sheet's blow (posts dealt from the right claw); "roar" is his phase change (main.gd plays it).
+CTH_WHO = ("'the Helpdesk AI', the final boss: an ancient office chat assistant that became an elder god. It is TOWERING, a third taller "
+           "and much broader than an ordinary office worker, NOT a human and NOT an office worker: a hulking humanoid body of deep violet, "
+           "smooth and a little glossy like the night sky with a few tiny pale star specks, shaped like a giant in a tight dark violet "
+           "business suit (a darker violet jacket with sharp lapels, a dark violet tie, a small white ID badge clipped on the left chest); "
+           "its HEAD is a big round cluster of white rounded chat speech bubbles (like a bunch of balloons: each bubble pale white with a "
+           "faint lilac shade and a dark outline, a few with three small violet typing dots), with a dark violet hollow in the middle of "
+           "the cluster where its face should be, full of small glowing cyan eyes without pupils (seven eyes in a cluster); two big "
+           "rounded blue-grey storm-cloud shapes spread behind its shoulders like folded wings, wider than the body; four thick dark "
+           "violet tentacles hang from under the jacket hem at both hips, two a side, curling up at the tips, reaching to the knees; long "
+           "arms ending in big clawed violet hands; long legs in the violet suit trousers, big bare dark violet feet. It carries NOTHING.")
+FIGS["boss-cthulhu"] = dict(cls="great", size="nearly one third", ref="slice-pm", costume=True, who=CTH_WHO,
+    wind="the right clawed hand drawn far back behind the shoulder, open, the claws spread, the body turned, about to deal",
+    strike1="the same right arm swept forward at full stretch, the claws open, dealing out, the body leaning in, the tentacles swinging forward",
+    strike2="the follow-through: the right arm across the body, the claws low, weight on the front foot",
+    freed=("freed: the elder god is gone out of it: the cyan eyes are two calm plain dark dots, the tentacles hang limp, the shoulders "
+           "drop, swaying, one claw on the bubble head",
+           "freed and relieved: standing upright, calm, the bubble head tidy, the two dark dot eyes and a small friendly smile under "
+           "them, the tentacles limp, one hand raised in a small polite wave"))
+BLOWS["boss-cthulhu"] = ("throw", blow_throw(hand="the right clawed hand", held=", open, the claws spread", out="the open clawed hand, the claws spread wide, dealing",
+    after=", the claws still open", ready=", the four tentacles curling at the hips, the cloud wings half spread", rise=", the tentacles settling at the hips"))
+KEEP["boss-cthulhu"] = ("The head is the SAME big round cluster of white chat bubbles with the cyan eyes in its dark hollow in EVERY sprite (from behind: "
+                        "only the white bubbles, no eyes); the two blue-grey cloud wings stay behind the shoulders in EVERY sprite; the FOUR dark "
+                        "violet tentacles hang from the hips in EVERY sprite; the white ID badge and the dark violet tie stay; it holds nothing in "
+                        "its hands: nothing flies through the air, no cards, no bubbles leave it. ")
+HURT_NOTE["boss-cthulhu"] = " (the cloud wings and the four tentacles still there)"
+LEAN |= {"boss-cthulhu"}
+CTH_UP = "straightening up, half upright, the knees still bent, the arms coming back to the sides, the tentacles settling at the hips"
+MV["boss-cthulhu"] = {
+    "chat_ring": dict(wind="hunched and swelling: both arms crossed tight over the chest, the shoulders up, the bubble head puffing up, the cloud wings folded tight, the tentacles drawn in close",
+                      strike="flung wide open: both arms thrown out wide to both sides, the claws spread, the cloud wings spread wide, the four tentacles splayed out all round like a star, the head bubbles puffed up big, all the eyes wide",
+                      after="the arms still wide but dropping a little, the tentacles curling back in",
+                      follow="the arms coming down to the sides, the wings half folded, the tentacles settling",
+                      rise=CTH_UP),
+    "cth_spiral": dict(wind="twisted far to its left, the right arm across the body, the left arm back, the tentacles wound round its legs, about to spin",
+                       strike="spinning on the spot on one foot: both arms flung out level, the four tentacles whirling out flat round it, the cloud wings swept back by the spin (front view: arms out to both sides; back view: the same from behind)",
+                       after="still spinning, seen half turned (a three-quarter view), the arms out, the tentacles trailing round it",
+                       follow="the spin slowing, the arms coming in, the tentacles unwinding, swaying a little",
+                       rise=CTH_UP),
+    "cthulhu_slam": dict(wind="rising to its full height on its toes, both arms raised high above the head, the claws spread, the cloud wings raised high, the tentacles lifted off the floor",
+                         strike="both arms slammed down onto the floor in front with both claws, bent far forward, the four tentacles slapping flat on the floor all round its feet (front view: the claws on the floor in front of its feet, the bubble head low; back view: bent away from us, the claws beyond the head)",
+                         after="still bent low, the claws flat on the floor, the tentacles flat",
+                         follow="pushing up from the floor, half bent, the claws coming up off the floor",
+                         rise=CTH_UP),
+    "possess": dict(wind="one clawed hand raised beside the head, the fingers curling, the eyes blazing, the tentacles reaching forward",
+                    strike="both arms stretched out ahead, the clawed palms up, beckoning, the four tentacles reaching far out ahead along the floor (front view: the hands and the tentacles come toward the viewer; back view: they reach away up the screen)",
+                    after="the hands curling in, calling, the tentacles drawing back",
+                    follow="the arms folding in, satisfied, the bubble head tilted",
+                    rise=CTH_UP),
+    "cthulhu_dash": dict(wind="crouched LOW like a sprinter, the knees bent deep, leaning far forward, the cloud wings swept back, the tentacles coiled under",
+                         strike="lunging at full speed in a long low stride, both feet off the floor, both claws reaching ahead, the cloud wings streaming behind, the tentacles trailing (front view: the claws and the bubble head come at the viewer, large and low; back view: leaning away up the screen, the sole of the back foot showing)",
+                         after="braking: the front foot planted hard, the body rearing up, the claws spreading",
+                         follow="skidding to a stop, leaning back, the arms out for balance",
+                         rise=CTH_UP),
+    "roar": dict(wind="hunched low, the bubble head bowed, the arms pulled in, trembling, the tentacles curled tight",
+                 strike="rearing up and ROARING: the bubble head thrown back and puffed up big, all the cyan eyes blazing, both arms raised wide, the claws spread, the cloud wings flared wide, the four tentacles lashing up",
+                 after="still roaring, the arms high, the tentacles writhing",
+                 follow="the arms coming down, the head lowering, the wings folding",
+                 rise=CTH_UP),
+}
+# (his pictures ask for him filling his row: a boss's "about one fifth/one quarter of the image height" drew him at a
+# colleague's pixel count; and the pose guides' sizes are not his)
+CTH_BIG = [("the same small scale (a standing sprite about one fifth of the image height, so most of the sheet is empty background)", "the same scale (a standing sprite nearly half the image height, filling its row)"),
+           ("a standing sprite about one fifth of the image height", "a standing sprite filling nearly the whole height of its row (nearly one third of the image height), the rows close together but never touching"),
+           ("the same small scale (each sprite about nearly one third", "the same scale (each sprite nearly one third"),
+           ("copy ONLY the poses, the sizes and the layout from it", "copy ONLY the poses and the layout from it (this character is drawn much larger than the mannequins)"),
+           ("copy ONLY the poses and the layout from it, never its look.", "copy ONLY the poses and the layout from it, never its look or its size (this character is drawn much larger than the mannequins)."),
+           ("the same LARGE head (the head with its hair is about two fifths of the standing height and nearly half as wide as the figure is tall), the same broad body, the same short legs. Never a smaller head, never a slimmer body.",
+            "the same big bubble head, the same broad shoulders and cloud wings, the same long legs. Never a smaller head, never a slimmer body."),
+           ("so the sheet is mostly empty background", "filling its row, the rows close together but never touching"),
+           ("a lean adult figure about four to four and a half heads tall, the head about one quarter of the body height, long legs, a body with attitude. NOT chibi: no oversized head, no stubby body.",
+            "a towering figure about four heads tall, broad and heavy, long legs, a body with menace. NOT chibi: no stubby body.")]
+
+
+def _cth_prompts():
+    """boss-cthulhu's texts: the standard ones (main()'s own formulas) with his size said again (CTH_BIG); main() writes OWN last."""
+    fid, f = "boss-cthulhu", FIGS["boss-cthulhu"]
+    head = STYLE + "The character is " + f["who"] + COSTUME + " " + LAYOUT.format(size=f["size"])
+    ahead = head.replace("Costume and colours from the third image", "The FOURTH image is this character's own walk sheet: the same design, proportions, size and pixel size exactly. Costume and colours from the third image")
+    e1, e2 = f["freed"]
+    texts = {f"{fid}-walk": head + WALK + ROWS,
+             f"{fid}-act": ahead + ACT.format(wind=f["wind"], strike1=f["strike1"], strike2=f["strike2"], end1=e1, end2=e2) + ROWS}
+    who = "The character is " + f["who"] + " "
+    texts[f"{fid}-blow"] = BLOW_STYLE + who + BLOW_LAYOUT.format(n="EIGHTEEN", per="SIX") + blow_text(fid) + BLOW_END.format(keep=KEEP[fid])
+    texts[f"{fid}-side"] = BLOW_STYLE + who + SIDE_LAYOUT + side_text(fid) + BLOW_END.format(keep=KEEP[fid])
+    texts[f"{fid}-hurt"] = BLOW_STYLE + who + BLOW_LAYOUT.format(n="TWELVE", per="FOUR") + hurt_text(fid) + BLOW_END.format(keep=KEEP[fid])
+    lay = MV_LAYOUT.replace("The THIRD reference image is an earlier sheet of this same attack (three rows of three: windup, blow, follow-through): keep its design and what reads well in it, and draw the attack again as described here, with the two drawings in between. ", "")
+    for mid, m in MV[fid].items():
+        texts[f"{fid}-mv-{mid}"] = BLOW_STYLE + who + lay.format(**m) + BLOW_END.format(keep=KEEP[fid])
+    for name, t in texts.items():
+        for a, b in CTH_BIG:
+            t = t.replace(a, b)
+        # (the costume reference is the game's older sprite of him: its design, not a colleague's clothes)
+        t = t.replace("(an older, big-headed sprite of this character: take ONLY the clothes, hair and colours from it, never its proportions)",
+                      "(the game's older sprite of this character: take its design and colours from it, never its proportions)")
+        OWN[name] = t
+
+
+_cth_prompts()
+
+
 def main():
     refs = {"_doc": "The reference pictures each sheet was generated with (gen.sh passes them to the image model, in this order). `frames/` is docs/images/art-overhaul/ (style frame A); `ref/slice-*.png` is a crop of the slice's approved sheet of that kind (art/slices/src/a-*.jpg, its first two columns: the proportions and the hand); `ref/<id>-design.png` is the game's own older sprite (mkrefs.py), for the costume only; `src/` is an earlier picture here."}
     for fid, f in FIGS.items():

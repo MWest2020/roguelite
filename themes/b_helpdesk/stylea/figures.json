@@ -25738,6 +25738,503 @@
      }
     }
    }
+  },
+  "boss-cthulhu": {
+   "sheet": "figures/boss-cthulhu.png",
+   "class": "great",
+   "cell": [
+    112,
+    92
+   ],
+   "foot": [
+    56,
+    91
+   ],
+   "cols": 27,
+   "height": 90,
+   "stride": 4.0,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9,
+     25,
+     26
+    ],
+    "wind": [
+     16,
+     10,
+     17,
+     23,
+     24
+    ],
+    "strike": [
+     11,
+     19,
+     20,
+     12
+    ],
+    "recover": [
+     21
+    ],
+    "hit": [
+     13,
+     22,
+     18
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "mirror_du": false,
+   "glow": "figures/boss-cthulhu-glow.png",
+   "moves": {
+    "chat_ring": {
+     "sheet": "figures/boss-cthulhu-moves.png",
+     "glow": "figures/boss-cthulhu-moves-glow.png",
+     "cell": [
+      112,
+      100
+     ],
+     "foot": [
+      56,
+      99
+     ],
+     "wind": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "strike": [
+      5,
+      6,
+      7,
+      8
+     ],
+     "recover": [
+      9
+     ]
+    },
+    "cth_spiral": {
+     "sheet": "figures/boss-cthulhu-moves.png",
+     "glow": "figures/boss-cthulhu-moves-glow.png",
+     "cell": [
+      112,
+      100
+     ],
+     "foot": [
+      56,
+      99
+     ],
+     "wind": [
+      10,
+      11,
+      12,
+      13,
+      14
+     ],
+     "strike": [
+      15,
+      16,
+      17,
+      18
+     ],
+     "recover": [
+      19
+     ],
+     "hand": {
+      "s": [
+       0,
+       -46
+      ],
+      "d": [
+       0,
+       -46
+      ],
+      "u": [
+       0,
+       -46
+      ]
+     }
+    },
+    "cthulhu_dash": {
+     "sheet": "figures/boss-cthulhu-moves.png",
+     "glow": "figures/boss-cthulhu-moves-glow.png",
+     "cell": [
+      112,
+      100
+     ],
+     "foot": [
+      56,
+      99
+     ],
+     "wind": [
+      20,
+      21,
+      22,
+      23,
+      24
+     ],
+     "strike": [
+      25,
+      26,
+      27,
+      28
+     ],
+     "recover": [
+      29
+     ]
+    },
+    "cthulhu_slam": {
+     "sheet": "figures/boss-cthulhu-moves.png",
+     "glow": "figures/boss-cthulhu-moves-glow.png",
+     "cell": [
+      112,
+      100
+     ],
+     "foot": [
+      56,
+      99
+     ],
+     "wind": [
+      30,
+      31,
+      32,
+      33,
+      34
+     ],
+     "strike": [
+      35,
+      36,
+      37,
+      38
+     ],
+     "recover": [
+      39
+     ]
+    },
+    "possess": {
+     "sheet": "figures/boss-cthulhu-moves.png",
+     "glow": "figures/boss-cthulhu-moves-glow.png",
+     "cell": [
+      112,
+      100
+     ],
+     "foot": [
+      56,
+      99
+     ],
+     "wind": [
+      40,
+      41,
+      42,
+      43,
+      44
+     ],
+     "strike": [
+      45,
+      46,
+      47,
+      48
+     ],
+     "recover": [
+      49
+     ]
+    },
+    "roar": {
+     "sheet": "figures/boss-cthulhu-moves.png",
+     "glow": "figures/boss-cthulhu-moves-glow.png",
+     "cell": [
+      112,
+      100
+     ],
+     "foot": [
+      56,
+      99
+     ],
+     "wind": [
+      50,
+      51,
+      52,
+      53,
+      54
+     ],
+     "strike": [
+      55,
+      56,
+      57,
+      58
+     ],
+     "recover": [
+      59
+     ]
+    },
+    "doomscroll": {
+     "sheet": "figures/boss-cthulhu-moves.png",
+     "glow": "figures/boss-cthulhu-moves-glow.png",
+     "cell": [
+      112,
+      100
+     ],
+     "foot": [
+      56,
+      99
+     ],
+     "wind": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "strike": [
+      5,
+      6,
+      7,
+      8
+     ],
+     "recover": [
+      9
+     ]
+    },
+    "cth_stars": {
+     "sheet": "figures/boss-cthulhu-moves.png",
+     "glow": "figures/boss-cthulhu-moves-glow.png",
+     "cell": [
+      112,
+      100
+     ],
+     "foot": [
+      56,
+      99
+     ],
+     "wind": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "strike": [
+      5,
+      6,
+      7,
+      8
+     ],
+     "recover": [
+      9
+     ]
+    },
+    "cth_spiral_fast": {
+     "sheet": "figures/boss-cthulhu-moves.png",
+     "glow": "figures/boss-cthulhu-moves-glow.png",
+     "cell": [
+      112,
+      100
+     ],
+     "foot": [
+      56,
+      99
+     ],
+     "wind": [
+      10,
+      11,
+      12,
+      13,
+      14
+     ],
+     "strike": [
+      15,
+      16,
+      17,
+      18
+     ],
+     "recover": [
+      19
+     ],
+     "hand": {
+      "s": [
+       0,
+       -46
+      ],
+      "d": [
+       0,
+       -46
+      ],
+      "u": [
+       0,
+       -46
+      ]
+     }
+    },
+    "cth_tide": {
+     "sheet": "figures/boss-cthulhu-moves.png",
+     "glow": "figures/boss-cthulhu-moves-glow.png",
+     "cell": [
+      112,
+      100
+     ],
+     "foot": [
+      56,
+      99
+     ],
+     "wind": [
+      30,
+      31,
+      32,
+      33,
+      34
+     ],
+     "strike": [
+      35,
+      36,
+      37,
+      38
+     ],
+     "recover": [
+      39
+     ]
+    }
+   },
+   "hand": {
+    "s": [
+     30,
+     -55
+    ],
+    "d": [
+     -20,
+     -42
+    ],
+    "u": [
+     26,
+     -74
+    ]
+   },
+   "phases": [
+    {
+     "below": 0.6,
+     "skin": "tide"
+    },
+    {
+     "below": 0.3,
+     "skin": "stars"
+    }
+   ],
+   "phase": {
+    "below": 0.3,
+    "skin": "stars"
+   },
+   "skins": {
+    "tide": {
+     "sheet": "figures/boss-cthulhu-tide.png",
+     "glow": "figures/boss-cthulhu-glow.png",
+     "moves": {
+      "chat_ring": {
+       "sheet": "figures/boss-cthulhu-moves-tide.png",
+       "glow": "figures/boss-cthulhu-moves-glow.png"
+      },
+      "cth_spiral": {
+       "sheet": "figures/boss-cthulhu-moves-tide.png",
+       "glow": "figures/boss-cthulhu-moves-glow.png"
+      },
+      "cthulhu_dash": {
+       "sheet": "figures/boss-cthulhu-moves-tide.png",
+       "glow": "figures/boss-cthulhu-moves-glow.png"
+      },
+      "cthulhu_slam": {
+       "sheet": "figures/boss-cthulhu-moves-tide.png",
+       "glow": "figures/boss-cthulhu-moves-glow.png"
+      },
+      "possess": {
+       "sheet": "figures/boss-cthulhu-moves-tide.png",
+       "glow": "figures/boss-cthulhu-moves-glow.png"
+      },
+      "roar": {
+       "sheet": "figures/boss-cthulhu-moves-tide.png",
+       "glow": "figures/boss-cthulhu-moves-glow.png"
+      },
+      "doomscroll": {
+       "sheet": "figures/boss-cthulhu-moves-tide.png",
+       "glow": "figures/boss-cthulhu-moves-glow.png"
+      },
+      "cth_stars": {
+       "sheet": "figures/boss-cthulhu-moves-tide.png",
+       "glow": "figures/boss-cthulhu-moves-glow.png"
+      },
+      "cth_spiral_fast": {
+       "sheet": "figures/boss-cthulhu-moves-tide.png",
+       "glow": "figures/boss-cthulhu-moves-glow.png"
+      },
+      "cth_tide": {
+       "sheet": "figures/boss-cthulhu-moves-tide.png",
+       "glow": "figures/boss-cthulhu-moves-glow.png"
+      }
+     }
+    },
+    "stars": {
+     "sheet": "figures/boss-cthulhu-stars.png",
+     "glow": "figures/boss-cthulhu-stars-glow.png",
+     "moves": {
+      "chat_ring": {
+       "sheet": "figures/boss-cthulhu-moves-stars.png",
+       "glow": "figures/boss-cthulhu-moves-stars-glow.png"
+      },
+      "cth_spiral": {
+       "sheet": "figures/boss-cthulhu-moves-stars.png",
+       "glow": "figures/boss-cthulhu-moves-stars-glow.png"
+      },
+      "cthulhu_dash": {
+       "sheet": "figures/boss-cthulhu-moves-stars.png",
+       "glow": "figures/boss-cthulhu-moves-stars-glow.png"
+      },
+      "cthulhu_slam": {
+       "sheet": "figures/boss-cthulhu-moves-stars.png",
+       "glow": "figures/boss-cthulhu-moves-stars-glow.png"
+      },
+      "possess": {
+       "sheet": "figures/boss-cthulhu-moves-stars.png",
+       "glow": "figures/boss-cthulhu-moves-stars-glow.png"
+      },
+      "roar": {
+       "sheet": "figures/boss-cthulhu-moves-stars.png",
+       "glow": "figures/boss-cthulhu-moves-stars-glow.png"
+      },
+      "doomscroll": {
+       "sheet": "figures/boss-cthulhu-moves-stars.png",
+       "glow": "figures/boss-cthulhu-moves-stars-glow.png"
+      },
+      "cth_stars": {
+       "sheet": "figures/boss-cthulhu-moves-stars.png",
+       "glow": "figures/boss-cthulhu-moves-stars-glow.png"
+      },
+      "cth_spiral_fast": {
+       "sheet": "figures/boss-cthulhu-moves-stars.png",
+       "glow": "figures/boss-cthulhu-moves-stars-glow.png"
+      },
+      "cth_tide": {
+       "sheet": "figures/boss-cthulhu-moves-stars.png",
+       "glow": "figures/boss-cthulhu-moves-stars-glow.png"
+      }
+     }
+    }
+   }
   }
  }
 }

@@ -98,5 +98,15 @@
  "boss-ceo-walk": "two (the first failed on the service's capacity).",
  "boss-ceo-side": "two (the first failed on the service's capacity).",
  "boss-ceo-mv-ceo_dash": "two (the first failed on the service's capacity).",
- "boss-ceo-mv-reorg": "one; its follow-through came drawn not possessed from the side and front and is not used (the ready stance stands in, fixes mv_src)."
+ "boss-ceo-mv-reorg": "one; its follow-through came drawn not possessed from the side and front and is not used (the ready stance stands in, fixes mv_src).",
+ "boss-cthulhu-walk": "two (the first failed on the service's capacity).",
+ "boss-cthulhu-act": "three (two failed: once on the service's capacity, once the reply named a reference).",
+ "boss-cthulhu-blow": "one; it came with eight poses a row (fixes blow_grid picks six).",
+ "boss-cthulhu-side": "two (the first failed on the service's capacity); it came three-quarter, turned to the viewer, another drawing than the walk's profile, and is not used (fixes no_side_sheet): the side row's blow is the action sheet's.",
+ "boss-cthulhu-mv-chat_ring": "two (the first failed on the service's capacity). Its drawings are also doomscroll's and cth_stars' (fixes mv_same).",
+ "boss-cthulhu-mv-cthulhu_slam": "two (the first failed on the service's capacity). Also cth_tide's (fixes mv_same).",
+ "boss-cthulhu-mv-cth_spiral": "one. Also cth_spiral_fast's (fixes mv_same).",
+ "boss-cthulhu-mv-possess": "one; it came as three rows of eight (fixes mv_grid picks five).",
+ "boss-cthulhu-mv-cthulhu_dash": "three (two failed on the service's capacity).",
+ "boss-cthulhu-mv-roar": "two (the first failed on the service's capacity); three rows of eight (fixes mv_grid picks five). Played at his phase changes (game/main.gd A_ROAR_WIND)."
 }

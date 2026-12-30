@@ -1,0 +1,1619 @@
+{
+ "note": "phase 4 (floor 8, 30 Dec 2026): C.T.H.U.L.H.U., quarter 1's final boss, an elder one of the Great class (90 px, build.py HEIGHT); he carries nothing (his claws deal the feed's posts), his four tentacles hang from the hips and his cloud wings stand behind his shoulders in every drawing; nothing possesses him, so no stage-2 skin (skins.POSSESS) and his own phases (skins.PHASES).",
+ "meta": {
+  "mirror_du": false
+ },
+ "rig": {
+  "rows": [
+   "s",
+   "d",
+   "u"
+  ],
+  "hip": 26,
+  "A": 8,
+  "w": [
+   8.0,
+   6.4
+  ],
+  "joint": -2,
+  "raise": 1.8,
+  "arm_w": 6,
+  "ready_own_legs": true,
+  "leg": [
+   "#24163F",
+   "#483B58",
+   "#75617F"
+  ],
+  "shoe": [
+   "#24163F",
+   "#14121C",
+   5
+  ]
+ },
+ "mv_same": {
+  "doomscroll": "chat_ring",
+  "cth_stars": "chat_ring",
+  "cth_spiral_fast": "cth_spiral",
+  "cth_tide": "cthulhu_slam"
+ },
+ "skip": [
+  "#18305C",
+  "#2458A6",
+  "#16382B",
+  "#22603A",
+  "#3C9A48",
+  "#9BE564",
+  "#A8B34A",
+  "#4A5220",
+  "#D6F5A0",
+  "#E8F5C8",
+  "#0C5F6B",
+  "#4DA3FF",
+  "#413917",
+  "#151F20",
+  "#282419"
+ ],
+ "skip_doc": "the green screen's fringe and the navy the suit's dark violet shade snapped to (a blue suit in the side walk): his body is the violet ramp, his wings the cloud blue-greys",
+ "blow_grid": [
+  8,
+  [
+   0,
+   1,
+   3,
+   4,
+   5,
+   6
+  ]
+ ],
+ "blow_grid_doc": "the blow picture came with eight poses a row (the walk sheet's layout): ready, pull-back, two contacts, just after, recovery, two standing; the second contact (the arm furthest out) is the blow",
+ "no_side_sheet": true,
+ "no_side_sheet_doc": "the side picture came three-quarter, turned to the viewer with both wings showing, another drawing than the walk's profile: the side row's blow is the action sheet's own profile poses, so nothing turns when he winds up",
+ "hand": {
+  "s": [
+   30,
+   -55
+  ],
+  "d": [
+   -20,
+   -42
+  ],
+  "u": [
+   26,
+   -74
+  ],
+  "_doc": "feed_fan, the main blow: the open claw in the contact drawing (column 11), from where the seven posts are dealt; the rings (chat_ring, doomscroll, cth_stars, the slam's) leave his body by the ring rule",
+  "moves": {
+   "cth_spiral": {
+    "s": [
+     0,
+     -46
+    ],
+    "d": [
+     0,
+     -46
+    ],
+    "u": [
+     0,
+     -46
+    ]
+   },
+   "cth_spiral_fast": {
+    "s": [
+     0,
+     -46
+    ],
+    "d": [
+     0,
+     -46
+    ],
+    "u": [
+     0,
+     -46
+    ]
+   }
+  },
+  "_doc_moves": "the typing spirals (four and five arms, no ring) leave his chest, the middle of the spin"
+ },
+ "mv_grid": {
+  "possess": [
+   8,
+   [
+    1,
+    2,
+    3,
+    5,
+    6
+   ]
+  ],
+  "roar": [
+   8,
+   [
+    1,
+    3,
+    2,
+    4,
+    6
+   ]
+  ]
+ },
+ "mv_grid_doc": "possess and roar came as three rows of eight (the action sheet's layout): possess's claw raised, the reach, the hands curling in, the arms folding, the stance; roar's hunch, the arms raised highest, the arms going up, one arm up, the stance",
+ "ops": [
+  {
+   "tag": "p4-hit",
+   "op": "lean",
+   "to": [
+    0,
+    13
+   ],
+   "from": [
+    0,
+    8
+   ],
+   "by": [
+    -2,
+    1
+   ],
+   "hip": -34,
+   "neck": -60,
+   "head_by": [
+    -1,
+    0
+   ],
+   "_doc": "(the floor-5 lesson) a boss's hit is a flinch of the ready stance: the body above the hips knocked back two pixels and down, the head a pixel further, then one pixel; the action sheet's flinch drew the freed face"
+  },
+  {
+   "tag": "p4-hit",
+   "op": "lean",
+   "to": [
+    0,
+    22
+   ],
+   "from": [
+    0,
+    8
+   ],
+   "by": [
+    -1,
+    1
+   ],
+   "hip": -34
+  },
+  {
+   "tag": "p4-hit",
+   "op": "lean",
+   "to": [
+    1,
+    13
+   ],
+   "from": [
+    1,
+    8
+   ],
+   "by": [
+    0,
+    2
+   ],
+   "hip": -34,
+   "neck": -60,
+   "head_by": [
+    0,
+    0
+   ]
+  },
+  {
+   "tag": "p4-hit",
+   "op": "lean",
+   "to": [
+    1,
+    22
+   ],
+   "from": [
+    1,
+    8
+   ],
+   "by": [
+    1,
+    1
+   ],
+   "hip": -34
+  },
+  {
+   "tag": "p4-hit",
+   "op": "lean",
+   "to": [
+    2,
+    13
+   ],
+   "from": [
+    2,
+    8
+   ],
+   "by": [
+    0,
+    2
+   ],
+   "hip": -34,
+   "neck": -60,
+   "head_by": [
+    0,
+    0
+   ]
+  },
+  {
+   "tag": "p4-hit",
+   "op": "lean",
+   "to": [
+    2,
+    22
+   ],
+   "from": [
+    2,
+    8
+   ],
+   "by": [
+    -1,
+    1
+   ],
+   "hip": -34
+  },
+  {
+   "tag": "p4-wing",
+   "op": "paste",
+   "from": [
+    0,
+    8
+   ],
+   "box": [
+    -28,
+    -76,
+    12,
+    -49
+   ],
+   "to": [
+    0,
+    16
+   ],
+   "at": [
+    -25,
+    -69
+   ],
+   "under": true,
+   "colours": [
+    "#85A2AB",
+    "#5F828D",
+    "#3B6379",
+    "#A8D8FF",
+    "#99AFBA",
+    "#56607A"
+   ],
+   "_doc": "the side windup (the action sheet's claw raised high) came without the cloud wing: the stance's wing laid behind him where his head has moved to"
+  },
+  {
+   "tag": "p4-wing",
+   "op": "outline",
+   "at": [
+    0,
+    16
+   ],
+   "box": [
+    -27,
+    -71,
+    17,
+    -40
+   ]
+  },
+  {
+   "tag": "p4-wing",
+   "op": "paste",
+   "from": [
+    0,
+    8
+   ],
+   "box": [
+    -28,
+    -76,
+    12,
+    -49
+   ],
+   "to": [
+    0,
+    10
+   ],
+   "at": [
+    -25,
+    -71
+   ],
+   "under": true,
+   "colours": [
+    "#85A2AB",
+    "#5F828D",
+    "#3B6379",
+    "#A8D8FF",
+    "#99AFBA",
+    "#56607A"
+   ]
+  },
+  {
+   "tag": "p4-wing",
+   "op": "outline",
+   "at": [
+    0,
+    10
+   ],
+   "box": [
+    -27,
+    -73,
+    17,
+    -42
+   ]
+  },
+  {
+   "tag": "p4-wing",
+   "op": "paste",
+   "from": [
+    0,
+    8
+   ],
+   "box": [
+    -28,
+    -76,
+    12,
+    -49
+   ],
+   "to": [
+    0,
+    17
+   ],
+   "at": [
+    -25,
+    -70
+   ],
+   "under": true,
+   "colours": [
+    "#85A2AB",
+    "#5F828D",
+    "#3B6379",
+    "#A8D8FF",
+    "#99AFBA",
+    "#56607A"
+   ]
+  },
+  {
+   "tag": "p4-wing",
+   "op": "outline",
+   "at": [
+    0,
+    17
+   ],
+   "box": [
+    -27,
+    -72,
+    17,
+    -41
+   ]
+  },
+  {
+   "tag": "p4-wing",
+   "op": "paste",
+   "from": [
+    0,
+    8
+   ],
+   "box": [
+    -28,
+    -76,
+    12,
+    -49
+   ],
+   "to": [
+    0,
+    23
+   ],
+   "at": [
+    -25,
+    -71
+   ],
+   "under": true,
+   "colours": [
+    "#85A2AB",
+    "#5F828D",
+    "#3B6379",
+    "#A8D8FF",
+    "#99AFBA",
+    "#56607A"
+   ]
+  },
+  {
+   "tag": "p4-wing",
+   "op": "outline",
+   "at": [
+    0,
+    23
+   ],
+   "box": [
+    -27,
+    -73,
+    17,
+    -42
+   ]
+  },
+  {
+   "tag": "p4-wing",
+   "op": "paste",
+   "from": [
+    0,
+    8
+   ],
+   "box": [
+    -28,
+    -76,
+    12,
+    -49
+   ],
+   "to": [
+    0,
+    24
+   ],
+   "at": [
+    -25,
+    -70
+   ],
+   "under": true,
+   "colours": [
+    "#85A2AB",
+    "#5F828D",
+    "#3B6379",
+    "#A8D8FF",
+    "#99AFBA",
+    "#56607A"
+   ]
+  },
+  {
+   "tag": "p4-wing",
+   "op": "outline",
+   "at": [
+    0,
+    24
+   ],
+   "box": [
+    -27,
+    -72,
+    17,
+    -41
+   ]
+  },
+  {
+   "tag": "p4-cyan",
+   "sheet": "moves",
+   "op": "recolour",
+   "at": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     0,
+     7
+    ],
+    [
+     0,
+     8
+    ],
+    [
+     0,
+     9
+    ],
+    [
+     0,
+     10
+    ],
+    [
+     0,
+     11
+    ],
+    [
+     0,
+     12
+    ],
+    [
+     0,
+     13
+    ],
+    [
+     0,
+     14
+    ],
+    [
+     0,
+     15
+    ],
+    [
+     0,
+     16
+    ],
+    [
+     0,
+     17
+    ],
+    [
+     0,
+     18
+    ],
+    [
+     0,
+     19
+    ],
+    [
+     0,
+     20
+    ],
+    [
+     0,
+     21
+    ],
+    [
+     0,
+     22
+    ],
+    [
+     0,
+     23
+    ],
+    [
+     0,
+     24
+    ],
+    [
+     0,
+     25
+    ],
+    [
+     0,
+     26
+    ],
+    [
+     0,
+     27
+    ],
+    [
+     0,
+     28
+    ],
+    [
+     0,
+     29
+    ],
+    [
+     0,
+     30
+    ],
+    [
+     0,
+     31
+    ],
+    [
+     0,
+     32
+    ],
+    [
+     0,
+     33
+    ],
+    [
+     0,
+     34
+    ],
+    [
+     0,
+     38
+    ],
+    [
+     0,
+     39
+    ],
+    [
+     0,
+     40
+    ],
+    [
+     0,
+     41
+    ],
+    [
+     0,
+     42
+    ],
+    [
+     0,
+     43
+    ],
+    [
+     0,
+     44
+    ],
+    [
+     0,
+     45
+    ],
+    [
+     0,
+     46
+    ],
+    [
+     0,
+     47
+    ],
+    [
+     0,
+     48
+    ],
+    [
+     0,
+     49
+    ],
+    [
+     0,
+     50
+    ],
+    [
+     0,
+     51
+    ],
+    [
+     0,
+     52
+    ],
+    [
+     0,
+     53
+    ],
+    [
+     0,
+     54
+    ],
+    [
+     0,
+     55
+    ],
+    [
+     0,
+     56
+    ],
+    [
+     0,
+     57
+    ],
+    [
+     0,
+     58
+    ],
+    [
+     0,
+     59
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     1,
+     7
+    ],
+    [
+     1,
+     8
+    ],
+    [
+     1,
+     9
+    ],
+    [
+     1,
+     10
+    ],
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     12
+    ],
+    [
+     1,
+     13
+    ],
+    [
+     1,
+     14
+    ],
+    [
+     1,
+     15
+    ],
+    [
+     1,
+     16
+    ],
+    [
+     1,
+     17
+    ],
+    [
+     1,
+     18
+    ],
+    [
+     1,
+     19
+    ],
+    [
+     1,
+     20
+    ],
+    [
+     1,
+     21
+    ],
+    [
+     1,
+     22
+    ],
+    [
+     1,
+     23
+    ],
+    [
+     1,
+     24
+    ],
+    [
+     1,
+     25
+    ],
+    [
+     1,
+     26
+    ],
+    [
+     1,
+     27
+    ],
+    [
+     1,
+     28
+    ],
+    [
+     1,
+     29
+    ],
+    [
+     1,
+     30
+    ],
+    [
+     1,
+     31
+    ],
+    [
+     1,
+     32
+    ],
+    [
+     1,
+     33
+    ],
+    [
+     1,
+     34
+    ],
+    [
+     1,
+     38
+    ],
+    [
+     1,
+     39
+    ],
+    [
+     1,
+     40
+    ],
+    [
+     1,
+     41
+    ],
+    [
+     1,
+     42
+    ],
+    [
+     1,
+     43
+    ],
+    [
+     1,
+     44
+    ],
+    [
+     1,
+     45
+    ],
+    [
+     1,
+     46
+    ],
+    [
+     1,
+     47
+    ],
+    [
+     1,
+     48
+    ],
+    [
+     1,
+     49
+    ],
+    [
+     1,
+     50
+    ],
+    [
+     1,
+     51
+    ],
+    [
+     1,
+     52
+    ],
+    [
+     1,
+     53
+    ],
+    [
+     1,
+     54
+    ],
+    [
+     1,
+     55
+    ],
+    [
+     1,
+     56
+    ],
+    [
+     1,
+     57
+    ],
+    [
+     1,
+     58
+    ],
+    [
+     1,
+     59
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     2,
+     7
+    ],
+    [
+     2,
+     8
+    ],
+    [
+     2,
+     9
+    ],
+    [
+     2,
+     10
+    ],
+    [
+     2,
+     11
+    ],
+    [
+     2,
+     12
+    ],
+    [
+     2,
+     13
+    ],
+    [
+     2,
+     14
+    ],
+    [
+     2,
+     15
+    ],
+    [
+     2,
+     16
+    ],
+    [
+     2,
+     17
+    ],
+    [
+     2,
+     18
+    ],
+    [
+     2,
+     19
+    ],
+    [
+     2,
+     20
+    ],
+    [
+     2,
+     21
+    ],
+    [
+     2,
+     22
+    ],
+    [
+     2,
+     23
+    ],
+    [
+     2,
+     24
+    ],
+    [
+     2,
+     25
+    ],
+    [
+     2,
+     26
+    ],
+    [
+     2,
+     27
+    ],
+    [
+     2,
+     28
+    ],
+    [
+     2,
+     29
+    ],
+    [
+     2,
+     30
+    ],
+    [
+     2,
+     31
+    ],
+    [
+     2,
+     32
+    ],
+    [
+     2,
+     33
+    ],
+    [
+     2,
+     34
+    ],
+    [
+     2,
+     38
+    ],
+    [
+     2,
+     39
+    ],
+    [
+     2,
+     40
+    ],
+    [
+     2,
+     41
+    ],
+    [
+     2,
+     42
+    ],
+    [
+     2,
+     43
+    ],
+    [
+     2,
+     44
+    ],
+    [
+     2,
+     45
+    ],
+    [
+     2,
+     46
+    ],
+    [
+     2,
+     47
+    ],
+    [
+     2,
+     48
+    ],
+    [
+     2,
+     49
+    ],
+    [
+     2,
+     50
+    ],
+    [
+     2,
+     51
+    ],
+    [
+     2,
+     52
+    ],
+    [
+     2,
+     53
+    ],
+    [
+     2,
+     54
+    ],
+    [
+     2,
+     55
+    ],
+    [
+     2,
+     56
+    ],
+    [
+     2,
+     57
+    ],
+    [
+     2,
+     58
+    ],
+    [
+     2,
+     59
+    ]
+   ],
+   "box": [
+    -56,
+    -40,
+    56,
+    1
+   ],
+   "map": {
+    "#2DE2C4": "#75617F",
+    "#A8F0FF": "#75617F",
+    "#00E5FF": "#75617F",
+    "#12A5B0": "#483B58"
+   },
+   "_doc": "the green screen's fringe on his claws and tentacles snapped to the cyan of his eyes, which glows: below the head it is his violet (the slam's crouch has its head low: a lower box there)"
+  },
+  {
+   "tag": "p4-cyan",
+   "sheet": "moves",
+   "op": "recolour",
+   "at": [
+    [
+     0,
+     35
+    ],
+    [
+     0,
+     36
+    ],
+    [
+     0,
+     37
+    ],
+    [
+     1,
+     35
+    ],
+    [
+     1,
+     36
+    ],
+    [
+     1,
+     37
+    ],
+    [
+     2,
+     35
+    ],
+    [
+     2,
+     36
+    ],
+    [
+     2,
+     37
+    ]
+   ],
+   "box": [
+    -56,
+    -30,
+    56,
+    1
+   ],
+   "map": {
+    "#2DE2C4": "#75617F",
+    "#A8F0FF": "#75617F",
+    "#00E5FF": "#75617F",
+    "#12A5B0": "#483B58"
+   }
+  },
+  {
+   "tag": "p4-cyan",
+   "op": "recolour",
+   "at": [
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     2,
+     7
+    ],
+    [
+     2,
+     8
+    ],
+    [
+     2,
+     9
+    ],
+    [
+     2,
+     10
+    ],
+    [
+     2,
+     11
+    ],
+    [
+     2,
+     12
+    ],
+    [
+     2,
+     13
+    ],
+    [
+     2,
+     14
+    ],
+    [
+     2,
+     15
+    ],
+    [
+     2,
+     16
+    ],
+    [
+     2,
+     17
+    ],
+    [
+     2,
+     18
+    ],
+    [
+     2,
+     19
+    ],
+    [
+     2,
+     20
+    ],
+    [
+     2,
+     21
+    ],
+    [
+     2,
+     22
+    ],
+    [
+     2,
+     23
+    ],
+    [
+     2,
+     24
+    ],
+    [
+     2,
+     25
+    ],
+    [
+     2,
+     26
+    ]
+   ],
+   "map": {
+    "#2DE2C4": "#75617F",
+    "#A8F0FF": "#75617F",
+    "#00E5FF": "#75617F",
+    "#12A5B0": "#483B58"
+   },
+   "_doc": "from behind he has no eyes: a cyan speck at the wing's root is the fringe"
+  },
+  {
+   "tag": "p4-cyan",
+   "sheet": "moves",
+   "op": "recolour",
+   "at": [
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     2,
+     7
+    ],
+    [
+     2,
+     8
+    ],
+    [
+     2,
+     9
+    ],
+    [
+     2,
+     10
+    ],
+    [
+     2,
+     11
+    ],
+    [
+     2,
+     12
+    ],
+    [
+     2,
+     13
+    ],
+    [
+     2,
+     14
+    ],
+    [
+     2,
+     15
+    ],
+    [
+     2,
+     16
+    ],
+    [
+     2,
+     17
+    ],
+    [
+     2,
+     18
+    ],
+    [
+     2,
+     19
+    ],
+    [
+     2,
+     20
+    ],
+    [
+     2,
+     21
+    ],
+    [
+     2,
+     22
+    ],
+    [
+     2,
+     23
+    ],
+    [
+     2,
+     24
+    ],
+    [
+     2,
+     25
+    ],
+    [
+     2,
+     26
+    ],
+    [
+     2,
+     27
+    ],
+    [
+     2,
+     28
+    ],
+    [
+     2,
+     29
+    ],
+    [
+     2,
+     30
+    ],
+    [
+     2,
+     31
+    ],
+    [
+     2,
+     32
+    ],
+    [
+     2,
+     33
+    ],
+    [
+     2,
+     34
+    ],
+    [
+     2,
+     35
+    ],
+    [
+     2,
+     36
+    ],
+    [
+     2,
+     37
+    ],
+    [
+     2,
+     38
+    ],
+    [
+     2,
+     39
+    ],
+    [
+     2,
+     40
+    ],
+    [
+     2,
+     41
+    ],
+    [
+     2,
+     42
+    ],
+    [
+     2,
+     43
+    ],
+    [
+     2,
+     44
+    ],
+    [
+     2,
+     45
+    ],
+    [
+     2,
+     46
+    ],
+    [
+     2,
+     47
+    ],
+    [
+     2,
+     48
+    ],
+    [
+     2,
+     49
+    ],
+    [
+     2,
+     50
+    ],
+    [
+     2,
+     51
+    ],
+    [
+     2,
+     52
+    ],
+    [
+     2,
+     53
+    ],
+    [
+     2,
+     54
+    ],
+    [
+     2,
+     55
+    ],
+    [
+     2,
+     56
+    ],
+    [
+     2,
+     57
+    ],
+    [
+     2,
+     58
+    ],
+    [
+     2,
+     59
+    ]
+   ],
+   "map": {
+    "#2DE2C4": "#75617F",
+    "#A8F0FF": "#75617F",
+    "#00E5FF": "#75617F",
+    "#12A5B0": "#483B58"
+   }
+  }
+ ]
+}

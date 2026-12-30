@@ -502,6 +502,17 @@
   "ref/boss-ceo-design.png",
   "src/boss-ceo-walk.jpg"
  ],
+ "boss-cthulhu-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-pm.png",
+  "ref/boss-cthulhu-design.png"
+ ],
+ "boss-cthulhu-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-pm.png",
+  "ref/boss-cthulhu-design.png",
+  "src/boss-cthulhu-walk.jpg"
+ ],
  "eerstelijns-blow": [
   "src/eerstelijns-walk.jpg",
   "src/eerstelijns-act.jpg",
@@ -1007,6 +1018,21 @@
   "src/boss-ceo-act.jpg",
   "ref/pose-hurt.png"
  ],
+ "boss-cthulhu-blow": [
+  "src/boss-cthulhu-walk.jpg",
+  "src/boss-cthulhu-act.jpg",
+  "ref/pose-blow-throw.png"
+ ],
+ "boss-cthulhu-side": [
+  "src/boss-cthulhu-walk.jpg",
+  "src/boss-cthulhu-act.jpg",
+  "ref/pose-side-throw.png"
+ ],
+ "boss-cthulhu-hurt": [
+  "src/boss-cthulhu-walk.jpg",
+  "src/boss-cthulhu-act.jpg",
+  "ref/pose-hurt.png"
+ ],
  "boss-manager-move-memo_ring": [
   "frames/frame-a-pixel-office.jpg",
   "src/boss-manager-walk.jpg"
@@ -1175,6 +1201,30 @@
  "boss-ceo-mv-ceo_dash": [
   "src/boss-ceo-walk.jpg",
   "src/boss-ceo-act.jpg"
+ ],
+ "boss-cthulhu-mv-chat_ring": [
+  "src/boss-cthulhu-walk.jpg",
+  "src/boss-cthulhu-act.jpg"
+ ],
+ "boss-cthulhu-mv-cth_spiral": [
+  "src/boss-cthulhu-walk.jpg",
+  "src/boss-cthulhu-act.jpg"
+ ],
+ "boss-cthulhu-mv-cthulhu_slam": [
+  "src/boss-cthulhu-walk.jpg",
+  "src/boss-cthulhu-act.jpg"
+ ],
+ "boss-cthulhu-mv-possess": [
+  "src/boss-cthulhu-walk.jpg",
+  "src/boss-cthulhu-act.jpg"
+ ],
+ "boss-cthulhu-mv-cthulhu_dash": [
+  "src/boss-cthulhu-walk.jpg",
+  "src/boss-cthulhu-act.jpg"
+ ],
+ "boss-cthulhu-mv-roar": [
+  "src/boss-cthulhu-walk.jpg",
+  "src/boss-cthulhu-act.jpg"
  ],
  "de-klant-fix": [
   "src/de-klant-walk.jpg",
