@@ -661,11 +661,20 @@ func _draw_decor(room: RoomLayout) -> void:
 ## the ones hung. Worked out once per room.
 var _hang_key := []
 var _hang_vis: Array = []
+## Phase 3: what else stands in the room (main.gd sets it): the drawn rectangles of the room objects
+## and the template furniture, layout units.
+var a_more: Callable = Callable()
 const A_HANG_NOTES := ["whiteboard", "poster", "rainbow"]
 func a_hangings() -> Array:
 	if not GameView.style_a or look.is_empty() or front or sim == null or sim.room == null:
 		return []
-	var key := [sim.room, sim.room_index, look]
+	# (code review 2, L4/L5: the notes and what else stands at the wall are part of the key)
+	var more: Array = a_more.call() if a_more.is_valid() else []
+	var notes := 0
+	for p in sim.pickups:
+		if p.kind == "note":
+			notes += 1
+	var key := [sim.room_index, look, notes, more.size(), sim.band.get("decor", null)]
 	if key == _hang_key:
 		return _hang_vis
 	_hang_key = key
@@ -680,6 +689,12 @@ func a_hangings() -> Array:
 		var at: Vector2 = pc[1]
 		if t != null and at.y + t.get_height() <= WALL_FOOT + 12.0:
 			spans.append(Vector2(at.x, at.x + t.get_width()))
+	# (code review 2, L5: the room's objects, a computer or the lore terminal, and the template's
+	# furniture that stand in the back-wall row: their drawn rectangles, layout units)
+	for r in more:
+		var rr: Rect2 = r
+		if rr.end.y <= WALL_FOOT + 12.0:
+			spans.append(Vector2(rr.position.x, rr.end.x))
 	for p in sim.pickups:
 		if p.kind == "note" and str(p.note) in A_HANG_NOTES:
 			var nt := pack.texture(str(pack.meta.get("props", {}).get(str(p.note), "")))

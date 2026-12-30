@@ -125,7 +125,7 @@ func test_a_fan_leaves_the_hand_apart() -> void:
 				var dir := Vector2.RIGHT.rotated(deg_to_rad((j - (n - 1) / 2.0) * gap))
 				var fired := dir * 9.0
 				var true_at := fired + dir * speed * age
-				var lead := StyleShots.FAN_R0 + levels[j] * StyleShots.FAN_STEP
+				var lead := StyleShots.fan_lead(n, gap, levels[j])
 				var drawn: Vector2 = true_at + StyleShots.release_shift(hand, dir, lead, age, speed)
 				pts.append(drawn * GameView.A_K)
 			var near := INF
