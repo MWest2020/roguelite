@@ -363,3 +363,21 @@ Phase 3, floor 7 gate round 3 (the CEO and three of the Board's colleagues; no n
   the back hand at his side in the way in), the front hand is empty; his chest badge is the stance's lanyard and card in
   the windup (it smeared into a wide pale V).
 - **The Jurist**: the form is in her back hand in the way into the windup (it popped in a drawing later).
+
+Phase 4, the Greats of quarter 2 (class "great", 88-104 px; `fixes/great-*.json`):
+
+- **Fewer, larger sprites a picture.** The image model draws its pixels about three picture pixels wide, so eight a row
+  leaves a Great about 45 px of its own pixels. The Meeting's and the Deadline's walk and action pictures have four a row
+  (`walk_per`, `act_per`; `act` maps the action columns to them, `act_rest` names the second rest pose), their moves three
+  rows of three asked larger; the Deep-Sea Director's pictures are the bosses' layouts asked a third of the height.
+- **What floats.** The Meeting and the Deadline walk and idle by rule from their stance (`float`, the idle clip is the walk's
+  eight drawings); the Deadline's lanyards sway in a wave running down them (`float` `wave`: below a share of the height,
+  the most at the tips). Their freed drawings come from the walk picture (`walk_cols`), whose walk is not used. A drawing
+  without a head stands on the middle of its lowest rows (`align: base`). The Meeting's table is the same from every side
+  (`row_like`, and its moves' rows copied from the front row by ops).
+- **Moves without a picture.** `mv_rule` gives an attack ten columns of another's to draw over by ops: the Meeting's slam is
+  its stance raised and brought down squashed (`stretch`). A move picture drawn flatter than the main sheet is brought up
+  (`move_sy`). The Deadline's mgr_dash has no moves entry: it plays the main windup and blow.
+- **Shots and marks of their own** (`art/stylea/things/fx.py`, style A only, `shots.json` `looks`): the Meeting's agenda
+  triangle and minutes, the Deadline's hourglass, calendar page and alarm clock, the Director's lure drop; windup marks
+  (`game/fx_view.gd` `A_TELL_STYLE`): agenda bars, a clock face of ticks, a ripple.

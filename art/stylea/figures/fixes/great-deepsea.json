@@ -790,9 +790,247 @@
     ]
    ],
    "tag": "p4-ring-lure"
+  },
+  {
+   "op": "flip",
+   "at": [
+    [
+     1,
+     16
+    ],
+    [
+     1,
+     10
+    ],
+    [
+     1,
+     17
+    ],
+    [
+     1,
+     23
+    ],
+    [
+     1,
+     24
+    ]
+   ],
+   "tag": "p4-wind-hand"
+  },
+  {
+   "op": "erase",
+   "at": [
+    1,
+    16
+   ],
+   "box": [
+    -21,
+    -104,
+    24,
+    -57
+   ],
+   "tag": "p4-wind-hand"
+  },
+  {
+   "op": "paste",
+   "from": [
+    1,
+    8
+   ],
+   "box": [
+    -21,
+    -104,
+    24,
+    -57
+   ],
+   "at": [
+    -21,
+    -104
+   ],
+   "to": [
+    1,
+    16
+   ],
+   "under": true,
+   "tag": "p4-wind-hand"
+  },
+  {
+   "op": "erase",
+   "at": [
+    1,
+    10
+   ],
+   "box": [
+    -25,
+    -104,
+    20,
+    -57
+   ],
+   "tag": "p4-wind-hand"
+  },
+  {
+   "op": "paste",
+   "from": [
+    1,
+    8
+   ],
+   "box": [
+    -21,
+    -104,
+    24,
+    -57
+   ],
+   "at": [
+    -25,
+    -104
+   ],
+   "to": [
+    1,
+    10
+   ],
+   "under": true,
+   "tag": "p4-wind-hand"
+  },
+  {
+   "op": "erase",
+   "at": [
+    1,
+    17
+   ],
+   "box": [
+    -25,
+    -104,
+    20,
+    -57
+   ],
+   "tag": "p4-wind-hand"
+  },
+  {
+   "op": "paste",
+   "from": [
+    1,
+    8
+   ],
+   "box": [
+    -21,
+    -104,
+    24,
+    -57
+   ],
+   "at": [
+    -25,
+    -104
+   ],
+   "to": [
+    1,
+    17
+   ],
+   "under": true,
+   "tag": "p4-wind-hand"
+  },
+  {
+   "op": "erase",
+   "at": [
+    1,
+    23
+   ],
+   "box": [
+    -25,
+    -104,
+    20,
+    -57
+   ],
+   "tag": "p4-wind-hand"
+  },
+  {
+   "op": "paste",
+   "from": [
+    1,
+    8
+   ],
+   "box": [
+    -21,
+    -104,
+    24,
+    -57
+   ],
+   "at": [
+    -25,
+    -104
+   ],
+   "to": [
+    1,
+    23
+   ],
+   "under": true,
+   "tag": "p4-wind-hand"
+  },
+  {
+   "op": "erase",
+   "at": [
+    1,
+    24
+   ],
+   "box": [
+    -25,
+    -104,
+    20,
+    -57
+   ],
+   "tag": "p4-wind-hand"
+  },
+  {
+   "op": "paste",
+   "from": [
+    1,
+    8
+   ],
+   "box": [
+    -21,
+    -104,
+    24,
+    -57
+   ],
+   "at": [
+    -25,
+    -104
+   ],
+   "to": [
+    1,
+    24
+   ],
+   "under": true,
+   "tag": "p4-wind-hand"
+  },
+  {
+   "op": "ink",
+   "at": [
+    [
+     1,
+     16
+    ],
+    [
+     1,
+     10
+    ],
+    [
+     1,
+     17
+    ],
+    [
+     1,
+     23
+    ],
+    [
+     1,
+     24
+    ]
+   ],
+   "tag": "p4-wind-hand"
   }
  ],
  "note_p4_ops": "From behind the windup and the blow drew a second lure bulb at the right of his head (p4-one-lure: the left one is his); the recovery from behind dropped the briefcase (p4-case: the stance's case in his left hand).",
  "note_p4_flinch": "A hit is a flinch of the ready stance (op lean, as the floor 5-7 bosses): the action picture's recoil drew a paler, other face (a pop on every hit in the reel).",
- "note_p4_ring": "pressure_ring from behind held the briefcase out in his right hand through the burst: those drawings are mirrored (p4-ring-case), so it stays in his left."
+ "note_p4_ring": "pressure_ring from behind held the briefcase out in his right hand through the burst: those drawings are mirrored (p4-ring-case), so it stays in his left.",
+ "note_p4_wind": "From the front the windup raised his left arm and swung the briefcase into his right hand (it changed sides for the hold): those drawings are mirrored, so the right hand rises and the case stays in his left, with the stance's head laid back (its lure on its own side) (p4-wind-hand)."
 }
