@@ -87,7 +87,7 @@ func test_loot_independent_of_play() -> void:
 	var pack := ThemePack.open("b_helpdesk")
 	for code in seed_codes().slice(0, 5):
 		var played := CoreSim.new({"seed": code, "items": [pack.item("b_gemorste_koffie"), pack.item("b_stroompiek")] as Array[ItemDef],
-			"enemy_defs": pack.enemy_defs(), "wave_sizes": [5, 6], "god_mode": true, "room_templates": pack.room_templates})
+			"enemy_defs": pack.enemy_defs(), "wave_sizes": [5, 6], "god_mode": true, "room_templates": pack.room_templates, "band_templates": pack.band_templates})
 		var bot := SimBot.new()
 		for t in 900:
 			bot.decide(played)
@@ -106,7 +106,7 @@ func test_full_sim_identical() -> void:
 		for rep in 2:
 			var items: Array[ItemDef] = [pack.item("b_recursief_ticket"), pack.item("b_reply_all"), pack.item("b_tentakel_muis"), pack.item("b_stroompiek")]
 			var s := CoreSim.new({"seed": code, "items": items, "enemy_defs": pack.enemy_defs(), "wave_sizes": [6, 6], "god_mode": true,
-				"room_templates": pack.room_templates})
+				"room_templates": pack.room_templates, "band_templates": pack.band_templates})
 			var bot := SimBot.new()
 			for t in 900:
 				bot.decide(s)

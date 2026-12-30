@@ -168,6 +168,8 @@ static func generate(rng: RngStreams, floor_index: int, cfg: Dictionary) -> Floo
 	f._draw_loot(rng.loot, cfg.get("weapons", []), cfg.get("passives", []))
 	f._draw_economy(rng, cfg)
 	f._draw_spawners(rng.layout, cfg.get("spawners", {}))
+	# Lore phase 2: drawn last, so a band without vents draws exactly as before.
+	f._draw_vents(rng.layout, cfg.get("vents", {}))
 	return f
 
 
@@ -220,10 +222,19 @@ func _draw_elites(rng: RandomNumberGenerator, elite: Dictionary) -> void:
 	var chance := float(elite.get("chance", 0.0))
 	if groups.is_empty() or chance <= 0.0:
 		return
+	# Lore phase 2: a group marked `fixed_only` is never drawn by chance; elite.fixed {group}
+	# places it once per floor in the normal room nearest the boss (the test lab on the way).
+	var drawable: Array = []
+	for k in groups.size():
+		if not groups[k].get("fixed_only", false):
+			drawable.append(k)
 	for r in rooms:
 		if r.kind != "normal" or rng.randf() >= chance:
 			continue
-		r.elite = rng.randi_range(0, groups.size() - 1)
+		if drawable.size() == groups.size():
+			r.elite = rng.randi_range(0, groups.size() - 1)
+		else:
+			r.elite = int(drawable[rng.randi_range(0, drawable.size() - 1)])
 		var g: Dictionary = groups[r.elite]
 		r.elite_hp = float(g.get("hp", 1.0))
 		if g.has("lore"):
@@ -242,6 +253,37 @@ func _draw_elites(rng: RandomNumberGenerator, elite: Dictionary) -> void:
 		for t in g.get("types", []):
 			wave.append([int(t), r.layout._spawn_point(rng)])
 		r.layout.waves = [wave]
+	var fixed: Dictionary = elite.get("fixed", {})
+	if fixed.has("group") and int(fixed["group"]) < groups.size():
+		var boss_id := -1
+		for r in rooms:
+			if r.kind == "boss":
+				boss_id = r.id
+		# The normal room nearest the boss room (steps from it), a full room rather than a closet,
+		# one no chance champion took, then the lower id. No draw.
+		var dist := distances_from(boss_id if boss_id >= 0 else 0)
+		var pick: Room = null
+		var best := []
+		for r in rooms:
+			if r.kind != "normal" or r.congregation:
+				continue
+			var key := [dist[r.id] if r.id < dist.size() and dist[r.id] >= 0 else 999,
+				0 if r.layout.shape.is_empty() else 1, 0 if r.elite < 0 else 1, r.id]
+			if pick == null or key < best:
+				pick = r
+				best = key
+		if pick != null:
+			# The lab is cleared of its computers: the mid-boss's rush and rings need a fair room.
+			for i in pick.layout.breakable.size():
+				if pick.layout.breakable[i] != 0:
+					pick.layout.remove_obstacle(i)
+			pick.elite = int(fixed["group"])
+			var g: Dictionary = groups[pick.elite]
+			pick.elite_hp = float(g.get("hp", 1.0))
+			var wave := []
+			for t in g.get("types", []):
+				wave.append([int(t), pick.layout._spawn_point(rng)])
+			pick.layout.waves = [wave]
 
 
 ## v0.3 computers: `kinds` is [[weight, note kind or "", text count], ...]; every breakable
@@ -365,11 +407,16 @@ func _dead_ends() -> Array[int]:
 
 ## Steps from the start room to every room (breadth first over the doors).
 func distances() -> PackedInt32Array:
+	return distances_from(0)
+
+
+## Steps from room `from` to every room (breadth first over the doors).
+func distances_from(from: int) -> PackedInt32Array:
 	var dist := PackedInt32Array()
 	dist.resize(rooms.size())
 	dist.fill(-1)
-	dist[0] = 0
-	var queue: Array[int] = [0]
+	dist[from] = 0
+	var queue: Array[int] = [from]
 	while not queue.is_empty():
 		var id: int = queue.pop_front()
 		for d in 4:
@@ -564,3 +611,64 @@ func digest_text() -> String:
 		for n in r.notes:
 			s += " note:%s%d" % [n[0], n[2]]
 	return s
+
+
+## Lore phase 2: the rooms next to room `id`.
+## Lore phase 4 ("You are number N in the queue"): the rooms between room `from` and the boss
+## room, a breadth-first count over the doors (0 in the boss room, -1 without one).
+func rooms_to_boss(from: int) -> int:
+	var dist := {from: 0}
+	var todo := [from]
+	while not todo.is_empty():
+		var id: int = todo.pop_front()
+		if room(id).kind == "boss":
+			return dist[id]
+		for nb in neighbours_of(id):
+			if not dist.has(nb):
+				dist[nb] = dist[id] + 1
+				todo.append(nb)
+	return -1
+
+
+func neighbours_of(id: int) -> Array:
+	var out := []
+	for d in 4:
+		var n := neighbour(id, d)
+		if n >= 0:
+			out.append(n)
+	return out
+
+
+## Lore phase 2 (the R&D floor): a band's floor vents {chance, count [min, max]}: each normal room
+## gets them with `chance`, on free floor (RoomLayout.note_spot), each pointing a drawn way, with
+## a drawn phase so two vents rarely blow together. The layout stream; drawn after everything else.
+func _draw_vents(rng: RandomNumberGenerator, cfg: Dictionary) -> void:
+	var chance := float(cfg.get("chance", 0.0))
+	if chance <= 0.0:
+		return
+	var count: Array = cfg.get("count", [1, 1])
+	for r in rooms:
+		if r.kind != "normal" or r.congregation or rng.randf() >= chance:
+			continue
+		var taken: Array = []
+		for n in r.notes:
+			taken.append(n[1])
+		for k in rng.randi_range(int(count[0]), int(count[1])):
+			# Clear of the furniture, so the vent and its arrow are never hidden under a desk.
+			var at := Vector2.INF
+			for tries in 6:
+				var spot := r.layout.note_spot(rng, false, taken)
+				if spot == Vector2.INF:
+					break
+				var clear := true
+				for o in r.layout.obstacles:
+					if Rect2(o).grow(34.0).has_point(spot):
+						clear = false
+						break
+				if clear:
+					at = spot
+					break
+			if at == Vector2.INF:
+				break
+			taken.append(at)
+			r.layout.vents.append([at, rng.randi_range(0, 3), rng.randf()])

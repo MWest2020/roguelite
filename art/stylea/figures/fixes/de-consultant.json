@@ -1,0 +1,911 @@
+{
+ "rig": {
+  "rows": [
+   "s",
+   "d",
+   "u"
+  ],
+  "hip": 15,
+  "A": 6,
+  "w": [
+   5.4,
+   4.2
+  ],
+  "raise": 2.0,
+  "still_d": "R",
+  "still_u": "L",
+  "ready_own_legs": true,
+  "arm": 1.5
+ },
+ "meta": {
+  "mirror_du": false
+ },
+ "note": "phase 3 (floors 5-7): one prop, the slim black briefcase in his LEFT hand in every drawing (mirror_du false); he throws the invoice with the right hand.",
+ "ops": [
+  {
+   "tag": "case-s",
+   "op": "paste",
+   "from": [
+    0,
+    8
+   ],
+   "box": [
+    9,
+    -15,
+    21,
+    -6
+   ],
+   "to": [
+    0,
+    0
+   ],
+   "at": [
+    8,
+    -15
+   ],
+   "under": true,
+   "note": "the side walk's bodies lost the briefcase with the legs: the ready stance's case hung under the far (left) hand of each walk frame, behind the body"
+  },
+  {
+   "tag": "case-s",
+   "op": "paste",
+   "from": [
+    0,
+    8
+   ],
+   "box": [
+    9,
+    -15,
+    21,
+    -6
+   ],
+   "to": [
+    0,
+    1
+   ],
+   "at": [
+    4,
+    -14
+   ],
+   "under": true
+  },
+  {
+   "tag": "case-s",
+   "op": "paste",
+   "from": [
+    0,
+    8
+   ],
+   "box": [
+    9,
+    -15,
+    21,
+    -6
+   ],
+   "to": [
+    0,
+    2
+   ],
+   "at": [
+    2,
+    -14
+   ],
+   "under": true
+  },
+  {
+   "tag": "case-s",
+   "op": "paste",
+   "from": [
+    0,
+    8
+   ],
+   "box": [
+    9,
+    -15,
+    21,
+    -6
+   ],
+   "to": [
+    0,
+    3
+   ],
+   "at": [
+    7,
+    -15
+   ],
+   "under": true
+  },
+  {
+   "tag": "case-s",
+   "op": "paste",
+   "from": [
+    0,
+    8
+   ],
+   "box": [
+    9,
+    -15,
+    21,
+    -6
+   ],
+   "to": [
+    0,
+    4
+   ],
+   "at": [
+    7,
+    -16
+   ],
+   "under": true
+  },
+  {
+   "tag": "case-s",
+   "op": "paste",
+   "from": [
+    0,
+    8
+   ],
+   "box": [
+    9,
+    -15,
+    21,
+    -6
+   ],
+   "to": [
+    0,
+    5
+   ],
+   "at": [
+    6,
+    -16
+   ],
+   "under": true
+  },
+  {
+   "tag": "case-s",
+   "op": "paste",
+   "from": [
+    0,
+    8
+   ],
+   "box": [
+    9,
+    -15,
+    21,
+    -6
+   ],
+   "to": [
+    0,
+    6
+   ],
+   "at": [
+    2,
+    -14
+   ],
+   "under": true
+  },
+  {
+   "tag": "case-s",
+   "op": "paste",
+   "from": [
+    0,
+    8
+   ],
+   "box": [
+    9,
+    -15,
+    21,
+    -6
+   ],
+   "to": [
+    0,
+    7
+   ],
+   "at": [
+    6,
+    -15
+   ],
+   "under": true
+  },
+  {
+   "tag": "tone",
+   "op": "shade",
+   "at": [
+    [
+     1,
+     16
+    ],
+    [
+     1,
+     17
+    ],
+    [
+     1,
+     23
+    ],
+    [
+     1,
+     24
+    ]
+   ],
+   "box": [
+    -20,
+    -60,
+    20,
+    -30
+   ],
+   "light": "#F6C8A0",
+   "mid": "#E0A07A",
+   "grow": -1,
+   "note": "the front windup's face a step less lit, as the stance's",
+   "half": true
+  },
+  {
+   "tag": "case-u",
+   "op": "flip",
+   "at": [
+    [
+     2,
+     18
+    ],
+    [
+     2,
+     21
+    ]
+   ],
+   "note": "from behind the case in his left hand (the picture's left) in the hit's way back up and the way back from the throw: the pictures had it in the right"
+  },
+  {
+   "tag": "tone",
+   "op": "shade",
+   "at": [
+    [
+     1,
+     18
+    ]
+   ],
+   "box": [
+    -20,
+    -60,
+    20,
+    -30
+   ],
+   "light": "#F6C8A0",
+   "mid": "#E0A07A",
+   "grow": -1,
+   "half": true
+  },
+  {
+   "tag": "suit-u",
+   "op": "recolour",
+   "at": [
+    [
+     2,
+     10
+    ],
+    [
+     2,
+     11
+    ],
+    [
+     2,
+     16
+    ],
+    [
+     2,
+     17
+    ],
+    [
+     2,
+     19
+    ],
+    [
+     2,
+     23
+    ],
+    [
+     2,
+     24
+    ]
+   ],
+   "box": [
+    -30,
+    -31,
+    30,
+    0
+   ],
+   "map": {
+    "#3A2218": "#3A3F4E"
+   },
+   "note": "the back windup and throw: the hair's dark brown had run onto the jacket's back (the hair rule of the three-row pictures); the suit's own grey again below the head"
+  },
+  {
+   "tag": "throw-d",
+   "op": "flip",
+   "at": [
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     19
+    ]
+   ],
+   "note": "the front throw was drawn with the left arm (the case's): mirrored, the right arm throws"
+  },
+  {
+   "tag": "throw-d",
+   "op": "erase",
+   "at": [
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     19
+    ]
+   ],
+   "box": [
+    6,
+    -24,
+    26,
+    -4
+   ],
+   "colours": [
+    "#FFFFFF",
+    "#F4F1E8",
+    "#DCE6EC"
+   ],
+   "note": "the second invoice in the left hand taken out ..."
+  },
+  {
+   "tag": "throw-d",
+   "op": "paste",
+   "from": [
+    1,
+    12
+   ],
+   "box": [
+    7,
+    -18,
+    19,
+    -3
+   ],
+   "to": [
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     19
+    ]
+   ],
+   "under": true,
+   "note": "... and the case laid there from the recovery"
+  },
+  {
+   "tag": "throw-d",
+   "op": "outline",
+   "at": [
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     19
+    ]
+   ],
+   "box": [
+    4,
+    -26,
+    26,
+    0
+   ]
+  },
+  {
+   "tag": "throw-d",
+   "op": "erase",
+   "at": [
+    1,
+    20
+   ],
+   "box": [
+    -24,
+    -26,
+    -5,
+    -8
+   ],
+   "colours": [
+    "#FFFFFF",
+    "#F4F1E8",
+    "#DCE6EC",
+    "#99AFBA"
+   ],
+   "note": "the invoice has left the hand by the drawing after the throw (the shot is the invoice from there)"
+  },
+  {
+   "tag": "throw-d",
+   "op": "outline",
+   "at": [
+    1,
+    20
+   ],
+   "box": [
+    -26,
+    -28,
+    -3,
+    -6
+   ]
+  },
+  {
+   "tag": "invoice-out",
+   "op": "erase",
+   "at": [
+    [
+     0,
+     11
+    ],
+    [
+     0,
+     19
+    ]
+   ],
+   "box": [
+    19,
+    -44,
+    44,
+    -22
+   ],
+   "note": "floor-5 gate: the invoice has left the hand at the contact (side)"
+  },
+  {
+   "tag": "invoice-out",
+   "op": "erase",
+   "at": [
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     19
+    ]
+   ],
+   "box": [
+    -34,
+    -44,
+    -21,
+    -18
+   ],
+   "note": "... front: beyond the fist (the throwing hand is on the picture's left after the flip)"
+  },
+  {
+   "tag": "invoice-out",
+   "op": "erase",
+   "at": [
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     19
+    ]
+   ],
+   "box": [
+    -21,
+    -44,
+    -9,
+    -18
+   ],
+   "colours": [
+    "#FFFFFF",
+    "#F4F1E8",
+    "#DCE6EC",
+    "#C4C8CC",
+    "#99AFBA"
+   ]
+  },
+  {
+   "tag": "invoice-out",
+   "op": "erase",
+   "at": [
+    [
+     2,
+     11
+    ],
+    [
+     2,
+     19
+    ]
+   ],
+   "box": [
+    11,
+    -48,
+    28,
+    -28
+   ],
+   "colours": [
+    "#FFFFFF",
+    "#F4F1E8",
+    "#DCE6EC",
+    "#C4C8CC",
+    "#99AFBA"
+   ],
+   "note": "... back"
+  },
+  {
+   "tag": "invoice-out",
+   "op": "erase",
+   "at": [
+    [
+     2,
+     11
+    ],
+    [
+     2,
+     19
+    ]
+   ],
+   "box": [
+    19,
+    -48,
+    30,
+    -36
+   ]
+  },
+  {
+   "tag": "invoice-out",
+   "op": "erase",
+   "at": [
+    [
+     2,
+     11
+    ],
+    [
+     2,
+     19
+    ]
+   ],
+   "box": [
+    11,
+    -46,
+    24,
+    -38
+   ]
+  },
+  {
+   "tag": "invoice-out",
+   "op": "outline",
+   "at": [
+    [
+     0,
+     11
+    ],
+    [
+     0,
+     19
+    ],
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     19
+    ],
+    [
+     2,
+     11
+    ],
+    [
+     2,
+     19
+    ]
+   ],
+   "box": [
+    -34,
+    -48,
+    44,
+    -16
+   ]
+  },
+  {
+   "tag": "invoice-pink",
+   "op": "recolour",
+   "at": [
+    [
+     0,
+     16
+    ],
+    [
+     0,
+     10
+    ],
+    [
+     0,
+     17
+    ],
+    [
+     0,
+     23
+    ],
+    [
+     0,
+     24
+    ]
+   ],
+   "box": [
+    -24,
+    -46,
+    -9,
+    -30
+   ],
+   "map": {
+    "#FFFFFF": "#FF8CC0",
+    "#F4F1E8": "#FFD0E4",
+    "#DCE6EC": "#FF2E88",
+    "#C4C8CC": "#C22670",
+    "#99AFBA": "#C22670",
+    "#828C91": "#7A1848"
+   },
+   "note": "f5 gate round 2: he held a white paper and threw pink invoices: the held invoice is the shot's pink (the shot is e-invoice, the pink diamond with its tag), side ..."
+  },
+  {
+   "tag": "invoice-pink",
+   "op": "recolour",
+   "at": [
+    [
+     1,
+     16
+    ],
+    [
+     1,
+     10
+    ],
+    [
+     1,
+     17
+    ],
+    [
+     1,
+     23
+    ],
+    [
+     1,
+     24
+    ]
+   ],
+   "box": [
+    -26,
+    -46,
+    -12,
+    -30
+   ],
+   "map": {
+    "#FFFFFF": "#FF8CC0",
+    "#F4F1E8": "#FFD0E4",
+    "#DCE6EC": "#FF2E88",
+    "#C4C8CC": "#C22670",
+    "#99AFBA": "#C22670",
+    "#828C91": "#7A1848"
+   },
+   "note": "... front ..."
+  },
+  {
+   "tag": "invoice-pink",
+   "op": "recolour",
+   "at": [
+    [
+     2,
+     16
+    ],
+    [
+     2,
+     10
+    ],
+    [
+     2,
+     17
+    ],
+    [
+     2,
+     23
+    ],
+    [
+     2,
+     24
+    ]
+   ],
+   "box": [
+    8,
+    -46,
+    24,
+    -33
+   ],
+   "map": {
+    "#FFFFFF": "#FF8CC0",
+    "#F4F1E8": "#FFD0E4",
+    "#DCE6EC": "#FF2E88",
+    "#C4C8CC": "#C22670",
+    "#99AFBA": "#C22670",
+    "#828C91": "#7A1848"
+   },
+   "note": "... back"
+  },
+  {
+   "tag": "f7g2-case",
+   "op": "paste",
+   "from": [
+    1,
+    8
+   ],
+   "box": [
+    8,
+    -16,
+    15,
+    -3
+   ],
+   "to": [
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     1,
+     7
+    ]
+   ],
+   "at": [
+    9,
+    -18
+   ],
+   "_doc": "f7 gate round 1 (Opus): the briefcase was gone whenever he walked towards the viewer (the front walk is made from a standing frame without it): the ready stance's case under his left hand, which does not swing"
+  },
+  {
+   "tag": "f7g2-case",
+   "op": "paste",
+   "from": [
+    1,
+    8
+   ],
+   "box": [
+    8,
+    -16,
+    15,
+    -3
+   ],
+   "to": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     5
+    ]
+   ],
+   "at": [
+    9,
+    -17
+   ]
+  },
+  {
+   "tag": "f7g2-case",
+   "op": "outline",
+   "at": [
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     1,
+     7
+    ]
+   ],
+   "box": [
+    6,
+    -20,
+    18,
+    0
+   ]
+  }
+ ],
+ "blow_grid": [
+  8,
+  [
+   0,
+   1,
+   2,
+   3,
+   5,
+   6
+  ]
+ ],
+ "note_blow": "the blow picture came back as three rows of eight in the action sheet's order: blow_grid takes stance, windup, throw, just after, recovery, way back up",
+ "swap_head": {
+  "s": [
+   16,
+   10,
+   17,
+   20,
+   12,
+   21
+  ]
+ },
+ "hand": {
+  "s": [
+   22,
+   -34
+  ],
+  "d": [
+   -17,
+   -34
+  ],
+  "u": [
+   16,
+   -38
+  ],
+  "_doc": "phase 1d: where a shot leaves the figure in its strike (the invoice in the throwing hand), per row, from the foot point of the finished sheet"
+ },
+ "src": {
+  "s": {
+   "10": "act:1",
+   "16": "act:1"
+  }
+ },
+ "note_f5": "floor-5 gate: the side windup is the action sheet's side windup (the side picture's was a wide front-facing stance); the invoice leaves the hand at the contact: no white sheet in the strike drawings (the shot is the pink invoice from there).",
+ "drift": {
+  "props": [
+   "#FF8CC0",
+   "#FFD0E4",
+   "#FF2E88",
+   "#C22670",
+   "#7A1848"
+  ]
+ }
+}

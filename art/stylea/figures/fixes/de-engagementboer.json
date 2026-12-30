@@ -1,0 +1,387 @@
+{
+ "rig": {
+  "rows": [
+   "s",
+   "d",
+   "u"
+  ],
+  "hip": 15,
+  "A": 6,
+  "w": [
+   5.6,
+   4.6
+  ],
+  "raise": 1.5,
+  "still_d": "R",
+  "still_u": "L",
+  "arm_w": 6,
+  "arm": 1.5,
+  "ready_own_legs": true
+ },
+ "drift": {
+  "props": [
+   "#FF8CC0"
+  ]
+ },
+ "meta": {
+  "strike_loop": false,
+  "mirror_du": false
+ },
+ "src": {
+  "d": {
+   "18": "keep"
+  },
+  "u": {
+   "18": "keep",
+   "13": "act:4",
+   "22": "keep"
+  }
+ },
+ "ops": [
+  {
+   "tag": "no-baked-shots",
+   "op": "loose",
+   "at": [
+    [
+     0,
+     11
+    ],
+    [
+     0,
+     19
+    ]
+   ]
+  },
+  {
+   "tag": "no-baked-shots",
+   "op": "erase",
+   "at": [
+    1,
+    20
+   ],
+   "box": [
+    -30,
+    -30,
+    0,
+    0
+   ],
+   "colours": [
+    "#FF8CC0"
+   ]
+  },
+  {
+   "tag": "no-baked-shots",
+   "op": "ink",
+   "at": [
+    1,
+    20
+   ]
+  },
+  {
+   "tag": "crisp-card",
+   "op": "erase",
+   "at": [
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     19
+    ]
+   ],
+   "box": [
+    -30,
+    -28,
+    -10,
+    -8
+   ],
+   "colours": [
+    "#FF8CC0",
+    "#FFC8E0",
+    "#C22670",
+    "#FF2E88"
+   ]
+  },
+  {
+   "tag": "crisp-card",
+   "op": "erase",
+   "at": [
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     19
+    ]
+   ],
+   "box": [
+    -30,
+    -28,
+    -18,
+    -8
+   ],
+   "colours": [
+    "#14121C"
+   ]
+  },
+  {
+   "tag": "crisp-card",
+   "op": "erase",
+   "at": [
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     19
+    ]
+   ],
+   "box": [
+    -18,
+    -19,
+    -13,
+    -8
+   ],
+   "colours": [
+    "#14121C"
+   ]
+  },
+  {
+   "tag": "crisp-card",
+   "op": "ink",
+   "at": [
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     19
+    ]
+   ]
+  },
+  {
+   "tag": "crisp-card",
+   "op": "art",
+   "at": [
+    [
+     1,
+     11
+    ]
+   ],
+   "pt": [
+    -24,
+    -25
+   ],
+   "rows": [
+    "#######",
+    "#aaaaa#",
+    "#abbba#",
+    "#aaaaa#",
+    "#######"
+   ],
+   "key": {
+    "a": "#FF8CC0",
+    "b": "#C22670"
+   }
+  },
+  {
+   "tag": "crisp-card",
+   "op": "loose",
+   "at": [
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     19
+    ]
+   ]
+  },
+  {
+   "tag": "phone-one-hand",
+   "op": "paste",
+   "from": [
+    0,
+    10
+   ],
+   "box": [
+    9,
+    -37,
+    17,
+    -23
+   ],
+   "to": [
+    [
+     0,
+     11
+    ],
+    [
+     0,
+     19
+    ]
+   ],
+   "at": [
+    15,
+    -37
+   ]
+  },
+  {
+   "tag": "card-not-glove",
+   "op": "erase",
+   "at": [
+    0,
+    10
+   ],
+   "box": [
+    -26,
+    -24,
+    -14,
+    -10
+   ]
+  },
+  {
+   "tag": "card-not-glove",
+   "op": "ink",
+   "at": [
+    0,
+    10
+   ]
+  },
+  {
+   "tag": "card-not-glove",
+   "op": "art",
+   "at": [
+    0,
+    10
+   ],
+   "pt": [
+    -20,
+    -26
+   ],
+   "rows": [
+    "#######",
+    "#aaaaa#",
+    "#abbba#",
+    "#aaaaa#",
+    "#####ss",
+    "....#rr",
+    "....###"
+   ],
+   "key": {
+    "a": "#FF8CC0",
+    "b": "#C22670",
+    "s": "#F6C8A0",
+    "r": "#E0A07A"
+   }
+  },
+  {
+   "tag": "eyes",
+   "op": "recolour",
+   "at": [
+    0,
+    10
+   ],
+   "box": [
+    -2,
+    -38,
+    6,
+    -34
+   ],
+   "map": {
+    "#E8F5C8": "#2DE2C4",
+    "#F4F1E8": "#A8F0FF"
+   }
+  },
+  {
+   "tag": "card-not-glove",
+   "op": "cell",
+   "from": [
+    0,
+    10
+   ],
+   "to": [
+    0,
+    17
+   ],
+   "by": [
+    0,
+    1
+   ]
+  },
+  {
+   "tag": "card-not-glove",
+   "op": "cell",
+   "from": [
+    0,
+    10
+   ],
+   "to": [
+    0,
+    23
+   ],
+   "by": [
+    -1,
+    0
+   ]
+  },
+  {
+   "tag": "card-not-glove",
+   "op": "cell",
+   "from": [
+    0,
+    10
+   ],
+   "to": [
+    0,
+    24
+   ],
+   "by": [
+    -1,
+    1
+   ]
+  },
+  {
+   "tag": "tone",
+   "op": "shade",
+   "at": [
+    [
+     0,
+     11
+    ],
+    [
+     0,
+     19
+    ]
+   ],
+   "box": [
+    -6,
+    -42,
+    20,
+    -24
+   ],
+   "light": "#F6C8A0",
+   "mid": "#E0A07A",
+   "grow": -1
+  }
+ ],
+ "hand": {
+  "s": [
+   26,
+   -28
+  ],
+  "d": [
+   -21,
+   -23
+  ],
+  "u": [
+   9,
+   -44
+  ]
+ },
+ "note": "The Engagement Farmer holds ONE phone in his LEFT hand in front of his chest in every drawing (from behind it shows raised at his left side, as the walk sheet drew it); his right hand takes three pink cards from the seed bag in the windup and sows them: nothing baked in front of the hand at the side contact (the engine draws the shots), one crisp card drawn at the front contact's hand in place of a pink blob; the phone laid back into the side contact (its far hand was hidden); the back hit is the action sheet's flinch (phone kept), the ways back up by rule. mirror_du false. Floor 4 gate round 1: the phone stays raised in the front hand through the side windup and contact (the contact's arm is the other one, sweeping past it); the cards in the back hand are one crisp card drawn in the fingers (the generated cards read as a pink glove); the side contact's face a ring less lit (one ramp with the walk); cyan eyes in the side windup."
+}

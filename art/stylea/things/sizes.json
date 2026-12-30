@@ -1,0 +1,265 @@
+{
+ "_doc": "Written by build.py: per generated prop the piece as read on the sheet's grid (w, h) and the footprint it was brought to by dropping or doubling whole rows and columns.",
+ "fitted": {
+  "props/screen.png": [
+   [
+    56,
+    73
+   ],
+   [
+    56,
+    64
+   ]
+  ],
+  "props/crt.png": [
+   [
+    57,
+    70
+   ],
+   [
+    56,
+    64
+   ]
+  ],
+  "props/tower.png": [
+   [
+    57,
+    68
+   ],
+   [
+    56,
+    64
+   ]
+  ],
+  "props/screen-broken.png": [
+   [
+    56,
+    56
+   ],
+   [
+    56,
+    32
+   ]
+  ],
+  "props/terminal.png": [
+   [
+    40,
+    86
+   ],
+   [
+    36,
+    72
+   ]
+  ],
+  "props/terminal-b.png": [
+   [
+    44,
+    94
+   ],
+   [
+    32,
+    72
+   ]
+  ],
+  "props/terminal-c.png": [
+   [
+    56,
+    74
+   ],
+   [
+    40,
+    56
+   ]
+  ],
+  "props/vending-snack.png": [
+   [
+    55,
+    102
+   ],
+   [
+    48,
+    84
+   ]
+  ],
+  "props/vending-coffee.png": [
+   [
+    48,
+    102
+   ],
+   [
+    44,
+    84
+   ]
+  ],
+  "props/vending-empty.png": [
+   [
+    55,
+    102
+   ],
+   [
+    48,
+    84
+   ]
+  ],
+  "props/board/screen.png": [
+   [
+    59,
+    73
+   ],
+   [
+    56,
+    64
+   ]
+  ],
+  "props/board/crt.png": [
+   [
+    59,
+    72
+   ],
+   [
+    56,
+    64
+   ]
+  ],
+  "props/board/tower.png": [
+   [
+    59,
+    60
+   ],
+   [
+    56,
+    64
+   ]
+  ],
+  "props/board/terminal-c.png": [
+   [
+    39,
+    60
+   ],
+   [
+    40,
+    56
+   ]
+  ],
+  "props/marketing/screen.png": [
+   [
+    77,
+    73
+   ],
+   [
+    56,
+    64
+   ]
+  ],
+  "props/marketing/crt.png": [
+   [
+    77,
+    70
+   ],
+   [
+    56,
+    64
+   ]
+  ],
+  "props/marketing/tower.png": [
+   [
+    77,
+    60
+   ],
+   [
+    56,
+    64
+   ]
+  ],
+  "props/marketing/terminal-c.png": [
+   [
+    70,
+    63
+   ],
+   [
+    40,
+    56
+   ]
+  ],
+  "props/server/screen.png": [
+   [
+    65,
+    91
+   ],
+   [
+    56,
+    64
+   ]
+  ],
+  "props/server/crt.png": [
+   [
+    65,
+    102
+   ],
+   [
+    56,
+    64
+   ]
+  ],
+  "props/server/tower.png": [
+   [
+    65,
+    99
+   ],
+   [
+    56,
+    64
+   ]
+  ],
+  "props/server/terminal-c.png": [
+   [
+    64,
+    87
+   ],
+   [
+    40,
+    56
+   ]
+  ],
+  "props/service/screen.png": [
+   [
+    50,
+    96
+   ],
+   [
+    56,
+    64
+   ]
+  ],
+  "props/service/crt.png": [
+   [
+    50,
+    93
+   ],
+   [
+    56,
+    64
+   ]
+  ],
+  "props/service/tower.png": [
+   [
+    50,
+    83
+   ],
+   [
+    56,
+    64
+   ]
+  ],
+  "props/service/terminal-c.png": [
+   [
+    50,
+    89
+   ],
+   [
+    40,
+    56
+   ]
+  ]
+ }
+}

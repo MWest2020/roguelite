@@ -1,0 +1,868 @@
+{
+ "rig": {
+  "rows": [
+   "s",
+   "d",
+   "u"
+  ],
+  "hip": 15,
+  "A": 6,
+  "w": [
+   5.6,
+   4.4
+  ],
+  "raise": 1.5,
+  "ready_own_legs": true,
+  "w_s": [
+   6.8,
+   5.6
+  ],
+  "raise_u": 3.0,
+  "arm_u": 1.5,
+  "arm_d": 1.2,
+  "arm_w": 7
+ },
+ "drift": {
+  "props": [
+   "#FF8CC0",
+   "#FFD84A",
+   "#D9A51E",
+   "#FFF2A8"
+  ]
+ },
+ "swap_head": {
+  "s": [
+   10,
+   11,
+   12,
+   16,
+   18,
+   20
+  ]
+ },
+ "ops": [
+  {
+   "tag": "sm-profile",
+   "op": "graft",
+   "to": [
+    0,
+    0
+   ],
+   "legs": [
+    0,
+    0
+   ],
+   "upper": [
+    0,
+    8
+   ],
+   "cut": [
+    46,
+    45
+   ],
+   "dx": 0
+  },
+  {
+   "tag": "sm-profile",
+   "op": "graft",
+   "to": [
+    0,
+    1
+   ],
+   "legs": [
+    0,
+    1
+   ],
+   "upper": [
+    0,
+    8
+   ],
+   "cut": [
+    46,
+    45
+   ],
+   "dx": 0
+  },
+  {
+   "tag": "sm-profile",
+   "op": "graft",
+   "to": [
+    0,
+    2
+   ],
+   "legs": [
+    0,
+    2
+   ],
+   "upper": [
+    0,
+    8
+   ],
+   "cut": [
+    46,
+    46
+   ],
+   "dx": 0
+  },
+  {
+   "tag": "sm-profile",
+   "op": "graft",
+   "to": [
+    0,
+    3
+   ],
+   "legs": [
+    0,
+    3
+   ],
+   "upper": [
+    0,
+    8
+   ],
+   "cut": [
+    46,
+    47
+   ],
+   "dx": 0
+  },
+  {
+   "tag": "sm-profile",
+   "op": "graft",
+   "to": [
+    0,
+    4
+   ],
+   "legs": [
+    0,
+    4
+   ],
+   "upper": [
+    0,
+    8
+   ],
+   "cut": [
+    46,
+    45
+   ],
+   "dx": 0
+  },
+  {
+   "tag": "sm-profile",
+   "op": "graft",
+   "to": [
+    0,
+    5
+   ],
+   "legs": [
+    0,
+    5
+   ],
+   "upper": [
+    0,
+    8
+   ],
+   "cut": [
+    46,
+    45
+   ],
+   "dx": 0
+  },
+  {
+   "tag": "sm-profile",
+   "op": "graft",
+   "to": [
+    0,
+    6
+   ],
+   "legs": [
+    0,
+    6
+   ],
+   "upper": [
+    0,
+    8
+   ],
+   "cut": [
+    46,
+    46
+   ],
+   "dx": 0
+  },
+  {
+   "tag": "sm-profile",
+   "op": "graft",
+   "to": [
+    0,
+    7
+   ],
+   "legs": [
+    0,
+    7
+   ],
+   "upper": [
+    0,
+    8
+   ],
+   "cut": [
+    46,
+    47
+   ],
+   "dx": 0
+  },
+  {
+   "tag": "sm-swing",
+   "op": "shear",
+   "at": [
+    0,
+    0
+   ],
+   "box": [
+    -19,
+    -25,
+    -8,
+    -14
+   ],
+   "stays": "right",
+   "by": 2
+  },
+  {
+   "tag": "sm-swing",
+   "op": "shear",
+   "at": [
+    0,
+    0
+   ],
+   "box": [
+    9,
+    -25,
+    22,
+    -14
+   ],
+   "stays": "left",
+   "by": -2
+  },
+  {
+   "tag": "sm-swing",
+   "op": "shear",
+   "at": [
+    0,
+    1
+   ],
+   "box": [
+    -19,
+    -25,
+    -8,
+    -14
+   ],
+   "stays": "right",
+   "by": 1
+  },
+  {
+   "tag": "sm-swing",
+   "op": "shear",
+   "at": [
+    0,
+    1
+   ],
+   "box": [
+    9,
+    -25,
+    22,
+    -14
+   ],
+   "stays": "left",
+   "by": -1
+  },
+  {
+   "tag": "sm-swing",
+   "op": "shear",
+   "at": [
+    0,
+    3
+   ],
+   "box": [
+    -19,
+    -25,
+    -8,
+    -14
+   ],
+   "stays": "right",
+   "by": -1
+  },
+  {
+   "tag": "sm-swing",
+   "op": "shear",
+   "at": [
+    0,
+    3
+   ],
+   "box": [
+    9,
+    -25,
+    22,
+    -14
+   ],
+   "stays": "left",
+   "by": 1
+  },
+  {
+   "tag": "sm-swing",
+   "op": "shear",
+   "at": [
+    0,
+    4
+   ],
+   "box": [
+    -19,
+    -25,
+    -8,
+    -14
+   ],
+   "stays": "right",
+   "by": -2
+  },
+  {
+   "tag": "sm-swing",
+   "op": "shear",
+   "at": [
+    0,
+    4
+   ],
+   "box": [
+    9,
+    -25,
+    22,
+    -14
+   ],
+   "stays": "left",
+   "by": 2
+  },
+  {
+   "tag": "sm-swing",
+   "op": "shear",
+   "at": [
+    0,
+    5
+   ],
+   "box": [
+    -19,
+    -25,
+    -8,
+    -14
+   ],
+   "stays": "right",
+   "by": -1
+  },
+  {
+   "tag": "sm-swing",
+   "op": "shear",
+   "at": [
+    0,
+    5
+   ],
+   "box": [
+    9,
+    -25,
+    22,
+    -14
+   ],
+   "stays": "left",
+   "by": 1
+  },
+  {
+   "tag": "sm-swing",
+   "op": "shear",
+   "at": [
+    0,
+    7
+   ],
+   "box": [
+    -19,
+    -25,
+    -8,
+    -14
+   ],
+   "stays": "right",
+   "by": 1
+  },
+  {
+   "tag": "sm-swing",
+   "op": "shear",
+   "at": [
+    0,
+    7
+   ],
+   "box": [
+    9,
+    -25,
+    22,
+    -14
+   ],
+   "stays": "left",
+   "by": -1
+  },
+  {
+   "tag": "sm-profile",
+   "op": "erase",
+   "at": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     0,
+     7
+    ]
+   ],
+   "box": [
+    -24,
+    -13,
+    -6,
+    -11
+   ]
+  },
+  {
+   "tag": "sm-profile",
+   "op": "erase",
+   "at": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     0,
+     7
+    ]
+   ],
+   "box": [
+    11,
+    -13,
+    26,
+    -11
+   ]
+  },
+  {
+   "tag": "tone",
+   "op": "shade",
+   "at": [
+    0,
+    13
+   ],
+   "box": [
+    -24,
+    -58,
+    4,
+    -28
+   ],
+   "light": "#F6C8A0",
+   "mid": "#E0A07A",
+   "grow": -1
+  },
+  {
+   "tag": "tickets-out",
+   "op": "loose",
+   "at": [
+    [
+     0,
+     19
+    ],
+    [
+     1,
+     19
+    ],
+    [
+     2,
+     19
+    ]
+   ]
+  },
+  {
+   "tag": "tickets-out",
+   "op": "cell",
+   "from": [
+    1,
+    20
+   ],
+   "to": [
+    1,
+    19
+   ],
+   "by": [
+    0,
+    -1
+   ]
+  },
+  {
+   "tag": "no-sparks",
+   "op": "loose",
+   "at": [
+    0,
+    11
+   ]
+  },
+  {
+   "tag": "sm-card",
+   "op": "erase",
+   "at": [
+    0,
+    10
+   ],
+   "box": [
+    -28,
+    -37,
+    -14,
+    -26
+   ],
+   "colours": [
+    "#FF8CC0",
+    "#7A4A3A",
+    "#14121C"
+   ]
+  },
+  {
+   "tag": "sm-card",
+   "op": "ink",
+   "at": [
+    0,
+    10
+   ]
+  },
+  {
+   "tag": "sm-card",
+   "op": "ink",
+   "at": [
+    0,
+    10
+   ]
+  },
+  {
+   "tag": "sm-card",
+   "op": "erase",
+   "at": [
+    0,
+    10
+   ],
+   "box": [
+    -24,
+    -31,
+    -15,
+    -23
+   ]
+  },
+  {
+   "tag": "sm-card",
+   "op": "art",
+   "at": [
+    0,
+    10
+   ],
+   "pt": [
+    -22,
+    -37
+   ],
+   "rows": [
+    ".####...",
+    "#OOOR#..",
+    "#ORRS#..",
+    "#RRSS#..",
+    ".####...",
+    ".#VTU#..",
+    ".#VTU#..",
+    ".#VTU#..",
+    "..#VTU#.",
+    "..#VTU#.",
+    "..#VTTU#",
+    "..#VVTTT",
+    "...#VTTT",
+    "...#TTTU",
+    "....####"
+   ],
+   "key": {
+    "O": "#F6C8A0",
+    "R": "#E0A07A",
+    "S": "#AE7450",
+    "V": "#3C9A48",
+    "T": "#22603A",
+    "U": "#16382B"
+   }
+  },
+  {
+   "tag": "f7g3-note",
+   "op": "art",
+   "at": [
+    0,
+    10
+   ],
+   "pt": [
+    -23,
+    -39
+   ],
+   "rows": [
+    "######",
+    "#yyyy#",
+    "#ybby#",
+    "#yyyy#",
+    "######"
+   ],
+   "key": {
+    "y": "#FFD84A",
+    "b": "#D9A51E"
+   },
+   "_doc": "f7 gate round 2 (agy: the note floated over the front wrist while the back hand cocked empty; Opus: a held note in the shots' pink reads as a shot that has not left): the sticky note is yellow and in the cocked back fist, the hand that comes over and throws; the front hand is empty (the shot is the pink ticket)"
+  },
+  {
+   "tag": "f7g3-badge",
+   "op": "recolour",
+   "at": [
+    0,
+    10
+   ],
+   "box": [
+    -3,
+    -27,
+    7,
+    -18
+   ],
+   "map": {
+    "#E8F5C8": "#22603A"
+   },
+   "_doc": "agy: the chest badge smeared into a wide pale V through the windup: the stance's badge (a lanyard and a small card) laid in its place"
+  },
+  {
+   "tag": "f7g3-badge",
+   "op": "paste",
+   "from": [
+    0,
+    8
+   ],
+   "box": [
+    4,
+    -25,
+    8,
+    -19
+   ],
+   "to": [
+    0,
+    10
+   ],
+   "at": [
+    0,
+    -25
+   ],
+   "colours": [
+    "#E8F5C8",
+    "#5F828D"
+   ]
+  },
+  {
+   "tag": "sm-card",
+   "op": "cell",
+   "from": [
+    0,
+    10
+   ],
+   "to": [
+    0,
+    17
+   ],
+   "by": [
+    0,
+    1
+   ]
+  },
+  {
+   "tag": "sm-card",
+   "op": "cell",
+   "from": [
+    0,
+    10
+   ],
+   "to": [
+    0,
+    23
+   ],
+   "by": [
+    -1,
+    0
+   ]
+  },
+  {
+   "tag": "sm-card",
+   "op": "cell",
+   "from": [
+    0,
+    10
+   ],
+   "to": [
+    0,
+    24
+   ],
+   "by": [
+    -1,
+    1
+   ]
+  },
+  {
+   "tag": "f7g3-note",
+   "op": "art",
+   "at": [
+    0,
+    16
+   ],
+   "pt": [
+    -14,
+    -20
+   ],
+   "rows": [
+    "######",
+    "#yyyy#",
+    "#ybby#",
+    "#yyyy#",
+    "######"
+   ],
+   "key": {
+    "y": "#FFD84A",
+    "b": "#D9A51E"
+   },
+   "_doc": "the way in: the note in the back hand at his side, where the windup raises it from"
+  },
+  {
+   "tag": "f7g3-note",
+   "op": "prop",
+   "at": [
+    [
+     1,
+     16
+    ],
+    [
+     1,
+     10
+    ],
+    [
+     1,
+     17
+    ],
+    [
+     1,
+     23
+    ],
+    [
+     1,
+     24
+    ],
+    [
+     2,
+     16
+    ],
+    [
+     2,
+     10
+    ],
+    [
+     2,
+     17
+    ],
+    [
+     2,
+     23
+    ],
+    [
+     2,
+     24
+    ]
+   ],
+   "colours": [
+    "#FF8CC0",
+    "#C22670",
+    "#FFD0E4"
+   ],
+   "seed": [
+    "#FF8CC0"
+   ],
+   "map": {
+    "#FF8CC0": "#FFD84A",
+    "#FFD0E4": "#FFF2A8",
+    "#C22670": "#D9A51E"
+   },
+   "_doc": "from the front and behind the held note is yellow too; it turns into the pink ticket as it leaves (contact drawing)"
+  }
+ ],
+ "hand": {
+  "s": [
+   29,
+   -26
+  ],
+  "d": [
+   -10,
+   -15
+  ],
+  "u": [
+   15,
+   -50
+  ]
+ },
+ "note": "The Scrum Master carries nothing in the walk; in the windup he holds ONE crisp pink card in his front hand toward the target and cocks the back fist by his head (gate round 2 of floor 2: the generated fan of tickets in the back hand, then in the front hand as a blob with the back arm stuck out, read as a gesture at someone else; the card is drawn by hand, the cocked forearm too, the hold drawings are that drawing breathing). The card leaves the front hand in column 11 (nothing baked in front of the hand; the engine draws the shot). Side walk: the ready stance's three-quarter upper body on the rig's legs with the bob, both arms swung by shear, wider legs; the front and back walks swing the whole arm, a little (arm_w 7: the claws stay whole); the back walk lifts its feet. Side follow-through: the way back up. Front hit: the stagger (tentacles kept), back hit: the action sheet's flinch. Side blow and hurt: the walk's head on 11, 12, 18, 20; the recoil's lit cheek a ring smaller.",
+ "meta": {
+  "strike_loop": false
+ },
+ "src": {
+  "s": {
+   "12": "side:6"
+  },
+  "d": {
+   "13": "hurt:2"
+  },
+  "u": {
+   "13": "act:4"
+  }
+ },
+ "note_f7": "f7 gate round 2 (agy): the side way into the windup and its hold take the walk's head (the head shrank and the hair warmed between them); the pink card sits in the front fingers; from behind the hair's skin-ramp browns stay brown and the brown in his hands goes grey with the stage-2 skin (skins.SEA_FIG)."
+}

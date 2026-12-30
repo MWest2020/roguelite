@@ -1,0 +1,26 @@
+{
+ "grow": {
+  "rows": [
+   8,
+   16,
+   26,
+   34
+  ],
+  "_doc": "the marchers a third taller than a colleague, as a boss (68 px), rows doubled in the legs and the body, never the head, in every cell (build.py grow_figure)"
+ },
+ "note": "the Picket Line: a group of three parts (picket-drum, picket-mega, picket-green), laid out by group.py",
+ "hand": {
+  "s": [66, -39],
+  "d": [4, -40],
+  "u": [
+   -20,
+   -52
+  ],
+  "_doc": "picket_megaphone, the group's own strike: the megaphone's mouth in the speaker's shout (column 11), buffer pixels from the foot point of the grown sheet (phase 3, f4 gate 2: s and d measured again at the bell's rim; the side row's had been at his belly); the banner wall and the chant's ring leave the body by the older rule (a wall and a ring of eight and more)"
+ },
+ "sway_loose": [
+  "#A57438",
+  "#7A4E2D"
+ ],
+ "_doc_sway_loose": "phase 3 (code review L9): the banner's poles (group.WOOD) end below the hips; in the idle's weight shift they move with the fists, never stay with the legs"
+}

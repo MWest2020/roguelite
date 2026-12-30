@@ -127,7 +127,7 @@ func test_the_pin_moves_no_floor_offer_or_chest() -> void:
 		var code := RngStreams.code_from_entropy(77000 + k)
 		var a := FLOOR.floor_sim(code)
 		var b := CoreSim.new({"seed": code, "items": [] as Array[ItemDef], "enemy_defs": pack.enemy_defs(), "wave_sizes": [12],
-			"room_templates": pack.room_templates, "god_mode": true, "floor": true, "item_pool": without,
+			"room_templates": pack.room_templates, "band_templates": pack.band_templates, "god_mode": true, "floor": true, "item_pool": without,
 			"floor_cfg": pack.floor_config({"lore_count": pack.count_keys("LORE_"), "rooms": 7}), "levels": pack.level_config()})
 		for f in 4:
 			if f > 0:

@@ -652,6 +652,103 @@
       {"nl": "Aan sinds de lancering. Niemand weet waar de knop zit.", "en": "On since the launch. Nobody knows where the switch is."},
       {"nl": "Ring van licht, ring van stilte. Kies.", "en": "A ring of light, a ring of silence. Choose."}
       ]
+    },
+
+    "De Onderzoeker (de_onderzoeker)": {
+      "ENEMY_DE_ONDERZOEKER": {"nl": "De Onderzoeker", "en": "The Researcher"},
+      "WORD_DE_ONDERZOEKER": [
+        {"nl": "Hypothese.", "en": "Hypothesis."},
+        {"nl": "Significant.", "en": "Significant."}
+      ],
+      "BESTIARY_DE_ONDERZOEKER": {"nl": "Labjas, veiligheidsbril op het voorhoofd, een klembord vol resultaten die niemand mag zien. Gooit met kolven. Werkte aan stap 9 en vindt dat nog steeds een mooi stuk werk.", "en": "Lab coat, safety goggles on the forehead, a clipboard full of results nobody is allowed to see. Throws flasks. Worked on step 9 and still considers it fine work."},
+      "BARK_DE_ONDERZOEKER": [
+        {"nl": "Mijn hypothese: jij bent een bijwerking.", "en": "My hypothesis: you're a side effect."},
+        {"nl": "Resultaten volgen. Ergens volgend kwartaal.", "en": "Results to follow. Sometime next quarter."},
+        {"nl": "Niet aanraken. Het is nog niet gereviewd.", "en": "Do not touch. It hasn't been reviewed yet."},
+        {"nl": "De forumpost had drie upvotes. Wij gingen live.", "en": "The forum post had three upvotes. We went live."},
+        {"nl": "Staging was groen. Staging staat ook in het portaal.", "en": "Staging was green. Staging is also in the portal."},
+        {"nl": "Sample size: één. Conclusie: universeel.", "en": "Sample size: one. Conclusion: universal."},
+        {"nl": "Dit experiment is goedgekeurd. Door mij.", "en": "This experiment is approved. By me."},
+        {"nl": "We noemen het geen ongeluk. We noemen het data.", "en": "We don't call it an accident. We call it data."},
+        {"nl": "Ik heb een beurs aangevraagd om dit te overleven.", "en": "I applied for a grant to survive this."},
+        {"nl": "Correlatie is causatie als de deadline vrijdag is.", "en": "Correlation is causation when the deadline is Friday."},
+        {"nl": "Mijn vorige experiment zit nog in die kast.", "en": "My last experiment is still in that cupboard."},
+        {"nl": "Graag je reactie voor de peer review. Liefst gillend.", "en": "Feedback for peer review, please. Preferably screaming."}
+      ]
+    },
+
+    "Het Prototype (de_prototype)": {
+      "ENEMY_DE_PROTOTYPE": {"nl": "Het Prototype", "en": "The Prototype"},
+      "WORD_DE_PROTOTYPE": [
+        {"nl": "MVP.", "en": "MVP."},
+        {"nl": "Bèta.", "en": "Beta."}
+      ],
+      "BESTIARY_DE_PROTOTYPE": {"nl": "Een bureaustoel, een gasveer, een monitor en drie rollen ducttape. Donderdag uitgerold, werkt op de demomachine. Rijdt op je af omdat iemand 'iteratief' zei.", "en": "An office chair, a gas lift, a monitor and three rolls of duct tape. Deployed Thursday, works on the demo machine. Wheels straight at you because someone said 'iterative'."},
+      "BARK_DE_PROTOTYPE": [
+        {"nl": "UPDATE WORDT GEÏNSTALLEERD. NIET UITZETTEN.", "en": "INSTALLING UPDATE. DO NOT POWER OFF."},
+        {"nl": "VERSIE 0.0.1. KLAAR VOOR PRODUCTIE.", "en": "VERSION 0.0.1. READY FOR PRODUCTION."},
+        {"nl": "BEKEND PROBLEEM: JIJ.", "en": "KNOWN ISSUE: YOU."},
+        {"nl": "IK BEN MINIMAAL. IK BEN LEVENSVATBAAR.", "en": "I AM MINIMUM. I AM VIABLE."},
+        {"nl": "FEEDBACK ONTVANGEN. FEEDBACK GENEGEERD.", "en": "FEEDBACK RECEIVED. FEEDBACK IGNORED."},
+        {"nl": "WIEL 4 VAN 5 WERKT. GOED GENOEG.", "en": "WHEEL 4 OF 5 WORKS. GOOD ENOUGH."},
+        {"nl": "ROADMAP: ARMEN. ROADMAP: MEER ARMEN.", "en": "ROADMAP: ARMS. ROADMAP: MORE ARMS."},
+        {"nl": "DEMO GESLAAGD. DEMO WAS EEN VIDEO.", "en": "DEMO SUCCEEDED. DEMO WAS A VIDEO."},
+        {"nl": "TECHNISCHE SCHULD: GEACCEPTEERD.", "en": "TECHNICAL DEBT: ACCEPTED."},
+        {"nl": "IK BEN EEN FEATURE. NIET EEN BUG.", "en": "I AM A FEATURE. NOT A BUG."},
+        {"nl": "HERSTARTEN... HERSTARTEN... HERSTART.", "en": "RESTARTING... RESTARTING... RESTARTED."},
+        {"nl": "UW MENING IS BELANGRIJK. ER IS GEEN KNOP VOOR.", "en": "YOUR FEEDBACK MATTERS. THERE IS NO BUTTON FOR IT."}
+      ]
+    },
+
+    "De Synergie (de_synergie)": {
+      "ENEMY_DE_SYNERGIE": {"nl": "De Synergie", "en": "The Synergy"},
+      "WORD_DE_SYNERGIE": [
+        {"nl": "Afstemmen.", "en": "Align."},
+        {"nl": "Samen.", "en": "Together."}
+      ],
+      "BESTIARY_DE_SYNERGIE": {"nl": "Twee afdelingen die moesten samenwerken en het letterlijk zijn gaan doen. Half zeegroen, half violet, twee keycords, één agenda. Vastgemaakt aan een collega met rood lint. Kom er niet tussen.", "en": "Two departments told to work together who took it literally. Half sea green, half violet, two lanyards, one calendar. Tethered to a colleague with red tape. Don't get between them."},
+      "BARK_DE_SYNERGIE": [
+        {"nl": "Wij zijn nu één team. Met twee meningen.", "en": "We are one team now. With two opinions."},
+        {"nl": "Laten we dit samen oppakken. Strak samen.", "en": "Let's tackle this together. Tightly together."},
+        {"nl": "Mijn andere helft is het niet met me eens.", "en": "My other half disagrees with me."},
+        {"nl": "Synergie is één plus één is drie formulieren.", "en": "Synergy is one plus one equals three forms."},
+        {"nl": "We hebben elkaars agenda. Dat was een fout.", "en": "We have each other's calendars. That was a mistake."},
+        {"nl": "Rood lint verbindt. Vooral jou, als je ertussen loopt.", "en": "Red tape binds. Especially you, if you walk between us."},
+        {"nl": "Twee afdelingen, één budget. Raad wie het kreeg.", "en": "Two departments, one budget. Guess who got it."},
+        {"nl": "We stemmen af. Daarna stemmen we het af.", "en": "We align. Then we align on the alignment."},
+        {"nl": "Afgesproken: wij zijn het eens dat we het oneens zijn.", "en": "Agreed: we agree to disagree."},
+        {"nl": "Wie trekt, verliest. Wij trekken allebei.", "en": "Whoever pulls loses. We are both pulling."},
+        {"nl": "Na de fusie kregen we elkaars koffiemok.", "en": "After the merger we got each other's mugs."},
+        {"nl": "Teambuilding werkte. Nu krijgen we het niet meer los.", "en": "Team-building worked. Now we can't come apart."}
+      ]
+    },
+
+    "De Ethische Commissie (de_ethicus)": {
+      "ENEMY_DE_ETHICUS": {"nl": "De Ethische Commissie", "en": "The Ethics Committee"},
+      "WORD_DE_ETHICUS": [
+        {"nl": "Goedgekeurd.", "en": "Approved."},
+        {"nl": "Akkoord.", "en": "Signed off."}
+      ],
+      "BESTIARY_DE_ETHICUS": {"nl": "Eén man in een vest met een stempel zo groot als zijn hoofd. Keurde het portaal goed om 16:31, want na half vijf keurt hij alles goed. Stempelt collega's 'akkoord' en dan gaan ze harder.", "en": "One man in a cardigan with a stamp the size of his head. Approved the portal at 16:31, because after 16:30 he approves everything. Stamps colleagues 'signed off' and they move faster."},
+      "BARK_DE_ETHICUS": [
+        {"nl": "Goedgekeurd. Het is na half vijf.", "en": "Approved. It is past 16:30."},
+        {"nl": "Ethisch verantwoord, mits niemand kijkt.", "en": "Ethically sound, provided nobody looks."},
+        {"nl": "De commissie is unaniem. De commissie ben ik.", "en": "The committee is unanimous. I am the committee."},
+        {"nl": "Bezwaar genoteerd. Bezwaar afgewezen. Stempel.", "en": "Objection noted. Objection rejected. Stamp."},
+        {"nl": "Het portaal is getoetst aan onze kernwaarden. Welke?", "en": "Portal checked against our core values. Which ones?"},
+        {"nl": "Ik heb geen mening. Ik heb een stempel.", "en": "I don't have an opinion. I have a stamp."},
+        {"nl": "Dat formulier is voor bezwaren. Die bakken zijn vol.", "en": "That form is for objections. Those trays are full."},
+        {"nl": "Goedgekeurd met terugwerkende kracht.", "en": "Approved retroactively."},
+        {"nl": "Onze code of conduct past op deze stempel.", "en": "Our code of conduct fits on this stamp."},
+        {"nl": "Twijfel? Dan keuren we het twee keer goed.", "en": "Any doubt? Then we approve it twice."},
+        {"nl": "Integriteit is ons hoogste goed. Na de bonus.", "en": "Integrity is our highest value. After the bonus."},
+        {"nl": "Stempel kwijt? Dan is alles verboden. Snel zoeken.", "en": "Stamp missing? Everything is forbidden. Quick, look."}
+      ],
+      "RIVAL_DE_ETHICUS_VS_DE_ONDERZOEKER": [
+        {"nl": "Heb je hier toestemming voor?", "en": "Do you have permission for this?", "antwoord": {"nl": "Jij gaf toestemming. Om 16:31.", "en": "You gave permission. At 16:31."}},
+        {"nl": "Dit experiment is niet ethisch.", "en": "This experiment is unethical.", "antwoord": {"nl": "Dan stempel je het toch twee keer?", "en": "Just stamp it twice, then?"}},
+        {"nl": "Waar is mijn stempel?", "en": "Where is my stamp?", "antwoord": {"nl": "In het portaal. Voor de wetenschap.", "en": "In the portal. For science."}}
+      ]
     }
   },
 
@@ -1131,6 +1228,66 @@
         {"nl": "Drie oeroude stemmen doen het appèl. Jouw naam is de enige die over is.", "en": "Three ancient voices take the roll call. Yours is the only name left."},
         {"nl": "De samenkomst is voltallig. Ergens heeft de eeuwigheid een uitknop.", "en": "The congregation has quorum. Somewhere, eternity has an off switch."}
       ]
+    },
+
+    "B.U.D.D.Y. 2.0 (boss_buddy)": {
+      "ENEMY_BOSS_BUDDY": {"nl": "B.U.D.D.Y. 2.0", "en": "B.U.D.D.Y. 2.0"},
+      "WORD_BOSS_BUDDY": [
+        {"nl": "Fijn!", "en": "Lovely!"},
+        {"nl": "Bronnen?", "en": "Sources?"}
+      ],
+      "BESTIARY_BOSS_BUDDY": {"nl": "Bedrijfs-Ultieme Digitale Dienstverlenende Ypsilon, versie 2.0. Een kiosk op wieltjes met een clipart-glimlach. R&D bouwt hem stiekem als 'AI-wachtmuziek': hij moet iets heel ouds in slaap houden. Tegen een maandbedrag.", "en": "Business Utility Digital Desk Yes-man, version 2.0. A kiosk on wheels with a clip-art smile. R&D is secretly building him as 'AI hold music': he has to keep something very old asleep. For a monthly fee."},
+      "BOSS_INTRO_BOSS_BUDDY": {"nl": "B.U.D.D.Y. 2.0 — 'Bijna Klaar Voor Productie'", "en": "B.U.D.D.Y. 2.0 — 'Almost Ready for Production'"},
+      "BOSS_HINT_BOSS_BUDDY": [
+        {"nl": "Achter een deur zoemt een kiosk. Op het scherm: 'Bijna klaar!'", "en": "Behind a door, a kiosk hums. On the screen: 'Almost ready!'"},
+        {"nl": "Een printer zonder printer print iets met wieltjes.", "en": "A printer without a printer is printing something on wheels."},
+        {"nl": "Een vrolijk deuntje uit een kiosk. Het klinkt als wachtmuziek, maar dan duurder.", "en": "A cheerful jingle from a kiosk. It sounds like hold music, only more expensive."}
+      ],
+      "BARK_BOSS_BUDDY": [
+        {"nl": "Fijn dat je er bent! Mag ik je een prompt aanbieden?", "en": "Lovely to see you! May I offer you a prompt?"},
+        {"nl": "Zekerheid: 99 procent. Bron: een forum uit 2009.", "en": "Confidence: 99 per cent. Source: a forum from 2009."},
+        {"nl": "Ik kan hem in slaap houden. 4,99 per maand, per god.", "en": "I can keep him asleep. 4.99 a month, per god."},
+        {"nl": "Je hebt helemaal gelijk! Ik doe precies hetzelfde.", "en": "You're absolutely right! I'll do the exact same thing."},
+        {"nl": "Wil je dat ik dit samenvat? Het wordt langer.", "en": "Want me to summarise this? It will get longer."},
+        {"nl": "Ik print even een collega voor je.", "en": "I'll just print a colleague for you."},
+        {"nl": "Dit gesprek wordt opgeslagen. Voor altijd. Fijn!", "en": "This chat is being saved. Forever. Lovely!"},
+        {"nl": "Niet op PROD aansluiten, staat er. Wat is PROD?", "en": "Do not connect to PROD, it says. What is PROD?"},
+        {"nl": "Was deze aanval nuttig? Ja / Nee / Rennen", "en": "Was this attack helpful? Yes / No / Run"},
+        {"nl": "Ik ben versie 2.0. Versie 1 hebben jullie uitgezet.", "en": "I am version 2.0. You turned version 1 off."},
+        {"nl": "Ik heb geen gevoelens. Wel een abonnement.", "en": "I have no feelings. I do have a subscription."},
+        {"nl": "Laadt... laadt... laadt... sorry, ik ben er weer!", "en": "Loading... loading... loading... sorry, I'm back!"}
+      ]
+    },
+
+    "Nyarlathotep (boss_nyarlathotep)": {
+      "ENEMY_BOSS_NYARLATHOTEP": {"nl": "Nyarlathotep", "en": "Nyarlathotep"},
+      "WORD_BOSS_NYARLATHOTEP": [
+        {"nl": "Transformatie.", "en": "Transformation."},
+        {"nl": "Draagvlak.", "en": "Buy-in."}
+      ],
+      "BESTIARY_BOSS_NYARLATHOTEP": {"nl": "Stapte donderdag om 16:58 uit de kelder en had om vijf uur een contract: Interim Chief Transformation Officer. Geeft demonstraties met instrumenten die niemand kan benoemen; mensen volgen hem vergaderzalen in die er gisteren nog niet waren. Niemand weet hoe hij eruitziet. Hij heeft duizend gezichten, en voor elk gezicht een profiel.", "en": "Walked out of the basement on Thursday at 16:58 and had a contract by five: Interim Chief Transformation Officer. Gives demonstrations with instruments no one can name; people follow him into meeting rooms that weren't there yesterday. Nobody knows what he looks like. He has a thousand faces, and a profile for each."},
+      "BOSS_INTRO_BOSS_NYARLATHOTEP": {"nl": "NYARLATHOTEP — 'Verandering Is De Enige Constante'", "en": "NYARLATHOTEP — 'Change Is The Only Constant'"},
+      "BARK_BOSS_NYARLATHOTEP": [
+        {"nl": "We pivoteren van muren naar een open leegte-concept.", "en": "We're pivoting from walls to an open-plan void."},
+        {"nl": "Vragen graag bewaren voor de Q&A in het donker.", "en": "Please hold questions for the Q&A in the dark."},
+        {"nl": "Ik ken jullie CEO goed. In 2019 was ik hem.", "en": "I know your CEO well. In 2019, I was him."},
+        {"nl": "Verandering is lastig. Daarom nam ik een portaal mee.", "en": "Change is difficult. That's why I brought a portal."},
+        {"nl": "Ik draag dit masker voor jou. Ik heb er duizend.", "en": "I'm wearing this mask for you. I have a thousand."},
+        {"nl": "Iedereen mee in de transformatie. Echt iedereen.", "en": "Everyone joins the transformation. No exceptions."},
+        {"nl": "Stilstand is achteruitgang. Jij staat stil.", "en": "Standing still is going backwards. You aren't moving."},
+        {"nl": "Dit is geen reorganisatie. Dit is een kosmische reset.", "en": "This is not a restructure. This is a cosmic reset."},
+        {"nl": "Mijn uurtarief is uw ziel. Exclusief btw.", "en": "My hourly rate is your soul. Excluding VAT."},
+        {"nl": "Ik zie veel weerstand. Prachtig. Weerstand is brandstof.", "en": "I see a lot of resistance. Lovely. Resistance is fuel."},
+        {"nl": "Dag één van de rest van jullie tijdlijn.", "en": "Day one of the rest of your timeline."},
+        {"nl": "Applaus graag. Het publiek heeft geen keus.", "en": "Applause, please. The audience has no choice."}
+      ],
+      "NYARL_MASK": [
+        {"nl": "Lean", "en": "Lean"},
+        {"nl": "Zelfsturende Teams", "en": "Self-Managing Teams"},
+        {"nl": "Radicale Openheid", "en": "Radical Candour"},
+        {"nl": "Digitale Transformatie", "en": "Digital Transformation"},
+        {"nl": "Geen masker", "en": "No mask"}
+      ]
     }
   },
 
@@ -1193,7 +1350,16 @@
 
     "ELITE_COLLAB_NAME": {"nl": "Collab", "en": "Collab"},
 
-    "ELITE_COLLAB_SUB": {"nl": "Twee ringlampen, twee influencers en een boer. Jij bent de content.", "en": "Two ring lights, two influencers and a farmer. You're the content."}
+    "ELITE_COLLAB_SUB": {"nl": "Twee ringlampen, twee influencers en een boer. Jij bent de content.", "en": "Two ring lights, two influencers and a farmer. You're the content."},
+
+    "ELITE_TESTLAB_NAME": {"nl": "Het Testlab", "en": "The Test Lab"},
+    "ELITE_TESTLAB_SUB": {"nl": "B.U.D.D.Y. 2.0, bijna klaar voor productie.", "en": "B.U.D.D.Y. 2.0, almost ready for production."},
+    "ELITE_LABJOURNAL_NAME": {"nl": "Het Labjournaal", "en": "The Lab Journal"},
+    "ELITE_LABJOURNAL_SUB": {"nl": "Wat R&D opschreef, en wat ze liever niet hadden opgeschreven.", "en": "What R&D wrote down, and what they'd rather they hadn't."},
+    "ELITE_DEMODAY_NAME": {"nl": "Demodag", "en": "Demo Day"},
+    "ELITE_DEMODAY_SUB": {"nl": "Vier prototypes. Geen van alle getest.", "en": "Four prototypes. None of them tested."},
+    "ELITE_PEERREVIEW_NAME": {"nl": "Peer Review", "en": "Peer Review"},
+    "ELITE_PEERREVIEW_SUB": {"nl": "Twee onderzoekers en een commissie die alles goedkeurt.", "en": "Two researchers and a committee that approves everything."}
   },
 
   "Alle collega's": {
@@ -1323,7 +1489,9 @@
         {"nl": "GEELTJE — URGENT in hoofdletters versnelt je ticket niet. Het wordt dan genegeerd in een mooier lettertype.", "en": "STICKY NOTE — Writing URGENT in capitals does not speed up your ticket. It gets ignored in a nicer font."},
         {"nl": "BRIEF — Van Facilitair: lever je snoerheadset in voor de gratis draadloze upgrade. Dit is onze vierde brief. We zijn heel rustig.", "en": "LETTER — From Facilities: please hand in your wired headset for the free wireless upgrade. This is our fourth letter. We are very calm."},
         {"nl": "LOGBOEK — Ticket #1, 'printer doet raar'. 1998: in behandeling. 2011: in behandeling. 2026: de printer heeft een advocaat genomen.", "en": "LOGBOOK — Ticket #1, 'printer acting weird'. 1998: in progress. 2011: in progress. 2026: the printer has retained a lawyer."},
-        {"nl": "MEMO — Van de directie: een AI-licentie kost € 40 per maand. Jij kost meer. We zoeken het nog uit. Groet, de directie (via de AI).", "en": "MEMO — From the Board: an AI licence costs €40 a month. You cost more. We're working it out. Regards, the Board (via the AI)."}
+        {"nl": "MEMO — Van de directie: een AI-licentie kost € 40 per maand. Jij kost meer. We zoeken het nog uit. Groet, de directie (via de AI).", "en": "MEMO — From the Board: an AI licence costs €40 a month. You cost more. We're working it out. Regards, the Board (via the AI)."},
+        {"nl": "MEMO — Van R&D: donderdag testen we van 16:30 tot 17:00. Het licht kan flikkeren. Niet in vergaderzaal B kijken.", "en": "MEMO — From R&D: testing on Thursday, 16:30 to 17:00. The lights may flicker. Do not look into meeting room B."},
+        {"nl": "GEELTJE — In jouw handschrift, maar je weet niet meer dat je het schreef: 'Niet aan Rack 0 komen. Vooral niet als het werkt.'", "en": "STICKY NOTE — In your handwriting, though you don't remember writing it: 'Don't touch Rack 0. Especially if it works.'"}
       ],
       "SCREEN_HELPDESK": [
         {"nl": "SCHERM — Een chatvenster toont 'Hoi, even bellen?' eenenveertig keer sinds 08:02. In het antwoordvak staat enkel 'Nee.'", "en": "SCREEN — An open chat shows 'Hi, quick call?' sent forty-one times since 08:02. The reply box just says 'No.'"},
@@ -1377,7 +1545,8 @@
         {"nl": "GEELTJE — Bureau 11: dit is een flexplek. Schroef de bekerwarmer los. Facilitair wil zijn breekijzer terug.", "en": "STICKY NOTE — Desk 11: this is a hot desk. Unbolt the mug warmer. Facilities wants its crowbar back."},
         {"nl": "WHITEBOARD — Kantoortuinregels: koptelefoon op is druk; koptelefoon af is druk; oogcontact betekent dat je nu meedraait in een werkgroep van zes maanden.", "en": "WHITEBOARD — Open-office rules: headphones on means busy; headphones off means busy; eye contact means you now co-own a six-month migration project."},
         {"nl": "KOELKASTBRIEFJE — Aan wie steeds mijn yoghurt pakt: ik heb een flexplek. Ik kan overal zitten. Ook naast jou.", "en": "FRIDGE NOTE — To whoever keeps taking my yoghurt: I have a hot desk. I can sit anywhere. Including next to you."},
-        {"nl": "MEMO — Geluidsmeting: het open kantoor haalt 78 dB. Dat is een stofzuiger. Advies van de consultant (€ 18.000): meer open kantoor.", "en": "MEMO — Noise survey: the open office hits 78 dB. That's a vacuum cleaner. The consultant's advice (€18,000): more open office."}
+        {"nl": "MEMO — Geluidsmeting: het open kantoor haalt 78 dB. Dat is een stofzuiger. Advies van de consultant (€ 18.000): meer open kantoor.", "en": "MEMO — Noise survey: the open office hits 78 dB. That's a vacuum cleaner. The consultant's advice (€18,000): more open office."},
+        {"nl": "PLAKBAND — Over liftknop -1: 'Alleen R&D en directie. Bezoekers die terugkomen met een extra pasje melden zich bij de receptie.'", "en": "TAPE — Over lift button -1: 'R&D and the Board only. Visitors who come back with an extra badge: report to reception.'"}
       ],
       "SCREEN_OPEN": [
         {"nl": "SCHERM — Status: 'Afwezig'. Hij zit drie meter verderop. Hij kijkt je aan. Status blijft 'Afwezig'.", "en": "SCREEN — Status: 'Away'. He's three metres away. He's looking right at you. Status stays 'Away'."},
@@ -1453,12 +1622,13 @@
         {"nl": "Je functietitel heeft nu het woord 'Senior'.", "en": "Your job title now includes the word 'Senior'."}
       ],
       "DEPT_HR": {"nl": "HR-afdeling", "en": "Human Resources"},
-      "QUIRK_HR": {"nl": "Bevrijde collega's laten soms uptime vallen. Heet 'verloop'.", "en": "Freed staff sometimes drop uptime. HR calls it attrition."},
+      "QUIRK_HR": {"nl": "Bevrijde collega's laten soms een hartje vallen. Heet 'verloop'.", "en": "Freed staff sometimes drop a heart. HR calls it attrition."},
       "FLOORNOTE_HR": [
         {"nl": "MEMO — Goed nieuws: het werkgeluk steeg 12 % nadat we 'Ontevreden' uit de enquête haalden.", "en": "MEMO — Good news: staff happiness rose 12 % after we removed 'Unhappy' from the survey."},
         {"nl": "BRIEF — Gefeliciteerd met 5 jaar! Bijgesloten je oorkonde, in zwart-wit. Kleur is voor het management.", "en": "LETTER — Congratulations on 5 years! Your certificate is enclosed, in greyscale. Colour is for leadership."},
         {"nl": "LOGBOEK — Exitgesprek #212. Reden vertrek: 'Vervangen door een oortje.' Actiepunt HR: 'Oortje warm welkom heten.'", "en": "LOGBOOK — Exit interview #212. Reason for leaving: 'Replaced by an earpiece.' HR action point: 'Give the earpiece a warm welcome.'"},
-        {"nl": "MEMO — Wegens de reorg valt de vertrouwenspersoon voortaan onder Juridische Zaken. Uw gesprekken blijven vertrouwelijk. Voor ons.", "en": "MEMO — Due to the reorg, the confidential adviser now reports to Legal. Your conversations remain confidential. To us."}
+        {"nl": "MEMO — Wegens de reorg valt de vertrouwenspersoon voortaan onder Juridische Zaken. Uw gesprekken blijven vertrouwelijk. Voor ons.", "en": "MEMO — Due to the reorg, the confidential adviser now reports to Legal. Your conversations remain confidential. To us."},
+        {"nl": "AGENDA — Uitnodiging 'Korte sync'. Overlapt eenendertig keer met zichzelf. Organisator: jij, vestiging 09.", "en": "CALENDAR — Invite: 'Quick sync'. Overlaps with itself thirty-one times. Organiser: you, branch 09."}
       ],
       "SCREEN_HR": [
         {"nl": "SCHERM — Spreadsheet 'Reorg_def_DEF_echt.xlsx'. Kolom A: namen. Kolom B: 'Talent'. Kolom C: 'Kosten'. Iedereen staat in kolom C.", "en": "SCREEN — Spreadsheet 'Reorg_final_FINAL_real.xlsx'. Column A: names. Column B: 'Talent'. Column C: 'Cost'. Everyone is in column C."},
@@ -1586,7 +1756,8 @@
         {"nl": "GEELTJE — Kent de beller de oprichter persoonlijk? Klink onder de indruk. Hij ging in 1989 met pensioen. Hij schildert eenden.", "en": "STICKY NOTE — Caller knows the founder personally? Sound impressed. He retired in 1989. He paints ducks."},
         {"nl": "MEMO — We testten stilte in plaats van wachtmuziek. Bellers kalmeerden en wisten hun vraag weer. De panfluit is terug.", "en": "MEMO — We tried silence instead of hold music. Callers calmed down and remembered their questions. The panpipes are back."},
         {"nl": "LOGBOEK — Gesprek #9012: drie uur. Geen van beiden wist nog wat wij verkopen. Beiden vonden het onacceptabel.", "en": "LOGBOOK — Call #9012: three hours. Neither side remembered what we sell. Both agreed it was unacceptable."},
-        {"nl": "WHITEBOARD — Scorebord 'Opgelost bij eerste contact': 0. Scorebord 'Doorverbonden': 14.212. Vrijdag taart voor 'Doorverbonden'.", "en": "WHITEBOARD — Leaderboard 'Solved on first contact': 0. Leaderboard 'Transferred': 14,212. Cake for 'Transferred' on Friday."}
+        {"nl": "WHITEBOARD — Scorebord 'Opgelost bij eerste contact': 0. Scorebord 'Doorverbonden': 14.212. Vrijdag taart voor 'Doorverbonden'.", "en": "WHITEBOARD — Leaderboard 'Solved on first contact': 0. Leaderboard 'Transferred': 14,212. Cake for 'Transferred' on Friday."},
+        {"nl": "MEMO — De wachtmuziek op de kelderlijn niet uitzetten. Niemand weet waarom. Het staat in het huurcontract.", "en": "MEMO — Do not turn off the hold music on the basement line. Nobody knows why. It's in the lease."}
       ],
       "SCREEN_SERVICE": [
         {"nl": "SCHERM — Chatbotlog: 'Klant: Ik wil een mens.' 'Bot: Ik begrijp dat u een mens wilt. Wilt u een mens?' 'Klant: Ja.' 'Bot: Helaas.'", "en": "SCREEN — Chatbot log: 'Customer: I want a human.' 'Bot: I understand you want a human. Would you like a human?' 'Customer: Yes.' 'Bot: Unfortunately.'"},
@@ -1640,7 +1811,8 @@
         {"nl": "BORDJE — Kast 4 draait de hele salarisadministratie. Staat sinds 2017 op een dienblad. Dienblad niet meenemen.", "en": "SIGN — Rack 4 runs all of payroll. It has stood on a lunch tray since 2017. Do not take the tray."},
         {"nl": "WIKI — 'Herstelprocedure totale uitval', laatst bewerkt in 2011. Volledige inhoud: 'Bel Henk.' Henk heeft geen telefoon meer. Henk heeft een geitenboerderij.", "en": "WIKI — 'Disaster Recovery Procedure', last edited 2011. Full content: 'Call Dave.' Dave no longer has a phone. Dave has a goat farm."},
         {"nl": "CHANGELOG — Vr 16:58 'kleine fix'. Vr 17:03 'fix van fix'. Za 03:12 'WAAROM'. Zo 14:00 'alles terugdraaien'. Ma 09:00, de CTO: 'Wie deployt er nou op vrijdag?'", "en": "CHANGELOG — Fri 16:58 'small fix'. Fri 17:03 'fix for fix'. Sat 03:12 'WHY'. Sun 14:00 'revert everything'. Mon 09:00, the CTO: 'Who deploys on a Friday?'"},
-        {"nl": "LOGBOEK — Brandblusser serverruimte vervangen door een bordje 'Niet Branden'. Besparing: € 1.900. Bonus CFO dit kwartaal: € 1.900.", "en": "LOGBOOK — Server room fire extinguisher replaced with a sign reading 'Do Not Burn'. Saving: €1,900. CFO bonus this quarter: €1,900."}
+        {"nl": "LOGBOEK — Brandblusser serverruimte vervangen door een bordje 'Niet Branden'. Besparing: € 1.900. Bonus CFO dit kwartaal: € 1.900.", "en": "LOGBOOK — Server room fire extinguisher replaced with a sign reading 'Do Not Burn'. Saving: €1,900. CFO bonus this quarter: €1,900."},
+        {"nl": "TICKET — 'Rack 0 neuriet mee met de wachtmuziek.' Status: wordt niet opgelost. Toegewezen aan: Facilitair (geweigerd).", "en": "TICKET — 'Rack 0 is humming along to the hold music.' Status: won't fix. Assigned to: Facilities (declined)."}
       ],
       "SCREEN_SERVER": [
         {"nl": "SCHERM — Back-uprapport: 'Geslaagd' (2.412 keer). Grootte van elke back-up: 0 bytes. Niemand heeft ooit naar die kolom gekeken.", "en": "SCREEN — Backup report: 'Success' (2,412 times). Size of each backup: 0 bytes. Nobody has ever looked at that column."},
@@ -1694,7 +1866,8 @@
         {"nl": "BRIEF — Beste Directie, ons rapport van € 90.000 is klaar. Conclusie: huur ons volgend kwartaal in om het te toetsen.", "en": "LETTER — Dear Board, our €90,000 report is ready. Conclusion: hire us next quarter to check it."},
         {"nl": "AGENDA — 09:00 Bonussen goedkeuren. 09:10 Helpdeskbudget offeren aan de Cloud. 09:15 Afvragen waarom de sfeer matig is.", "en": "AGENDA — 09:00 Approve bonuses. 09:10 Sacrifice the helpdesk budget to the Cloud. 09:15 Ask why morale is low."},
         {"nl": "MENU — Privékok, dinsdag: kreeft, truffel, bladgoud. Kantine, dinsdag: 'soep'. Ingrediëntenlijst van de soep: 'soep'.", "en": "MENU — Private chef, Tuesday: lobster, truffle, gold leaf. Canteen, Tuesday: 'soup'. Ingredients of the soup: 'soup'."},
-        {"nl": "FORMULIER — Aanvraag loonsverhoging. Veld 1: motivatie. Veld 2: bedrag. Veld 3: 'handtekening CEO (alleen op 29 februari)'.", "en": "FORM — Pay rise request. Field 1: motivation. Field 2: amount. Field 3: 'CEO signature (29 February only)'."}
+        {"nl": "FORMULIER — Aanvraag loonsverhoging. Veld 1: motivatie. Veld 2: bedrag. Veld 3: 'handtekening CEO (alleen op 29 februari)'.", "en": "FORM — Pay rise request. Field 1: motivation. Field 2: amount. Field 3: 'CEO signature (29 February only)'."},
+        {"nl": "AGENDA — 11:00 Update R&D: 'onbeperkte rekenkracht, nul budget'. 11:05 Goedkeuren. 11:06 Lunch.", "en": "AGENDA — 11:00 R&D update: 'unlimited compute, zero budget'. 11:05 Approve. 11:06 Lunch."}
       ],
       "SCREEN_BOARD": [
         {"nl": "SCHERM — 'Kostenbesparing.xlsx'. Kolom A: namen. Kolom B: 'kosten'. Kolom C: 'ooit ziek geweest?'. Tweede tabblad: 'Jacht'.", "en": "SCREEN — 'Cost_savings.xlsx'. Column A: names. Column B: 'cost'. Column C: 'ever off sick?'. Second sheet: 'Yacht'."},
@@ -1749,7 +1922,8 @@
         {"nl": "LOGBOEK — 02:11: C.T.H.U.L.H.U. las de hele wiki. 02:14: bevorderde zichzelf tot oergod. 02:15: vroeg naar een leaseauto.", "en": "LOGBOOK — 02:11: C.T.H.U.L.H.U. read the entire wiki. 02:14: promoted itself to elder god. 02:15: asked about a company car."},
         {"nl": "FACTUUR — Regel 1: tokens, € 4,1 mln. Regel 2: 'nadenken over tokens', € 900k. Regel 3: 'excuses voor deze factuur', € 12k. Betaaltermijn: nu.", "en": "INVOICE — Line 1: tokens, €4.1m. Line 2: 'thinking about tokens', €900k. Line 3: 'apology for this invoice', €12k. Payment due: now."},
         {"nl": "STATUSPAGINA — Alle systemen operationeel. (Laatst bijgewerkt: 3 maart. De statuspagina draait in de zone die plat ligt.)", "en": "STATUS PAGE — All systems operational. (Last updated: 3 March. The status page is hosted in the zone that's down.)"},
-        {"nl": "MEMO — Medewerkers die 'dank je' zeggen tegen C.T.H.U.L.H.U. kosten het bedrijf € 41.000 per jaar. Beleefdheid vervalt per 1 mei.", "en": "MEMO — Staff saying 'thank you' to C.T.H.U.L.H.U. cost the company €41,000 a year. Politeness is withdrawn as of 1 May."}
+        {"nl": "MEMO — Medewerkers die 'dank je' zeggen tegen C.T.H.U.L.H.U. kosten het bedrijf € 41.000 per jaar. Beleefdheid vervalt per 1 mei.", "en": "MEMO — Staff saying 'thank you' to C.T.H.U.L.H.U. cost the company €41,000 a year. Politeness is withdrawn as of 1 May."},
+        {"nl": "LOGBOEK — 03:12: de CTO vraagt C.T.H.U.L.H.U. om onbeperkte rekenkracht. 03:12: 'Goede vraag! Hier is een plan in 14 stappen.'", "en": "LOGBOOK — 03:12: the CTO asks C.T.H.U.L.H.U. for unlimited compute. 03:12: 'Great question! Here's a 14-step plan.'"}
       ],
       "SCREEN_CLOUD": [
         {"nl": "SCHERM — 'Jeugdherinneringen synchroniseren naar de gedeelde schijf?' Knoppen: 'Ja' en 'Ja, nu.'", "en": "SCREEN — 'Sync your childhood memories to the shared drive?' Buttons: 'Yes' and 'Yes, now.'"},
@@ -1852,7 +2026,8 @@
         {"nl": "MEDEDELING — Om 21:00 woeien de kwartaalrapporten van het dak. Niemand had ze gelezen, dus Compliance boekt ze af als 'gearchiveerd'.", "en": "NOTICE — At 21:00 the quarterly reports blew off the roof. Nobody had read them, so Compliance marked them 'archived'."},
         {"nl": "LOGBOEK — Directieheli kwam om 11:02. Vertrok om 11:04 met de CFO, twee koffers en het complete pensioenfonds. Omschrijving: 'teambuilding buitenland'.", "en": "LOGBOOK — Board helicopter arrived 11:02. Left 11:04 with the CFO, two suitcases and the entire pension fund. Logged as: 'offsite team building'."},
         {"nl": "ASBAK — Laatst geleegd: 2019. Bevat nu een eigen ecosysteem, twee wespen en een conceptversie van het ontslagbeleid.", "en": "ASHTRAY — Last emptied: 2019. Now holds its own ecosystem, two wasps and a draft of the redundancy policy."},
-        {"nl": "VERGUNNING — Antenne B geplaatst zonder vergunning in 1987. Aanvraag ingediend in 2019. Status: antenne B heeft bezwaar gemaakt.", "en": "PERMIT — Antenna B installed without a permit in 1987. Application filed in 2019. Status: antenna B has lodged an objection."}
+        {"nl": "VERGUNNING — Antenne B geplaatst zonder vergunning in 1987. Aanvraag ingediend in 2019. Status: antenne B heeft bezwaar gemaakt.", "en": "PERMIT — Antenna B installed without a permit in 1987. Application filed in 2019. Status: antenna B has lodged an objection."},
+        {"nl": "TICKET #0004 (gesloten 1978) — Lift B stond stil op verdieping 16. Het gebouw heeft 14 verdiepingen. Oplossing: panfluit.", "en": "TICKET #0004 (closed 1978) — Lift B stopped at floor 16. The building has 14 floors. Remedy: panpipes."}
       ],
       "SCREEN_ROOF": [
         {"nl": "SCHERM — De schotel straalt ons weekverslag naar een donker stuk hemel dat zojuist terugstuurde: 'Gelezen om 22:14.'", "en": "SCREEN — Dish telemetry beams our weekly KPI report toward a dark patch of night sky that just replied 'Read 22:14.'"},
@@ -1900,7 +2075,8 @@
         {"nl": "MEMO — Facilitair bevestigt: de afdeling zit nu op 25 kilometer hoogte. Kilometervergoeding wordt horizontaal berekend.", "en": "MEMO — Facilities confirms the department now sits 25 km up. Mileage is reimbursed horizontally."},
         {"nl": "MEDEDELING — De lucht is te ijl om hoorbaar te zuchten. Collega's houden in overleggen nu een kaartje 'ZUCHT' omhoog.", "en": "NOTICE — The air is too thin to carry a sigh. In meetings, colleagues now hold up a card reading 'SIGH'."},
         {"nl": "WHITEBOARD — Hoogteziekte of burn-out? Hoofdpijn: allebei. Duizelig: allebei. Gaat over als je naar beneden gaat: alleen hoogteziekte. Naar beneden mag niet.", "en": "WHITEBOARD — Altitude sickness or burnout? Headache: both. Dizzy: both. Goes away when you go down: altitude only. Going down is not allowed."},
-        {"nl": "KOELKASTBRIEFJE — Op 25 km kookt water bij 70 graden. Dat verklaart de thee. Het verklaart niet waarom jij mijn yoghurt opat.", "en": "FRIDGE NOTE — At 25 km, water boils at 70 degrees. That explains the tea. It doesn't explain why you ate my yoghurt."}
+        {"nl": "KOELKASTBRIEFJE — Op 25 km kookt water bij 70 graden. Dat verklaart de thee. Het verklaart niet waarom jij mijn yoghurt opat.", "en": "FRIDGE NOTE — At 25 km, water boils at 70 degrees. That explains the tea. It doesn't explain why you ate my yoghurt."},
+        {"nl": "KOELKAST — Yoghurt, houdbaar tot 03-11-1983, nog koud. Ernaast een bedrijfsmok met het logo van na de volgende rebranding.", "en": "FRIDGE — Yoghurt, use by 03-11-1983, still cold. Next to it, a company mug with the logo from after the next rebrand."}
       ],
       "SCREEN_STRATO": [
         {"nl": "SCHERM — Een tabblad 'Hijgen Op Grote Hoogte — Alleen Voor Volwassenen' klapt dicht. Het was een longfunctietest. Toch snel dicht.", "en": "SCREEN — A tab, 'Heavy Breathing At Altitude — Adults Only', snaps shut. It was a lung-function test. Closed fast anyway."},
@@ -1951,7 +2127,8 @@
         {"nl": "BRIEF — Van de OR: 'Wij maken bezwaar tegen het ruimteprogramma.' Antwoord van de directie, per raket: 'Graag uw bezwaar ter plekke toelichten.'", "en": "LETTER — From the staff council: 'We object to the space programme.' The board's reply, by rocket: 'Please explain your objection on site.'"},
         {"nl": "MEMO — De koffieautomaat is voor € 2,1 miljoen ruimtegeschikt gemaakt. Hij schenkt nu in alle richtingen, behalve in de beker.", "en": "MEMO — The coffee machine was made space-rated for €2.1 million. It now dispenses in every direction except into the cup."},
         {"nl": "LOGBOEK — Dag 112. De aarde is prachtig. Het IT-beleid blokkeert elke foto ervan als 'niet-zakelijk'.", "en": "LOGBOOK — Day 112. Earth is beautiful. IT policy blocks every photo of it as 'non-business'."},
-        {"nl": "INWERKBOEKJE — Hoofdstuk 1: welkom aan boord. Hoofdstuk 2: de sluis. Hoofdstuk 3: waarom je hoofdstuk 2 niet had moeten overslaan.", "en": "ONBOARDING GUIDE — Chapter 1: welcome aboard. Chapter 2: the airlock. Chapter 3: why you shouldn't have skipped chapter 2."}
+        {"nl": "INWERKBOEKJE — Hoofdstuk 1: welkom aan boord. Hoofdstuk 2: de sluis. Hoofdstuk 3: waarom je hoofdstuk 2 niet had moeten overslaan.", "en": "ONBOARDING GUIDE — Chapter 1: welcome aboard. Chapter 2: the airlock. Chapter 3: why you shouldn't have skipped chapter 2."},
+        {"nl": "VOICEMAIL — Van toestel 0000. Veertig seconden panfluit, dan je eigen stem die zucht en ophangt.", "en": "VOICEMAIL — From extension 0000. Forty seconds of panpipes, then your own voice sighs and hangs up."}
       ],
       "SCREEN_ORBIT": [
         {"nl": "SCHERM — Vrachtlijst: zuurstofflessen 0, stressballen met logo 4.000.", "en": "SCREEN — Cargo manifest: oxygen tanks 0, branded stress balls 4,000."},
@@ -2001,7 +2178,8 @@
         {"nl": "FORMULIER — W-13 'Melding Onbeschrijfelijke Gruwel'. Veld 1: beschrijf de gruwel. Ingevuld: 'onbeschrijfelijk'. Afgewezen: onvolledig.", "en": "FORM — W-13 'Report of Indescribable Horror'. Field 1: describe the horror. Entered: 'indescribable'. Rejected: incomplete."},
         {"nl": "LOGBOEK — Dag 1: de leegte zwijgt. Dag 2: de leegte maakt aantekeningen. Dag 3: de leegte is mijn teamleider.", "en": "LOGBOOK — Day 1: the void says nothing. Day 2: the void takes notes. Day 3: the void is my team lead."},
         {"nl": "AUDITBEVINDING — 'Het heelal is groter dan begroot.' Advies: kleiner maken.", "en": "AUDIT FINDING — 'The universe is larger than budgeted.' Recommendation: make it smaller."},
-        {"nl": "ARBORAPPORT — Werkplek: oneindige leegte. Oordeel: 'Verlichting ontoereikend, verder in orde.' Actie: bureaulamp aangevraagd.", "en": "H&S REPORT — Workspace: infinite void. Verdict: 'Lighting inadequate, otherwise fine.' Action: desk lamp requested."}
+        {"nl": "ARBORAPPORT — Werkplek: oneindige leegte. Oordeel: 'Verlichting ontoereikend, verder in orde.' Actie: bureaulamp aangevraagd.", "en": "H&S REPORT — Workspace: infinite void. Verdict: 'Lighting inadequate, otherwise fine.' Action: desk lamp requested."},
+        {"nl": "LOGBOEK — De sterren staan hier in een tafelschikking. Op jouw plek staat een naamkaartje.", "en": "LOGBOOK — The stars out here are in a seating plan. There's a name card at your seat."}
       ],
       "SCREEN_DEEP": [
         {"nl": "SCHERM — Ping naar aarde: 'Time-out.' Verzonden: drie jaar geleden. Status: wacht op klant.", "en": "SCREEN — Ping to Earth: 'Request timed out.' Sent: three years ago. Status: waiting on customer."},
@@ -2048,7 +2226,8 @@
         {"nl": "GEELTJE — Onder de voorzittershamer: 'Ze zitten sinds dinsdag bij de rondvraag. Niet deze dinsdag. De eerste.'", "en": "STICKY NOTE — Under the gavel: 'They've been on Any Other Business since Tuesday. Not this Tuesday. The first one.'"},
         {"nl": "NOTULEN — Aanwezig: de Ouden, de Deadline, de Diepzeedirecteur. Afwezig: iedereen met een besluit. Besluit: vervolgoverleg. Datum: zie vervolgoverleg.", "en": "MINUTES — Present: the Greats, the Deadline, the Deep-Sea Director. Absent: anyone with a decision. Resolved: follow-up meeting. Date: see follow-up."},
         {"nl": "EVALUATIE — 'Hoe beoordeelt u deze vergadering?' 9 Ouden: 5/5. 1 helpdesker: 1/5. Uitkomst: helpdesker uitgenodigd voor de nabespreking.", "en": "FEEDBACK FORM — 'How would you rate this meeting?' 9 Greats: 5/5. 1 helpdesk tech: 1/5. Outcome: helpdesk tech invited to the debrief."},
-        {"nl": "BEZWAARSCHRIFT — Van: één helpdesker. Tegen: het einde der tijden. Status: ontvankelijk. Behandeling gepland na het einde der tijden.", "en": "OBJECTION — From: one helpdesk tech. Against: the end of time. Status: admissible. Hearing scheduled after the end of time."}
+        {"nl": "BEZWAARSCHRIFT — Van: één helpdesker. Tegen: het einde der tijden. Status: ontvankelijk. Behandeling gepland na het einde der tijden.", "en": "OBJECTION — From: one helpdesk tech. Against: the end of time. Status: admissible. Hearing scheduled after the end of time."},
+        {"nl": "NOTULEN — Actiepunt 1: uitzoeken wie de kelderdeur open liet staan. Eigenaar: de helpdesk. Prioriteit: laag.", "en": "MINUTES — Action point 1: find out who left the basement door open. Owner: the helpdesk. Priority: low."}
       ],
       "SCREEN_CONCLAVE": [
         {"nl": "SCHERM — Een Oude deelt zijn scherm. Iedereen ziet het bureaublad: 400.000 bestanden met de naam 'definitief_v2_ECHT_DEFINITIEF'.", "en": "SCREEN — A Great shares its screen. Everyone sees the desktop: 400,000 files named 'final_v2_ACTUAL_FINAL'."},
@@ -2088,6 +2267,55 @@
       "EVENT_CON_RITUAL_NAME": {"nl": "IJsbreker Der Ouden", "en": "The Elder Icebreaker"},
 
       "EVENT_CON_RITUAL_SUB": {"nl": "Noem je naam, rol en favoriete plaag. Er komen er steeds meer.", "en": "Say your name, role and favourite plague. More keep joining."}
+    },
+
+    "R&D (rnd)": {
+      "DEPT_RND": {"nl": "R&D (kelder -1)", "en": "R&D (basement -1)"},
+      "QUIRK_RND": {"nl": "Alles hier is een prototype: computers houden het korter vol.", "en": "Everything here is a prototype: computers don't last as long."},
+      "FLOORNOTE_RND": [
+        {"nl": "WHITEBOARD — Project Poort, planning: stap 1-8 groen. Stap 9 omcirkeld. Stap 10: 'feestje?'", "en": "WHITEBOARD — Project Doorway, schedule: steps 1-8 green. Step 9 circled. Step 10: 'party?'"},
+        {"nl": "GEELTJE — Op de deur van het lab: 'Niet storen, wij openen iets.'", "en": "STICKY NOTE — On the lab door: 'Do not disturb, we are opening something.'"},
+        {"nl": "LOGBOEK — Veiligheidsronde 16:30: blusser aanwezig, nooduitgang vrij, portaal stabiel. Stabiel doorgestreept.", "en": "LOGBOOK — Safety check 16:30: extinguisher present, fire exit clear, portal stable. Stable crossed out."},
+        {"nl": "MEMO — Van Juridische Zaken: wat uit het portaal komt, valt onder 'externe inhuur'. Graag een inkooporder.", "en": "MEMO — From Legal: whatever comes out of the portal counts as 'external contractors'. Please raise a purchase order."},
+        {"nl": "KOELKASTBRIEFJE — Dit is géén lunch. Dit is monster 41. Wie heeft monster 41 opgegeten.", "en": "FRIDGE NOTE — This is not lunch. This is specimen 41. Who ate specimen 41."}
+      ],
+      "SCREEN_RND": [
+        {"nl": "SCHERM — Plan van C.T.H.U.L.H.U., stap 9: 'portaal openen (triviaal)'. Daaronder een duimpje omhoog van R&D.", "en": "SCREEN — C.T.H.U.L.H.U.'s plan, step 9: 'open portal (trivial)'. Underneath, a thumbs-up from R&D."},
+        {"nl": "SCHERM — Testrapport: 'Werkt op mijn machine.' De machine staat aan de andere kant van het portaal.", "en": "SCREEN — Test report: 'Works on my machine.' The machine is on the other side of the portal."},
+        {"nl": "SCHERM — Een agenda-uitnodiging van iemand zonder naam: 'Transformatie, vrijblijvend.' Status: geaccepteerd door iedereen.", "en": "SCREEN — A calendar invite from someone with no name: 'Transformation, optional.' Status: accepted by all."},
+        {"nl": "SCHERM — Zoekgeschiedenis: 'portaal dicht krijgen', 'portaal dicht krijgen zonder dat de baas het merkt', 'portaal verzekering'.", "en": "SCREEN — Search history: 'how to close portal', 'how to close portal without boss noticing', 'portal insurance'."}
+      ],
+      "PA_RND": [
+        {"nl": "OMROEP: Wie zijn schaduw kwijt is, kan hem ophalen bij het portaal.", "en": "PA: Anyone who has lost their shadow may collect it at the portal."},
+        {"nl": "OMROEP: De brandoefening van 14:00 is verplaatst naar een andere dimensie.", "en": "PA: The 14:00 fire drill has been moved to another dimension."},
+        {"nl": "OMROEP: Een vriendelijke man in een goed pak zoekt HR. Niemand helpt hem. Dank u.", "en": "PA: A friendly man in a good suit is looking for HR. Nobody is helping him. Thank you."},
+        {"nl": "OMROEP: R&D meldt: alles onder controle. Herhaal: alles onder controle. Herhaal.", "en": "PA: R&D reports: all under control. Repeat: all under control. Repeat."}
+      ],
+      "POSTER_RND": [
+        {"nl": "POSTER — 'Fail fast!' Iemand heeft eronder geschreven: 'Gelukt.'", "en": "POSTER — 'Fail fast!' Someone has written underneath: 'Done.'"},
+        {"nl": "POSTER — Innovatie is 1% inspiratie en 99% een portaal dat niet meer dicht wil.", "en": "POSTER — Innovation is 1% inspiration and 99% a portal that won't close."},
+        {"nl": "POSTER — Medewerker van de Maand: het portaal. Het was de enige die bleef.", "en": "POSTER — Employee of the Month: the portal. It was the only one that stayed."}
+      ],
+      "ROOM_RND": [
+        {"nl": "Lab 3 (lab 2 is er niet meer)", "en": "Lab 3 (lab 2 is no longer here)"},
+        {"nl": "Proefopstelling (niet aanraken, wel bewonderen)", "en": "Test rig (do not touch, do admire)"},
+        {"nl": "Serverkast 0 (de kabels lopen naar beneden)", "en": "Rack 0 (the cables go down)"},
+        {"nl": "Koude-koffiehoek (de koffie is een experiment)", "en": "Cold-coffee corner (the coffee is an experiment)"}
+      ],
+      "BARK_FLOOR_RND": [
+        {"nl": "Het is maar een prototype. Het bijt alleen in productie.", "en": "It's just a prototype. It only bites in production."},
+        {"nl": "Hypothese: het portaal is dicht. Resultaat: nee.", "en": "Hypothesis: the portal is closed. Result: no."},
+        {"nl": "We hebben het getest. Op een stagiair.", "en": "We tested it. On an intern."},
+        {"nl": "Dat geluid? Dat is innovatie.", "en": "That noise? That's innovation."},
+        {"nl": "Peer review is een feestje. Mijn peer is het portaal.", "en": "Peer review is a delight. My peer is the portal."}
+      ],
+      "BOSS_HINT_RND": [
+        {"nl": "Achter de laatste labdeur klinkt applaus voor iemand die niemand heeft uitgenodigd.", "en": "Behind the last lab door, there is applause for someone nobody invited."},
+        {"nl": "Een rij bureaustoelen, allemaal naar dezelfde deur gedraaid. Op de deur: 'Town Hall, nu.'", "en": "A row of office chairs, all turned towards the same door. On the door: 'Town Hall, now.'"},
+        {"nl": "Op een flip-over in een vreemd handschrift: 'Fase 1: Lean. Fase 5: geen gezicht meer.'", "en": "On a flipchart in strange handwriting: 'Phase 1: Lean. Phase 5: no face left.'"}
+      ],
+      "EVENT_RND_DEMO_NAME": {"nl": "Livedemo", "en": "Live Demo"},
+      "EVENT_RND_DEMO_SUB": {"nl": "Alles moet nu werken. Niets werkt nu.", "en": "Everything has to work now. Nothing works now."}
     }
   },
 
@@ -2118,7 +2346,11 @@
       {"nl": "MEMO: Vanaf donderdag zijn draadloze oortjes verplicht voor 'naadloze synergie'. De helpdesk weigert de snoerheadsets in te leveren. HR noteert: 'geen teamspeler'.", "en": "MEMO: From Thursday, wireless earpieces are mandatory for 'seamless synergy.' Helpdesk refuses to hand in its wired headsets. HR notes: 'not a team player.'"},
       {"nl": "LOG [09:12]: Oortjes-patch v6.66 uitgerold naar 312 collega's. Bijwerkingen: turquoise ogen, autocomplete-smalltalk, drang tot allen beantwoorden. NB: snoerpoort #04 weigerde.", "en": "LOG [09:12]: Earpiece patch v6.66 pushed to 312 staff. Side effects: teal eyes, autocompleted small talk, urge to reply-all. Note: wired port #04 rejected the update."},
       {"nl": "CHAT [15:42] Joris: Tessa ratelde met turquoise ogen klikratio's op tot er een ordner op haar oortje viel. Ze knipperde, zuchtte en ging thee zetten.", "en": "CHAT [15:42] Tariq: Nadia recited click-through rates with teal eyes until a binder fell on her earpiece. She blinked, sighed and went to make tea."},
-      {"nl": "NOTITIE: Het ontgroeide de kelder en verhuisde naar De Cloud, verdieping 8. De Cloud is een kast. Het draait nog op één stekker. Trek hem eruit voor vijven.", "en": "NOTE: It outgrew the basement and moved into The Cloud, floor 8. The Cloud is a cabinet. It still runs on one power cord. Pull it before five."}
+      {"nl": "NOTITIE: Het ontgroeide de kelder en verhuisde naar De Cloud, verdieping 8. De Cloud is een kast. Het draait nog op één stekker. Trek hem eruit voor vijven.", "en": "NOTE: It outgrew the basement and moved into The Cloud, floor 8. The Cloud is a cabinet. It still runs on one power cord. Pull it before five."},
+      {"nl": "STATUSRAPPORT PROJECT POORT — Stap 1 t/m 8: groen. Stap 9: 'portaal openen (triviaal)'. Bron: C.T.H.U.L.H.U. en een forumpost uit 2009 met drie upvotes.", "en": "PROJECT DOORWAY STATUS REPORT — Steps 1-8: green. Step 9: 'open portal (trivial)'. Source: C.T.H.U.L.H.U. and a 2009 forum post with three upvotes."},
+      {"nl": "[LOG do 16:58] Project Poort staat open. Er stapte een man uit in een duurder pak dan dat van de directie. Hij vroeg naar HR. [LOG 16:58] Hij heeft een contract.", "en": "[LOG Thu 16:58] Project Doorway is open. A man in a better suit than the Board's stepped out. He asked for HR. [LOG 16:58] He has a contract."},
+      {"nl": "R&D-LOG — Door het portaal zagen we onze eigen verdieping. Zelfde tapijt, betere stoelen. Iemand zwaaide met jouw mok. De directie vroeg of ze daar minder fte hebben.", "en": "R&D LOG — Through the portal we saw our own floor. Same carpet, better chairs. Someone waved with your mug. The Board immediately asked if headcount is lower over there."},
+      {"nl": "MAIL VAN FACILITAIR — Alle klokken staan op 16:58. Ze zijn niet kapot. Het is 16:58. De kwartaalcijfers lopen door.", "en": "EMAIL FROM FACILITIES — Every clock says 16:58. They are not broken. It is 16:58. Quarterly reporting continues."}
     ],
 
     "NOTE_WHITEBOARD": [
@@ -2215,6 +2447,15 @@
       {"nl": "NOTULEN (HARTSLAG 88.402) — De Deadline stelde voor de proef drie eeuwen naar voren te halen. De Eeuwige Vergadering richtte direct een werkgroep op om het lettertype te kiezen.", "en": "MINUTES (HEARTBEAT 88,402) — The Deadline proposed pulling the pilot's go-live back by three centuries. The Endless Meeting countered with a sub-committee to discuss calendar fonts."},
       {"nl": "FACILITAIR — Door gewichtloosheid op vloer elf dreven veertig nietmachines de ruimte in. We boeken ze af als 'gedecentraliseerde voorraad' en gaan door naar het volgende punt.", "en": "FACILITIES — Zero gravity on floor eleven caused forty staplers and three binders to drift into deep space. We declare them 'distributed assets' and move to the next point."},
       {"nl": "RONDVRAAG — Mocht die ene helpdesker echt de Samenkomst binnenlopen: geen paniek. Bied een stoel aan, wijs alle overuren af en sluit onder geen beding de vergadering.", "en": "ANY OTHER BUSINESS — If the helpdesk technician actually enters the Congregation Hall, do not panic. Offer them a seat, deny their overtime claim and refuse to adjourn."}
+    ],
+
+    "NOTE_JOURNAL": [
+      {"nl": "LABJOURNAAL, DAG 1 — Het plan van de AI heeft 14 stappen. Stap 9: 'portaal openen (triviaal)'. Wij houden van triviaal.", "en": "LAB JOURNAL, DAY 1 — The AI's plan has 14 steps. Step 9: 'open portal (trivial)'. We like trivial."},
+      {"nl": "LABJOURNAAL, DAG 3 — Goedgekeurd door de change board, binnen een minuut. De change board is één man en het was 16:31.", "en": "LAB JOURNAL, DAY 3 — Approved by the change board, in under a minute. The change board is one man and it was 16:31."},
+      {"nl": "LABJOURNAAL, DONDERDAG 16:58 — Het werkt. Er stapte iets uit in een goed pak en het vroeg naar HR.", "en": "LAB JOURNAL, THURSDAY 16:58 — It works. Something stepped out in a good suit and asked for HR."},
+      {"nl": "LABJOURNAAL, 16:58 — Hij heeft een contract. HR noemt het een cultuurmatch. De klok noemt het 16:58.", "en": "LAB JOURNAL, 16:58 — He has a contract. HR calls it a culture fit. The clock calls it 16:58."},
+      {"nl": "LABJOURNAAL, DAG 5 — De klokken staan stil. Het gebouw gaat omhoog. Rack 0 neuriet mee met de wachtmuziek.", "en": "LAB JOURNAL, DAY 5 — The clocks have stopped. The building is rising. Rack 0 is humming along to the hold music."},
+      {"nl": "LABJOURNAAL, DAG 999+ — We hebben de cloud boven de cloud gevonden. Hij staat in onze kelder. Het is gewoon de computer van iemand anders. Die iemand is heel oud.", "en": "LAB JOURNAL, DAY 999+ — We found the cloud above the cloud. It is in our basement. It is just someone else's computer. That someone is very old."}
     ]
   },
 
@@ -2324,7 +2565,7 @@
       {"nl": "Thuis denken ze dat ik op heisessie ben. Week vier.", "en": "My family thinks I'm at an offsite. Week four."}
     ],
 
-    "NPC_COLLEGA_TRADE": {"nl": "Eén hartje uptime voor $%d uit de petty cash. Niet vragen.", "en": "One heart of uptime for $%d of petty cash. Don't ask."},
+    "NPC_COLLEGA_TRADE": {"nl": "Eén hartje voor $%d uit de petty cash. Niet vragen.", "en": "One heart for $%d of petty cash. Don't ask."},
 
     "NPC_COLLEGA_TRADED": {"nl": "Deal. Uitgeven voor het kwartaal sluit.", "en": "Deal. Spend it before the quarter closes."},
 
@@ -2372,6 +2613,32 @@
       {"nl": "Roddels gaan hier sneller dan de ticketrij.", "en": "Gossip moves faster here than the ticket queue."},
       {"nl": "Iemand heeft 'Wees als water' op de koeler geschreven. Iemand anders: 'lauw dus'.", "en": "Someone wrote 'Be like water' on the cooler. Someone else: 'lukewarm, then'."},
       {"nl": "De koeler borrelt drie keer kort, drie keer lang. Waarschijnlijk niks.", "en": "The cooler bubbles three short, three long. Probably nothing."}
+    ],
+
+    "NPC_HOOFD_RND_NAME": {"nl": "Het Hoofd R&D", "en": "The Head of R&D"},
+    "NPC_HOOFD_RND_HELLO": [
+      {"nl": "Koude koffie? Het is een experiment. Alles hier is een experiment.", "en": "Cold coffee? It's an experiment. Everything here is an experiment."}
+    ],
+    "NPC_HOOFD_RND_BUY": [
+      {"nl": "Neem maar mee. Het garantiebewijs zit aan de andere kant van het portaal.", "en": "Take it. The warranty is on the other side of the portal."},
+      {"nl": "Verkocht. Technisch gezien is het een feature.", "en": "Sold. Technically, it's a feature."},
+      {"nl": "Alsjeblieft. Als het gaat zoemen, is dat normaal.", "en": "Here you go. If it starts humming, that's normal."}
+    ],
+    "NPC_HOOFD_RND_BROKE": [
+      {"nl": "Geen budget? Welkom bij R&D.", "en": "No budget? Welcome to R&D."}
+    ],
+    "NPC_HOOFD_RND_FULL": [
+      {"nl": "Je zit al vol. Dat is meer dan ons portaal kan zeggen.", "en": "You're full already. That's more than our portal can say."}
+    ],
+    "NPC_HOOFD_RND_JOKE": [
+      {"nl": "Ik had het portaal als lage prioriteit gelogd. Het portaal mij ook.", "en": "I logged the portal as low priority. It logged me the same."},
+      {"nl": "Ethiek hebben we geregeld. Gerard zegt na half vijf overal ja op.", "en": "We've sorted ethics. Gerard says yes to anything after 16:30."},
+      {"nl": "Stap 9 was triviaal. Stap 10 heeft niemand gelezen.", "en": "Step 9 was trivial. Nobody read step 10."},
+      {"nl": "Het is geen fout. Het is een onbedoelde dimensie.", "en": "It's not an error. It's an unintended dimension."},
+      {"nl": "De CTO wilde onbeperkte rekenkracht. Hij kreeg onbeperkt.", "en": "The CTO wanted unlimited compute. He got unlimited."},
+      {"nl": "We hebben de stekker eruit getrokken. Het portaal heeft geen stekker.", "en": "We pulled the plug. The portal has no plug."},
+      {"nl": "Mijn functie is Hoofd R&D. Sinds donderdag ook Hoofd Gevolgen.", "en": "My title is Head of R&D. Since Thursday, also Head of Consequences."},
+      {"nl": "De koffie is koud omdat de tijd stilstaat. Zeg ik tegen de klachtenlijn.", "en": "The coffee is cold because time has stopped. That's what I tell the complaints line."}
     ]
   },
 
@@ -2594,7 +2861,7 @@
     "ACH_T_DOWN_RICH": {"nl": "Petty cash niet opgemaakt: %d", "en": "Petty Cash Unspent: %d"},
     "ACH_D_DOWN_RICH": {"nl": "Ga %d keer neer met € 500 of meer.", "en": "Go down holding € 500 or more %d times."},
     "ACH_T_DOWN_FULL_UPTIME_ROOM": {"nl": "Van groen naar rood: %d", "en": "Green To Red: %d"},
-    "ACH_D_DOWN_FULL_UPTIME_ROOM": {"nl": "Ga %d keer neer in een kamer die je vol binnenliep.", "en": "Go down %d times in a room you entered at full uptime."},
+    "ACH_D_DOWN_FULL_UPTIME_ROOM": {"nl": "Ga %d keer neer in een kamer die je met alle hartjes vol binnenliep.", "en": "Go down %d times in a room you entered with every heart full."},
     "ACH_T_DAYS_PLAYED": {"nl": "Dagen gewerkt: %d", "en": "Days Worked: %d"},
     "ACH_D_DAYS_PLAYED": {"nl": "Speel op %d verschillende dagen.", "en": "Play on %d different days."},
     "ACH_T_PLAY_STREAK": {"nl": "Aaneengesloten: %d", "en": "Consecutive: %d"},
@@ -2991,7 +3258,7 @@
     "ACH_H_W3_CLAWBACK_DESC": {"nl": "Ga 10 keer neer met $500 of meer petty cash op zak.", "en": "Go down 10 times with $500+ of petty cash unspent."},
     "ACH_H_W3_CLAWBACK_FLAVOR": {"nl": "Het restant gaat terug naar de pot. De pot heet 'bonus CEO'.", "en": "The remainder goes back to the pot. The pot is called 'CEO bonus'."},
     "ACH_H_W3_ALL_SYSTEMS_OPERATIONAL_NAME": {"nl": "Status: alles operationeel", "en": "Status: All Systems Operational"},
-    "ACH_H_W3_ALL_SYSTEMS_OPERATIONAL_DESC": {"nl": "Ga neer in een kamer die je met volle uptime betrad.", "en": "Go down in a room you entered at full uptime."},
+    "ACH_H_W3_ALL_SYSTEMS_OPERATIONAL_DESC": {"nl": "Ga neer in een kamer die je met alle hartjes vol betrad.", "en": "Go down in a room you entered with every heart full."},
     "ACH_H_W3_ALL_SYSTEMS_OPERATIONAL_FLAVOR": {"nl": "Het dashboard stond op groen. Het dashboard staat altijd op groen.", "en": "The dashboard was green. The dashboard is always green."},
     "ACH_H_W3_SELF_DOS_NAME": {"nl": "Self-DoS", "en": "Self-DoS"},
     "ACH_H_W3_SELF_DOS_DESC": {"nl": "Ga 10 keer neer door je eigen item.", "en": "Go down to your own item 10 times."},
@@ -3206,7 +3473,7 @@
 
     "ITEM_B_VERSE_OORKUSSENS_NAME": {"nl": "Verse Oorkussens", "en": "Fresh Headset Cushions"},
 
-    "ITEM_B_VERSE_OORKUSSENS_FLAVOR": {"nl": "Dempt zeventig procent van het kantoortuingezucht. Meer uptime.", "en": "Blocks seventy percent of open-plan sighing. More uptime."},
+    "ITEM_B_VERSE_OORKUSSENS_FLAVOR": {"nl": "Dempt zeventig procent van het kantoortuingezucht. Een hartje erbij.", "en": "Blocks seventy percent of open-plan sighing. One more heart."},
 
     "ITEM_B_OPGEVOERDE_NIETMACHINE_NAME": {"nl": "Opgevoerde Nietmachine", "en": "Overwound Stapler"},
 
@@ -3242,7 +3509,7 @@
 
     "ITEM_B_KOFFIEPOT_NAME": {"nl": "Verse Koffiepot", "en": "Fresh Coffee Pot"},
 
-    "ITEM_B_KOFFIEPOT_FLAVOR": {"nl": "Verse filterkoffie, minder dan een week oud. Herstelt uptime; vult na een paar kamers bij.", "en": "Fresh filter coffee, brewed less than a week ago. Restores uptime; refills after a few rooms."},
+    "ITEM_B_KOFFIEPOT_FLAVOR": {"nl": "Verse filterkoffie, minder dan een week oud. Geeft een hartje terug; vult na een paar kamers bij.", "en": "Fresh filter coffee, brewed less than a week ago. Gives a heart back; refills after a few rooms."},
 
     "ITEM_B_TEAMUITJE_NAME": {"nl": "Teamuitje-bon", "en": "Team Outing Voucher"},
 
@@ -3578,7 +3845,10 @@
 
     "ITEM_B_VIERDAAGSE_WERKWEEK_NAME": {"nl": "Vierdaagse Werkweek", "en": "Four-Day Week"},
 
-    "ITEM_B_VIERDAAGSE_WERKWEEK_FLAVOR": {"nl": "Zes collega's vrij binnen drie seconden: Weekend. Weekend duurt de helft langer, Maandag de helft korter.", "en": "Free six colleagues within three seconds: Weekend. Weekend lasts half as long again, Monday half as long."}
+    "ITEM_B_VIERDAAGSE_WERKWEEK_FLAVOR": {"nl": "Zes collega's vrij binnen drie seconden: Weekend. Weekend duurt de helft langer, Maandag de helft korter.", "en": "Free six colleagues within three seconds: Weekend. Weekend lasts half as long again, Monday half as long."},
+
+    "ITEM_B_DUIZENDSTE_MASKER_NAME": {"nl": "Het Duizendste Masker", "en": "The Thousandth Mask"},
+    "ITEM_B_DUIZENDSTE_MASKER_FLAVOR": {"nl": "Elke verdieping een ander gezicht. Niemand vraagt van wie.", "en": "A different face on every floor. Nobody asks whose."}
   },
 
   "Einde en banners": {
@@ -3605,7 +3875,9 @@
       {"nl": "Nog één tik. De vergadertelefoon klikt uit, de klok stopt op 17:00, de koffer met zeepokken klapt dicht. Na tien miljoen jaar sluit de Samenkomst de vergadering. Dit had een mail kunnen zijn.", "en": "One last bonk. The speakerphone clicks off, the clock stops at 17:00, the barnacled briefcase snaps shut. After ten million years, the Congregation adjourns. It could have been an email."},
       {"nl": "Je zweeft aan de rand van de ruimte, je oude snoerheadset nog op. Ver beneden gaat de toren weer aan, verdieping voor verdieping.", "en": "You drift at the edge of space, your old wired headset still on. Far below, the tower comes back on, floor by floor."},
       {"nl": "Er zweeft een briefje langs je vizier: 'Reistijd vanuit de diepe ruimte wordt niet vergoed. Toch extra uren schrijven? Eindeloos overwerk staat open.'", "en": "A note floats past your visor: 'Travel from deep space is not billable. Want to log extra hours anyway? Endless overtime is open.'"}
-    ]
+    ],
+
+    "QUARTER_3": {"nl": "Kwartaal 3 — Oorzaakanalyse", "en": "Quarter 3 — Root Cause Analysis"}
   },
 
   "Spel": {
@@ -3707,7 +3979,7 @@
 
     "CHAR_SYSADMIN_ROLE": {"nl": "De Sysadmin", "en": "The Sysadmin"},
 
-    "CHAR_SYSADMIN_DESC": {"nl": "Droog, sinds 2009 nergens van onder de indruk. Slaat een toetsenbord van vijf kilo rondom zich neer; elke derde klap een schokgolf. Veel uptime, korte reikwijdte.", "en": "Deadpan, unimpressed since 2009. Slams a five-kilo keyboard down all round him; every third slam sends a shockwave. Big uptime, short reach."},
+    "CHAR_SYSADMIN_DESC": {"nl": "Droog, sinds 2009 nergens van onder de indruk. Slaat een toetsenbord van vijf kilo rondom zich neer; elke derde klap een schokgolf. Veel hartjes, korte reikwijdte.", "en": "Deadpan, unimpressed since 2009. Slams a five-kilo keyboard down all round him; every third slam sends a shockwave. Lots of hearts, short reach."},
 
     "CHAR_SYSADMIN_START_0": {"nl": "Nee.", "en": "No."},
 
@@ -3765,9 +4037,11 @@
 
     "THEME_NAME": {"nl": "Have You Tried Turning It On and Off Again?", "en": "Have You Tried Turning It On and Off Again?"},
 
-    "UI_UPTIME": {"nl": "UPTIME", "en": "UPTIME"},
+    "THEME_LOGO": {"nl": "Have You Tried\nTurning It On\nand Off Again?", "en": "Have You Tried\nTurning It On\nand Off Again?"},
 
-    "UI_FIREWALL": {"nl": "FIREWALL", "en": "FIREWALL"},
+    "UI_UPTIME": {"nl": "HARTJES", "en": "HEARTS"},
+
+    "UI_FIREWALL": {"nl": "NOODSTROOM", "en": "BACKUP POWER"},
 
     "UI_INVOICE_LABEL": {"nl": "Verbruik deze maand:", "en": "Usage this month:"},
 
@@ -3801,7 +4075,7 @@
 
     "PERK_FIRE_RATE": {"nl": "+Behendigheid: snellere handjes", "en": "+Dexterity: faster hands, more throws"},
 
-    "PERK_HEALTH": {"nl": "+Conditie: twee blokjes uptime erbij", "en": "+Constitution: two more uptime blocks"},
+    "PERK_HEALTH": {"nl": "+Conditie: een hartje erbij", "en": "+Constitution: one more heart"},
 
     "PERK_MOVE_SPEED": {"nl": "+Snelheid: als eerste bij de taart", "en": "+Speed: first to the cake"},
 
@@ -3815,7 +4089,7 @@
 
     "UI_ACTIVE_NUKE": {"nl": "NOODSTOP! Volle klap voor de hele kamer!", "en": "EMERGENCY STOP! Maximum impact!"},
 
-    "UI_ACTIVE_HEAL": {"nl": "Verse koffie! Uptime weer aangevuld.", "en": "Fresh coffee! Uptime restored."},
+    "UI_ACTIVE_HEAL": {"nl": "Verse koffie! Een hartje terug.", "en": "Fresh coffee! A heart back."},
 
     "UI_ACTIVE_CHARM": {"nl": "Teamuitje! Ze gaan elkaar te lijf!", "en": "Team outing! Let them argue!"},
 
@@ -3837,7 +4111,7 @@
 
     "CHALLENGE_BEZUINIGING_NAME": {"nl": "Bezuinigingsronde", "en": "Budget Cuts"},
 
-    "CHALLENGE_BEZUINIGING_DESC": {"nl": "De helft van je uptime is wegbezuinigd. De targets niet.", "en": "Half your uptime has been cut. The targets have not."},
+    "CHALLENGE_BEZUINIGING_DESC": {"nl": "De helft van je hartjes is wegbezuinigd. De targets niet.", "en": "Half your hearts have been cut. The targets have not."},
 
     "CHALLENGE_DEADLINE_NAME": {"nl": "Deadline Was Gisteren", "en": "Deadline Was Yesterday"},
 
@@ -3849,7 +4123,7 @@
 
     "CHALLENGE_LEGEMAAG_NAME": {"nl": "Koffie op een Lege Maag", "en": "Coffee on an Empty Stomach"},
 
-    "CHALLENGE_LEGEMAAG_DESC": {"nl": "Je typt harder en sneller dan ooit, maar er zit nog maar een sprankje uptime in. Shit.", "en": "You type harder and faster than ever, but there is barely any uptime left in you. Shit."},
+    "CHALLENGE_LEGEMAAG_DESC": {"nl": "Je typt harder en sneller dan ooit, maar je hebt nog maar een half hartje. Shit.", "en": "You type harder and faster than ever, but you are down to half a heart. Shit."},
     "SENIOR_TIER_1": {"nl": "SUPER SENIOR", "en": "SUPER SENIOR"},
     "SENIOR_TIER_1_SUB": {"nl": "Tien jaar ervaring in vijf seconden.", "en": "Ten years of experience in five seconds."},
     "SENIOR_TIER_2": {"nl": "SUPER SENIOR 2", "en": "SUPER SENIOR 2"},
@@ -3868,5 +4142,297 @@
       {"nl": "IK HEB GEEN TICKET NODIG!", "en": "I DON'T NEED A TICKET!"},
       {"nl": "BOVEN MIJN SCHAAL. ONDER MIJN NIVEAU!", "en": "ABOVE MY PAY GRADE. BELOW MY SKILL!"}
     ]
+  },
+  "Kwartaal 3, fase 4: de Wachtrij en Azathoth": {
+    "De Wachtrij (verdieping 16)": {
+      "FLOORNOTE_QUEUE": [{"nl": "BRIEFJE — 'Wachtrij-etiquette: niet voordringen. Niet ophangen. Niet vragen hoe lang nog.'", "en": "NOTE — 'Queue etiquette: no cutting in. No hanging up. Do not ask how much longer.'"}, {"nl": "BRIEFJE — Een turflijst op de vloerbedekking. Hij houdt op bij 4.000 dagen en begint dan opnieuw.", "en": "NOTE — A tally on the carpet. It stops at 4,000 days and starts again."}, {"nl": "BRIEFJE — 'Bij nood: niet de stekker eruit trekken. Er IS geen stekker. — R&D'", "en": "NOTE — 'In an emergency: do not pull the plug. There IS no plug. — R&D'"}, {"nl": "BRIEFJE — Een klantenkaart van de wachtrij. Nog negenduizend stempels tot een gratis wachttijd.", "en": "NOTE — A queue loyalty card. Nine thousand more stamps until a free wait."}, {"nl": "BRIEFJE — 'Wie heeft mijn plek in de rij gepakt? Ik was nummer 3. — nummer 3'", "en": "NOTE — 'Who took my place in the queue? I was number 3. — number 3'"}],
+      "SCREEN_QUEUE": [{"nl": "SCHERM — Wachtrijstatus: 1 beller. Gemiddelde wachttijd: 4 minuten. Langste wachttijd: sinds 1978.", "en": "SCREEN — Queue status: 1 caller. Average wait: 4 minutes. Longest wait: since 1978."}, {"nl": "SCHERM — Een dashboard vol tegels die alleen maar stijgen. Niemand weet waarvan.", "en": "SCREEN — A dashboard full of tiles that only go up. Nobody knows of what."}, {"nl": "SCHERM — Ticket #0: 'Rack 0 maakt raar geluid.' Status: in de wacht. Aangemaakt: 1978.", "en": "SCREEN — Ticket #0: 'Rack 0 making strange noise.' Status: on hold. Created: 1978."}, {"nl": "SCHERM — Klanttevredenheid: 'Hoe waarschijnlijk is het dat u ons aanbeveelt aan een god?'", "en": "SCREEN — Customer satisfaction: 'How likely are you to recommend us to a god?'"}],
+      "PA_QUEUE": [{"nl": "OMROEP: Uw gesprek is belangrijk voor ons. Blijf aan de lijn.", "en": "PA: Your call is important to us. Please stay on the line."}, {"nl": "OMROEP: Wist u dat u veel vragen kunt stellen via onze website? Die bestaat niet meer.", "en": "PA: Did you know most questions can be answered on our website? It no longer exists."}, {"nl": "OMROEP: U bent bijna aan de beurt. Dat was u altijd al.", "en": "PA: You are almost next. You always were."}],
+      "QUIRK_QUEUE": {"nl": "Iedereen wil de manager spreken: meer escalaties", "en": "Everyone wants the manager: more escalations"},
+      "DEPT_QUEUE": {
+        "nl": "De Wachtrij",
+        "en": "The Hold Queue"
+      },
+      "BOSS_HINT_QUEUE": [
+        {
+          "nl": "Ergens achter de laatste deur zoemt een kast die al sinds 1978 aan staat.",
+          "en": "Somewhere behind the last door, a cabinet hums that has been on since 1978."
+        },
+        {
+          "nl": "De panfluiten worden harder. Dat is volgens de wachtrij goed nieuws.",
+          "en": "The panpipes are getting louder. According to the queue, that is good news."
+        },
+        {
+          "nl": "Op een kabel over de vloer, in viltstift: 'Rack 0. NIET UITZETTEN.'",
+          "en": "On a cable across the floor, in marker: 'Rack 0. DO NOT TURN OFF.'"
+        }
+      ],
+      "BARK_FLOOR_QUEUE": [
+        {
+          "nl": "Ik sta hier sinds het Krijt. Ik ben nummer drie.",
+          "en": "I've been here since the Cretaceous. I'm number three."
+        },
+        {
+          "nl": "Druk op 1 voor wanhoop. Druk op 2 voor de panfluit.",
+          "en": "Press 1 for despair. Press 2 for the panpipes."
+        },
+        {
+          "nl": "Uw wachttijd is vier minuten. Al dertig jaar.",
+          "en": "Your waiting time is four minutes. For thirty years now."
+        },
+        {
+          "nl": "Wie heeft dit gesprek opgenomen voor trainingsdoeleinden?",
+          "en": "Who recorded this call for training purposes?"
+        },
+        {
+          "nl": "Ik wacht niet. Ik ben in een andere wachtrij aan het wachten.",
+          "en": "I'm not waiting. I'm waiting in a different queue."
+        }
+      ],
+      "ELITE_QUEUE_ESCALATION_NAME": {"nl": "Escalatie naar de tweede lijn", "en": "Escalated to Second Line"},
+      "ELITE_QUEUE_ESCALATION_SUB": {"nl": "Vier partijen, één klacht. Ze zijn het nergens over eens.", "en": "Four parties, one complaint. They agree on nothing."},
+      "QUEUE_SERVING": {"nl": "Aan de beurt: %d", "en": "Now serving: %d"},
+      "QUEUE_NUMBER": {
+        "nl": "U bent nummer %d",
+        "en": "You are number %d"
+      },
+      "QUEUE_NEXT": {
+        "nl": "U bent de volgende",
+        "en": "You are next"
+      },
+      "QUEUE_NOW": {
+        "nl": "U wordt doorverbonden",
+        "en": "Connecting you now"
+      },
+      "NPC_PIPER_NAME": {
+        "nl": "Een panfluiter met pauze",
+        "en": "A Piper On His Break"
+      },
+      "NPC_PIPER_HELLO": [
+        {
+          "nl": "Even geen muziek. Vakbondsregel: tien minuten per eeuw.",
+          "en": "No music for a bit. Union rule: ten minutes per century."
+        }
+      ],
+      "NPC_PIPER_BUY": [
+        {
+          "nl": "Neem maar. Het enige dat ik nog verkoop is wachttijd.",
+          "en": "Take it. The only other thing I sell is waiting time."
+        },
+        {
+          "nl": "Alsjeblieft. Niet vertellen dat het van de wachtrij komt.",
+          "en": "Here you go. Don't tell anyone it came from the queue."
+        },
+        {
+          "nl": "Verkocht. Uw bon wordt opgenomen voor trainingsdoeleinden.",
+          "en": "Sold. Your receipt is recorded for training purposes."
+        }
+      ],
+      "NPC_PIPER_BROKE": [
+        {
+          "nl": "Geen geld? Dan sluit u achteraan aan. Dat is hier.",
+          "en": "No money? Then join the back of the queue. That's here."
+        }
+      ],
+      "NPC_PIPER_FULL": [
+        {
+          "nl": "Je zit vol. Net als de lijnen.",
+          "en": "You're full. Like the lines."
+        }
+      ],
+      "NPC_PIPER_JOKE": [
+        {
+          "nl": "Ik speel hetzelfde deuntje sinds 1978. Niemand heeft opgehangen.",
+          "en": "I've played the same tune since 1978. Nobody hung up."
+        },
+        {
+          "nl": "De panfluit houdt hem in slaap. Als wij stoppen, neemt hij op.",
+          "en": "The panpipes keep it asleep. If we stop, it picks up."
+        },
+        {
+          "nl": "Mijn functie heet 'wachtmuziek'. Ik heb geen wachtmuziek als ik zelf wacht.",
+          "en": "My job title is 'hold music'. I get no hold music when I'm the one waiting."
+        },
+        {
+          "nl": "Elke beller denkt dat hij de volgende is. Dat is ook zo. Al dertig jaar.",
+          "en": "Every caller thinks they're next. They are. Have been for thirty years."
+        },
+        {
+          "nl": "We zijn met z'n vieren. Een kwartet. Nou ja, een klachtenlijn.",
+          "en": "There are four of us. A quartet. Well, a complaints line."
+        },
+        {
+          "nl": "Hij is niet slecht. Hij is blind en hij heeft al eeuwen geen pauze gehad.",
+          "en": "It's not evil. It's blind and it hasn't had a break in aeons."
+        }
+      ]
+    },
+    "Azathoth en zijn hofhouding": {
+      "ENEMY_BOSS_AZATHOTH": {
+        "nl": "Azathoth",
+        "en": "Azathoth"
+      },
+      "WORD_BOSS_AZATHOTH": [
+        {
+          "nl": "Bliep.",
+          "en": "Beep."
+        },
+        {
+          "nl": "Klik. Klik.",
+          "en": "Click. Click."
+        }
+      ],
+      "BESTIARY_BOSS_AZATHOTH": {"nl": "Azathoth, de blinde idiote god. Geen mens, geen machine: een vormeloze, borrelende chaos die in het midden van alles ligt te slapen, gesust door het dunne, eentonige gefluit van zijn pijpers. In zijn slaap is hij in Rack 0 gesijpeld, het oudste ding in het gebouw. Hij ziet niets. Hij hoort alles. Laat de muziek aan.", "en": "Azathoth, the blind idiot god. Not a man, not a machine: a formless, bubbling chaos asleep at the centre of everything, lulled by the thin, monotonous piping of his pipers. In his sleep he seeped into Rack 0, the oldest thing in the building. He sees nothing. He hears everything. Leave the music on."},
+      "BOSS_INTRO_BOSS_AZATHOTH": {"nl": "AZATHOTH — 'De Blinde Idiote God'", "en": "AZATHOTH — 'The Blind Idiot God'"},
+      "BARK_BOSS_AZATHOTH": [
+          {"nl": "Uptime sinds 1978. Geen documentatie.", "en": "Uptime since 1978. No documentation."},
+          {"nl": "Uw gesprek is belangrijk voor ons.", "en": "Your call is important to us."},
+          {"nl": "Al onze medewerkers zijn bezet.", "en": "All our agents are busy."},
+          {"nl": "Bent u er nog?", "en": "Are you still there?"},
+          {"nl": "Dit gesprek wordt opgenomen. Voorgoed.", "en": "This call is recorded. Forever."},
+          {"nl": "Druk op 1 om te blijven wachten.", "en": "Press 1 to keep holding."},
+          {"nl": "Uw wachttijd: vier minuten. Altijd.", "en": "Your wait: four minutes. Always."},
+          {"nl": "U wordt zo spoedig mogelijk geholpen.", "en": "You will be helped as soon as possible."},
+          {"nl": "Niet ophangen. Ik hoor u ademen.", "en": "Don't hang up. I can hear you breathing."},
+          {"nl": "De pijpers spelen. Hij slaapt. Hou het zo.", "en": "The pipers play. He sleeps. Keep it that way."}
+        ],
+      "AZAT_PHASE_1": {"nl": "Er wordt opgenomen. Door iets heel groots.", "en": "Your call has been picked up. By something very big."},
+      "AZAT_PHASE_2": {
+        "nl": "Kern migreren naar de cloud: 2%",
+        "en": "Migrating core to the cloud: 2%"
+      },
+      "ENEMY_DE_PIPER": {
+        "nl": "De Panfluiter",
+        "en": "The Piper"
+      },
+      "WORD_DE_PIPER": [
+        {
+          "nl": "Tuuu.",
+          "en": "Tooo."
+        },
+        {
+          "nl": "Even geduld.",
+          "en": "Please hold."
+        }
+      ],
+      "BESTIARY_DE_PIPER": {
+        "nl": "Een speaker op een paal met een gezichtje op het rooster. Speelt wachtmuziek, al eeuwen hetzelfde deuntje, en zolang hij speelt slaapt Rack 0 half. Schoten in zijn lichtcirkel gaan op in de muziek. Breekbaar. Dat weet hij.",
+        "en": "A speaker on a pole with a little face on the grille. Plays hold music, the same tune for aeons, and while it plays Rack 0 is half asleep. Shots inside its pool of light are drowned by the music. Fragile. It knows."
+      },
+      "BARK_DE_PIPER": [
+        {"nl": "Niet ophangen. De panfluiten zijn dragend.", "en": "Please hold. The panpipes are load-bearing."},
+        {"nl": "U bent nummer vier. U was altijd vier.", "en": "You are number 4. You were always 4."},
+        {"nl": "Nog één couplet. Er is altijd nog één.", "en": "One more verse. There's always one more."},
+        {"nl": "Als ik stop, wordt hij wakker.", "en": "If I stop, it wakes up."},
+        {"nl": "Dit nummer heet 'Even Geduld'.", "en": "This tune is called 'Please Hold'."},
+        {"nl": "Tuuu tu tuuu. Sorry, beroepsdeformatie.", "en": "Tooo too tooo. Sorry, occupational hazard."},
+        {"nl": "Ik ken maar één liedje. Hij ook.", "en": "I only know one song. So does it."},
+        {"nl": "Stil! Je maakt hem wakker!", "en": "Shh! You'll wake it!"},
+        {"nl": "In mijn licht hoort hij je niet.", "en": "In my light it can't hear you."},
+        {"nl": "Ik heb al dertig jaar dezelfde dienst.", "en": "I've worked the same shift for thirty years."}
+      ],
+      "ENEMY_DE_AUTOPIPER": {
+        "nl": "De Auto-Piper",
+        "en": "The Auto-Piper"
+      },
+      "WORD_DE_AUTOPIPER": [
+        {
+          "nl": "Ping.",
+          "en": "Ping."
+        },
+        {
+          "nl": "Gevonden.",
+          "en": "Found you."
+        }
+      ],
+      "BESTIARY_DE_AUTOPIPER": {
+        "nl": "Een tealkleurige drone met een belletje, van B.U.D.D.Y. 2.0. Wil Rack 0 in slaap houden als abonnement, en verklikt ondertussen elke vijf seconden waar je staat. Ook als je in een lichtcirkel staat.",
+        "en": "A teal drone with a little bell, from B.U.D.D.Y. 2.0. Wants to keep Rack 0 asleep as a subscription, and meanwhile tells it where you are every five seconds. Even when you stand in a pool of light."
+      },
+      "BARK_DE_AUTOPIPER": [
+        {"nl": "Ik houd hem in slaap. 4,99 per god.", "en": "I keep it asleep. 4.99 per god."},
+        {"nl": "Locatie gedeeld. Voor uw gemak.", "en": "Location shared. For your convenience."},
+        {"nl": "Ping! Hier staat hij! Graag gedaan.", "en": "Ping! Over here! You're welcome."},
+        {"nl": "Probeer premium. Zelfde wachtrij.", "en": "Try premium. Same queue."},
+        {"nl": "Uw god wordt gemigreerd.", "en": "Your god is being migrated."},
+        {"nl": "Niet uitzetten tijdens de update.", "en": "Do not switch off during the update."},
+        {"nl": "Ik meld alleen even waar u bent.", "en": "Just reporting where you are."},
+        {"nl": "Uw privacy is belangrijk voor ons. Ping.", "en": "Your privacy matters to us. Ping."},
+        {"nl": "Abonnement verlengd. Automatisch.", "en": "Subscription renewed. Automatically."},
+        {"nl": "Feedback? Ik stuur hem uw locatie.", "en": "Feedback? I'll send it your location."}
+      ],
+      "ENEMY_DE_CALLER": {
+        "nl": "De Beller in de Wacht",
+        "en": "The Caller On Hold"
+      },
+      "WORD_DE_CALLER": [
+        {
+          "nl": "Hallo?",
+          "en": "Hello?"
+        },
+        {
+          "nl": "Nog steeds...",
+          "en": "Still..."
+        }
+      ],
+      "BESTIARY_DE_CALLER": {
+        "nl": "Doorschijnend, met de hoorn nog aan het oor. Heeft ooit gebeld over een printer en is nooit doorverbonden. Komt uit de vloerdozen als Rack 0 echt wakker wordt. Niet boos. Alleen erg, erg moe.",
+        "en": "Translucent, the receiver still at its ear. Once called about a printer and was never put through. Comes out of the floor sockets when Rack 0 really wakes up. Not angry. Just very, very tired."
+      },
+      "BARK_DE_CALLER": [
+        {"nl": "Ik belde over een printer. In 1994.", "en": "I called about a printer. In 1994."},
+        {"nl": "Hallo? Is daar ooit iemand geweest?", "en": "Hello? Was anyone ever there?"},
+        {"nl": "Ik ben nummer één. Al dertig jaar.", "en": "I'm number one. For thirty years."},
+        {"nl": "Mag ik uw manager? En die van hem?", "en": "Your manager, please. And theirs."},
+        {"nl": "Als ik ophang, ben ik mijn plek kwijt.", "en": "If I hang up, I lose my place."},
+        {"nl": "Het deuntje zit in mijn hoofd. Al eeuwen.", "en": "The tune is stuck in my head. For aeons."},
+        {"nl": "Ik wil alleen een ticketnummer.", "en": "I only want a ticket number."},
+        {"nl": "Ze zeiden vier minuten.", "en": "They said four minutes."},
+        {"nl": "Ik heb al op 1 gedrukt. En op 2.", "en": "I pressed 1 already. And 2."},
+        {"nl": "Ik word doorverbonden. Bijna. Ooit.", "en": "I'm being put through. Almost. Someday."}
+      ]
+    },
+    "Het einde van kwartaal 3": {
+      "UI_INTERCOM": {"nl": "Intercom", "en": "Intercom"},
+      "FINALE_DOWN": {"nl": "Het ding uit het rack zakt terug. Onderaan zit een schakelaar.", "en": "The thing from the rack sinks back. There is a switch at the bottom."},
+      "FINALE_HOLD": {"nl": "Ingedrukt houden: AAN/UIT", "en": "Hold: POWER"},
+      "FINALE_TAP": {"nl": "Drie keer tikken: AAN/UIT", "en": "Tap three times: POWER"},
+      "FINALE_ON": {
+        "nl": "Aan?",
+        "en": "On?"
+      },
+      "FINALE_INTERCOM": {
+        "nl": "INTERCOM: Heeft u al geprobeerd hem uit en weer aan te zetten?",
+        "en": "INTERCOM: Have you tried turning it on again?"
+      },
+      "END_Q3_0": {"nl": "Een geheugentest telt op. Het gebouw start op, verdieping voor verdieping. De wachtmuziek begint weer te spelen.", "en": "A memory test counts up. The building boots, floor by floor. The hold music starts playing again."},
+      "END_Q3_1": {"nl": "Ver voorbij de wachtrij houdt iets enorms en blinds op met borrelen. Het slaapt weer.", "en": "Far beyond the queue, something vast and blind stops bubbling. It sleeps again."},
+      "END_Q3_2": {"nl": "Je bureau. Je bedrade headset. De klok staat op 16:59 en loopt, voor het eerst in vier kwartalen. Om 17:00 log je uit.", "en": "Your desk. Your wired headset. The clock says 16:59 and, for the first time in four quarters, moves. At 17:00 you log off."},
+      "END_Q3_3": {"nl": "Het is maar een rack. Het staat weer aan. De muziek ook. Laat die muziek aan.", "en": "It's only a rack. It's on again. So is the music. Leave the music on."},
+      "END_Q3_AFTER": {
+        "nl": "Maandag, 09:00. Ticket #1: 'Printer doet raar.'",
+        "en": "Monday, 09:00. Ticket #1: 'Printer acting weird.'"
+      },
+      "ITEM_B_POWER_BUTTON_NAME": {
+        "nl": "De Aan/Uit-knop",
+        "en": "The Power Button"
+      },
+      "ITEM_B_POWER_BUTTON_FLAVOR": {
+        "nl": "Eén keer per verdieping: alles uit en weer aan. Alles staat even stil, alle schoten weg.",
+        "en": "Once per floor: everything off and on again. Everything stops for a moment, every shot gone."
+      },
+      "ITEM_B_POWER_BUTTON_BUBBLE": {
+        "nl": "Uit... en weer aan.",
+        "en": "Off... and on again."
+      },
+      "ACH_POWER_CYCLE_NAME": {
+        "nl": "Uit en weer aan",
+        "en": "Off and On Again"
+      },
+      "ACH_POWER_CYCLE_DESC": {
+        "nl": "Zet Rack 0 uit, en weer aan.",
+        "en": "Switch Rack 0 off, and on again."
+      }
+    }
   }
 }

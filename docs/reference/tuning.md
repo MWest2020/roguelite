@@ -814,6 +814,60 @@ during this build) those runs did not fit, they come with v0.16e's balance pass.
 their defaults, in `docs/reference/tuning-v016-measured.md` (tools `balance_probe.gd` and
 `balance_report.py`).
 
+### v0.17: hearts, movement per type, readable tells (24 Dec 2026)
+
+What changes the numbers: a backup heart (the old firewall pickup, the shop's offer, the Umbrella)
+is two half-hearts that take damage first (a firewall point took one hit of any size); a bad status
+holds a red heart from heals; each of the first eight colleagues moves its own way
+(`enemies.json` `move`); the Stagiair's and the Recruiter's dash tell 0.50 s (0.40 and 0.47); feints
+keep the minimum of their kind; at most two tells start within 0.3 s; colleagues keep a little
+personal space. Measured with the bot as v0.16c (`tools/survival_probe.gd -- --seeds=12 --first=0
+--floors=8 --human --character=N`), main at v0.16d against v0.17 (raw output on the agent host,
+`~/.local/state/experiments/roguelite-v017/balance/`):
+
+| Character | build | alive after floor 2 | after 4 | after 8 | ½-hearts lost per room, floors 1-4 | clear s per room, floors 1-4 |
+|---|---|---|---|---|---|---|
+| Mike | v0.16d | 11/12 | 7/12 | 4/12 | 0.11 | 5.6 |
+| Mike | v0.17 | 11/12 | 7/12 | 3/12 | 0.06 | 5.7 |
+| Jonathan | v0.16d | 11/12 | 9/12 | 3/12 | 0.07 | 6.0 |
+| Jonathan | v0.17 | 12/12 | 10/12 | 6/12 | 0.09 | 6.2 |
+| Hank | v0.16d | 10/12 | 10/12 | 5/12 | 0.41 | 4.7 |
+| Hank | v0.17 | 11/12 | 11/12 | 6/12 | 0.27 | 4.4 |
+| Vera | v0.16d | 11/12 | 10/12 | 5/12 | 0.12 | 5.3 |
+| Vera | v0.17 | 11/12 | 11/12 | 7/12 | 0.05 | 5.4 |
+| all four | v0.16d | 90 % | 75 % | 35 % | | |
+| all four | v0.17 | 94 % | 81 % | 46 % | | |
+
+Read: not harder for the bot; easier to floor 8 by about 11 points (12 seeds a character, so a
+run or two either way is noise), mostly from the backup heart counting twice on floors 1-6 where a
+hit costs half a heart. The bot reads no tells, so the readable tells do not show here; a human
+should feel them. If Mark wants the old weight back: `balance.cfg` `[drops] shield` (fewer backup
+pickups) or a backup heart of one half.
+
+After the quality rounds (24 Dec 2026, evening): a landed shot pushes a colleague 5 units
+(`balance.cfg` `[ai] shot_knock`), a contact hit shoves the colleague off you, the dart's plant and
+the charge's spot are told (0.45 s) and obey the tell cap, a boss's ring starts clear of his body,
+headings ease, a walking colleague (a boss too) stops at arm's length, the player is depth-sorted
+in the crowd, walks and runs follow each type's stride. Measured again (round 10) on 24 seeds a character
+(seeds 0-23, `--seeds=12 --first=0` and `--first=12`, both builds):
+
+| Character | build | alive after floor 2 | after 4 | after 8 | ½-hearts lost per room, floors 1-4 |
+|---|---|---|---|---|---|
+| Mike | v0.16d | 19/24 | 14/24 | 9/24 | 0.08 |
+| Mike | v0.17 | 21/24 | 16/24 | 8/24 | 0.14 |
+| Jonathan | v0.16d | 21/24 | 16/24 | 7/24 | 0.07 |
+| Jonathan | v0.17 | 21/24 | 14/24 | 10/24 | 0.12 |
+| Hank | v0.16d | 22/24 | 20/24 | 10/24 | 0.33 |
+| Hank | v0.17 | 22/24 | 19/24 | 6/24 | 0.34 |
+| Vera | v0.16d | 22/24 | 19/24 | 12/24 | 0.09 |
+| Vera | v0.17 | 24/24 | 21/24 | 12/24 | 0.07 |
+| all four | v0.16d | 88 % | 72 % | 40 % | |
+| all four | v0.17 | 92 % | 73 % | 38 % | |
+
+Read: within the noise of v0.16d at every depth (the earlier +11 points at floor 8 came back down
+with the told dashes and the shove). Measured on the way: exempting the bosses from the arm's-length
+keep-out cost 8 points at floor 8 (32 %), so a walking boss keeps it too.
+
 ### v0.16d: the balance proposals of the v0.16 measurement (Mark, 24 Dec 2026)
 
 Mark's mail of 24 Dec 2026 on `tuning-v016-measured.md` (#120): "ja, go. en balancing qua

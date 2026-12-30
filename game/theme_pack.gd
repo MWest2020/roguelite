@@ -20,6 +20,7 @@ var achievement_categories: Array = []
 var promotions := {}
 ## Room templates (rooms.json "templates"): obstacles for the Core, props for the view.
 var room_templates: Array = []
+var band_templates: Array = []
 var string_keys := PackedStringArray()
 ## The balance file (game/balance.gd); the defaults when the theme has none.
 var balance := Balance.defaults()
@@ -45,7 +46,12 @@ static func open(theme_id: String) -> ThemePack:
 		if t.meta.has("achievementsSystematic"):
 			t.achievements = t.achievements + _read_json(t.dir + t.meta["achievementsSystematic"]).get("achievements", [])
 	if t.meta.has("rooms"):
-		t.room_templates = _read_json(t.dir + t.meta["rooms"]).get("templates", [])
+		# Lore phase 4, round 4: a template with a `band` belongs to that band only (floors.json
+		# room_templates): room_templates keeps the rest, in their order, so every older floor, the
+		# seed goldens and the fuzzers draw from exactly the list they always had.
+		var all: Array = _read_json(t.dir + t.meta["rooms"]).get("templates", [])
+		t.room_templates = all.filter(func(x): return not (x as Dictionary).has("band"))
+		t.band_templates = all.filter(func(x): return (x as Dictionary).has("band"))
 	if t.meta.has("items"):
 		t._load_items()
 	return t
@@ -122,7 +128,7 @@ func _load_enemies() -> void:
 			var a = table.get(attack_id, null) if attack_id is String and not attack_id.begins_with("_") else null
 			# v0.10: the bosses' moves (dash, slam, bounce: CoreSim.MOVE_KINDS) are attacks too.
 			# v0.11: and the colleagues' rally.
-			if not (a is Dictionary) or not a.get("kind", "shot") in ["shot", "summon", "dash", "slam", "bounce", "rally"]:
+			if not (a is Dictionary) or not a.get("kind", "shot") in ["shot", "summon", "dash", "slam", "bounce", "rally", "burrow"]:
 				errors.append("%s: enemy %s has an unknown attack %s" % [path, def.get("id", "?"), str(attack_id)])
 				continue
 			if a.get("kind") == "summon":
@@ -167,6 +173,12 @@ func _load_enemies() -> void:
 					else:
 						errors.append("%s: enemy %s: pattern combo %s is not one of its attacks" % [path, def.get("id", "?"), str(m)])
 				q["combo"] = combos
+				# Lore phase 3: the move a phase opens with (Nyarlathotep's crawl at each mask swap).
+				if ph.has("first"):
+					if index_of.has(ph["first"]):
+						q["first"] = index_of[ph["first"]]
+					else:
+						errors.append("%s: enemy %s: pattern first %s is not one of its attacks" % [path, def.get("id", "?"), str(ph["first"])])
 				phases.append(q)
 			out["phases"] = phases
 			def["pattern"] = out
@@ -228,8 +240,55 @@ func item(item_id: String) -> ItemDef:
 
 func texture(rel: String) -> Texture2D:
 	if not _textures.has(rel):
-		_textures[rel] = load(dir + rel)
+		var t: Texture2D = _style_texture(rel) if not style.is_empty() else null
+		_textures[rel] = t if t != null else load(dir + rel)
 	return _textures[rel]
+
+
+## Style A (docs/reference/style-a.md): the look the game is drawn in ("" the game's own, "a").
+## A texture asked for by its path comes from `style<look>/<path>` when the theme has it there:
+## the same picture with 4/3 as many pixels, given the size the layout knows (3/4 of its own), so
+## every place that draws it keeps its numbers and the picture lands pixel for pixel on the
+## 640x360 buffer. A path the look does not have falls back to the game's own art.
+var style := ""
+## What was asked for while a look was on: the pictures it had and the ones it fell back for
+## (`--look-report` prints them: what is left to convert of what a run showed).
+var style_found := {}
+var style_missing := {}
+const STYLE_DIR := "style%s/"
+
+
+func _style_texture(rel: String) -> Texture2D:
+	var path := dir + (STYLE_DIR % style) + rel
+	if not ResourceLoader.exists(path):
+		if rel.get_extension() == "png":
+			style_missing[rel] = true
+		return null
+	style_found[rel] = true
+	var src: Texture2D = load(path)
+	if src == null:
+		return null
+	var img := src.get_image()
+	if img == null:
+		return null
+	if img.is_compressed():
+		img.decompress()
+	var t := ImageTexture.create_from_image(img)
+	t.set_size_override(Vector2i((Vector2(img.get_size()) / GameView.A_K).round()))
+	t.set_meta("native", true)
+	return t
+
+
+## Whether the look in use has its own picture for `rel`.
+func has_style(rel: String) -> bool:
+	return not style.is_empty() and ResourceLoader.exists(dir + (STYLE_DIR % style) + rel)
+
+
+## A data file of the look in use (stylea/figures.json), {} when there is none.
+func style_json(rel: String) -> Dictionary:
+	if style.is_empty() or not FileAccess.file_exists(dir + (STYLE_DIR % style) + rel):
+		return {}
+	return _read_json(dir + (STYLE_DIR % style) + rel)
 
 
 ## Any other resource of the theme (a font, say), loaded once.
@@ -294,6 +353,21 @@ func floor_config(base: Dictionary = {}) -> Dictionary:
 	for b in data.get("floors", []):
 		var band: Dictionary = b.duplicate(true)
 		band["types"] = _indices(band.get("types", []), rel)
+		# Lore phase 2: a band's own computer kinds (the R&D floor's test rigs), packed like the
+		# global ones, plus a kind's `pulse` as the fifth field; the sprite keys for the game.
+		if band.has("computers"):
+			var kinds: Array = []
+			var keys: Array = []
+			for k in band["computers"]:
+				var note := str(k.get("note", ""))
+				var prefix := str(k.get("prefix", "NOTE_%s_" % note.to_upper()))
+				var entry := [float(k.get("weight", 1.0)), note, count_keys(prefix) if not note.is_empty() else 0, float(k.get("note_chance", 1.0))]
+				if k.has("pulse"):
+					entry.append(k["pulse"])
+				kinds.append(entry)
+				keys.append(str(k.get("sprite", "screen")))
+			band["computers"] = kinds
+			band["computer_sprites"] = keys
 		band["boss_types"] = _indices(band.get("bosses", []), rel)
 		# v0.11 squads: designed compositions, as type indices.
 		if band.has("squads"):

@@ -37,7 +37,8 @@ enemies." Design: `docs/plans/v0.16.md` §5 (approved 23 Dec 2026, every questio
 
 New fields (all optional; `core/data/statuses.json` `_doc` lists them): `target` (enemy, player,
 both), `player` (the player side: `duration`, `moveMult`, `fireRateMult`, `swingMult`,
-`damageTakenMult`, `aimSpread`, `heartEvery`), `stack` (`mode` refresh, extend or intensity; `add`;
+`damageTakenMult`, `aimSpread`, `heartEvery`, and since v0.17 `locksHeart`: a bad status that holds
+the rightmost free red heart container while it is on you, docs/plans/v0.17.md §5.3), `stack` (`mode` refresh, extend or intensity; `add`;
 `max`), `cancels`, `windupMult`, `attackRateMult`, `aimSpread`, `noLead`, `noAttack`, the behaviours
 `root`, `wander`, `lure`, `jam`, `mark` with their numbers (`jamChance`, `endHits`, `endAfter`,
 `jump`), `immuneAfter`, `boss` (duration factor on bosses, 0 immune), `onFreed` (a zone) and

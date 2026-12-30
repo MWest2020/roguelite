@@ -1,0 +1,536 @@
+{
+ "rig": {
+  "rows": [
+   "s",
+   "d",
+   "u"
+  ],
+  "hip": 17,
+  "A": 6,
+  "w": [
+   5.0,
+   3.8
+  ],
+  "raise": 1.5,
+  "still": "R",
+  "ready_own_legs": true
+ },
+ "lift": {
+  "d": {
+   "11": 0,
+   "20": 0
+  }
+ },
+ "ops": [
+  {
+   "op": "paste",
+   "from": [
+    0,
+    20
+   ],
+   "box": [
+    26,
+    -19,
+    34,
+    -9
+   ],
+   "to": [
+    0,
+    11
+   ],
+   "at": [
+    34,
+    -31
+   ]
+  },
+  {
+   "op": "paste",
+   "from": [
+    0,
+    20
+   ],
+   "box": [
+    26,
+    -19,
+    34,
+    -9
+   ],
+   "to": [
+    0,
+    19
+   ],
+   "at": [
+    35,
+    -31
+   ]
+  },
+  {
+   "op": "paste",
+   "from": [
+    0,
+    20
+   ],
+   "box": [
+    26,
+    -19,
+    34,
+    -9
+   ],
+   "to": [
+    0,
+    13
+   ],
+   "at": [
+    8,
+    -39
+   ]
+  },
+  {
+   "tag": "s-cup",
+   "op": "paste",
+   "from": [
+    1,
+    8
+   ],
+   "box": [
+    8,
+    -25,
+    15,
+    -15
+   ],
+   "to": [
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     19
+    ]
+   ],
+   "at": [
+    8,
+    -25
+   ]
+  },
+  {
+   "tag": "s-cup",
+   "op": "paste",
+   "from": [
+    1,
+    8
+   ],
+   "box": [
+    8,
+    -25,
+    15,
+    -15
+   ],
+   "to": [
+    [
+     1,
+     12
+    ]
+   ],
+   "at": [
+    10,
+    -21
+   ]
+  },
+  {
+   "tag": "s-cup",
+   "op": "paste",
+   "from": [
+    1,
+    8
+   ],
+   "box": [
+    8,
+    -25,
+    15,
+    -15
+   ],
+   "to": [
+    [
+     1,
+     22
+    ]
+   ],
+   "at": [
+    7,
+    -29
+   ]
+  },
+  {
+   "tag": "s-cup",
+   "op": "flip",
+   "at": [
+    [
+     2,
+     11
+    ],
+    [
+     2,
+     19
+    ],
+    [
+     2,
+     13
+    ]
+   ]
+  },
+  {
+   "tag": "s-cup",
+   "op": "paste",
+   "from": [
+    1,
+    8
+   ],
+   "box": [
+    8,
+    -25,
+    15,
+    -15
+   ],
+   "to": [
+    [
+     2,
+     22
+    ]
+   ],
+   "at": [
+    -20,
+    -26
+   ],
+   "flip": true
+  },
+  {
+   "to": [
+    0,
+    19
+   ],
+   "by": [
+    2,
+    0
+   ],
+   "from": [
+    0,
+    11
+   ],
+   "op": "cell",
+   "tag": "i-stretch"
+  },
+  {
+   "at": [
+    0,
+    19
+   ],
+   "box": [
+    -10,
+    -20,
+    9,
+    -4
+   ],
+   "pivot": [
+    9,
+    -17
+   ],
+   "deg": 15,
+   "op": "rot",
+   "tag": "i-stretch"
+  },
+  {
+   "at": [
+    0,
+    19
+   ],
+   "box": [
+    31,
+    -31,
+    47,
+    -16
+   ],
+   "stays": "left",
+   "by": -2,
+   "op": "shear",
+   "tag": "i-stretch"
+  },
+  {
+   "at": [
+    0,
+    19
+   ],
+   "op": "loose",
+   "tag": "i-stretch"
+  },
+  {
+   "to": [
+    1,
+    19
+   ],
+   "by": [
+    0,
+    -1
+   ],
+   "from": [
+    1,
+    11
+   ],
+   "op": "cell",
+   "tag": "i-stretch"
+  },
+  {
+   "at": [
+    1,
+    19
+   ],
+   "box": [
+    -21,
+    -26,
+    -8,
+    -12
+   ],
+   "stays": "right",
+   "by": -3,
+   "op": "shear",
+   "tag": "i-stretch"
+  },
+  {
+   "at": [
+    1,
+    19
+   ],
+   "box": [
+    8,
+    -26,
+    19,
+    -12
+   ],
+   "stays": "left",
+   "by": -3,
+   "op": "shear",
+   "tag": "i-stretch"
+  },
+  {
+   "to": [
+    2,
+    19
+   ],
+   "by": [
+    0,
+    -1
+   ],
+   "from": [
+    2,
+    11
+   ],
+   "op": "cell",
+   "tag": "i-stretch"
+  },
+  {
+   "at": [
+    2,
+    19
+   ],
+   "box": [
+    -18,
+    -50,
+    -7,
+    -29
+   ],
+   "stays": "bottom",
+   "by": -2,
+   "op": "shear",
+   "tag": "i-stretch"
+  },
+  {
+   "at": [
+    2,
+    19
+   ],
+   "box": [
+    8,
+    -50,
+    19,
+    -29
+   ],
+   "stays": "bottom",
+   "by": 2,
+   "op": "shear",
+   "tag": "i-stretch"
+  },
+  {
+   "tag": "i-profile",
+   "op": "graft",
+   "to": [
+    0,
+    0
+   ],
+   "legs": [
+    0,
+    0
+   ],
+   "upper": [
+    0,
+    17
+   ],
+   "cut": [
+    34,
+    33
+   ],
+   "dx": 0
+  },
+  {
+   "tag": "i-profile",
+   "op": "graft",
+   "to": [
+    0,
+    1
+   ],
+   "legs": [
+    0,
+    1
+   ],
+   "upper": [
+    0,
+    17
+   ],
+   "cut": [
+    34,
+    33
+   ],
+   "dx": 0
+  },
+  {
+   "tag": "i-profile",
+   "op": "graft",
+   "to": [
+    0,
+    2
+   ],
+   "legs": [
+    0,
+    2
+   ],
+   "upper": [
+    0,
+    17
+   ],
+   "cut": [
+    34,
+    34
+   ],
+   "dx": 0
+  },
+  {
+   "tag": "i-profile",
+   "op": "graft",
+   "to": [
+    0,
+    3
+   ],
+   "legs": [
+    0,
+    3
+   ],
+   "upper": [
+    0,
+    17
+   ],
+   "cut": [
+    34,
+    35
+   ],
+   "dx": 0
+  },
+  {
+   "tag": "i-profile",
+   "op": "graft",
+   "to": [
+    0,
+    4
+   ],
+   "legs": [
+    0,
+    4
+   ],
+   "upper": [
+    0,
+    17
+   ],
+   "cut": [
+    34,
+    33
+   ],
+   "dx": 0
+  },
+  {
+   "tag": "i-profile",
+   "op": "graft",
+   "to": [
+    0,
+    5
+   ],
+   "legs": [
+    0,
+    5
+   ],
+   "upper": [
+    0,
+    17
+   ],
+   "cut": [
+    34,
+    33
+   ],
+   "dx": 0
+  },
+  {
+   "tag": "i-profile",
+   "op": "graft",
+   "to": [
+    0,
+    6
+   ],
+   "legs": [
+    0,
+    6
+   ],
+   "upper": [
+    0,
+    17
+   ],
+   "cut": [
+    34,
+    34
+   ],
+   "dx": 0
+  },
+  {
+   "tag": "i-profile",
+   "op": "graft",
+   "to": [
+    0,
+    7
+   ],
+   "legs": [
+    0,
+    7
+   ],
+   "upper": [
+    0,
+    17
+   ],
+   "cut": [
+    34,
+    35
+   ],
+   "dx": 0
+  }
+ ],
+ "note_1c": "1c hand work on the finished sheets (ops by tag): s-cup",
+ "note_1d": "1d (the gate: 'he runs front-facing while travelling sideways'): the side walk's generated bodies looked at the viewer, and two new tries of the image model did too; ops by tag i-profile lay the hunched profile of the held windup (column 17) over the rig's legs in the eight side walk columns, bobbed as the walk is.",
+ "meta": {
+  "mirror_du": false
+ }
+}

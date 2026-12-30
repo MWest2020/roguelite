@@ -865,7 +865,7 @@
   "stagiair_eager": {
    "_doc": "v0.11 De Stagiair: an eager little rush from the side",
    "kind": "dash",
-   "windup": 0.4,
+   "windup": 0.5,
    "interval": 2.02,
    "delay": 0.3,
    "speed": 340,
@@ -1107,7 +1107,7 @@
   "recruiter_pitch": {
    "_doc": "v0.11 De Recruiter: the elevator pitch, a short rush",
    "kind": "dash",
-   "windup": 0.47,
+   "windup": 0.5,
    "interval": 2.59,
    "delay": 1.0,
    "speed": 360,
@@ -1592,6 +1592,504 @@
    "max": 3,
    "pose": "beckon",
    "windup": 0.8
+  },
+  "rnd_flask": {
+   "_doc": "Lore phase 2, De Onderzoeker: a round-bottomed flask lobbed at you, slow and aimed; it leaves you in a Toxic Environment for a moment (docs/plans/lore-q3.md §4)",
+   "kind": "shot",
+   "windup": 0.6,
+   "shape": "circle",
+   "interval": 2.9,
+   "delay": 0.6,
+   "speed": 92,
+   "count": 1,
+   "status": "toxic",
+   "status_time": 1.5,
+   "pose": "draw"
+  },
+  "rnd_results": {
+   "_doc": "Lore phase 2, De Onderzoeker: three pages of results in a fan",
+   "kind": "shot",
+   "windup": 0.55,
+   "shape": "card",
+   "interval": 3.4,
+   "delay": 1.4,
+   "speed": 112,
+   "count": 3,
+   "spread": 32,
+   "pose": "wind"
+  },
+  "mvp_dash": {
+   "_doc": "Lore phase 2, Het Prototype: the wheels spin in place, then it rolls straight at you (a wall dazes it)",
+   "kind": "dash",
+   "windup": 0.7,
+   "interval": 3.2,
+   "delay": 0.8,
+   "speed": 380,
+   "time": 0.42,
+   "recover": 0.5,
+   "dazed": 1.0,
+   "min_reach": 80,
+   "reach": 320,
+   "damage": 2,
+   "pose": "crouch"
+  },
+  "mvp_patch": {
+   "_doc": "Lore phase 2, Het Prototype: hops and lands, a ring of shards; the update installs where it landed (Monday Morning, 3 s)",
+   "kind": "slam",
+   "windup": 0.8,
+   "interval": 5.5,
+   "delay": 2.5,
+   "radius": 56,
+   "reach": 140,
+   "shots": 6,
+   "shot_speed": 80,
+   "shape": "diamond",
+   "recover": 0.5,
+   "pose": "stomp",
+   "damage": 1,
+   "zone": {
+    "status": "monday",
+    "radius": 48,
+    "seconds": 3.0,
+    "every": 0.5
+   }
+  },
+  "syn_memo": {
+   "_doc": "Lore phase 2, De Synergie: a fan of memos from both departments",
+   "kind": "shot",
+   "windup": 0.55,
+   "shape": "diamond",
+   "interval": 3.0,
+   "delay": 1.0,
+   "speed": 108,
+   "count": 4,
+   "spread": 44,
+   "pose": "wind"
+  },
+  "syn_aimed": {
+   "_doc": "Lore phase 2, De Synergie: one aligned memo, aimed",
+   "kind": "shot",
+   "windup": 0.5,
+   "shape": "card",
+   "interval": 2.6,
+   "delay": 0.5,
+   "speed": 125,
+   "count": 1,
+   "pose": "draw"
+  },
+  "eth_approve": {
+   "_doc": "Lore phase 2, De Ethische Commissie: stamps the air: every colleague near him is approved (Weekend)",
+   "kind": "rally",
+   "windup": 0.85,
+   "interval": 6.5,
+   "delay": 1.2,
+   "radius": 140,
+   "time": 3.0,
+   "recover": 0.4,
+   "pose": "cheer",
+   "allyStatus": {
+    "status": "weekend",
+    "radius": 140,
+    "seconds": 3.0
+   }
+  },
+  "eth_envelopes": {
+   "_doc": "Lore phase 2, De Ethische Commissie: a spread of approval envelopes",
+   "kind": "shot",
+   "windup": 0.6,
+   "shape": "card",
+   "interval": 3.3,
+   "delay": 1.6,
+   "speed": 100,
+   "count": 5,
+   "spread": 70,
+   "pose": "wind"
+  },
+  "buddy_prompts": {
+   "_doc": "Lore phase 2, B.U.D.D.Y. 2.0: a tidy fan of five prompt cards; it tilts its screen forward",
+   "kind": "shot",
+   "windup": 0.6,
+   "shape": "card",
+   "interval": 2.6,
+   "delay": 0.8,
+   "speed": 118,
+   "count": 5,
+   "spread": 50,
+   "pose": "wind",
+   "origin": [
+    0,
+    16
+   ]
+  },
+  "buddy_print": {
+   "_doc": "Lore phase 2, B.U.D.D.Y. 2.0: prints a prototype from its paper slot",
+   "kind": "summon",
+   "enemy": "de_prototype",
+   "windup": 0.8,
+   "interval": 7.0,
+   "delay": 3.0,
+   "count": 1,
+   "max": 2,
+   "hp": 0.6,
+   "recover": 0.3,
+   "pose": "beckon"
+  },
+  "buddy_rush": {
+   "_doc": "Lore phase 2, B.U.D.D.Y. 2.0 (Confidence 99 %): the casters lock, it leans, then rushes round the lab off three walls",
+   "kind": "bounce",
+   "interval": 7.5,
+   "delay": 4.0,
+   "windup": 0.85,
+   "speed": 290,
+   "time": 2.2,
+   "recover": 0.5,
+   "pose": "coil",
+   "damage": 2
+  },
+  "buddy_spinner": {
+   "_doc": "Lore phase 2, B.U.D.D.Y. 2.0 (Confidence 99 %): a ring of loading spinners closes round you, one way out",
+   "kind": "shot",
+   "form": "close",
+   "windup": 0.8,
+   "shape": "circle",
+   "interval": 6.0,
+   "delay": 3.0,
+   "speed": 70,
+   "count": 12,
+   "ring": 170,
+   "gap": 3,
+   "pose": "spin"
+  },
+  "buddy_citations": {
+   "_doc": "Lore phase 2, B.U.D.D.Y. 2.0 (Confidence 99 %): its sources, in a slow spiral",
+   "kind": "shot",
+   "windup": 0.7,
+   "shape": "card",
+   "interval": 5.5,
+   "delay": 2.5,
+   "speed": 90,
+   "count": 3,
+   "spread": 240,
+   "volleys": 4,
+   "volley_gap": 0.3,
+   "turn": 25,
+   "pose": "spin",
+   "origin": [
+    0,
+    16
+   ]
+  },
+  "nyarl_gantt": {
+   "_doc": "Lore phase 3, Nyarlathotep (Lean): a wall of Gantt bars with one gap, swept across the stage; the gap is where his pointer stops",
+   "kind": "shot",
+   "form": "wall",
+   "windup": 0.8,
+   "shape": "card",
+   "interval": 3.5,
+   "delay": 1.0,
+   "speed": 95,
+   "count": 9,
+   "spacing": 26,
+   "gap": 2,
+   "pose": "wind"
+  },
+  "nyarl_pivot": {
+   "_doc": "Lore phase 3, Nyarlathotep (Lean): the pivot, a straight dash after a sprinter's crouch",
+   "kind": "dash",
+   "windup": 0.75,
+   "interval": 5.0,
+   "delay": 2.0,
+   "speed": 430,
+   "time": 0.4,
+   "recover": 0.4,
+   "dazed": 0.6,
+   "min_reach": 120,
+   "damage": 2,
+   "pose": "crouch"
+  },
+  "nyarl_volunteers": {
+   "_doc": "Lore phase 3, Nyarlathotep (Self-Managing Teams): two volunteers from the audience (Researchers); while they stand he only facilitates and takes half damage (the phase's guard)",
+   "kind": "summon",
+   "enemy": "de_onderzoeker",
+   "windup": 0.8,
+   "interval": 7.0,
+   "delay": 0.5,
+   "count": 2,
+   "max": 2,
+   "hp": 0.6,
+   "recover": 0.3,
+   "pose": "beckon"
+  },
+  "nyarl_candour_slam": {
+   "_doc": "Lore phase 3, Nyarlathotep (Radical Candour): a hop-slam with the mic stand; feedback culture stays behind (Toxic, 3 s)",
+   "kind": "slam",
+   "windup": 0.9,
+   "interval": 6.0,
+   "delay": 2.0,
+   "radius": 90,
+   "reach": 170,
+   "shots": 10,
+   "shot_speed": 90,
+   "shape": "diamond",
+   "recover": 0.5,
+   "pose": "stomp",
+   "damage": 2,
+   "zone": {
+    "status": "toxic",
+    "radius": 60,
+    "seconds": 3.0,
+    "every": 1.0
+   }
+  },
+  "nyarl_spiral": {
+   "_doc": "Lore phase 3, Nyarlathotep (Radical Candour): plants the stick and spins: a spiral of chevrons; it turns back half way (reverse)",
+   "kind": "shot",
+   "windup": 0.75,
+   "shape": "arrow",
+   "interval": 5.5,
+   "delay": 2.5,
+   "speed": 95,
+   "count": 4,
+   "spread": 270,
+   "volleys": 6,
+   "volley_gap": 0.25,
+   "turn": 30,
+   "pose": "spin",
+   "reverse": true
+  },
+  "nyarl_burst": {
+   "_doc": "Lore phase 3, Nyarlathotep (Digital Transformation): sights along the stick: three bursts of long diamonds, leading",
+   "kind": "shot",
+   "windup": 0.6,
+   "shape": "diamond",
+   "interval": 2.8,
+   "delay": 0.8,
+   "speed": 150,
+   "count": 3,
+   "spread": 10,
+   "volleys": 3,
+   "volley_gap": 0.18,
+   "pose": "draw"
+  },
+  "nyarl_bounce": {
+   "_doc": "Lore phase 3, Nyarlathotep (Digital Transformation): the coat flares, a 3-wall charge round the hall",
+   "kind": "bounce",
+   "windup": 0.8,
+   "interval": 7.0,
+   "delay": 3.0,
+   "speed": 300,
+   "time": 2.2,
+   "recover": 0.5,
+   "damage": 2,
+   "pose": "coil"
+  },
+  "nyarl_crawl": {
+   "_doc": "Lore phase 3, Nyarlathotep: the mask swap: a bow, he sinks into his shadow and crawls under the carpet across the hall (untouchable; the audience's heads follow the bulge), and rises with the next mask",
+   "kind": "burrow",
+   "windup": 0.8,
+   "interval": 9.0,
+   "delay": 0.0,
+   "time": 1.8,
+   "to": "away",
+   "speed": 320,
+   "recover": 0.2,
+   "pose": "crouch"
+  },
+  "nyarl_erupt": {
+   "_doc": "Lore phase 3, Nyarlathotep unmasked: under the carpet he follows you, stops and swells (0.7 s: the tell), then erupts where you were",
+   "kind": "burrow",
+   "windup": 0.6,
+   "interval": 4.5,
+   "delay": 1.0,
+   "time": 2.2,
+   "to": "player",
+   "swell": 0.7,
+   "speed": 230,
+   "radius": 80,
+   "shots": 12,
+   "shot_speed": 95,
+   "shape": "star",
+   "damage": 2,
+   "recover": 0.5,
+   "pose": "crouch"
+  },
+  "nyarl_crescents": {
+   "_doc": "Lore phase 3, Nyarlathotep unmasked: a wide spiral of crescents",
+   "kind": "shot",
+   "windup": 0.7,
+   "shape": "star",
+   "interval": 5.0,
+   "delay": 2.0,
+   "speed": 90,
+   "count": 5,
+   "spread": 288,
+   "volleys": 3,
+   "volley_gap": 0.3,
+   "turn": 20,
+   "pose": "spin"
+  },
+  "nyarl_rally": {
+   "_doc": "Lore phase 3 review round, Nyarlathotep (Self-Managing Teams, as designed): he only facilitates: raises the talking stick and the volunteers get Weekend; they do the attacking",
+   "kind": "rally",
+   "windup": 0.7,
+   "interval": 4.5,
+   "delay": 1.0,
+   "radius": 420,
+   "time": 3.5,
+   "recover": 0.4,
+   "pose": "cheer",
+   "needs": "allies",
+   "allyStatus": {
+    "status": "weekend",
+    "radius": 420,
+    "seconds": 4.0
+   }
+  },
+  "nyarl_qa": {
+   "_doc": "Arena pass 2, Nyarlathotep (Self-Managing Teams, once his volunteers are down): he opens the floor for questions: he points the stick at the audience and the seats along the bottom wall each ask one (chat bubbles flying at you); he still only facilitates",
+   "kind": "shot",
+   "form": "audience",
+   "needs": "alone",
+   "windup": 0.9,
+   "shape": "circle",
+   "interval": 3.2,
+   "delay": 0.6,
+   "speed": 85,
+   "count": 5,
+   "recover": 0.4,
+   "pose": "cheer"
+  },
+  "azat_diamonds": {
+   "_doc": "Lore phase 4, Azathoth (docs/plans/lore-q3.md §6.3): it heard you: the cabinet jerks towards the spot, the eye lamp slides, the reels whirl, then a fan of large diamonds at the last spot it heard (the boss is `blind`)",
+   "kind": "shot",
+   "windup": 0.65,
+   "shape": "diamond",
+   "interval": 2.2,
+   "delay": 0.8,
+   "speed": 115,
+   "count": 5,
+   "spread": 48,
+   "track": 0.5,
+   "recover": 0.3
+  },
+  "azat_snore": {
+   "_doc": "Lore phase 4, Azathoth (Estimated wait: 4 minutes): it snores: the cabinet rattles, then three short volleys of square packets aimed at the spot it heard (improvement round: aimed, not a ring, so moving after a shot matters)",
+   "kind": "shot",
+   "windup": 0.9,
+   "shape": "card",
+   "interval": 5.0,
+   "delay": 2.0,
+   "speed": 95,
+   "count": 5,
+   "spread": 36,
+   "volleys": 3,
+   "volley_gap": 0.35,
+   "recover": 0.4
+  },
+  "azat_equaliser": {
+   "_doc": "Lore phase 4, Azathoth (Your call is important to us): the vents open: equaliser bars sweep the hall as gap-walls, aimed at the spot it heard",
+   "kind": "shot",
+   "form": "wall",
+   "windup": 0.9,
+   "shape": "arrow",
+   "interval": 6.0,
+   "delay": 1.5,
+   "speed": 90,
+   "count": 9,
+   "spacing": 30,
+   "gap": 2,
+   "volleys": 3,
+   "volley_gap": 0.9,
+   "recover": 0.4
+  },
+  "azat_callers": {
+   "_doc": "Lore phase 4, Azathoth (Your call is important to us): two callers on hold come out of the floor sockets",
+   "kind": "summon",
+   "enemy": "de_caller",
+   "windup": 0.9,
+   "interval": 14.0,
+   "delay": 0.5,
+   "count": 2,
+   "max": 2,
+   "hp": 1.0,
+   "recover": 0.3
+  },
+  "azat_whip": {
+   "_doc": "Lore phase 4, Azathoth (All our agents are busy): off its mounts, a cable whips along a line to the spot it heard and leaves a patch of Toxic static there",
+   "kind": "shot",
+   "windup": 0.8,
+   "shape": "star",
+   "interval": 4.0,
+   "delay": 1.0,
+   "speed": 220,
+   "count": 1,
+   "volleys": 7,
+   "volley_gap": 0.05,
+   "zone": {
+    "radius": 46,
+    "seconds": 3.5,
+    "every": 1.0,
+    "status": "toxic"
+   },
+   "recover": 0.4
+  },
+  "azat_close": {
+   "_doc": "Lore phase 4, Azathoth (All our agents are busy): a closing ring of packets round the spot it heard, one way out",
+   "kind": "shot",
+   "form": "close",
+   "windup": 0.9,
+   "shape": "card",
+   "interval": 6.5,
+   "delay": 2.0,
+   "speed": 80,
+   "count": 14,
+   "ring": 170,
+   "gap": 3,
+   "recover": 0.4
+  },
+  "azat_clamp": {
+   "_doc": "Lore phase 4, Azathoth at 40 %: B.U.D.D.Y. 2.0 clamps on ('Migrating core to the cloud: 2 %') and sends its auto-piper",
+   "kind": "summon",
+   "enemy": "de_autopiper",
+   "windup": 1.0,
+   "interval": 30.0,
+   "delay": 0.0,
+   "count": 1,
+   "max": 1,
+   "hp": 1.0,
+   "recover": 0.3
+  },
+  "piper_note": {
+   "_doc": "Lore phase 4, a piper: a slow single music-note puff at you",
+   "kind": "shot",
+   "windup": 0.8,
+   "shape": "circle",
+   "interval": 3.5,
+   "delay": 1.5,
+   "speed": 70,
+   "count": 1,
+   "recover": 0.3
+  },
+  "autopiper_chime": {
+   "_doc": "Lore phase 4, the auto-piper: it chimes every 5 s and tells Azathoth where you really are (`chime`)",
+   "kind": "rally",
+   "windup": 0.7,
+   "interval": 5.0,
+   "delay": 2.0,
+   "radius": 60,
+   "time": 0.1,
+   "chime": true,
+   "recover": 0.3
+  },
+  "caller_lunge": {
+   "_doc": "Lore phase 4, a caller on hold: a weary lunge with the receiver",
+   "kind": "dash",
+   "windup": 0.8,
+   "interval": 4.0,
+   "delay": 1.5,
+   "speed": 260,
+   "time": 0.35,
+   "recover": 0.5
   }
  },
  "enemies": [
@@ -1601,6 +2099,8 @@
    "sprite": "characters/de-klant.png",
    "behaviour": "chase",
    "ai": {"lead": 0.7, "dodge": 0.38, "surround": true, "squad": true, "weave": true, "bracket": true},
+   "move": {"pattern": "chase", "surge": 1.35, "ramp": 2.5},
+   "anim": {"sheet": "anim/de-klant.png", "cell": [44, 64], "variants": {"1": "anim/de-klant-c1.png", "2": "anim/de-klant-c2.png", "3": "anim/de-klant-c3.png"}, "moves": {"dash": "", "shot": "_b", "klant_rant": "_c"}, "aim_sheet": "anim/de-klant-aim.png", "aim": {"B": {"strike": [17, -30], "tell": [-12, -36]}, "C": {"strike": [13, -23], "tell": [7, -40]}}, "stride": [5, 15]},
    "hp": 18,
    "speed": 69,
    "radius": 16,
@@ -1631,6 +2131,8 @@
    "sprite": "characters/de-stagiair.png",
    "behaviour": "flank",
    "ai": {"lead": 0.6, "dodge": 0.6, "surround": true, "squad": true, "weave": true},
+   "move": {"pattern": "dart", "burst": 0.35, "burst_mult": 2.1, "pause": [0.3, 0.6], "spread": 12},
+   "anim": {"sheet": "anim/de-stagiair.png", "cell": [44, 64], "variants": {"1": "anim/de-stagiair-c1.png", "2": "anim/de-stagiair-c2.png", "3": "anim/de-stagiair-c3.png"}, "moves": {"dash": ""}, "stride": [4, 13]},
    "hp": 9,
    "speed": 104,
    "radius": 13,
@@ -1660,6 +2162,8 @@
    "sprite": "characters/de-projectmanager.png",
    "behaviour": "ranged",
    "ai": {"lead": 0.8, "dodge": 0.45, "cover": true, "squad": true, "weave": true, "bracket": true},
+   "move": {"pattern": "keep_distance", "min": 150, "max": 215, "flip": 4.2},
+   "anim": {"sheet": "anim/de-projectmanager.png", "cell": [44, 64], "variants": {"1": "anim/de-projectmanager-c1.png", "2": "anim/de-projectmanager-c2.png", "3": "anim/de-projectmanager-c3.png"}, "moves": {"shot": "", "rally": "_b"}, "aim_sheet": "anim/de-projectmanager-aim.png", "aim": {"A": {"strike": [17, -34], "tell": [-7, -49]}}, "stride": [5, 15]},
    "hp": 24,
    "speed": 58,
    "radius": 14,
@@ -1691,6 +2195,8 @@
    "sprite": "characters/de-scrum-master.png",
    "behaviour": "chase",
    "ai": {"lead": 0.7, "surround": true, "squad": true, "weave": true, "dodge": 0.22, "bracket": true},
+   "move": {"pattern": "patrol_charge", "side": 96, "sight": 260, "line": 28, "charge": 1.0, "charge_mult": 2.0},
+   "anim": {"sheet": "anim/de-scrum-master.png", "cell": [44, 64], "variants": {"1": "anim/de-scrum-master-c1.png", "2": "anim/de-scrum-master-c2.png", "3": "anim/de-scrum-master-c3.png"}, "moves": {"slam": "", "shot": "_b"}, "aim_sheet": "anim/de-scrum-master-aim.png", "aim": {"B": {"strike": [17, -24], "tell": [-17, -31]}}, "stride": [5, 15]},
    "hp": 28,
    "speed": 50,
    "radius": 16,
@@ -1721,6 +2227,8 @@
    "sprite": "characters/de-printer.png",
    "behaviour": "ranged",
    "ai": {"lead": 0.6, "cover": true, "weave": true, "dodge": 0.22},
+   "move": {"pattern": "anchor", "every": 2.6, "hop": 0.4, "hop_mult": 1.8},
+   "anim": {"sheet": "anim/de-printer.png", "cell": [44, 64], "variants": {"1": "anim/de-printer-c1.png", "2": "anim/de-printer-c2.png", "3": "anim/de-printer-c3.png"}, "moves": {"shot": "", "ring": "_b"}, "aim_sheet": "anim/de-printer-aim.png", "aim": {"A": {"strike": [12, -21], "tell": [21, -22]}}, "stride": [3, 6]},
    "hp": 30,
    "speed": 48,
    "radius": 16,
@@ -1753,6 +2261,8 @@
    "sprite": "characters/de-recruiter.png",
    "behaviour": "flank",
    "ai": {"lead": 0.6, "dodge": 0.6, "surround": true, "squad": true, "weave": true},
+   "move": {"pattern": "flank"},
+   "anim": {"sheet": "anim/de-recruiter.png", "cell": [44, 64], "variants": {"1": "anim/de-recruiter-c1.png", "2": "anim/de-recruiter-c2.png", "3": "anim/de-recruiter-c3.png"}, "moves": {"summon": "", "dash": "_b"}, "stride": [5, 16]},
    "hp": 20,
    "speed": 95,
    "radius": 14,
@@ -2147,6 +2657,8 @@
    "boss": true,
    "behaviour": "chase",
    "ai": {"lead": 0.6},
+   "move": {"pattern": "stalk", "near": 170, "pace": 0.75, "flip": 2.6},
+   "anim": {"sheet": "anim/boss-manager.png", "cell": [56, 80], "variants": {"3": "anim/boss-manager-c3.png"}, "moves": {"shot": "", "ring": "_c", "dash": "_b"}, "aim_sheet": "anim/boss-manager-aim.png", "aim": {"A": {"strike": [19, -38], "tell": [-20, -53]}}, "stride": [8, 19]},
    "hp": 240,
    "speed": 40,
    "radius": 18,
@@ -2227,6 +2739,8 @@
    "boss": true,
    "behaviour": "chase",
    "ai": {"lead": 0.6},
+   "move": {"pattern": "keep_distance", "min": 110, "max": 170, "flip": 4.5},
+   "anim": {"sheet": "anim/boss-hr.png", "cell": [56, 80], "variants": {"3": "anim/boss-hr-c3.png"}, "moves": {"shot": "", "summon": "_b", "slam": "_c"}, "aim_sheet": "anim/boss-hr-aim.png", "aim": {"A": {"strike": [22, -39], "tell": [-25, -31]}}, "stride": [5, 14]},
    "hp": 220,
    "speed": 36,
    "radius": 18,
@@ -3531,6 +4045,999 @@
       },
       "feint": 0.3
      }
+    ]
+   }
+  },
+  {
+   "id": "de_onderzoeker",
+   "name": "ENEMY_DE_ONDERZOEKER",
+   "sprite": "characters/de-onderzoeker.png",
+   "anim": {
+    "sheet": "anim/de-onderzoeker.png",
+    "cell": [
+     44,
+     64
+    ],
+    "variants": {
+     "3": "anim/de-onderzoeker-c3.png"
+    },
+    "moves": {
+     "rnd_flask": "",
+     "rnd_results": "_b"
+    },
+    "aim_sheet": "anim/de-onderzoeker-aim.png",
+    "aim": {
+     "A": {
+      "strike": [
+       16,
+       -36
+      ],
+      "tell": [
+       -16,
+       -17
+      ]
+     },
+     "B": {
+      "strike": [
+       17,
+       -28
+      ],
+      "tell": [
+       -17,
+       -35
+      ]
+     }
+    },
+    "stride": [
+     5,
+     14
+    ]
+   },
+   "behaviour": "ranged",
+   "move": {
+    "pattern": "keep_distance",
+    "min": 160,
+    "max": 230,
+    "flip": 4.0
+   },
+   "ai": {
+    "lead": 0.7,
+    "cover": true,
+    "dodge": 0.25,
+    "weave": true
+   },
+   "hp": 24,
+   "speed": 54,
+   "radius": 14,
+   "contactDamage": 1,
+   "attacks": [
+    "rnd_flask",
+    "rnd_results"
+   ],
+   "frames": 4,
+   "hurtbox": {
+    "radius": 21,
+    "up": 52,
+    "down": 16
+   },
+   "xp": 2,
+   "keepDistance": 150,
+   "rivals": [
+    "de_ethicus"
+   ],
+   "variants": {
+    "3": "characters/de-onderzoeker-c3.png"
+   }
+  },
+  {
+   "id": "de_prototype",
+   "name": "ENEMY_DE_PROTOTYPE",
+   "sprite": "characters/de-prototype.png",
+   "anim": {
+    "sheet": "anim/de-prototype.png",
+    "cell": [
+     44,
+     64
+    ],
+    "variants": {
+     "3": "anim/de-prototype-c3.png"
+    },
+    "moves": {
+     "dash": "",
+     "slam": "_b"
+    },
+    "stride": [
+     3,
+     6
+    ]
+   },
+   "behaviour": "chase",
+   "move": {
+    "pattern": "patrol_charge"
+   },
+   "ai": {
+    "surround": true
+   },
+   "hp": 30,
+   "speed": 62,
+   "radius": 15,
+   "contactDamage": 1,
+   "attacks": [
+    "mvp_dash",
+    "mvp_patch"
+   ],
+   "frames": 4,
+   "hurtbox": {
+    "radius": 21,
+    "up": 44,
+    "down": 16
+   },
+   "xp": 2,
+   "variants": {
+    "3": "characters/de-prototype-c3.png"
+   }
+  },
+  {
+   "id": "de_synergie",
+   "name": "ENEMY_DE_SYNERGIE",
+   "sprite": "characters/de-synergie.png",
+   "anim": {
+    "sheet": "anim/de-synergie.png",
+    "cell": [
+     44,
+     64
+    ],
+    "variants": {
+     "3": "anim/de-synergie-c3.png"
+    },
+    "moves": {
+     "syn_memo": "",
+     "syn_aimed": "_b"
+    },
+    "aim_sheet": "anim/de-synergie-aim.png",
+    "aim": {
+     "A": {
+      "strike": [
+       14,
+       -24
+      ],
+      "tell": [
+       -15,
+       -35
+      ]
+     },
+     "B": {
+      "strike": [
+       17,
+       -28
+      ],
+      "tell": [
+       3,
+       -24
+      ]
+     }
+    },
+    "stride": [
+     5,
+     15
+    ]
+   },
+   "behaviour": "flank",
+   "move": {
+    "pattern": "flank"
+   },
+   "ai": {
+    "lead": 0.5,
+    "squad": true,
+    "surround": true
+   },
+   "hp": 28,
+   "speed": 56,
+   "radius": 14,
+   "contactDamage": 1,
+   "attacks": [
+    "syn_memo",
+    "syn_aimed"
+   ],
+   "frames": 4,
+   "hurtbox": {
+    "radius": 21,
+    "up": 52,
+    "down": 16
+   },
+   "xp": 2,
+   "tether": {
+    "_doc": "Lore phase 2: two of them are tied together by red tape (CoreSim tethers): crossing the line between them hurts; pushed further apart than `snap` it tears for good",
+    "snap": 230,
+    "damage": 1,
+    "width": 7
+   },
+   "variants": {
+    "3": "characters/de-synergie-c3.png"
+   }
+  },
+  {
+   "id": "de_ethicus",
+   "name": "ENEMY_DE_ETHICUS",
+   "sprite": "characters/de-ethicus.png",
+   "anim": {
+    "sheet": "anim/de-ethicus.png",
+    "cell": [
+     44,
+     64
+    ],
+    "variants": {
+     "3": "anim/de-ethicus-c3.png"
+    },
+    "moves": {
+     "rally": "",
+     "shot": "_b"
+    },
+    "aim_sheet": "anim/de-ethicus-aim.png",
+    "aim": {
+     "B": {
+      "strike": [
+       17,
+       -25
+      ],
+      "tell": [
+       -17,
+       -32
+      ]
+     }
+    },
+    "stride": [
+     4,
+     13
+    ]
+   },
+   "behaviour": "ranged",
+   "move": {
+    "pattern": "anchor",
+    "every": 2.8,
+    "hop": 0.4,
+    "hop_mult": 1.6
+   },
+   "ai": {
+    "lead": 0.4
+   },
+   "hp": 30,
+   "speed": 46,
+   "radius": 14,
+   "contactDamage": 1,
+   "attacks": [
+    "eth_approve",
+    "eth_envelopes"
+   ],
+   "frames": 4,
+   "hurtbox": {
+    "radius": 21,
+    "up": 52,
+    "down": 16
+   },
+   "xp": 2,
+   "keepDistance": 170,
+   "tokens": 2,
+   "rivals": [
+    "de_onderzoeker"
+   ],
+   "variants": {
+    "3": "characters/de-ethicus-c3.png"
+   }
+  },
+  {
+   "id": "boss_buddy",
+   "name": "ENEMY_BOSS_BUDDY",
+   "sprite": "characters/boss-buddy.png",
+   "anim": {
+    "sheet": "anim/boss-buddy.png",
+    "cell": [
+     56,
+     80
+    ],
+    "variants": {
+     "3": "anim/boss-buddy-c3.png"
+    },
+    "moves": {
+     "buddy_prompts": "",
+     "buddy_print": "_b",
+     "buddy_rush": "_c",
+     "buddy_spinner": "_d",
+     "buddy_citations": "_e"
+    },
+    "aim_sheet": "anim/boss-buddy-aim.png",
+    "aim": {
+     "A": {
+      "strike": [
+       17,
+       -41
+      ],
+      "tell": [
+       17,
+       -35
+      ]
+     }
+    },
+    "stride": [
+     3,
+     6
+    ],
+    "phase_sheet": {
+     "below": 0.5,
+     "sheet": "anim/boss-buddy-cracked.png",
+     "variants": {
+      "3": "anim/boss-buddy-cracked-c3.png"
+     }
+    }
+   },
+   "boss": true,
+   "midboss": true,
+   "behaviour": "chase",
+   "move": {
+    "pattern": "keep_distance",
+    "min": 120,
+    "max": 190,
+    "flip": 4.5
+   },
+   "ai": {
+    "lead": 0.5
+   },
+   "hp": 160,
+   "speed": 40,
+   "radius": 18,
+   "hurtbox": {
+    "radius": 28,
+    "up": 70,
+    "down": 18
+   },
+   "contactDamage": 1,
+   "attacks": [
+    "buddy_prompts",
+    "buddy_print",
+    "buddy_rush",
+    "buddy_spinner",
+    "buddy_citations"
+   ],
+   "frames": 4,
+   "xp": 12,
+   "tokens": 5,
+   "variants": {
+    "3": "characters/boss-buddy-c3.png"
+   },
+   "pattern": {
+    "_doc": "Lore phase 2 (docs/plans/lore-q3.md §6.1): Helpful Assistant above half (prompts, printing), Confidence 99 % below (the rush, the closing spinners, the citations spiral); three phases. `midboss`: a boss type that plays its pattern, moves and boss bar as a champion (rank 1)",
+    "delay": 1.0,
+    "windup": 0.55,
+    "phases": [
+     {
+      "moves": [
+       "buddy_prompts",
+       "buddy_print",
+       "buddy_citations"
+      ],
+      "gap": [
+       0.4,
+       0.9
+      ]
+     },
+     {
+      "below": 0.5,
+      "roar": 0.9,
+      "moves": [
+       "buddy_prompts",
+       "buddy_rush",
+       "buddy_spinner",
+       "buddy_citations"
+      ],
+      "gap": [
+       0.3,
+       0.7
+      ],
+      "combo": {
+       "buddy_rush": "buddy_prompts"
+      }
+     },
+     {
+      "below": 0.33,
+      "roar": 0.8,
+      "burst": 10,
+      "moves": [
+       "buddy_prompts",
+       "buddy_rush",
+       "buddy_spinner",
+       "buddy_citations",
+       "buddy_print"
+      ],
+      "gap": [
+       0.2,
+       0.5
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "boss_nyarlathotep",
+   "name": "ENEMY_BOSS_NYARLATHOTEP",
+   "sprite": "characters/boss-nyarl.png",
+   "anim": {
+    "sheet": "anim/boss-nyarl-lean.png",
+    "cell": [
+     56,
+     80
+    ],
+    "variants": {
+     "3": "anim/boss-nyarl-lean-c3.png"
+    },
+    "moves": {
+     "nyarl_gantt": "",
+     "nyarl_pivot": "_b",
+     "nyarl_crawl": "_c",
+     "nyarl_volunteers": "",
+     "nyarl_candour_slam": "",
+     "nyarl_spiral": "_b",
+     "nyarl_burst": "",
+     "nyarl_bounce": "_b",
+     "nyarl_erupt": "",
+     "nyarl_crescents": "_b",
+     "nyarl_rally": "_b",
+     "nyarl_qa": "_b"
+    },
+    "aim_sheet": "anim/boss-nyarl-digital-aim.png",
+    "aim": {
+     "A": {
+      "strike": [
+       8,
+       -54
+      ],
+      "tell": [
+       12,
+       -51
+      ]
+     }
+    },
+    "stride": [
+     8,
+     19
+    ],
+    "phase_sheets": [
+     {
+      "below": 0.75,
+      "sheet": "anim/boss-nyarl-team.png",
+      "variants": {
+       "3": "anim/boss-nyarl-team-c3.png"
+      }
+     },
+     {
+      "below": 0.5,
+      "sheet": "anim/boss-nyarl-candour.png",
+      "variants": {
+       "3": "anim/boss-nyarl-candour-c3.png"
+      }
+     },
+     {
+      "below": 0.25,
+      "sheet": "anim/boss-nyarl-digital.png",
+      "variants": {
+       "3": "anim/boss-nyarl-digital-c3.png"
+      }
+     },
+     {
+      "below": 0.1,
+      "sheet": "anim/boss-nyarl-unmasked.png",
+      "variants": {
+       "3": "anim/boss-nyarl-unmasked-c3.png"
+      }
+     }
+    ]
+   },
+   "boss": true,
+   "behaviour": "chase",
+   "move": {
+    "pattern": "keep_distance",
+    "min": 140,
+    "max": 220,
+    "flip": 4.5
+   },
+   "ai": {
+    "lead": 0.6
+   },
+   "hp": 320,
+   "speed": 46,
+   "radius": 18,
+   "hurtbox": {
+    "radius": 24,
+    "up": 78,
+    "down": 18
+   },
+   "contactDamage": 1,
+   "attacks": [
+    "nyarl_gantt",
+    "nyarl_pivot",
+    "nyarl_volunteers",
+    "nyarl_rally",
+    "nyarl_qa",
+    "nyarl_candour_slam",
+    "nyarl_spiral",
+    "nyarl_burst",
+    "nyarl_bounce",
+    "nyarl_crawl",
+    "nyarl_erupt",
+    "nyarl_crescents"
+   ],
+   "frames": 4,
+   "xp": 20,
+   "tokens": 6,
+   "drop": "b_duizendste_masker",
+   "audience": true,
+   "arena": {
+    "_doc": "Lore phase 3 review round: the town hall: the boss room's furniture out, two AV-rack pillars as cover between the stage and the floor, a stage lip along the bottom wall that keeps the audience strip clear (CoreSim._apply_arena); the game draws the racks, the lip and the projector screen with the current mask's slide",
+    "clear": true,
+    "stage": true,
+    "curtain": true,
+    "pillars": [
+     [
+      268,
+      212,
+      44,
+      48
+     ],
+     [
+      648,
+      212,
+      44,
+      48
+     ]
+    ],
+    "lip": 44
+   },
+   "variants": {
+    "3": "characters/boss-nyarl-c3.png"
+   },
+   "pattern": {
+    "_doc": "Lore phase 3 (docs/plans/lore-q3.md §6.2): four masks as phases (Lean, Self-Managing Teams, Radical Candour, Digital Transformation) and the unmasked Crawling Chaos; every swap is a keynote bow (the roar) and a crawl under the carpet (`first`), then the new mask's opening move (combo). `guarded`: a phase's `guard` (Self-Managing Teams: half damage while a volunteer stands). `drop`: The Thousandth Mask on its own pedestal. `audience`: the boss room's seated audience turns its heads after him (the game).",
+    "guarded": true,
+    "delay": 1.2,
+    "windup": 0.6,
+    "phases": [
+     {
+      "moves": [
+       "nyarl_gantt",
+       "nyarl_pivot"
+      ],
+      "gap": [
+       0.4,
+       0.9
+      ]
+     },
+     {
+      "below": 0.75,
+      "roar": 0.5,
+      "first": "nyarl_crawl",
+      "combo": {
+       "nyarl_crawl": "nyarl_volunteers"
+      },
+      "guard": 0.5,
+      "moves": [
+       "nyarl_volunteers",
+       "nyarl_rally",
+       "nyarl_qa"
+      ],
+      "gap": [
+       0.5,
+       1.0
+      ]
+     },
+     {
+      "below": 0.5,
+      "roar": 0.5,
+      "first": "nyarl_crawl",
+      "combo": {
+       "nyarl_crawl": "nyarl_candour_slam"
+      },
+      "moves": [
+       "nyarl_candour_slam",
+       "nyarl_spiral"
+      ],
+      "gap": [
+       0.4,
+       0.8
+      ]
+     },
+     {
+      "below": 0.25,
+      "roar": 0.5,
+      "first": "nyarl_crawl",
+      "combo": {
+       "nyarl_crawl": "nyarl_burst"
+      },
+      "moves": [
+       "nyarl_burst",
+       "nyarl_bounce"
+      ],
+      "gap": [
+       0.3,
+       0.7
+      ]
+     },
+     {
+      "below": 0.1,
+      "roar": 0.5,
+      "reveal": true,
+      "first": "nyarl_crawl",
+      "combo": {
+       "nyarl_crawl": "nyarl_crescents"
+      },
+      "moves": [
+       "nyarl_erupt",
+       "nyarl_crescents"
+      ],
+      "gap": [
+       0.3,
+       0.6
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "boss_azathoth",
+   "name": "ENEMY_BOSS_AZATHOTH",
+   "sprite": "characters/boss-azathoth.png",
+   "boss": true,
+   "blind": true,
+   "voiceless": true,
+   "untinted": true,
+   "anchored": true,
+   "spawn": [
+    720,
+    450
+   ],
+   "god": {
+    "_doc": "Lore round 3 (Mark, 27 Dec 2026: 'half scherm grootte'): drawn at his own size by game/god_view.gd: his centre dy world units above his feet (Rack 0's), rx, ry his half size in game pixels.",
+    "dy": -170,
+    "rx": 150,
+    "ry": 88
+   },
+   "_doc": "Lore phase 4 (docs/plans/lore-q3.md §6.3, redesigned in §22 on Mark's word: Azathoth is the blind idiot god, not a machine): asleep, the god has seeped into Rack 0, which is only his vessel; at 70 % the rack bursts and the formless, bubbling mass shows behind it (the awake sheet, props azathoth_mass; the tiles become his amorphous dancers), at 40 % B.U.D.D.Y. 2.0 tries to migrate him (the clamped sheet). `blind`: it aims only at the last spot it heard the player fire (CoreSim.heard_pos; a shot inside a piper's pool is drowned; 6 s of quiet and it finds you). `pattern.guard_by` de_piper: half damage while any piper plays. arena: the pipers in the corners (`guards`), the dashboard tiles orbiting it (`tiles`, they stop shots both ways). `finale`: freed, it leaves the power switch (hold use 3 s; two drones push), then the off-and-on-again ending.",
+   "behaviour": "ranged",
+   "move": {
+    "pattern": "anchor",
+    "every": 999.0,
+    "hop": 0.0,
+    "hop_mult": 0.0
+   },
+   "hp": 160,
+   "speed": 0,
+   "radius": 30,
+   "hurtbox": {
+    "radius": 34,
+    "up": 96,
+    "down": 8
+   },
+   "contactDamage": 1,
+   "attacks": [
+    "azat_diamonds",
+    "azat_snore",
+    "azat_equaliser",
+    "azat_callers",
+    "azat_whip",
+    "azat_close",
+    "azat_clamp"
+   ],
+   "frames": 4,
+   "xp": 20,
+   "tokens": 8,
+   "variants": {
+    "3": "characters/boss-azathoth-c3.png"
+   },
+   "pattern": {
+    "_doc": "Three phases (Estimated wait: 4 minutes; Your call is important to us; All our agents are busy), each guarded by the pipers (guard_by), the tiles faster per phase (tiles_speed); at 40 % B.U.D.D.Y. 2.0 clamps on first (azat_clamp). phase_ticker: the phase's name on the ticker.",
+    "guarded": true,
+    "guard_by": "de_piper",
+    "phase_ticker": "AZAT_PHASE_",
+    "delay": 1.5,
+    "windup": 0.65,
+    "phases": [
+     {
+      "guard": 0.6,
+      "guard_each": 0.1,
+      "moves": [
+       "azat_diamonds",
+       "azat_snore"
+      ],
+      "gap": [
+       0.6,
+       1.2
+      ]
+     },
+     {
+      "below": 0.7,
+      "roar": 0.8,
+      "hurtbox": {
+       "radius": 60,
+       "wide": 240,
+       "up": 300
+      },
+      "guard": 0.6,
+      "guard_each": 0.1,
+      "tiles_speed": 1.8,
+      "first": "azat_callers",
+      "moves": [
+       "azat_diamonds",
+       "azat_equaliser",
+       "azat_callers"
+      ],
+      "gap": [
+       0.5,
+       1.0
+      ]
+     },
+     {
+      "below": 0.4,
+      "roar": 0.9,
+      "hurtbox": {
+       "radius": 60,
+       "wide": 240,
+       "up": 300
+      },
+      "guard": 0.6,
+      "guard_each": 0.1,
+      "tiles_speed": 2.4,
+      "first": "azat_clamp",
+      "moves": [
+       "azat_diamonds",
+       "azat_whip",
+       "azat_close"
+      ],
+      "gap": [
+       0.4,
+       0.9
+      ]
+     }
+    ]
+   },
+   "arena": {
+    "_doc": "Lore phase 4: the Centre: furniture out, the four pipers in the corners (guards), five dashboard tiles orbiting Rack 0 (tiles: world units; they stop shots both ways). Lore round 3 (Mark, 27 Dec 2026: 'half scherm grootte ... misschien de kamer groter'): the hall is 1440x668 (size; the game's camera follows the player), his bulk blocks walking but never shots (body), awake he can be hit all over (the phases' hurtbox), and his dancers circle his whole body (dancer_radius, dancer_squash, dancer_dy).",
+    "clear": true,
+    "size": [
+     1440,
+     668
+    ],
+    "body": [
+     [
+      440,
+      68,
+      560,
+      300
+     ],
+     [
+      500,
+      368,
+      440,
+      44
+     ]
+    ],
+    "base": "room/queue/hall-big.png",
+    "start": [
+     720,
+     560
+    ],
+    "drops_dy": 300,
+    "camera": {
+     "focus_dy": -150,
+     "pull": 0.5,
+     "pull_y": 0.75
+    },
+    "still": true,
+    "guards": {
+     "type": "de_piper",
+     "spots": [
+      [
+       120,
+       150
+      ],
+      [
+       1320,
+       150
+      ],
+      [
+       120,
+       568
+      ],
+      [
+       1320,
+       568
+      ]
+     ]
+    },
+    "tiles": {
+     "count": 4,
+     "radius": 150,
+     "speed": 0.35,
+     "w": 24,
+     "dancer_w": 30,
+     "dancer_h": 26,
+     "dancer_radius": 390,
+     "dancer_squash": 0.56,
+     "dancer_dy": -170,
+     "h": 18
+    }
+   },
+   "finale": {
+    "hold": 3.0,
+    "reach": 56,
+    "pushers": {
+     "type": "de_autopiper",
+     "count": 2
+    }
+   },
+   "anim": {
+    "sheet": "anim/boss-azathoth.png",
+    "cell": [
+     96,
+     112
+    ],
+    "variants": {
+     "3": "anim/boss-azathoth-c3.png"
+    },
+    "moves": {
+     "azat_diamonds": "",
+     "azat_snore": "_b",
+     "azat_equaliser": "_b",
+     "azat_callers": "_c",
+     "azat_clamp": "_c",
+     "azat_whip": "_d",
+     "azat_close": "_e"
+    },
+    "phase_sheets": [
+     {
+      "below": 0.7,
+      "sheet": "anim/boss-azathoth-shards.png",
+      "variants": {
+       "3": "anim/boss-azathoth-shards-c3.png"
+      }
+     },
+     {
+      "below": 0.4,
+      "sheet": "anim/boss-azathoth-shards.png",
+      "variants": {
+       "3": "anim/boss-azathoth-shards-c3.png"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "de_piper",
+   "name": "ENEMY_DE_PIPER",
+   "sprite": "characters/de-piper.png",
+   "behaviour": "ranged",
+   "_doc": "Lore phase 4: a hold-music piper, a speaker on a pole in a corner of Azathoth's hall. `pool`: shots the player fires within this many units are drowned (Azathoth does not hear them); `hit_by_boss`: Azathoth's blind shots hurt it (that times their damage).",
+   "move": {
+    "pattern": "anchor",
+    "every": 999.0,
+    "hop": 0.0,
+    "hop_mult": 0.0
+   },
+   "hp": 16,
+   "speed": 0,
+   "radius": 9,
+   "hurtbox": {
+    "radius": 10,
+    "up": 50,
+    "down": 4
+   },
+   "contactDamage": 0,
+   "attacks": [
+    "piper_note"
+   ],
+   "frames": 4,
+   "xp": 1,
+   "untinted": true,
+   "anchored": true,
+   "pool": 95,
+   "hit_by_boss": 2.0,
+   "variants": {
+    "3": "characters/de-piper-c3.png"
+   },
+   "anim": {
+    "sheet": "anim/de-piper.png",
+    "cell": [
+     32,
+     56
+    ],
+    "variants": {
+     "3": "anim/de-piper-c3.png"
+    },
+    "moves": {
+     "piper_note": ""
+    }
+   }
+  },
+  {
+   "id": "de_autopiper",
+   "name": "ENEMY_DE_AUTOPIPER",
+   "sprite": "characters/de-autopiper.png",
+   "behaviour": "flank",
+   "_doc": "Lore phase 4: B.U.D.D.Y. 2.0's auto-piper, a teal drone that follows you and chimes every 5 s (`chime`): Azathoth hears where you really are, pools or not. Also the finale's two pushers.",
+   "move": {
+    "pattern": "flank"
+   },
+   "hp": 12,
+   "speed": 72,
+   "radius": 8,
+   "hurtbox": {
+    "radius": 9,
+    "up": 26,
+    "down": 2
+   },
+   "contactDamage": 1,
+   "attacks": [
+    "autopiper_chime"
+   ],
+   "frames": 4,
+   "xp": 1,
+   "variants": {
+    "3": "characters/de-autopiper-c3.png"
+   },
+   "anim": {
+    "sheet": "anim/de-autopiper.png",
+    "cell": [
+     32,
+     32
+    ],
+    "variants": {
+     "3": "anim/de-autopiper-c3.png"
+    },
+    "moves": {
+     "autopiper_chime": ""
+    }
+   }
+  },
+  {
+   "id": "de_caller",
+   "name": "ENEMY_DE_CALLER",
+   "sprite": "characters/de-caller.png",
+   "behaviour": "flank",
+   "_doc": "Lore phase 4: a caller on hold, translucent, a phone receiver at its ear; slow, weary, lunges.",
+   "move": {
+    "pattern": "chase",
+    "surge": 1.1,
+    "ramp": 3.0
+   },
+   "hp": 20,
+   "speed": 34,
+   "radius": 13,
+   "hurtbox": {
+    "radius": 19,
+    "up": 50,
+    "down": 14
+   },
+   "contactDamage": 1,
+   "attacks": [
+    "caller_lunge"
+   ],
+   "frames": 4,
+   "xp": 2,
+   "variants": {
+    "3": "characters/de-caller-c3.png"
+   },
+   "anim": {
+    "sheet": "anim/de-caller.png",
+    "cell": [
+     44,
+     64
+    ],
+    "variants": {
+     "3": "anim/de-caller-c3.png"
+    },
+    "moves": {
+     "caller_lunge": ""
+    },
+    "stride": [
+     3,
+     12
     ]
    }
   }

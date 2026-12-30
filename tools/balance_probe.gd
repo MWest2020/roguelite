@@ -87,7 +87,7 @@ func _initialize() -> void:
 			if it != null:
 				start.append(it)
 		var s := CoreSim.new({"seed": code, "items": start, "enemy_defs": defs, "character_stats": char_stats,
-			"wave_sizes": pack.balance.waves(), "god_mode": god, "room_templates": pack.room_templates, "floor": true,
+			"wave_sizes": pack.balance.waves(), "god_mode": god, "room_templates": pack.room_templates, "band_templates": pack.band_templates, "floor": true,
 			"item_pool": pack.base_items(), "floor_cfg": pack.floor_config({"lore_count": pack.count_keys("LORE_"), "rooms": 7}),
 			"levels": pack.level_config()})
 		var rec := _run(s, defs, floors, build, human, melee_bot)
@@ -253,6 +253,9 @@ func _run(s: CoreSim, defs: Array, floors: int, build: String, human: bool, mele
 			rooms_cleared += 1
 			var hits := s.hits_taken - room_hits0
 			var kind: String = "boss" if r.kind == "boss" else ("champ" if (r.kind == "normal" and r.elite >= 0) else ("normal" if r.kind == "normal" else ""))
+			# Lore phase 3: a band's fixed champion room (the test lab with B.U.D.D.Y. 2.0) on its own.
+			if kind == "champ" and r.elite == int(s.band.get("elite", {}).get("fixed", {}).get("group", -1)):
+				kind = "lab"
 			if not kind.is_empty():
 				var pf2: Dictionary = per[f]
 				pf2[kind + "_n"] += 1
@@ -294,7 +297,7 @@ func _floor_rec(n_st: int) -> Dictionary:
 	var p_ct_nc: Array = p_on.duplicate()
 	var d := {"died": 0, "cleared": 0, "max_hp": 0.0, "combat_ticks": 0, "p_on": p_on, "p_apply": p_apply,
 		"p_on_nc": p_on_nc, "p_ct_nc": p_ct_nc}
-	for kind in ["normal", "champ", "boss"]:
+	for kind in ["normal", "champ", "boss", "lab"]:
 		d[kind + "_n"] = 0
 		d[kind + "_hits"] = 0
 		d[kind + "_lost"] = 0.0
@@ -317,7 +320,7 @@ func _seek_pickups(s: CoreSim, bot: SimBot) -> void:
 		return
 	var max_hp := s.stats.get_stat("health")
 	for p in s.pickups:
-		if (p.kind == "heal" and s.player_hp < max_hp) or (p.kind == "shield" and s.player_shield < CoreSim.MAX_SHIELD) or p.kind == "coin":
+		if (p.kind == "heal" and s.player_hp < max_hp) or (p.kind == "shield" and s.player_backup < CoreSim.MAX_BACKUP) or p.kind == "coin":
 			bot.move = s.room.steer(s.player_pos, p.pos, CoreSim.PLAYER_BODY)
 			bot.use = false
 			return

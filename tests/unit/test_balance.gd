@@ -126,10 +126,10 @@ func test_damage_both_sides() -> void:
 	Tuning.reset()
 	# A hit the file turns into nothing keeps the firewall too.
 	s.player_iframes = 0.0
-	s.player_shield = 1
+	s.player_backup = 2.0
 	Tuning.enemy_damage_mult = 0.0
 	s._hurt_player(2.0)
-	eq(s.player_shield, 1, "zero damage keeps the firewall")
+	eq(s.player_backup, 2.0, "zero damage keeps the backup hearts")
 	Tuning.reset()
 	Tuning.one_hit_kills = true
 	check(s.damage_enemy(e, 0.1, 0), "one-hit kills: the first hit defeats")

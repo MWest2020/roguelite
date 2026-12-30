@@ -11,7 +11,7 @@ const EFFECTS: Array[String] = ["area_damage", "spread_status", "bonus_damage", 
 const BEHAVIOURS: Array[String] = ["charm", "flee", "root", "wander", "lure", "jam", "mark"]
 const STACK_MODES: Array[String] = ["refresh", "extend", "intensity"]
 const TARGETS: Array[String] = ["enemy", "player", "both"]
-const PLAYER_KEYS: Array[String] = ["duration", "moveMult", "fireRateMult", "swingMult", "damageTakenMult", "aimSpread", "heartEvery"]
+const PLAYER_KEYS: Array[String] = ["duration", "moveMult", "fireRateMult", "swingMult", "damageTakenMult", "aimSpread", "heartEvery", "locksHeart"]
 const STACK_REFRESH := 0
 const STACK_EXTEND := 1
 const STACK_INTENSITY := 2
@@ -212,7 +212,8 @@ func reaction(present: int, incoming: int):
 func player_value(k: int, key: String, default: float) -> float:
 	if k < 0 or k >= player.size():
 		return default
-	return float(player[k].get(key, default))
+	var v = player[k].get(key, default)
+	return (1.0 if v else 0.0) if v is bool else float(v)
 
 
 ## Validates the two data files; returns a list of error strings (empty = valid).
@@ -241,7 +242,8 @@ static func validate_rows(status_rows: Array, reaction_rows: Array) -> Array[Str
 			errors.append("status %s: player must be an object" % row["id"])
 		else:
 			for key in pl:
-				if key not in PLAYER_KEYS or (typeof(pl[key]) != TYPE_FLOAT and typeof(pl[key]) != TYPE_INT):
+				var t := typeof(pl[key])
+				if key not in PLAYER_KEYS or (t != TYPE_FLOAT and t != TYPE_INT and not (key == "locksHeart" and t == TYPE_BOOL)):
 					errors.append("status %s: player.%s is unknown or not a number" % [row["id"], key])
 			if not pl.is_empty() and str(row.get("target", "enemy")) == "enemy":
 				errors.append("status %s: a player block needs target player or both" % row["id"])

@@ -1,0 +1,466 @@
+{
+ "boss-buddy": {
+  "A": {
+   "strike": [
+    17,
+    -41
+   ],
+   "tell": [
+    17,
+    -35
+   ]
+  }
+ },
+ "boss-buddy-c3": {
+  "A": {
+   "strike": [
+    17,
+    -41
+   ],
+   "tell": [
+    17,
+    -35
+   ]
+  }
+ },
+ "boss-buddy-cracked": {
+  "A": {
+   "strike": [
+    17,
+    -41
+   ],
+   "tell": [
+    17,
+    -35
+   ]
+  }
+ },
+ "boss-buddy-cracked-c3": {
+  "A": {
+   "strike": [
+    17,
+    -41
+   ],
+   "tell": [
+    17,
+    -35
+   ]
+  }
+ },
+ "boss-hr": {
+  "A": {
+   "strike": [
+    22,
+    -39
+   ],
+   "tell": [
+    -25,
+    -31
+   ]
+  }
+ },
+ "boss-hr-c3": {
+  "A": {
+   "strike": [
+    22,
+    -39
+   ],
+   "tell": [
+    -25,
+    -31
+   ]
+  }
+ },
+ "boss-manager": {
+  "A": {
+   "strike": [
+    19,
+    -38
+   ],
+   "tell": [
+    -20,
+    -53
+   ]
+  }
+ },
+ "boss-manager-c3": {
+  "A": {
+   "strike": [
+    19,
+    -38
+   ],
+   "tell": [
+    -20,
+    -53
+   ]
+  }
+ },
+ "boss-nyarl-digital": {
+  "A": {
+   "strike": [
+    8,
+    -54
+   ],
+   "tell": [
+    12,
+    -51
+   ]
+  }
+ },
+ "boss-nyarl-digital-c3": {
+  "A": {
+   "strike": [
+    8,
+    -54
+   ],
+   "tell": [
+    12,
+    -51
+   ]
+  }
+ },
+ "de-ethicus": {
+  "B": {
+   "strike": [
+    17,
+    -25
+   ],
+   "tell": [
+    -17,
+    -32
+   ]
+  }
+ },
+ "de-ethicus-c3": {
+  "B": {
+   "strike": [
+    17,
+    -25
+   ],
+   "tell": [
+    -17,
+    -32
+   ]
+  }
+ },
+ "de-klant": {
+  "B": {
+   "strike": [
+    17,
+    -30
+   ],
+   "tell": [
+    -12,
+    -36
+   ]
+  },
+  "C": {
+   "strike": [
+    13,
+    -23
+   ],
+   "tell": [
+    7,
+    -40
+   ]
+  }
+ },
+ "de-klant-c1": {
+  "B": {
+   "strike": [
+    17,
+    -30
+   ],
+   "tell": [
+    -12,
+    -36
+   ]
+  },
+  "C": {
+   "strike": [
+    13,
+    -23
+   ],
+   "tell": [
+    7,
+    -40
+   ]
+  }
+ },
+ "de-klant-c2": {
+  "B": {
+   "strike": [
+    17,
+    -30
+   ],
+   "tell": [
+    -12,
+    -36
+   ]
+  },
+  "C": {
+   "strike": [
+    13,
+    -23
+   ],
+   "tell": [
+    7,
+    -40
+   ]
+  }
+ },
+ "de-klant-c3": {
+  "B": {
+   "strike": [
+    17,
+    -30
+   ],
+   "tell": [
+    -12,
+    -36
+   ]
+  },
+  "C": {
+   "strike": [
+    13,
+    -23
+   ],
+   "tell": [
+    7,
+    -40
+   ]
+  }
+ },
+ "de-onderzoeker": {
+  "A": {
+   "strike": [
+    16,
+    -36
+   ],
+   "tell": [
+    -16,
+    -17
+   ]
+  },
+  "B": {
+   "strike": [
+    17,
+    -28
+   ],
+   "tell": [
+    -17,
+    -35
+   ]
+  }
+ },
+ "de-onderzoeker-c3": {
+  "A": {
+   "strike": [
+    16,
+    -36
+   ],
+   "tell": [
+    -16,
+    -17
+   ]
+  },
+  "B": {
+   "strike": [
+    17,
+    -28
+   ],
+   "tell": [
+    -17,
+    -35
+   ]
+  }
+ },
+ "de-printer": {
+  "A": {
+   "strike": [
+    12,
+    -21
+   ],
+   "tell": [
+    21,
+    -22
+   ]
+  }
+ },
+ "de-printer-c1": {
+  "A": {
+   "strike": [
+    12,
+    -21
+   ],
+   "tell": [
+    21,
+    -22
+   ]
+  }
+ },
+ "de-printer-c2": {
+  "A": {
+   "strike": [
+    12,
+    -21
+   ],
+   "tell": [
+    21,
+    -22
+   ]
+  }
+ },
+ "de-printer-c3": {
+  "A": {
+   "strike": [
+    12,
+    -21
+   ],
+   "tell": [
+    21,
+    -22
+   ]
+  }
+ },
+ "de-projectmanager": {
+  "A": {
+   "strike": [
+    17,
+    -34
+   ],
+   "tell": [
+    -7,
+    -49
+   ]
+  }
+ },
+ "de-projectmanager-c1": {
+  "A": {
+   "strike": [
+    17,
+    -34
+   ],
+   "tell": [
+    -7,
+    -49
+   ]
+  }
+ },
+ "de-projectmanager-c2": {
+  "A": {
+   "strike": [
+    17,
+    -34
+   ],
+   "tell": [
+    -7,
+    -49
+   ]
+  }
+ },
+ "de-projectmanager-c3": {
+  "A": {
+   "strike": [
+    17,
+    -34
+   ],
+   "tell": [
+    -7,
+    -49
+   ]
+  }
+ },
+ "de-scrum-master": {
+  "B": {
+   "strike": [
+    17,
+    -24
+   ],
+   "tell": [
+    -17,
+    -31
+   ]
+  }
+ },
+ "de-scrum-master-c1": {
+  "B": {
+   "strike": [
+    17,
+    -24
+   ],
+   "tell": [
+    -17,
+    -31
+   ]
+  }
+ },
+ "de-scrum-master-c2": {
+  "B": {
+   "strike": [
+    17,
+    -24
+   ],
+   "tell": [
+    -17,
+    -31
+   ]
+  }
+ },
+ "de-scrum-master-c3": {
+  "B": {
+   "strike": [
+    17,
+    -24
+   ],
+   "tell": [
+    -17,
+    -31
+   ]
+  }
+ },
+ "de-synergie": {
+  "A": {
+   "strike": [
+    14,
+    -24
+   ],
+   "tell": [
+    -15,
+    -35
+   ]
+  },
+  "B": {
+   "strike": [
+    17,
+    -28
+   ],
+   "tell": [
+    -9,
+    -27
+   ]
+  }
+ },
+ "de-synergie-c3": {
+  "A": {
+   "strike": [
+    14,
+    -24
+   ],
+   "tell": [
+    -15,
+    -35
+   ]
+  },
+  "B": {
+   "strike": [
+    17,
+    -28
+   ],
+   "tell": [
+    -9,
+    -27
+   ]
+  }
+ }
+}

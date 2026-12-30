@@ -22,6 +22,10 @@ func _ready() -> void:
 	var data: Dictionary = pack.meta.get("lighting", {}) if pack != null else {}
 	if data.is_empty():
 		return
+	# Style A lights its rooms from what glows (game/stylea/glow_view.gd); the fluorescent pools
+	# and the vignette of the game's own look came out of the palette as dirt on the tiles.
+	if GameView.style_a:
+		return
 	var light := Sprite2D.new()
 	light.centered = false
 	light.texture = ImageTexture.create_from_image(_light_image(data))

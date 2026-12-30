@@ -264,7 +264,7 @@ func test_bot_gets_past_a_shield() -> void:
 			defs.append(d)
 	eq(defs.size(), 2, "the theme's shield bearers")
 	var s := CoreSim.new({"seed": "SHIELDBT", "items": [] as Array[ItemDef], "enemy_defs": defs, "wave_sizes": [3], "god_mode": true,
-		"room_templates": pack.room_templates})
+		"room_templates": pack.room_templates, "band_templates": pack.band_templates})
 	var bot := SimBot.new()
 	var cleared := 0
 	for t in 60 * 90:
@@ -361,7 +361,7 @@ func test_sfx_bus_and_quieter_music() -> void:
 		if def.has("pattern"):
 			kinds["phase"] = true
 		moves += kinds.size()
-	eq(fx.loaded(), pack.enemy_defs().size() * 3 + moves + 7, "every type's three sounds, a tell per move and the seven shared ones (v0.13: swing, beam, release; v0.14: senior) load")
+	eq(fx.loaded(), pack.enemy_defs().size() * 3 + moves + 14, "every type's three sounds, a tell per move and the fourteen shared ones (v0.13: swing, beam, release; v0.14: senior; v0.17: the three threat-class cues, the lock and the three releases) load")
 	check(not fx.play("de_klant-tell", "tell"), "silent before the first input (browser rule)")
 	fx.live = true
 	check(fx.play("de_klant-tell", "tell"), "then a tell plays")

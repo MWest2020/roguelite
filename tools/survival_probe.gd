@@ -70,7 +70,7 @@ func _initialize() -> void:
 				if it != null and it.active.is_empty():
 					start.append(it)
 		var s := CoreSim.new({"seed": code, "items": start, "enemy_defs": defs, "character_stats": char_stats,
-			"wave_sizes": pack.balance.waves(), "god_mode": god, "room_templates": pack.room_templates, "floor": true,
+			"wave_sizes": pack.balance.waves(), "god_mode": god, "room_templates": pack.room_templates, "band_templates": pack.band_templates, "floor": true,
 			"item_pool": pack.base_items(), "floor_cfg": pack.floor_config({"lore_count": pack.count_keys("LORE_"), "rooms": 7}),
 			"levels": pack.level_config()})
 		var bot := SimBot.new()
@@ -194,7 +194,7 @@ func _seek_pickups(s: CoreSim, bot: SimBot) -> void:
 		return
 	var max_hp := s.stats.get_stat("health")
 	for p in s.pickups:
-		if (p.kind == "heal" and s.player_hp < max_hp) or (p.kind == "shield" and s.player_shield < CoreSim.MAX_SHIELD) or p.kind == "coin":
+		if (p.kind == "heal" and s.player_hp < max_hp) or (p.kind == "shield" and s.player_backup < CoreSim.MAX_BACKUP) or p.kind == "coin":
 			bot.move = s.room.steer(s.player_pos, p.pos, CoreSim.PLAYER_BODY)
 			bot.use = false
 			return

@@ -1,0 +1,11 @@
+{
+  "_doc": "The two style slices (docs/plans/art-overhaul.md; game/slice/style_slice.gd): one office room of the Core in two looks, each after its own style frame. What both share is here: the seed, the weapon, the three colleagues, the waves. A look's own data is `a/look.json` and `b/look.json` (written by art/slices/build.py: the screen, where the room lies on it, the room's template for the Core, the figures' sheets). `styles`: `feet`: how far below a body's centre its soles are drawn, world units (style A looks at the room from the front; at style B's angle a body stands on its point); `doors`: which of the Core's four doors lead on (1 top, 2 right, 4 bottom, 8 left; style B's way on is its own door, `exit` in its look.json).",
+  "seed": "KEYBRD77",
+  "items": ["b_vijfkilotoetsenbord"],
+  "enemies": {"de_klant": "klant", "de_stagiair": "stagiair", "de_projectmanager": "pm"},
+  "waves": [3, 4],
+  "styles": {
+    "a": {"feet": 16, "doors": 5},
+    "b": {"feet": 0, "doors": 0}
+  }
+}

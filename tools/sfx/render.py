@@ -434,6 +434,66 @@ def tell_dagon(rng):          # the water cooler: two deep gulps
                 (0.0, rumble(rng, 0.47, 120) * 0.4, 1.0)], 0.47)
 
 
+# Lore phase 2 (the R&D floor, docs/plans/lore-q3.md §4).
+def tell_onderzoeker(rng):    # a glass stopper twisted out of a flask, a clipboard tapped
+    return seq([(0.0, creak(rng, 0.14, 40, 60, 2200) * 0.6, 0.8), (0.18, knock(rng, 700, 150, 0.07), 0.8),
+                (0.26, knock(rng, 650, 140, 0.07), 0.7)], 0.38)
+
+
+def tell_prototype(rng):      # castors spun in place, a gas lift hisses
+    d = 0.42
+    return seq([(0.0, rattle(rng, 0.26, 34, 520, 140), 0.9),
+                (0.24, onepole_lp(svf(noise(rng, 0.16), 2200, 0.7), 3000) * exp_env(0.16, 0.06), 0.6)], d)
+
+
+def tell_synergie(rng):       # two staplers, a beat apart, never quite together
+    return seq([(0.0, clack(rng, 820, 0.02, 120), 0.9), (0.06, clack(rng, 760, 0.02, 120), 0.8),
+                (0.22, clack(rng, 820, 0.02, 120), 0.9), (0.29, clack(rng, 760, 0.02, 120), 0.8)], 0.38)
+
+
+def tell_ethicus(rng):        # a breath on the stamp, then the stamp
+    return seq([(0.0, onepole_lp(svf(noise(rng, 0.2), 900, 0.6), 1200) * np.sin(np.pi * tt(0.2) / 0.2) ** 2, 0.7),
+                (0.24, thud(rng, 90, 0.12, 0.03), 1.0), (0.24, slap(rng, 0.06, 1100, 140), 0.6)], 0.4)
+
+
+def tell_boss_nyarlathotep(rng):  # a keynote: a slide clicker, muffled applause, a low hum
+    d = 0.7
+    parts = [(0.0, click(rng, 900, 0.05, 0.006, 140, 0.7), 1.0)]
+    for i in range(7):
+        parts.append((0.1 + i * 0.07 + rng.uniform(0, 0.03), slap(rng, 0.04, 900, 160) * 0.5, 0.6))
+    parts.append((0.0, rumble(rng, d, 150) * adsr(d, 0.2, 0.1, 0.7, 0.2) * 0.5, 1.0))
+    return seq(parts, d)
+
+
+# Lore phase 4 (the Hold Queue, docs/plans/lore-q3.md §5, §6.3).
+def tell_piper(rng):          # a breathy puff through a speaker grille (no note: --check)
+    d = 0.32
+    return seq([(0.0, onepole_lp(svf(noise(rng, d), 700, 0.6), 1000) * np.sin(np.pi * tt(d) / d) ** 2, 0.9),
+                (0.2, knock(rng, 420, 120, 0.06), 0.5)], d)
+
+
+def tell_autopiper(rng):      # a little drone's whirr dips, then a tick
+    d = 0.4
+    return seq([(0.0, whirr(rng, d, 520, 24, 700) * adsr(d, 0.1, 0.05, 0.8, 0.15), 0.8),
+                (0.3, click(rng, 1400, 0.03, 0.004, 160, 0.3), 0.8)], d)
+
+
+def tell_caller(rng):         # a phone receiver lifted off its cradle, the cord rattles
+    return seq([(0.0, clack(rng, 640, 0.03, 120), 0.9), (0.08, rattle(rng, 0.2, 30, 600, 150), 0.6)], 0.32)
+
+
+def tell_boss_azathoth(rng):  # it heard you: tape reels whirl, a cassette click
+    d = 0.65
+    return seq([(0.0, whirr(rng, d, 300, 40, 900) * adsr(d, 0.08, 0.05, 0.9, 0.2), 1.0),
+                (0.05, rumble(rng, 0.5, 110) * 0.5, 1.0), (0.5, click(rng, 900, 0.05, 0.006, 140, 0.8), 1.0)], d)
+
+
+def tell_boss_buddy(rng):     # a kiosk wakes: a fan spins up, the paper slot feeds
+    d = 0.65
+    return seq([(0.0, whirr(rng, d, 420, 30, 640) * adsr(d, 0.25, 0.05, 0.9, 0.15), 0.9),
+                (0.35, rustle(rng, 0.2, 1300, 0.6), 0.7), (0.55, click(rng, 1000, 0.05, 0.006, 140, 0.6), 0.7)], d)
+
+
 # Bosses: deeper, longer, their own sound.
 def tell_boss_manager(rng):   # two memo stamps and a hand flat on the desk
     return seq([(0.0, thud(rng, 70, 0.2, 0.05), 1.0), (0.0, slap(rng, 0.08, 1000, 120), 0.6),
@@ -588,6 +648,14 @@ def move_shape(kind, base, boss, rng):
             gap *= 0.7
             g *= 0.7
         return seq(parts, d0 * 0.55 + 0.26)
+    if kind == "burrow":
+        # Lore phase 3: sinking into the carpet: the voice slowed, a rug dragged, a muffled thump.
+        b = resample(base, 0.85)
+        db = min(len(b) / SR, 0.6)
+        b = b[:n_of(db)]
+        drag = onepole_lp(svf(noise(rng, 0.3), 500, 0.6), 700) * np.sin(np.pi * tt(0.3) / 0.3) ** 2 * 1.4
+        thump = onepole_lp(noise(rng, 0.1), 220) * exp_env(0.1, 0.03) * 1.6
+        return seq([(0.0, b, 1.0), (db * 0.5, drag, 1.0), (db * 0.5 + 0.26, thump, 1.0)], db * 0.5 + 0.38)
     if kind == "phase":
         b = resample(base, 0.62)
         db = min(len(b) / SR, 0.9)
@@ -676,6 +744,16 @@ VOICES = {
     "de_loodgieter": (lambda r: knock(r, 280, 110, 0.09), False),
     "de_zwam": (lambda r: onepole_lp(svf(noise(r, 0.09), 1100, 0.8), 1500) * np.sin(np.pi * tt(0.09) / 0.09) ** 2 * 3, False),
     "de_dagon": (lambda r: glug(r, 0.09, 200, 360), False),
+    "de_onderzoeker": (lambda r: knock(r, 720, 150, 0.09), False),
+    "de_prototype": (lambda r: mix(thud(r, 110, 0.09, 0.02), rattle(r, 0.06, 40, 520, 140) * 0.5), False),
+    "de_synergie": (lambda r: clack(r, 800, 0.02, 130)[:n_of(0.09)], False),
+    "de_ethicus": (lambda r: mix(thud(r, 95, 0.09, 0.025), slap(r, 0.05, 1100, 140) * 0.5), False),
+    "boss_buddy": (lambda r: mix(whirr(r, 0.12, 420, 30) * exp_env(0.12, 0.04), thud(r, 70, 0.12, 0.035)), True),
+    "boss_nyarlathotep": (lambda r: mix(thud(r, 60, 0.12, 0.035), slap(r, 0.06, 900, 140) * 0.4), True),
+    "boss_azathoth": (lambda r: mix(thud(r, 55, 0.14, 0.04), whirr(r, 0.12, 300, 30) * exp_env(0.12, 0.04) * 0.6), True),
+    "de_piper": (lambda r: knock(r, 420, 120, 0.09), False),
+    "de_autopiper": (lambda r: mix(click(r, 1300, 0.03, 0.004, 160, 0.3), thud(r, 140, 0.08, 0.02) * 0.6), False),
+    "de_caller": (lambda r: clack(r, 640, 0.03, 120)[:n_of(0.09)], False),
     "boss_manager": (lambda r: mix(thud(r, 70, 0.12, 0.035), slap(r, 0.08, 1000, 120) * 0.5), True),
     "boss_hr": (lambda r: mix(rustle(r, 0.12, 1300, 0.6), thud(r, 80, 0.12, 0.03)), True),
     "boss_kater": (lambda r: flop(r, 65, 0.12), True),
@@ -704,6 +782,12 @@ STYLE = {
     "de_melding": "a ticket printer's ticks and the stub torn", "de_consultant": "briefcase latches and a folder slapped down",
     "de_accountmanager": "a sleeve's whoosh and a pen set down", "de_loodgieter": "a wrench on a pipe, two dull thunks",
     "de_zwam": "soft dry spore puffs", "de_dagon": "the water cooler, two deep gulps",
+    "de_onderzoeker": "a glass stopper twisted out, a clipboard tapped twice", "de_prototype": "castors spun in place, a gas lift hisses",
+    "de_synergie": "two staplers a beat apart, never together", "de_ethicus": "a breath on the stamp, then the stamp",
+    "boss_buddy": "a kiosk fan spins up, the paper slot feeds, a click",
+    "boss_nyarlathotep": "a slide clicker, muffled applause, a low hum",
+    "boss_azathoth": "tape reels whirl, a rumble, a cassette click", "de_piper": "a breathy puff through a grille, a knock",
+    "de_autopiper": "a little drone's whirr dips, a tick", "de_caller": "a receiver off its cradle, the cord rattles",
     "boss_manager": "two memo stamps and a hand flat on the desk", "boss_hr": "a form shuffle and two stern stamps",
     "boss_kater": "the blinds let down, a head on the desk", "boss_ambitie": "stapler clacks, faster and faster",
     "boss_klant": "fists pounding the counter", "boss_printer": "a big paper jam grinding, then the stamp",
@@ -721,7 +805,8 @@ HIT_STYLE = {
     "de_engagementboer": "one bubble-wrap pop", "de_ambassadeur": "a mic thump and fuzz", "de_ringlamp": "a lamp switch click",
     "de_marketeer": "a page slapped flat", "de_melding": "a ticket-printer tick", "de_consultant": "a folder slap",
     "de_accountmanager": "a sleeve swish and a click", "de_loodgieter": "a dull pipe knock", "de_zwam": "a spore puff",
-    "de_dagon": "a small gulp", "boss_manager": "a stamp", "boss_hr": "a form rustle and a thud", "boss_kater": "a soft flop",
+    "de_dagon": "a small gulp", "de_onderzoeker": "a clipboard knock", "de_prototype": "a thud and a castor rattle",
+    "de_synergie": "a stapler clack", "de_ethicus": "a stamp", "boss_buddy": "a fan whirr and a thud", "boss_nyarlathotep": "a soft thud and a slap", "boss_azathoth": "a deep thud and a reel whirr", "de_piper": "a speaker knock", "de_autopiper": "a click and a small thud", "de_caller": "a receiver clack", "boss_manager": "a stamp", "boss_hr": "a form rustle and a thud", "boss_kater": "a soft flop",
     "boss_ambitie": "a stapler clack", "boss_klant": "a heavy fist", "boss_printer": "a grind and a thud", "boss_ceo": "a deep desk thud",
     "boss_cfo": "an adding-machine key and a thud", "boss_cto": "a relay clack", "boss_cthulhu": "a rumble and a thud",
     "great_meeting": "a clock knock", "great_deepsea": "a deep gulp", "great_deadline": "a clock knock",
@@ -729,6 +814,8 @@ HIT_STYLE = {
 }
 # The v0.11-v0.15h character of each sound, for the old-vs-new list (docs/reference/sfx-list.md).
 OLD_STYLE = {
+    "de_onderzoeker": "(new in lore phase 2)", "de_prototype": "(new in lore phase 2)", "de_synergie": "(new in lore phase 2)",
+    "de_ethicus": "(new in lore phase 2)", "boss_buddy": "(new in lore phase 2)", "boss_nyarlathotep": "(new in lore phase 3)", "boss_azathoth": "(new in lore phase 4)", "de_piper": "(new in lore phase 4)", "de_autopiper": "(new in lore phase 4)", "de_caller": "(new in lore phase 4)",
     "de_klant": "indignant buzzer, vowel-like formant blip", "de_stagiair": "quick eager rising chirps",
     "de_postbode": "bicycle-bell double ding", "de_projectmanager": "calendar-reminder two-tone ping",
     "de_scrum_master": "egg-timer ticks and a ding", "de_printer": "mechanical whirr and paper feed",
@@ -756,6 +843,13 @@ GENERIC_STYLE = {
     "beam": ("a projector fan and a warm rising hum (tonal)", "a projector's fan spinning up, no hum"),
     "release": ("a paper knife drawn, a bright scrape and a ring", "a paper knife drawn and stuck into the desk: a scrape and a knock"),
     "senior": ("static, a rising power chord and a bright burst", "static on the carpet, a swell of rumble and a big landing thud"),
+    "cue-body": ("(new in v0.17)", "the threat-class cue of a dash or slam: a heavy shoe scuffed into the carpet and a stamp"),
+    "cue-shot": ("(new in v0.17)", "the threat-class cue of a thrown thing: a sheet pulled from a stack and a dull tick"),
+    "cue-soft": ("(new in v0.17)", "the threat-class cue of a harmless move: a soft sleeve rustle"),
+    "lock": ("(new in v0.17)", "the aim locks: a dull ballpoint click"),
+    "rel-dash": ("(new in v0.17)", "a dash goes: an office chair kicked off, its castors rolling"),
+    "rel-slam": ("(new in v0.17)", "a slam lands: a heavy binder dropped flat"),
+    "rel-throw": ("(new in v0.17)", "a thing is thrown: a sheet flicked off the fingers"),
 }
 MOVE_STYLE = {
     "dash": ("revs up (a saw) and whooshes", "a chair rolled across the floor"),
@@ -766,6 +860,7 @@ MOVE_STYLE = {
     "rally": ("a whistled rising triad", "three claps"),
     "bounce": ("a boing", "a stress ball bouncing"),
     "phase": ("the voice slowed under a sawtooth swell", "the voice slowed under a swell of rumble"),
+    "burrow": ("(new in lore phase 3)", "a rug dragged over the floor and a muffled thump"),
 }
 
 
@@ -816,6 +911,63 @@ def death_for(eid, rng):
     place(y, rustle(rng, rd, 1100, 0.3) * np.linspace(1, 0.2, n_of(rd)), d * 0.45, 0.35)
     place(y, flop(rng, 75 if not boss else 55, 0.14), d - 0.17, 0.4)
     return y
+
+
+# v0.17 round 4 (the sound says the threat class and the side): a cue under every tell by the
+# contour's class (lemon: a thing is thrown at you; vermilion: a body comes for a whole heart;
+# orchid: harmless), the same for every colleague, so the ear learns three cues, not 30 voices.
+# The game pans it (and the tell) to the colleague's side. Office foley like the rest: no tone.
+def cue_body_sfx(rng):
+    """A body coming: a heavy shoe dug into the carpet (a low scuff dragged down) and a stamp."""
+    d = 0.3
+    scuff = svf(noise(rng, 0.2), glide(300, 110, 0.2, 0.8), 1.4) * np.clip(tt(0.2) / 0.05, 0, 1) * np.linspace(1, 0.5, n_of(0.2))
+    scuff = onepole_lp(scuff, 700)
+    return hp(seq([(0.0, scuff, 1.4), (0.03, rumble(rng, 0.2, 140), 0.8), (0.19, thud(rng, 75, 0.11, 0.03, 0.6), 1.4)], d), 60)
+
+
+def cue_shot_sfx(rng):
+    """A thing about to be thrown: a sheet pulled quickly from a stack and a dull tick as it is held."""
+    d = 0.28
+    pull = svf(noise(rng, 0.16), glide(700, 1500, 0.16, 0.7), 1.3) * np.clip(tt(0.16) / 0.12, 0, 1)
+    # round 8: a sharp paper snap first (under 20 ms), so its onset differs from the soft cue's
+    snap = hp(noise(rng, 0.018), 1200) * exp_env(0.018, 0.004, 0.0005)
+    return hp(seq([(0.0, snap, 0.7), (0.012, pull, 0.9), (0.17, knock(rng, 1000, 170, 0.06), 0.9)], d), 140)
+
+
+def cue_soft_sfx(rng):
+    """Harmless: a soft cloth rustle, like a sleeve lifted (no thud, no tick)."""
+    d = 0.26
+    # round 9: shorter, quieter, lower-mid: the harmless cue the least energetic of the three
+    return svf(rustle(rng, d, 750, 0.22), 750, 0.9) * np.sin(np.pi * np.clip(tt(d) / d, 0, 1)) * 0.55
+
+
+def lock_sfx(rng):
+    """The aim locks: a ballpoint pen clicked once, dull."""
+    d = 0.07
+    # round 9: a short 1-3 kHz click on top so the ear can place it left or right
+    tick = svf(noise(rng, 0.012), 1900, 1.2) * exp_env(0.012, 0.003, 0.0005)
+    body = knock(rng, 900, 160, d) * 0.9 + onepole_lp(noise(rng, d), 900) * exp_env(d, 0.006, 0.001) * 0.5
+    return hp(seq([(0.0, body, 1.0), (0.0, tick, 0.6)], d), 140)
+
+
+# v0.17 round 6: the release, by class, at the windup's end (the "now" to the ear).
+def rel_dash_sfx(rng):
+    """A dash goes: an office chair kicked off, its castors rolling away (a short low roll)."""
+    d = 0.2
+    roll = svf(noise(rng, d), glide(500, 260, d, 0.8), 1.2) * exp_env(d, 0.08, 0.004)
+    return hp(seq([(0.0, knock(rng, 380, 110, 0.06), 0.8), (0.01, roll, 1.0)], d), 120)
+
+
+def rel_slam_sfx(rng):
+    """A slam lands: a heavy binder dropped flat on the floor."""
+    d = 0.18
+    return hp(seq([(0.0, slap(rng, 0.08, 700, 95), 1.0), (0.0, thud(rng, 70, 0.16, 0.04, 0.7), 1.2)], d), 90)
+
+
+def rel_throw_sfx(rng):
+    """A thing is thrown: a sheet flicked off the fingers."""
+    d = 0.1
+    return hp(svf(noise(rng, d), glide(1200, 1900, d, 0.7), 1.6) * exp_env(d, 0.025, 0.002), 150)
 
 
 def block_sfx(rng):
@@ -953,6 +1105,13 @@ def jobs():
     out.append(("release", "power", False, None, release_sfx))
     out.append(("senior", "power", False, None, senior_sfx))
     out.append(("player-hurt", "hurt", False, None, hurt_sfx))
+    out.append(("cue-body", "tell", False, None, cue_body_sfx))
+    out.append(("cue-shot", "tell", False, None, cue_shot_sfx))
+    out.append(("cue-soft", "tell", False, None, cue_soft_sfx))
+    out.append(("lock", "block", False, None, lock_sfx))
+    out.append(("rel-dash", "block", False, None, rel_dash_sfx))
+    out.append(("rel-slam", "block", False, None, rel_slam_sfx))
+    out.append(("rel-throw", "block", False, None, rel_throw_sfx))
     return out
 
 

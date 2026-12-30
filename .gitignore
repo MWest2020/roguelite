@@ -9,3 +9,4 @@ export_presets.cfg.local
 __pycache__/
 # wrangler (tools/export/deploy-web.sh) local cache
 .wrangler/
+themes/b_helpdesk/slice/check/

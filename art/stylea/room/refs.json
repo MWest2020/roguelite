@@ -1,0 +1,98 @@
+{
+ "furniture-wall": [
+  "frames/frame-a-pixel-office.jpg",
+  "slices/src/room-a.jpg"
+ ],
+ "furniture-room": [
+  "frames/frame-a-pixel-office.jpg",
+  "slices/src/room-a.jpg"
+ ],
+ "doors-decor": [
+  "frames/frame-a-pixel-office.jpg",
+  "slices/src/room-a.jpg"
+ ],
+ "notes": [
+  "frames/frame-a-pixel-office.jpg",
+  "slices/src/room-a.jpg"
+ ],
+ "canteen": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/canteen-designs.jpg"
+ ],
+ "chairs": [
+  "frames/frame-a-pixel-office.jpg",
+  "slices/src/room-a.jpg"
+ ],
+ "decor-open": [
+  "frames/frame-a-pixel-office.jpg",
+  "slices/src/room-a.jpg"
+ ],
+ "decor-hr": [
+  "frames/frame-a-pixel-office.jpg",
+  "slices/src/room-a.jpg"
+ ],
+ "decor-marketing": [
+  "frames/frame-a-pixel-office.jpg",
+  "slices/src/room-a.jpg"
+ ],
+ "furniture-open": [
+  "frames/frame-a-pixel-office.jpg",
+  "slices/src/room-a.jpg"
+ ],
+ "furniture-hr": [
+  "frames/frame-a-pixel-office.jpg",
+  "slices/src/room-a.jpg"
+ ],
+ "furniture-marketing": [
+  "frames/frame-a-pixel-office.jpg",
+  "slices/src/room-a.jpg"
+ ],
+ "decor-service": [
+  "frames/frame-a-pixel-office.jpg",
+  "slices/src/room-a.jpg"
+ ],
+ "furniture-service": [
+  "frames/frame-a-pixel-office.jpg",
+  "slices/src/room-a.jpg"
+ ],
+ "wall-service": [
+  "frames/frame-a-pixel-office.jpg",
+  "slices/src/room-a.jpg"
+ ],
+ "decor-server": [
+  "frames/frame-a-pixel-office.jpg",
+  "slices/src/room-a.jpg"
+ ],
+ "furniture-server": [
+  "frames/frame-a-pixel-office.jpg",
+  "slices/src/room-a.jpg"
+ ],
+ "wall-server": [
+  "frames/frame-a-pixel-office.jpg",
+  "slices/src/room-a.jpg"
+ ],
+ "decor-board": [
+  "frames/frame-a-pixel-office.jpg",
+  "slices/src/room-a.jpg"
+ ],
+ "furniture-board": [
+  "frames/frame-a-pixel-office.jpg",
+  "slices/src/room-a.jpg"
+ ],
+ "wall-board": [
+  "frames/frame-a-pixel-office.jpg",
+  "slices/src/room-a.jpg"
+ ],
+ "workstation-marketing": [
+  "frames/frame-a-pixel-office.jpg",
+  "slices/src/room-a.jpg"
+ ],
+ "wall-service-front": [
+  "frames/frame-a-pixel-office.jpg",
+  "slices/src/room-a.jpg"
+ ],
+ "wall-server-front": [
+  "frames/frame-a-pixel-office.jpg",
+  "slices/src/room-a.jpg"
+ ]
+}

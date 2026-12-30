@@ -34,6 +34,9 @@ var _slow := PackedInt32Array()
 var enemy_defs: Array = []
 ## The theme's room templates, so every case also plays rooms with furniture in the middle.
 var room_templates: Array = []
+## Lore phase 4: the band-only room templates (ThemePack.band_templates), so the deep runs build
+## floor 16 the way the game does.
+var band_templates: Array = []
 ## v0.3 deep floors (Mark's playtest reached floor 19 and found it "broken after 5 floors"): the
 ## game's floor config, levels and item pool, for run_case(r, true, floor).
 var floor_cfg := {}
@@ -52,7 +55,8 @@ const LATE_ITEMS: Array[String] = ["b_bedrade_headset", "b_laptopklap", "b_lanya
 var late_items: Array[ItemDef] = []
 
 
-func _init(items: Array[ItemDef], enemies: Array, templates: Array = []) -> void:
+func _init(items: Array[ItemDef], enemies: Array, templates: Array = [], bands: Array = []) -> void:
+	band_templates = bands
 	for it in items:
 		if it.id in LATE_ITEMS:
 			late_items.append(it)
@@ -141,7 +145,7 @@ func run_case(r: int, recheck: bool = true, deep: bool = false) -> Dictionary:
 	var sim: CoreSim
 	if deep:
 		sim = CoreSim.new({"seed": c["seed"], "items": c["items"], "enemy_defs": enemy_defs, "wave_sizes": [12], "god_mode": true,
-			"room_templates": room_templates, "floor": true, "floor_cfg": floor_cfg, "levels": levels, "item_pool": item_pool})
+			"room_templates": room_templates, "band_templates": band_templates, "floor": true, "floor_cfg": floor_cfg, "levels": levels, "item_pool": item_pool})
 		sim.start_floor(r % DEEP_FLOORS)
 		var want: String = ["", "boss", "elite"][r % 3]
 		for room in sim.floor.rooms:
@@ -151,7 +155,7 @@ func run_case(r: int, recheck: bool = true, deep: bool = false) -> Dictionary:
 		c["floor"] = sim.floor_index
 	else:
 		sim = CoreSim.new({"seed": c["seed"], "items": c["items"], "enemy_defs": enemy_defs, "wave_sizes": WAVES, "god_mode": true,
-			"room_templates": room_templates})
+			"room_templates": room_templates, "band_templates": band_templates})
 	var err := sim.check_invariants()
 	if not err.is_empty():
 		return _result(r, c, sim, err, 0.0, 0.0)

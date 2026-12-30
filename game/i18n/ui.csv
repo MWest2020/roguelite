@@ -4,13 +4,13 @@ UI_ROOM,Room %d,Kamer %d
 UI_FREED,Freed %d,Bevrijd %d
 UI_NEW_ITEM,New item: %s,Nieuw item: %s
 UI_DOWN,System down. Rebooting...,Systeem plat. Opnieuw opstarten...
-UI_HINT_MOUSE,WASD/arrows/left stick: move   hold the left mouse button: shoot at the pointer   right stick: shoot   O/Esc: options and language   R/Start: new seed   F11: full screen,WASD/pijltjes/linkerstick: lopen   linkermuisknop vasthouden: schieten naar de muis   rechterstick: schieten   O/Esc: opties en taal   R/Start: nieuwe seed   F11: volledig scherm
-UI_HINT_CLASSIC,WASD/left stick: move   arrows/right stick/left mouse button: shoot   O/Esc: options and language   R/Start: new seed   F11: full screen,WASD/linkerstick: lopen   pijltjes/rechterstick/linkermuisknop: schieten   O/Esc: opties en taal   R/Start: nieuwe seed   F11: volledig scherm
+UI_HINT_MOUSE,WASD/arrows/left stick: move   hold the left mouse button: shoot at the pointer   right stick: shoot   O/Esc: options and language   R/Start: new run   F11: full screen,WASD/pijltjes/linkerstick: lopen   linkermuisknop vasthouden: schieten naar de muis   rechterstick: schieten   O/Esc: opties en taal   R/Start: nieuwe run   F11: volledig scherm
+UI_HINT_CLASSIC,WASD/left stick: move   arrows/right stick/left mouse button: shoot   O/Esc: options and language   R/Start: new run   F11: full screen,WASD/linkerstick: lopen   pijltjes/rechterstick/linkermuisknop: schieten   O/Esc: opties en taal   R/Start: nieuwe run   F11: volledig scherm
 UI_DEBUG,projectiles %d  merged %d  flat %d  tick %.2f ms  fps %d,projectielen %d  samengevoegd %d  vlak %d  tick %.2f ms  fps %d
 UI_THEME_ERRORS,Theme data errors: %d (see log),Fouten in themadata: %d (zie log)
 UI_ITEM_COPIES,%s x%d,%s x%d
 UI_START,Press any key or button to start,Druk op een toets of knop om te beginnen
-UI_OPTIONS,Options,Opties
+UI_OPTIONS,Settings,Instellingen
 UI_CONTROLS,CONTROLS,BESTURING
 UI_SCHEME_MOUSE,WASD/arrows move + mouse aims and shoots,WASD/pijltjes lopen + muis richten/schieten
 UI_SCHEME_CLASSIC,WASD moves + arrows shoot (classic),WASD lopen + pijltjes schieten (klassiek)
@@ -19,8 +19,8 @@ UI_VERSION,v%s,v%s
 UI_FLOOR,Floor %d,Verdieping %d
 UI_ROOM_OF,Room %d/%d,Kamer %d/%d
 UI_PICK_ONE,Pick one weapon: the others vanish,Kies één wapen: de rest verdwijnt
-UI_PICKUP_HEAL,Uptime restored,Uptime hersteld
-UI_PICKUP_SHIELD,Firewall up,Firewall erbij
+UI_PICKUP_HEAL,A heart back,Hartje erbij
+UI_PICKUP_SHIELD,Backup power: a spare heart,Noodstroom: een reservehartje
 UI_NEW_WEAPON,Weapon: %s,Wapen: %s
 UI_LEGENDARY,Legendary: %s,Legendarisch: %s
 UI_NEW_PASSIVE,In the box: %s,In de doos: %s
@@ -47,7 +47,7 @@ UI_TOUCH_AIM,AIM + SHOOT,RICHTEN + SCHIETEN
 UI_TOUCH_ACTION,USE,ACTIE
 UI_TOUCH_CARD,CARD,KAART
 UI_TOUCH_ROTATE,TURN YOUR PHONE SIDEWAYS,DRAAI JE TELEFOON EEN KWARTSLAG
-UI_HINT_TOUCH,"left thumb: move   right thumb: aim and shoot   USE: read, open, buy, talk   CARD: the active item   tap UPTIME: menu   tap the $$$: options","linkerduim: lopen   rechterduim: richten en schieten   ACTIE: lezen, openen, kopen, praten   KAART: het actieve item   tik op UPTIME: menu   tik op de $$$: opties"
+UI_HINT_TOUCH,"left thumb: move   right thumb: aim and shoot   USE: read, open, buy, talk   CARD: the active item   tap the hearts: menu   tap the $$$: options","linkerduim: lopen   rechterduim: richten en schieten   ACTIE: lezen, openen, kopen, praten   KAART: het actieve item   tik op de hartjes: menu   tik op de $$$: opties"
 UI_START_TOUCH,Tap to start,Tik om te beginnen
 UI_OPTIONS_KEYS_TOUCH,TAP A LINE: CHOOSE   TAP OUTSIDE OR THE $$$: BACK,TIK OP EEN REGEL: KIEZEN   TIK ERNAAST OF OP DE $$$: TERUG
 UI_LANGUAGE,LANGUAGE / TAAL,TAAL / LANGUAGE
@@ -58,21 +58,21 @@ UI_INTRO_MOUSE_1,LEFT MOUSE (HOLD): shoot at the pointer,LINKERMUIS (VASTHOUDEN)
 UI_INTRO_MOUSE_2,"E / SPACE: use (read, open, buy, talk)","E / SPATIE: actie (lezen, openen, kopen, praten)"
 UI_INTRO_MOUSE_3,"Q / RIGHT MOUSE: active item, F: SUPER SENIOR (with the Pin)","Q / RECHTERMUIS: actief item, F: SUPER SENIOR (met het speldje)"
 UI_INTRO_MOUSE_4,"TAB: character sheet, bestiary, achievements","TAB: karakterblad, bestiarium, prestaties"
-UI_INTRO_MOUSE_5,"O / ESC: options (controls, language)","O / ESC: opties (besturing, taal)"
-UI_INTRO_MOUSE_6,"GAMEPAD: sticks walk and shoot, A use, X card, RB senior","CONTROLLER: sticks lopen en schieten, A actie, X kaart, RB senior"
+UI_INTRO_MOUSE_5,"ESC: pause (settings, main menu), O: settings","ESC: pauze (instellingen, hoofdmenu), O: instellingen"
+UI_INTRO_MOUSE_6,"GAMEPAD: sticks walk and shoot, A use, X card, START pause","CONTROLLER: sticks lopen en schieten, A actie, X kaart, START pauze"
 UI_INTRO_CLASSIC_0,WASD: walk,WASD: lopen
 UI_INTRO_CLASSIC_1,ARROWS / LEFT MOUSE: shoot,PIJLTJES / LINKERMUIS: schieten
 UI_INTRO_CLASSIC_2,"E / SPACE: use (read, open, buy, talk)","E / SPATIE: actie (lezen, openen, kopen, praten)"
 UI_INTRO_CLASSIC_3,"Q / RIGHT MOUSE: active item, F: SUPER SENIOR (with the Pin)","Q / RECHTERMUIS: actief item, F: SUPER SENIOR (met het speldje)"
 UI_INTRO_CLASSIC_4,"TAB: character sheet, bestiary, achievements","TAB: karakterblad, bestiarium, prestaties"
-UI_INTRO_CLASSIC_5,"O / ESC: options (controls, language)","O / ESC: opties (besturing, taal)"
-UI_INTRO_CLASSIC_6,"GAMEPAD: sticks walk and shoot, A use, X card, RB senior","CONTROLLER: sticks lopen en schieten, A actie, X kaart, RB senior"
+UI_INTRO_CLASSIC_5,"ESC: pause (settings, main menu), O: settings","ESC: pauze (instellingen, hoofdmenu), O: instellingen"
+UI_INTRO_CLASSIC_6,"GAMEPAD: sticks walk and shoot, A use, X card, START pause","CONTROLLER: sticks lopen en schieten, A actie, X kaart, START pauze"
 UI_INTRO_TOUCH_0,LEFT THUMB: walk,LINKERDUIM: lopen
 UI_INTRO_TOUCH_1,RIGHT THUMB: aim and shoot,RECHTERDUIM: richten en schieten
 UI_INTRO_TOUCH_2,"USE: read, open, buy, talk","ACTIE: lezen, openen, kopen, praten"
 UI_INTRO_TOUCH_3,"CARD: active item, SENIOR: with the Pin, bar full","KAART: actief item, SENIOR: met het speldje, balk vol"
-UI_INTRO_TOUCH_4,"TAP UPTIME: character sheet, bestiary","TIK OP UPTIME: karakterblad, bestiarium"
-UI_INTRO_TOUCH_5,"TAP THE $$$: options (language, controls)","TIK OP DE $$$: opties (taal, besturing)"
+UI_INTRO_TOUCH_4,"TAP THE HEARTS: character sheet, bestiary","TIK OP DE HARTJES: karakterblad, bestiarium"
+UI_INTRO_TOUCH_5,"TAP THE $$$ (II): pause, settings, main menu","TIK OP DE $$$ (II): pauze, instellingen, hoofdmenu"
 UI_LEVEL,Lv %d,Nv %d
 UI_LEVEL_UP,PROMOTION! Level %d,PROMOTIE! Niveau %d
 UI_SHEET_XP,Level %d  -  xp %d/%d,Niveau %d  -  xp %d/%d
@@ -158,7 +158,7 @@ UI_FRONT_MENU_TITLE,Main menu,Hoofdmenu
 UI_FRONT_PLAY,Start shift,Dienst beginnen
 UI_FRONT_CHALLENGES,Challenges,Uitdagingen
 UI_FRONT_ACHIEVEMENTS,Achievements,Achievements
-UI_FRONT_OPTIONS,Options,Opties
+UI_FRONT_OPTIONS,Settings,Instellingen
 UI_FRONT_FILES,Other file,Ander dossier
 UI_FRONT_MEMO,MEMO FROM HR,MEMO VAN HR
 UI_FRONT_MENU_KEYS,UP/DOWN: CHOOSE   ENTER: OK   ESC: FILES,OMHOOG/OMLAAG: KIEZEN   ENTER: OK   ESC: DOSSIERS
@@ -193,3 +193,84 @@ UI_TOUCH_POWER,SENIOR,SENIOR
 UI_SENIOR_READY,F: SUPER SENIOR,F: SUPER SENIOR
 UI_SENIOR_READY_TOUCH,SUPER SENIOR,SUPER SENIOR
 UI_USE_COOLER,E/SPACE: WATER COOLER,E/SPATIE: WATERKOELER
+UI_PAUSE_TITLE_BAR,Coffee break,Koffiepauze
+UI_PAUSE_SUB,FLOOR %d  ·  SEED %s,VERDIEPING %d  ·  SEED %s
+UI_PAUSE_RESUME,Resume,Verder spelen
+UI_PAUSE_RESTART,New run,Nieuwe run
+UI_PAUSE_SHEET,Character sheet,Karakterblad
+UI_PAUSE_OPTIONS,Settings,Instellingen
+UI_PAUSE_TITLE,Back to main menu,Terug naar hoofdmenu
+UI_PAUSE_KEYS,UP/DOWN: CHOOSE   ENTER: OK   ESC: RESUME,OMHOOG/OMLAAG: KIEZEN   ENTER: OK   ESC: VERDER
+UI_PAUSE_KEYS_TOUCH,TAP A LINE   TAP OUTSIDE: RESUME,TIK OP EEN REGEL   TIK ERNAAST: VERDER
+UI_PAUSE_Q_TITLE,Back to the main menu?,Terug naar het hoofdmenu?
+UI_PAUSE_Q_TITLE_BODY,"This run is lost. Your file, achievements and unlocks stay saved.","Deze run gaat verloren. Je dossier, prestaties en ontgrendelingen blijven bewaard."
+UI_PAUSE_Q_RESTART,Start a new run?,Een nieuwe run beginnen?
+UI_PAUSE_Q_RESTART_BODY,"This run is lost and a new one starts. Your file, achievements and unlocks stay saved.","Deze run gaat verloren en er begint een nieuwe. Je dossier, prestaties en ontgrendelingen blijven bewaard."
+UI_PAUSE_NO,Cancel,Annuleren
+UI_PAUSE_YES_TITLE,"Yes, stop","Ja, stoppen"
+UI_PAUSE_YES_RESTART,"Yes, new run","Ja, opnieuw"
+UI_TITLE_CONTINUE,Continue,Doorgaan
+UI_TITLE_CONTINUE_SUB,FILE %d  ·  %s,DOSSIER %d  ·  %s
+UI_TITLE_START,Start,Start
+UI_TITLE_START_SUB,PICK ONE OF THREE PERSONNEL FILES,KIES EEN VAN DRIE PERSONEELSDOSSIERS
+UI_TITLE_OPTIONS,Settings,Instellingen
+UI_TITLE_OPTIONS_SUB,"CONTROLS, LANGUAGE, SOUND","BESTURING, TAAL, GELUID"
+UI_TITLE_CREDITS,Credits,Credits
+UI_TITLE_CREDITS_SUB,WHO MADE THIS,WIE DIT GEMAAKT HEEFT
+UI_TITLE_QUIT,Clock out,Uitklokken
+UI_TITLE_QUIT_SUB,QUIT THE GAME,HET SPEL AFSLUITEN
+UI_CREDITS_TITLE,Credits,Credits
+UI_CREDITS_ROLE_0,A GAME BY,EEN SPEL VAN
+UI_CREDITS_TEXT_0,Westerweel Works,Westerweel Works
+UI_CREDITS_ROLE_1,"DESIGN, CODE, PIXEL ART, MUSIC AND SOUND","ONTWERP, CODE, PIXELART, MUZIEK EN GELUID"
+UI_CREDITS_TEXT_1,Made for this game,Speciaal voor dit spel gemaakt
+UI_CREDITS_ROLE_2,FONTS (SIL OPEN FONT LICENSE 1.1),LETTERTYPES (SIL OPEN FONT LICENSE 1.1)
+UI_CREDITS_TEXT_2,VT323 (c) 2011 The VT323 Project Authors; Silkscreen (c) 2001 The Silkscreen Project Authors,VT323 (c) 2011 The VT323 Project Authors; Silkscreen (c) 2001 The Silkscreen Project Authors
+UI_CREDITS_ROLE_3,ENGINE (MIT LICENSE),ENGINE (MIT-LICENTIE)
+UI_CREDITS_TEXT_3,"Godot Engine (c) 2014-present Godot Engine contributors, (c) 2007-2014 Juan Linietsky, Ariel Manzur","Godot Engine (c) 2014-heden Godot Engine contributors, (c) 2007-2014 Juan Linietsky, Ariel Manzur"
+UI_CREDITS_THANKS,Thanks for clocking in.,Bedankt voor het inklokken.
+UI_PAUSE_Q_KEYS,LEFT/RIGHT: CHOOSE   ENTER: OK   ESC: CANCEL,LINKS/RECHTS: KIEZEN   ENTER: OK   ESC: ANNULEREN
+UI_PAUSE_Q_KEYS_TOUCH,TAP AN ANSWER   TAP OUTSIDE: CANCEL,TIK OP EEN ANTWOORD   TIK ERNAAST: ANNULEREN
+UI_CREDITS_KEYS,ENTER: LICENCES   ESC: BACK,ENTER: LICENTIES   ESC: TERUG
+UI_CREDITS_KEYS_TOUCH,TAP: LICENCES   ARROW: BACK,TIK: LICENTIES   PIJL: TERUG
+UI_CREDITS_LICENCES,Licences,Licenties
+UI_CREDITS_LICENCE_KEYS,UP/DOWN: SCROLL   ENTER: ON   ESC: BACK,OMHOOG/OMLAAG: SCROLLEN   ENTER: VERDER   ESC: TERUG
+UI_CREDITS_LICENCE_KEYS_TOUCH,TAP: ON   ARROW: BACK,TIK: VERDER   PIJL: TERUG
+UI_CREDITS_THIRD_PARTY,"The engine also contains, each under its own licence: %s.","De engine bevat ook, elk onder een eigen licentie: %s."
+UI_SEED_VERSION,%s  ·  %s,%s  ·  %s
+UI_SEED_REPLAY,"Replay it: main menu, Seeded run","Opnieuw spelen: hoofdmenu, Run met seed"
+UI_PREVIEW_START,"Preview: started on floor %d, not saved","Preview: gestart op verdieping %d, niet opgeslagen"
+UI_FRONT_SEED,Seeded run,Run met seed
+UI_FRONT_SEED_TITLE,Seeded run,Run met seed
+UI_FRONT_SEED_SUB,"Same seed and character: same floors and loot","Zelfde seed en personage: zelfde verdiepingen en buit"
+UI_FRONT_SEED_DAILY,Daily seed,Dagseed
+UI_FRONT_SEED_GO,Start,Start
+UI_FRONT_SEED_HELP,"A seed is 8 characters; it is in the corner of every run. A seeded run offers every item, also the ones you have not unlocked, so it is the same run for everyone. The daily seed changes at 00:00 UTC. Seeded runs count like any other run.","Een seed is 8 tekens; hij staat in de hoek van elke run. Een run met seed biedt elk item aan, ook wat je nog niet hebt vrijgespeeld: zo is het voor iedereen dezelfde run. De dagseed wisselt om 00:00 UTC. Een run met seed telt gewoon mee."
+UI_FRONT_SEED_KEYS,"TYPE, OR ARROWS + SPACE   ENTER: START   BACKSPACE: ERASE   ESC: BACK","TYP, OF PIJLTJES + SPATIE   ENTER: BEGINNEN   BACKSPACE: WISSEN   ESC: TERUG"
+UI_FRONT_SEED_KEYS_TOUCH,"TAP THE KEYS OR THE DAILY SEED, THEN START","TIK DE TOETSEN OF DE DAGSEED, DAN START"
+UI_FRONT_SEED_SHORT,A seed has %d characters.,Een seed heeft %d tekens.
+UI_FRONT_SEED_BAD,"Seeds use A-Z and 2-9, without I, L and O.","Een seed gebruikt A-Z en 2-9, zonder I, L en O."
+UI_FRONT_SEED_ON,Seeded run: %s,Run met seed: %s
+UI_FRONT_SEED_FULL,The seed is full. Backspace erases.,De seed is vol. Backspace wist.
+UI_SHIFT_HOME_SEED,Q / R: go home (same seed again),Q / R: naar huis (zelfde seed opnieuw)
+UI_SHIFT_HOME_SEED_TOUCH,CARD: go home (same seed again),KAART: naar huis (zelfde seed opnieuw)
+UI_PREVIEW_NOT_SAVED,"Preview session: not saved","Previewsessie: niet opgeslagen"
+UI_KIT_LINE,"Playtest kit %s, G: god mode %s","Playtest-kit %s, G: god mode %s"
+UI_KIT_GOD_STATE_ON,on,aan
+UI_KIT_GOD_STATE_OFF,off,uit
+UI_KIT_GOD_ON,God mode on (preview),God mode aan (preview)
+UI_KIT_GOD_OFF,God mode off,God mode uit
+UI_PREVIEW_BUILD,Preview build %s,Previewbuild %s
+UI_LOOK_A_BUILD,Style A · build %s,Stijl A · build %s
+UI_TOUCH_GOD,GOD,GOD
+UI_SEED_IGNORED,"Address: seed ignored (8 characters, A-Z and 2-9)","Adres: seed genegeerd (8 tekens, A-Z en 2-9)"
+UI_SEED_REPLAY_ALL,"Play this seed with every item: main menu, Seeded run","Deze seed met elk item spelen: hoofdmenu, Run met seed"
+SLICE_STYLE_A,Style A: pixel art,Stijl A: pixelart
+SLICE_STYLE_B,Style B: illustrated,Stijl B: geïllustreerd
+SLICE_HELP_KEYS,WASD walks. Arrow keys or the mouse strike.,WASD loopt. Pijltjes of de muis slaan.
+SLICE_HELP_TOUCH,Left thumb walks. Right thumb strikes.,Linkerduim loopt. Rechterduim slaat.
+SLICE_CLEAR,Room clear. Walk through a door.,Kamer vrij. Loop door een deur.
+SLICE_DOWN,Down. Once more.,Neer. Nog een keer.
+SLICE_FPS,%d fps,%d fps
+UI_SHEET_ITEMS,ITEMS (%d),ITEMS (%d)
+UI_SHEET_NO_ITEMS,NO ITEMS YET. OPEN A CHEST OR VISIT THE CANTEEN.,NOG GEEN ITEMS. OPEN EEN KIST OF GA LANGS DE KANTINE.

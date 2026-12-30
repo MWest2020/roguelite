@@ -16,7 +16,7 @@ static func floor_sim(code: String, items: Array = []) -> CoreSim:
 		typed.append(pack.item(id))
 	# v0.3: the game's own floor bands, scaling, notes and levels (floors.json, levels.json).
 	return CoreSim.new({"seed": code, "items": typed, "enemy_defs": pack.enemy_defs(), "wave_sizes": [12],
-		"room_templates": pack.room_templates, "god_mode": true, "floor": true, "item_pool": pack.base_items(),
+		"room_templates": pack.room_templates, "band_templates": pack.band_templates, "god_mode": true, "floor": true, "item_pool": pack.base_items(),
 		"floor_cfg": pack.floor_config({"lore_count": pack.count_keys("LORE_"), "rooms": 7}), "levels": pack.level_config()})
 
 
@@ -144,10 +144,15 @@ func test_pickups_heal_shield_and_chests() -> void:
 	eq(s.player_hp, 4.0, "uptime heals 2")
 	s._add_pickup("shield", s.player_pos)
 	s.step(Vector2.ZERO, -1)
-	eq(s.player_shield, 1, "a firewall point")
+	eq(s.player_backup, 2.0, "a backup heart (two halves)")
 	s._hurt_player(1.0)
-	eq(s.player_hp, 4.0, "the firewall takes the hit")
-	eq(s.player_shield, 0, "and is used up")
+	eq(s.player_hp, 4.0, "the backup heart takes the hit")
+	eq(s.player_backup, 1.0, "half of it is used up")
+	s.player_iframes = 0.0
+	s._hurt_player(2.0)
+	eq(s.player_backup, 0.0, "the rest goes")
+	eq(s.player_hp, 3.0, "and what it could not take comes off the red hearts")
+	s.player_hp = 4.0
 	# A chest with a passive item, opened with the action button (on the press, not the hold).
 	var r := s.floor.room(s.room_id)
 	var pack := ThemePack.open("b_helpdesk")
