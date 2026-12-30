@@ -1,0 +1,24 @@
+{
+ "rig": {
+  "rows": [
+   "s",
+   "d",
+   "u"
+  ],
+  "hip": 15,
+  "A": 6,
+  "w": [
+   5.4,
+   4.2
+  ],
+  "raise": 2.0,
+  "still_d": "R",
+  "still_u": "L",
+  "ready_own_legs": true,
+  "arm": 1.5
+ },
+ "meta": {
+  "mirror_du": false
+ },
+ "note": "phase 3 (floors 5-7): one prop, the white contract in his LEFT hand in every drawing (mirror_du false); he throws the pink card (the game's KPI shot) with the right hand."
+}

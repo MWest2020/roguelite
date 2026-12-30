@@ -24624,6 +24624,265 @@
      -52
     ]
    }
+  },
+  "de-consultant": {
+   "sheet": "figures/de-consultant.png",
+   "class": "colleague",
+   "cell": [
+    80,
+    56
+   ],
+   "foot": [
+    40,
+    55
+   ],
+   "cols": 25,
+   "height": 50,
+   "stride": 3.0,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     16,
+     10,
+     17,
+     23,
+     24
+    ],
+    "strike": [
+     11,
+     19,
+     20,
+     12
+    ],
+    "recover": [
+     21
+    ],
+    "hit": [
+     13,
+     22,
+     18
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "mirror_du": false,
+   "glow": "figures/de-consultant-glow.png",
+   "hand": {
+    "s": [
+     22,
+     -34
+    ],
+    "d": [
+     -17,
+     -34
+    ],
+    "u": [
+     16,
+     -38
+    ]
+   },
+   "variants": {
+    "1": "c1",
+    "2": "c2"
+   },
+   "skins": {
+    "c1": {
+     "sheet": "figures/de-consultant-c1.png",
+     "glow": "figures/de-consultant-glow.png"
+    },
+    "c2": {
+     "sheet": "figures/de-consultant-c2.png",
+     "glow": "figures/de-consultant-glow.png"
+    }
+   }
+  },
+  "de-accountmanager": {
+   "sheet": "figures/de-accountmanager.png",
+   "class": "colleague",
+   "cell": [
+    52,
+    52
+   ],
+   "foot": [
+    26,
+    51
+   ],
+   "cols": 25,
+   "height": 50,
+   "stride": 3.0,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     16,
+     10,
+     17,
+     23,
+     24
+    ],
+    "strike": [
+     11,
+     19,
+     20,
+     12
+    ],
+    "recover": [
+     21
+    ],
+    "hit": [
+     13,
+     22,
+     18
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "mirror_du": false,
+   "glow": "figures/de-accountmanager-glow.png",
+   "variants": {
+    "1": "c1",
+    "2": "c2"
+   },
+   "skins": {
+    "c1": {
+     "sheet": "figures/de-accountmanager-c1.png",
+     "glow": "figures/de-accountmanager-glow.png"
+    },
+    "c2": {
+     "sheet": "figures/de-accountmanager-c2.png",
+     "glow": "figures/de-accountmanager-glow.png"
+    }
+   }
+  },
+  "de-loodgieter": {
+   "sheet": "figures/de-loodgieter.png",
+   "class": "colleague",
+   "cell": [
+    52,
+    60
+   ],
+   "foot": [
+    26,
+    59
+   ],
+   "cols": 25,
+   "height": 50,
+   "stride": 3.0,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     16,
+     10,
+     17,
+     23,
+     24
+    ],
+    "strike": [
+     11,
+     19,
+     20,
+     12
+    ],
+    "recover": [
+     21
+    ],
+    "hit": [
+     13,
+     22,
+     18
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "mirror_du": false,
+   "glow": "figures/de-loodgieter-glow.png",
+   "hand": {
+    "s": [
+     15,
+     -6
+    ],
+    "d": [
+     0,
+     -5
+    ],
+    "u": [
+     8,
+     -40
+    ]
+   },
+   "variants": {
+    "1": "c1",
+    "2": "c2"
+   },
+   "skins": {
+    "c1": {
+     "sheet": "figures/de-loodgieter-c1.png",
+     "glow": "figures/de-loodgieter-glow.png"
+    },
+    "c2": {
+     "sheet": "figures/de-loodgieter-c2.png",
+     "glow": "figures/de-loodgieter-glow.png"
+    }
+   }
   }
  }
 }

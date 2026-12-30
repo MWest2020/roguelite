@@ -1,0 +1,111 @@
+{
+ "rig": {
+  "rows": [
+   "s",
+   "d",
+   "u"
+  ],
+  "hip": 15,
+  "A": 6,
+  "w": [
+   5.4,
+   4.2
+  ],
+  "raise": 2.0,
+  "still_d": "L",
+  "still_u": "R",
+  "ready_own_legs": true,
+  "arm": 1.5
+ },
+ "meta": {
+  "mirror_du": false
+ },
+ "note": "phase 3 (floors 5-7): one prop, the pipe wrench in his RIGHT hand in every drawing (mirror_du false); the slam is the wrench's, the fitting leaves the wrench's end.",
+ "ops": [
+  {
+   "tag": "wrench-u",
+   "op": "paste",
+   "from": [
+    2,
+    8
+   ],
+   "box": [
+    9,
+    -20,
+    20,
+    -9
+   ],
+   "to": [
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     2,
+     7
+    ]
+   ],
+   "at": [
+    8,
+    -20
+   ],
+   "under": true,
+   "note": "the back walk is composed from the standing frame without the wrench: the stance's wrench laid at the right hand (picture's right), which does not swing (still_u R)"
+  },
+  {
+   "tag": "vest",
+   "op": "recolour",
+   "at": "all",
+   "box": [
+    -40,
+    -33,
+    40,
+    4
+   ],
+   "map": {
+    "#FFD84A": "#9BE564",
+    "#A8B34A": "#9BE564"
+   },
+   "note": "the safety vest in one flat lime with its dark olive shade: the reading left lime, yellow and olive at one value side by side, a speckle"
+  }
+ ],
+ "hand": {
+  "s": [
+   15,
+   -6
+  ],
+  "d": [
+   0,
+   -5
+  ],
+  "u": [
+   8,
+   -40
+  ],
+  "_doc": "phase 1d: where a shot leaves the figure in its strike (the wrench's jaw: the fitting is flung off it), per row, from the foot point of the finished sheet"
+ }
+}

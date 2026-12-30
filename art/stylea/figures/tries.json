@@ -75,5 +75,9 @@
  "de-influencer-act": "six (phase 2, floor 4): the first five calls were refused by the image service's quota (429), sent again unchanged.",
  "de-influencer-side": "two (the first refused by the quota).",
  "de-marketeer-act": "two (the first refused by the quota).",
- "de-moderator-fix2": "one (floor 4 gate): the side row's overhead swing in the near (right) arm from pull-back to contact, and the side hit with the hammer kept in the right hand."
+ "de-moderator-fix2": "one (floor 4 gate): the side row's overhead swing in the near (right) arm from pull-back to contact, and the side hit with the hammer kept in the right hand.",
+ "de-consultant-act": "two (the first reply named a reference, no picture).",
+ "de-consultant-side": "two (the first refused: the service had no capacity).",
+ "de-consultant-blow": "one; it came back as three rows of eight in the action sheet's order, not the blow's six (fixes blow_grid picks the six used).",
+ "de-accountmanager-act": "one, made with the earlier wording of his description (before 'light skin' and the side-profile sentence were added to it after his walk sheet's side heads came out blocky)."
 }
