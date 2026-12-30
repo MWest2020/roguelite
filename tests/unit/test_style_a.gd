@@ -44,12 +44,14 @@ static func _pngs(dir: String, out: Array) -> void:
 			out.append(dir.path_join(f))
 
 
-func _palette() -> Dictionary:
+## `first` (code review f5, M1): only the palette's first colours (the sprites' 103; the two pink floor
+## tones after them are the room light's only), 0 for all.
+func _palette(first := 0) -> Dictionary:
 	var set_ := {}
 	var img := _image(DIR + "palette.png")
 	if img == null:
 		return set_
-	for x in img.get_width():
+	for x in (img.get_width() if first <= 0 else mini(first, img.get_width())):
 		set_[img.get_pixel(x, 0).to_rgba32()] = true
 	return set_
 
@@ -79,7 +81,8 @@ func test_the_palette_has_105_colours_and_the_look_up_keeps_them() -> void:
 
 
 func test_every_picture_of_the_look_is_on_the_grid_and_the_palette() -> void:
-	var pal := _palette()
+	# (every picture on the sprites' 103: the pink floor tones are the light's only, a remap at run time)
+	var pal := _palette(StyleFx.SPRITE_COLOURS)
 	var files: Array = []
 	_pngs(DIR.trim_suffix("/"), files)
 	check(files.size() >= 2, "the look has pictures")
@@ -103,7 +106,7 @@ func test_every_picture_of_the_look_is_on_the_grid_and_the_palette() -> void:
 			elif not pal.has((data[i] << 24) | (data[i + 1] << 16) | (data[i + 2] << 8) | 255):
 				bad_colour += 1
 		eq(bad_alpha, 0, "%s: alpha is 0 or 255" % rel)
-		eq(bad_colour, 0, "%s: every pixel is a palette colour" % rel)
+		eq(bad_colour, 0, "%s: every pixel is one of the palette's first %d colours (the pink floor tones are the light's only)" % [rel, StyleFx.SPRITE_COLOURS])
 
 
 func test_the_figure_sheets_fit_their_table() -> void:

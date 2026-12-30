@@ -5170,6 +5170,7 @@ func _a_setup() -> void:
 	# The hitbox's mark: under the HUD, only while an enemy shot is a threat (hitbox_view.gd ARing).
 	_hitbox.a_under(_hud, _awear)
 	_hud.shot_shift = func() -> Dictionary: return _a_rel_last
+	_hud.ring_rects = func() -> Array[Rect2]: return _fx.a_ring_rects() if _fx != null else ([] as Array[Rect2])
 	# (fan levels of every attack this theme has, worked out now and not in the frame of a throw)
 	StyleShots.warm(pack)
 	# (phase 1d: the down card keeps clear of the colleagues just freed too: their feet, screen)
@@ -5225,9 +5226,11 @@ func _a_setup() -> void:
 		if not _eshot_layers.is_empty():
 			move_child(_ashots.enemy_root, _eshot_layers[-1].get_index() + 1)
 		var rels := []
+		# (code review f5, L3: read once, not per layer)
+		var specs := _enemy_shot_specs()
 		for layer in _eshot_layers:
 			var rel := ""
-			for spec in _enemy_shot_specs().values():
+			for spec in specs.values():
 				var key := "%s|%s|%d|%s" % [spec["sprite"], str(spec.get("orient", "fixed")) != "fixed", 0, Color.WHITE.to_html()]
 				if _atlas_cache.get(key) == layer.atlas:
 					rel = spec["sprite"]
@@ -5846,9 +5849,15 @@ func _a_release() -> Dictionary:
 				var near := (es.pos[i] as Vector2).distance_to(sim.player_pos) < A_SHOT_NEAR * 2.0
 				_a_rel_cache[keys[i]] = [across * float(at0[i]), si, true, en.id[k], near]
 			continue
-		if order.size() >= 8 or gap < 1.0:
+		# (floor 5 gate 1: "the budget cut, a fan of nine, reads as one pink skirt at her feet": a fan of
+		# eight and more is dealt as a fan; only a ring round the body, 250 degrees and more, keeps the
+		# older rule, and stays under its thrower while inside its drawing, the Printer's paper storm)
+		var ringed := order.size() >= 8 and gap * (order.size() - 1) >= 250.0
+		if ringed or gap < 1.0:
 			for j in order.size():
 				_a_rel_cache[keys[order[j]]] = []
+				if ringed:
+					_a_rel_who[keys[order[j]]] = en.id[k]
 			continue
 		var levels := StyleShots.fan_levels(order.size(), gap)
 		# (how far the hero is from the thrower when it throws: a shot is never drawn so far ahead
@@ -5869,6 +5878,11 @@ func _a_release() -> Dictionary:
 	for i in keys:
 		var c: Array = _a_rel_cache.get(keys[i], [Vector2.ZERO, 0.0])
 		if c.is_empty():
+			# (a ring: under its thrower's figures while inside its drawing, E_UNDER_MAX at most)
+			var rw := int(_a_rel_who.get(keys[i], -1))
+			var rk := en.slot_of(rw) if rw >= 0 else -1
+			if rk >= 0 and en.type[rk] < _afig_ids.size() and _afig_ids[en.type[rk]] != "" and _a_inside(rk, es.pos[i], _afig_ids[en.type[rk]]):
+				_a_wall_under[i] = true
 			continue
 		if c.size() >= 3:
 			# (a wall: drawn pulled in across its flight, less and less, _a_wall_pull)

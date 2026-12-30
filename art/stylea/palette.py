@@ -9,7 +9,8 @@ the game's screen pass reads: 64 x 64 x 64 RGB cells laid out 4096 x 64, each ho
 palette colour in Lab; a cell that holds a palette colour maps to it, so art on the palette passes
 unchanged). docs/reference/style-a.md says how the palette was chosen.
 
-The palette has three parts, in this order:
+The palette has five parts, in this order (the first 103 are the sprites' colours; the two pink floor
+tones of part 5 are the room light's only):
 1. ANCHORS: the theme's 22 colour tokens (theme.json `palette`): the HUD, the effects and the
    statuses are written in them, so they are in the palette exactly.
 2. RAMPS: hand-picked ramps for what style frame A does not show but the game needs (greens for

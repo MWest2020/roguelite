@@ -615,6 +615,7 @@ func a_floor_draw(ci: CanvasItem) -> void:
 		return
 	_a_zones(ci)
 	_a_shields(ci)
+	_a_slam_dust(ci)
 	if hints:
 		_a_telegraphs(ci)
 	var en := sim.enemies
@@ -675,7 +676,9 @@ func _a_bodies(c: Vector2, r: float) -> Array:
 const A_HASTE := Color("#B14DFF")
 const A_SHIELD_EDGE := Color("#3F2578")
 ## Phase 2: the first flash of an enemy's slam ring, the pink ramp's light step.
-const A_FLASH_PINK := Color("#FFD0E4")
+## (floor 5 gate 1: "the shockwave flashes near-white on its first frame": the pink ramp's light
+## step, #FF8CC0, a palette colour; #FFD0E4 was none and went to the near-white)
+const A_FLASH_PINK := Color("#FF8CC0")
 const A_SHIELD_RIM := Color("#7A1848")
 const A_BOSS_H := 68.0
 const A_FOE_H := 50.0
@@ -782,6 +785,45 @@ func _a_telegraphs(ci: CanvasItem) -> void:
 			_:
 				var length := float(at.get("speed", 450.0)) * float(at.get("time", 0.4))
 				_a_lane(ci, c0, GameView.to_screen(p + dir * length), dir, red, fill, 2)
+
+
+## Phase 3 (floor 5 gate 1, agy: "speech bubbles clip the shockwaves"): the boxes of the rings on the
+## floor now, a slam's blast and a rally's pulse, in view units (the HUD keeps its boxes off them).
+func a_ring_rects() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for sl in _slams:
+		var r: float = sl[1] * GameView.SCALE
+		var c := GameView.to_view(sl[0])
+		out.append(Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0))
+	for rl in _rallies:
+		var r: float = rl[1] * GameView.SCALE
+		var c := GameView.to_view(rl[0])
+		out.append(Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0))
+	return out
+
+
+## Phase 3 (floor 5 gate 1: "the CFO holds her windup 0.85 s with nothing on the floor; the ring and
+## the invoices come in one frame"): a slam about to land shakes the carpet where it will hit, without
+## the red hints (Mark, 15 Dec 2026: no red hints by default; `hints` draws the danger zone): a ring of
+## paper-white dust chips on the floor that grows out to the slam's reach with its fuse, thicker as it
+## nears; under the figures.
+const A_DUST_CHIPS := 16
+func _a_slam_dust(ci: CanvasItem) -> void:
+	var en := sim.enemies
+	for e in en.count:
+		if en.alive[e] == 0 or en.mv_state[e] != EnemyPool.MV_WINDUP or EnemyPhase.move_kind(sim, e) != "slam":
+			continue
+		var t: int = en.type[e]
+		var attacks: Array = sim.enemy_defs[t].get("attacks", []) if t < sim.enemy_defs.size() else []
+		var a := int(en.mv_attack[e])
+		if a >= attacks.size() or not attacks[a] is Dictionary:
+			continue
+		var fill := clampf(1.0 - en.mv_t[e] / maxf(en.mv_len[e], 0.001), 0.0, 1.0)
+		var r := float(attacks[a].get("radius", 80.0)) * GameView.SCALE * (0.25 + 0.75 * fill)
+		var n := A_DUST_CHIPS if fill > 0.5 else A_DUST_CHIPS / 2
+		for k in n:
+			var ang := TAU * float(k) / float(n) + float(int(sim.tick / 4)) * 0.15
+			StyleFx.chip(ci, (GameView.to_screen(en.pos[e]) + Vector2(cos(ang) * r, sin(ang) * r)).round(), pal["paper"], 0.45 + 0.5 * fill)
 
 
 ## A lane on the floor from `a` to `b`: dashes in the dark pink, filled up to `fill` in the pink,

@@ -151,6 +151,8 @@ const YOUNG := 1.4
 const FAN_CLEAR := 13.0
 ## Phase 3: per fan of three dealt by _three_r, its outer shots' lead (buffer pixels), by fan_levels' key.
 static var _three := {}
+## Phase 3: per fan of eight to eleven (fan_levels' key) its near row's lead (buffer pixels).
+static var _wide := {}
 static var _levels := {}
 
 
@@ -165,6 +167,15 @@ static func fan_levels(n: int, gap: float) -> PackedInt32Array:
 	var best := PackedInt32Array()
 	best.resize(maxi(n, 0))
 	best.fill(0)
+	# (floor 5 gate 1: a fan of eight to eleven, the CFO's budget cut of nine, is dealt too: in two
+	# rows, every other shot a step further out, the near row as far out as keeps every other shot
+	# FAN_CLEAR apart (fan_lead), so no two shots of the fan touch; the search is for seven and fewer)
+	if n > 7 and n <= 11 and FAN_R0 * deg_to_rad(gap) < FAN_CLEAR:
+		for j in n:
+			best[j] = j % 2
+		_wide[key] = maxf(FAN_R0, ceilf(FAN_CLEAR / maxf(2.0 * sin(deg_to_rad(gap)), 0.001)))
+		_levels[key] = best
+		return best
 	if n >= 2 and n <= 7 and FAN_R0 * deg_to_rad(gap) < FAN_CLEAR:
 		var best_score := [-1.0, 0, 1 << 30]
 		for code in int(pow(3, n)):
@@ -217,6 +228,10 @@ static func _three_r(gap: float) -> float:
 ## Phase 3: how far out (buffer pixels) shot `j`'s level `level` puts it in a fan of `n` shots `gap`
 ## degrees apart: FAN_R0 + level steps, or a fan of three's own lead (_three_r).
 static func fan_lead(n: int, gap: float, level: int) -> float:
+	if n > 7:
+		var wkey := "%d|%d" % [n, int(round(gap))]
+		if _wide.has(wkey):
+			return float(_wide[wkey]) + level * FAN_STEP
 	if n == 3 and level == 1:
 		var key := "%d|%d" % [n, int(round(gap))]
 		if _three.has(key):
@@ -235,7 +250,7 @@ static func warm(p: ThemePack) -> void:
 			continue
 		var n := int(a.get("count", 1))
 		var spread := float(a.get("spread", 0.0))
-		if n >= 2 and n <= 7 and spread > 0.0:
+		if n >= 2 and n <= 11 and spread > 0.0 and spread < 250.0:
 			fan_levels(n, spread / (n - 1))
 
 
@@ -392,7 +407,8 @@ func _tinted(tex: Texture2D, tint: Color) -> Texture2D:
 		var pt: Texture2D = pack.texture("palette.png")
 		var pimg: Image = pt.get_image() if pt != null else null
 		if pimg != null:
-			for x in pimg.get_width():
+			# (code review f5, M2: the sprites' colours only; the two pink floor tones are the light's)
+			for x in mini(pimg.get_width(), StyleFx.SPRITE_COLOURS):
 				_palette.append(pimg.get_pixel(x, 0))
 	var img := tex.get_image()
 	img.convert(Image.FORMAT_RGBA8)
@@ -577,10 +593,14 @@ func enemy(look: int, at: Vector2, vel: Vector2, age: float, i: int, tick: int, 
 	# sparks lay over the one who threw it)
 	if e[1] != null and not young:
 		var row := _row(age, vel.length(), e[2], i, tick)
+		# (floor 5 gate 1: "side-by-side trails dissolve into pixel dust": shots side by side show the
+		# short streak, one phase, and only every other one of them: the streaks stay lines)
+		if crowd and (i & 1) == 1:
+			row = -1
 		if row >= 0:
 			# (enemy shots side by side: the short streaks)
 			if crowd:
-				row &= 1
+				row = 0
 			(e[1] as Layer).put(p, col, row)
 			_note(e[1], col, row)
 	return true

@@ -480,3 +480,30 @@ func test_floor_rings_are_cut_at_a_closets_box() -> void:
 		seen += 1
 	check(seen > 0, "a closet or a hall on the floor (%d)" % seen)
 	await _stop(main)
+
+
+## Code review f5, M3: the style-only shot pictures (the Plumber's fitting) change nothing with the
+## look off; with it on, the fitting is there and only the Plumber's diamond row changes.
+func test_the_style_only_shots_leave_the_game_look_alone() -> void:
+	var off := ThemePack.open("b_helpdesk")
+	var on := ThemePack.open("b_helpdesk")
+	on.style = "a"
+	var m_off = load("res://game/main.gd").new()
+	m_off.pack = off
+	var m_on = load("res://game/main.gd").new()
+	m_on.pack = on
+	eq(m_off._enemy_shot_specs(), off.meta.get("enemyShots", {}), "look off: the theme's shot pictures, unchanged")
+	eq(m_off._enemy_shot_looks(), off.meta.get("enemyShotLooks", {}), "look off: who throws what, unchanged")
+	var specs: Dictionary = m_on._enemy_shot_specs()
+	check(specs.has("fitting"), "look on: the fitting is there")
+	for k in off.meta.get("enemyShots", {}):
+		eq(specs.get(k), off.meta["enemyShots"][k], "look on: the theme's %s unchanged" % k)
+	var looks: Dictionary = m_on._enemy_shot_looks()
+	var theirs: Dictionary = off.meta.get("enemyShotLooks", {})
+	eq(str((looks.get("de_loodgieter", {}) as Dictionary).get("diamond", "")), "fitting", "look on: the Plumber throws the fitting")
+	for id in theirs:
+		if id == "de_loodgieter":
+			continue
+		eq(looks.get(id), theirs[id], "look on: %s throws what it did" % id)
+	m_off.free()
+	m_on.free()
