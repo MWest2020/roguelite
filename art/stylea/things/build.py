@@ -176,7 +176,9 @@ def _cost(a: np.ndarray, axis: int) -> np.ndarray:
 def fit(a: np.ndarray, tw: int, th: int) -> np.ndarray:
     """`a` at tw x th by dropping or doubling whole columns and rows: the ones where the sprite
     changes least (no one-pixel line in them). Never resampled."""
-    for axis, target in ((1, tw), (0, th)):
+    for axis, target in ((1, tw), (0, th)) * 3:
+        # (a second and third pass where one could not reach the size: no two lines that touch
+        # go in one pass, so a piece read at more than twice its size needs another; phase 3)
         n = a.shape[axis]
         d = target - n
         if d == 0:
@@ -399,6 +401,104 @@ def computers(sizes: dict) -> None:
         save(heap, f"props/{kind}-broken.png")
 
 
+# Phase 3: a department's own computers and lore terminal (floors 5-7), one sheet each
+# (src/computers-<look>.jpg: three computers and the broken heap on the department's own stand,
+# and its low terminal), under props/<look>/ with the Helpdesk's names, sizes, faces, cracks and
+# lit look (game/object_layer.gd looks there first on that department's floors). Style A shows
+# only the low terminal (terminal-c), so that is the one a department has. Where each screen's
+# middle lies goes to screens-looks.json for the room's light (art/stylea/room/light.py).
+# (the departments are the sheets there are: src/computers-<look>.*; a terminal's text is blue
+# unless named here)
+LOOK_TINT = {"server": "green"}
+BROKEN_LOOK = (56, 48)
+
+
+def _one_screen(a: np.ndarray) -> np.ndarray:
+    """A department's computer with a second, smaller screen (Marketing's tablet beside its monitor):
+    the face goes on the largest; any other magenta field is a dark glass, not a violet glow."""
+    scr = is_screen(a)
+    lab, n = ndi.label(scr)
+    if n < 2:
+        return a
+    big = 1 + int(np.argmax(ndi.sum(scr, lab, range(1, n + 1))))
+    out = a.copy()
+    out[scr & (lab != big), :3] = (30, 34, 48)
+    return out
+
+
+def _screen_mid(scr: np.ndarray) -> list:
+    ys, xs = np.where(scr)
+    return [int(xs.mean()), int(ys.mean())] if len(xs) else [28, 14]
+
+
+def _plain_chin(a: np.ndarray, scr: np.ndarray) -> np.ndarray:
+    """The departments' all-in-ones come with a maker's mark on the chin under the screen (AGENTS.md: no
+    logos): the chin's darker pixels inside its outline take the chin's own colour."""
+    out = a.copy()
+    ys, xs = np.where(scr)
+    if len(ys) == 0:
+        return out
+    y0, x0, x1 = ys.max() + 2, xs.min() + 2, xs.max() - 1
+    band = out[y0:y0 + 6, x0:x1]
+    solid = band[..., 3] > 0
+    lum = band[..., :3].astype(int).sum(-1)
+    if not solid.any():
+        return out
+    chin = np.median(band[solid][:, :3], axis=0).astype(np.uint8)
+    dark = solid & (lum < int(chin.astype(int).sum()) - 90)
+    # (only a mark inside the chin: light two pixels left and right of it; an outline running
+    # along the chin's edge has its own dark beside it and stays)
+    light = solid & ~dark
+    side = np.zeros_like(dark)
+    side[:, 2:-2] = light[:, :-4] & light[:, 4:]
+    band[dark & side, :3] = chin
+    return out
+
+
+def computers_look(sizes: dict) -> None:
+    faces = {"": face_grin, "-pane": face_pane, "-fruit": face_fruit, "-penguin": face_penguin}
+    strength = {"": ("cyan", 1.0), "-pane": ("cyan", 1.0), "-fruit": ("cyan", 0.8), "-penguin": ("cyan", 0.7),
+                # (floor 4's gate round 2: the white-and-red browser face threw an amber pool,
+                # olive on a teal floor; a department's pools are cool)
+                "-sus": ("cyan", 0.6), "-hidden": ("cyan", 1.0)}
+    screens = {}
+    for look in sorted({p.stem.split("-", 1)[1] for p in SRC.glob("computers-*.*")}):
+        try:
+            pcs = cut(f"computers-{look}", 5)
+        except SystemExit as e:
+            print(f"  skipped computers-{look}: {e}")
+            continue
+        # (left to right: the three computers, the broken heap, the terminal)
+        for kind, src in (("screen", pcs[0]), ("crt", pcs[1]), ("tower", pcs[2])):
+            src = _one_screen(src)
+            base, scr = piece(src, *COMPUTER)
+            if kind == "crt":
+                base = _plain_chin(base, scr)
+            sizes[f"props/{look}/{kind}.png"] = [list(src.shape[1::-1]), list(COMPUTER)]
+            variants = dict(faces)
+            if kind == "screen":
+                variants.update({"-sus": face_sus, "-hidden": face_hidden})
+            mid = _screen_mid(scr)
+            for suffix, face in variants.items():
+                shown = _paint(base, scr, face)
+                for stage, tail in enumerate(("", "-hit1", "-hit2")):
+                    save(cracks(shown, scr, stage), f"props/{look}/{kind}{suffix}{tail}.png")
+                hue, k = strength[suffix]
+                screens[f"props/{look}/{kind}{suffix}.png"] = [mid + [hue, k]]
+        # (a department's heap stays on its whole stand: taller than the Helpdesk's cart top)
+        heap, _ = piece(pcs[3], *BROKEN_LOOK)
+        for kind in ("screen", "crt", "tower"):
+            save(heap, f"props/{look}/{kind}-broken.png")
+        tw, th, _ = TERMINALS["terminal-c"]
+        base, scr = piece(pcs[4], tw, th)
+        sizes[f"props/{look}/terminal-c.png"] = [list(pcs[4].shape[1::-1]), [tw, th]]
+        save(_paint(base, scr, _lines(False, LOOK_TINT.get(look, "blue"))), f"props/{look}/terminal-c.png")
+        save(_paint(base, scr, _lines(True, LOOK_TINT.get(look, "blue"))), f"props/{look}/terminal-c-lit.png")
+        screens[f"props/{look}/terminal-c.png"] = [_screen_mid(scr) + ["cyan", 0.7]]
+    if screens:
+        (HERE / "screens-looks.json").write_text(json.dumps(screens, indent=0) + "\n")
+
+
 def terminals(sizes: dict) -> None:
     pcs = cut("terminals", 3)
     for (name, (tw, th, tint)), src in zip(TERMINALS.items(), pcs):
@@ -573,7 +673,8 @@ def verify() -> int:
     bad = 0
     n = 0
     for d in ("props", "projectiles", "fx", "hud", "title"):
-        for p in sorted((OUT / d).glob("*.png")):
+        # (phase 3: and a department's own props, props/<look>/)
+        for p in sorted((OUT / d).glob("*.png")) + sorted((OUT / d).glob("*/*.png")):
             n += 1
             a = np.asarray(Image.open(p).convert("RGBA"))
             why = []
@@ -594,7 +695,7 @@ def verify() -> int:
 def main() -> None:
     sizes = {}
     draw.main()
-    for step in (computers, terminals, vending):
+    for step in (computers, terminals, vending, computers_look):
         try:
             step(sizes)
         except SystemExit as e:

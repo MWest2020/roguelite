@@ -1254,6 +1254,64 @@
      24
     ]
    ]
+  },
+  {
+   "tag": "p3-eyes",
+   "op": "recolour",
+   "at": [
+    [
+     0,
+     11
+    ],
+    [
+     0,
+     19
+    ],
+    [
+     0,
+     20
+    ],
+    [
+     0,
+     12
+    ],
+    [
+     0,
+     21
+    ]
+   ],
+   "box": [
+    -18,
+    -52,
+    22,
+    -30
+   ],
+   "map": {
+    "#FFFFFF": "#A8F0FF",
+    "#F4F1E8": "#A8F0FF",
+    "#DCE6EC": "#2DE2C4",
+    "#C4C8CC": "#2DE2C4"
+   },
+   "_doc": "phase 3 (f4 gate g1 agy: the cyan glow behind his glasses dropped to white in the side blow): the lenses' white to the possessed cyan, as in the stance"
+  },
+  {
+   "tag": "p3-phone",
+   "op": "cell",
+   "to": [
+    [
+     0,
+     16
+    ]
+   ],
+   "from": [
+    0,
+    8
+   ],
+   "by": [
+    0,
+    0
+   ],
+   "_doc": "phase 3 (f4 gate g1 agy: the phone changed hands entering the windup, through a stiff half-front drawing): from the side the way into the windup is the stance, the phone still in his hand at his chest; the pull-back swings that arm back with it"
   }
  ],
  "drift": {

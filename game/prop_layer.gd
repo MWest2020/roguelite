@@ -153,6 +153,55 @@ func a_pieces() -> Array:
 	return out
 
 
+## Phase 3 (style A): the solid piece that stands in front of a figure whose feet are at layout y
+## `feet` and hides at least `share` of its body box `body` (layout units), the one that hides most;
+## null when none does (main.gd `_a_ghost` draws the figure's outline over it).
+## `extra` (phase 3): more solid pieces to look at, the room objects (ObjectLayer.a_solid: the
+## computers and the terminal), every one of them solid.
+func a_cover(body: Rect2, feet: float, share: float, extra: Array = []) -> Sprite2D:
+	var best: Sprite2D = null
+	var most := share * body.get_area()
+	# (code review 3 L8: the two lists one after the other, nothing allocated)
+	for s in _sprites:
+		if not is_instance_valid(s) or not s.get_meta("solid", true) or not (s.get_meta("obstacle", Rect2()) as Rect2).has_area():
+			continue
+		var a := _a_hides(s, body, feet)
+		if a >= most:
+			most = a
+			best = s
+	for s in extra:
+		var a := _a_hides(s, body, feet)
+		if a >= most:
+			most = a
+			best = s
+	return best
+
+
+## Phase 3: how much of `body` sprite `s` hides when it stands in front of feet at `feet` (0: none).
+func _a_hides(s: Sprite2D, body: Rect2, feet: float) -> float:
+	if not is_instance_valid(s) or not s.visible or s.texture == null:
+		return 0.0
+	# (in front: its foot line is lower on the screen than the figure's feet)
+	if s.position.y <= feet:
+		return 0.0
+	var cut := Rect2(s.position + s.offset, s.texture.get_size()).intersection(body)
+	return cut.get_area() if cut.has_area() else 0.0
+
+
+## Phase 3: built for the room the sim is in.
+func ready_for(room: RoomLayout) -> bool:
+	return _room == room
+
+
+## Phase 3: the template's pieces standing in the room (for the wall pieces, room_view.a_hangings).
+func a_standing() -> Array:
+	var out: Array = []
+	for s in _sprites:
+		if is_instance_valid(s) and s.visible and s.texture != null:
+			out.append(s)
+	return out
+
+
 ## The template obstacle a prop stands on: its x range holds the foot and its bottom edge is
 ## within 8 units of it. An empty Rect2 when there is none (decoration).
 func _obstacle_under(foot: Vector2) -> Rect2:

@@ -381,6 +381,9 @@ SCREENS = {
     # its row of hot desks, four laptops, a little dimmer)
     "room/open/workstation.png": [[19, 18, "cyan", 0.9], [56, 18, "cyan", 0.9], [94, 18, "cyan", 0.9]],
     "room/open/meeting-table.png": [[15, 28, "cyan", 0.6], [45, 28, "cyan", 0.6], [76, 28, "cyan", 0.6], [107, 28, "cyan", 0.6]],
+    # (phase 3: Marketing's white double hot desk, two slim monitors)
+    "room/marketing/workstation.png": [[31, 13, "cyan", 0.9], [83, 13, "cyan", 0.9]],
+    "room/marketing/desk.png": [[27, 12, "cyan", 1.0]], "room/marketing/desk-b.png": [[27, 12, "cyan", 1.0]],
     # (the canteen's counter: its warm lamp over the trays)
     "props/counter.png": [[48, 16, "amber", 0.8]],
 }
@@ -441,9 +444,18 @@ def pieces() -> dict:
     out = {}
     # (phase 2: a department's own furniture, room/<look>/<piece>.png; not its bases)
     looks = [f"room/{d.name}" for d in sorted((OUT / "room").iterdir()) if d.is_dir()]
+    # (phase 3: a department's own computers and terminal, props/<look>/, their screens as the
+    # things build found them, art/stylea/things/screens-looks.json)
+    looks += [f"props/{d.name}" for d in sorted((OUT / "props").iterdir()) if d.is_dir()]
+    sl = HERE.parent / "things" / "screens-looks.json"
+    screens = dict(SCREENS)
+    if sl.exists():
+        screens.update(json.loads(sl.read_text()))
     for folder in ["room", "props"] + looks:
         for p in sorted((OUT / folder).glob("*.png")):
-            if p.name.startswith(("base", "front-wall", "inner-")):
+            # (phase 3, code review 2 L9: a department's wall pieces, hang-*.png and wall-a*.png,
+            # are drawn on the wall and lit by hangings.json; no piece entry is read for them)
+            if p.name.startswith(("base", "front-wall", "inner-", "hang-", "wall-a")):
                 continue
             rel = f"{folder}/{p.name}"
             a = np.asarray(Image.open(p).convert("RGBA"))
@@ -456,8 +468,8 @@ def pieces() -> dict:
             key = rel
             for suffix in ALIAS:
                 key = key.replace(suffix + ".png", ".png")
-            if key in SCREENS:
-                e["screens"] = SCREENS[key]
+            if key in screens:
+                e["screens"] = screens[key]
             out[rel] = e
     return out
 

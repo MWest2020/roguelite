@@ -152,3 +152,22 @@ The light: `light.py` `LOOK_RAMPS` gives each department its own table (`light.j
 - The ring light throws a faint cool pool, not an amber one (it read olive on the teal); the violet screen's halo is the violet `#9558C0`, not the pink-grey `#75617F`.
 - A beam's end and edge in a department fall off steeply (`look_geo` `falloff`, `falloff_side`, `edge`), so they end in a seam of two or three pixels, not a fringe of dither.
 - HR and Marketing put one of their own pieces (the interview table; the mood board) in the back-wall row in two rooms of three and always in the boss room, at the first free place (`game/room_view.gd` `A_SET`); a closet's or a hall's inner walls carry a piece of the department's wall besides the clock (`room/<look>/wall-a.png`: a night-city window, the sunset, the sticky notes).
+
+### Phase 3, Marketing after floor 4's gate round 1 (30 Dec 2026)
+
+- **Wall pieces are hung where nothing stands in front of them.** A department's base is drawn without its wall pieces; `build.py` `hangings` cuts each (with its halo on the plaster) into a picture of its own, `room/<look>/hang-<base>-<n>.png`, and writes where it goes and the pool it throws (`room/<look>/hangings.json`, which replaces `lights-<look>.json`). `game/room_view.gd` `a_hangings` hangs one only where nothing of the back-wall row (furniture, a desk, the set piece) and no note on the wall (the whiteboard, a poster, the rainbow) stands within four layout units of it; `game/stylea/glow_view.gd` lights the floor under the ones hung. The gate saw a desk over half the video screen and an easel flush against it.
+- **The sticky notes** are drawn here on a cork board (`sticky_board`, three layouts) in paper tones (cream, pale yellow, a grey-blue, one pale pink), each with its curled edge a step darker and no outline; the generated cluster had ink outlines and the pink and cyan kept for enemy shots and possession.
+- **A closet's or a hall's walls take Marketing's pieces in turn** (`wall-a.png` a small board, `wall-a-1.png` the chart, `wall-a-2.png` another board; `WALL_A_MORE`), no longer one picture stamped on every face, and short enough to stay above the skirting.
+- **The studio light is a softbox on a stand** (`softbox`, drawn here), not a ring on a tripod: the gate read the wall's ring light as the enemy Ring Light.
+
+### Phase 3, Marketing before floor 4's gate round 2 (30 Dec 2026)
+
+- **Marketing's own double desk** (`src/workstation-marketing.jpg`, `build.py` `look_workstation`): a white hot desk with a pale grey felt divider and a muted violet stripe, two slim monitors, a succulent and a mug, and the same desk from behind; `room/marketing/workstation.png` and `workstation-back.png` at the Helpdesk's 116 x 56, so no template room on floor 4 stands the Helpdesk's desk with beige monitors; the back-wall row's single desks by rule from its halves (`desk.png`, `desk-b.png` with the mug, `desk-back.png`), 56 x 52, outlined again. Model agy `generate_image`, `gen.sh` (phase-3 quota logger), 30 Dec 2026, references `frames/frame-a-pixel-office.jpg`, `slices/src/room-a.jpg`; one try; prompt `prompts/workstation-marketing.txt`; no edits (read with a median of five picture pixels).
+- **Lit wall pieces keep their light where they fit:** a piece that throws light (the softbox, a wall screen, a window) moves along the wall to the nearest free place, up to 48 pixels each way, instead of being left out; the back door and what is already hung count as taken; lit pieces are drawn first, so a piece beside one hangs over its halo (`game/room_view.gd` `a_hangings`).
+
+### Phase 3, Marketing after floor 4's gate round 2 (30 Dec 2026)
+
+- The softbox's halo is round its lamp head, one flat step of pale cyan (`#85A2AB`, the hue of its pool) with a dithered fringe, no longer a grey egg round the whole stand; Marketing's other halos have the dithered fringe too (`halo_fringe`).
+- The video screen is in the blues (`recolour`, one palette colour for one) with a cyan halo and pool: its violet competed with the way on's.
+- A department's computer with the white-and-red browser face throws a cool pool (cyan, 0.6; things `computers_look`), not an amber one that read olive on the teal floor.
+- light.json no longer lists the wall pieces' pictures (`hang-*`, `wall-a*`): they are lit through `hangings.json` (code review 2, L9).
