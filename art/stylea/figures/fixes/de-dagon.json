@@ -1,0 +1,815 @@
+{
+ "rig": {
+  "rows": [
+   "s",
+   "d",
+   "u"
+  ],
+  "hip": 15,
+  "A": 6,
+  "w": [
+   5.8,
+   4.6
+  ],
+  "raise": 2.0,
+  "still_d": "L",
+  "still_u": "R",
+  "ready_own_legs": true,
+  "arm": 1.5
+ },
+ "meta": {
+  "mirror_du": false
+ },
+ "note": "phase 4 (floors 10-14): one prop, the silver-blue fish in his RIGHT hand in every drawing (mirror_du false); he throws it: it leaves the hand at the contact (11) and the shot is the pink fish from there.",
+ "blow_mid": {
+  "pitch": 3.0,
+  "scale": 0.9,
+  "rows": [
+   "d",
+   "u"
+  ],
+  "poses": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "_doc": "the blow picture drew its front and back in-betweens about a tenth smaller than its ready stances: read again a tenth larger"
+ },
+ "hurt_grid": [
+  8,
+  [
+   0,
+   2,
+   4,
+   6
+  ]
+ ],
+ "note_hurt": "the hurt picture came back as three rows of eight and dropped the fish in the recoil and the stagger: the hit is a flinch of the ready stance (op lean, the CTO's rule), the fish staying in his right hand",
+ "ops": [
+  {
+   "tag": "p4-fish-s",
+   "op": "erase",
+   "at": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     0,
+     7
+    ]
+   ],
+   "box": [
+    -26,
+    -18,
+    1,
+    -9
+   ],
+   "colours": [
+    "#99AFBA",
+    "#C4C8CC",
+    "#DCE6EC",
+    "#85A2AB",
+    "#3B6379",
+    "#56607A",
+    "#284350",
+    "#2B3140",
+    "#1E2230"
+   ],
+   "ink_too": true,
+   "_doc": "the side walk's legs are drawn by rule (rig) and cut the fish he carries at his hip into a stub: it is taken out and the ready stance's fish laid in each walk frame where that frame's hand is"
+  },
+  {
+   "tag": "p4-fish-s",
+   "op": "paste",
+   "from": [
+    0,
+    8
+   ],
+   "box": [
+    -22,
+    -17,
+    -1,
+    -9
+   ],
+   "colours": [
+    "#99AFBA",
+    "#C4C8CC",
+    "#DCE6EC",
+    "#85A2AB",
+    "#3B6379",
+    "#56607A",
+    "#284350",
+    "#2B3140",
+    "#1E2230",
+    "#5F828D",
+    "#213845",
+    "#15242D"
+   ],
+   "to": [
+    0,
+    0
+   ],
+   "at": [
+    -24,
+    -17
+   ]
+  },
+  {
+   "tag": "p4-fish-s",
+   "op": "paste",
+   "from": [
+    0,
+    8
+   ],
+   "box": [
+    -22,
+    -17,
+    -1,
+    -9
+   ],
+   "colours": [
+    "#99AFBA",
+    "#C4C8CC",
+    "#DCE6EC",
+    "#85A2AB",
+    "#3B6379",
+    "#56607A",
+    "#284350",
+    "#2B3140",
+    "#1E2230",
+    "#5F828D",
+    "#213845",
+    "#15242D"
+   ],
+   "to": [
+    0,
+    1
+   ],
+   "at": [
+    -22,
+    -16
+   ]
+  },
+  {
+   "tag": "p4-fish-s",
+   "op": "paste",
+   "from": [
+    0,
+    8
+   ],
+   "box": [
+    -22,
+    -17,
+    -1,
+    -9
+   ],
+   "colours": [
+    "#99AFBA",
+    "#C4C8CC",
+    "#DCE6EC",
+    "#85A2AB",
+    "#3B6379",
+    "#56607A",
+    "#284350",
+    "#2B3140",
+    "#1E2230",
+    "#5F828D",
+    "#213845",
+    "#15242D"
+   ],
+   "to": [
+    0,
+    2
+   ],
+   "at": [
+    -20,
+    -17
+   ]
+  },
+  {
+   "tag": "p4-fish-s",
+   "op": "paste",
+   "from": [
+    0,
+    8
+   ],
+   "box": [
+    -22,
+    -17,
+    -1,
+    -9
+   ],
+   "colours": [
+    "#99AFBA",
+    "#C4C8CC",
+    "#DCE6EC",
+    "#85A2AB",
+    "#3B6379",
+    "#56607A",
+    "#284350",
+    "#2B3140",
+    "#1E2230",
+    "#5F828D",
+    "#213845",
+    "#15242D"
+   ],
+   "to": [
+    0,
+    3
+   ],
+   "at": [
+    -23,
+    -16
+   ]
+  },
+  {
+   "tag": "p4-fish-s",
+   "op": "paste",
+   "from": [
+    0,
+    8
+   ],
+   "box": [
+    -22,
+    -17,
+    -1,
+    -9
+   ],
+   "colours": [
+    "#99AFBA",
+    "#C4C8CC",
+    "#DCE6EC",
+    "#85A2AB",
+    "#3B6379",
+    "#56607A",
+    "#284350",
+    "#2B3140",
+    "#1E2230",
+    "#5F828D",
+    "#213845",
+    "#15242D"
+   ],
+   "to": [
+    0,
+    4
+   ],
+   "at": [
+    -23,
+    -16
+   ]
+  },
+  {
+   "tag": "p4-fish-s",
+   "op": "paste",
+   "from": [
+    0,
+    8
+   ],
+   "box": [
+    -22,
+    -17,
+    -1,
+    -9
+   ],
+   "colours": [
+    "#99AFBA",
+    "#C4C8CC",
+    "#DCE6EC",
+    "#85A2AB",
+    "#3B6379",
+    "#56607A",
+    "#284350",
+    "#2B3140",
+    "#1E2230",
+    "#5F828D",
+    "#213845",
+    "#15242D"
+   ],
+   "to": [
+    0,
+    5
+   ],
+   "at": [
+    -21,
+    -17
+   ]
+  },
+  {
+   "tag": "p4-fish-s",
+   "op": "paste",
+   "from": [
+    0,
+    8
+   ],
+   "box": [
+    -22,
+    -17,
+    -1,
+    -9
+   ],
+   "colours": [
+    "#99AFBA",
+    "#C4C8CC",
+    "#DCE6EC",
+    "#85A2AB",
+    "#3B6379",
+    "#56607A",
+    "#284350",
+    "#2B3140",
+    "#1E2230",
+    "#5F828D",
+    "#213845",
+    "#15242D"
+   ],
+   "to": [
+    0,
+    6
+   ],
+   "at": [
+    -22,
+    -16
+   ]
+  },
+  {
+   "tag": "p4-fish-s",
+   "op": "paste",
+   "from": [
+    0,
+    8
+   ],
+   "box": [
+    -22,
+    -17,
+    -1,
+    -9
+   ],
+   "colours": [
+    "#99AFBA",
+    "#C4C8CC",
+    "#DCE6EC",
+    "#85A2AB",
+    "#3B6379",
+    "#56607A",
+    "#284350",
+    "#2B3140",
+    "#1E2230",
+    "#5F828D",
+    "#213845",
+    "#15242D"
+   ],
+   "to": [
+    0,
+    7
+   ],
+   "at": [
+    -23,
+    -17
+   ]
+  },
+  {
+   "tag": "p4-fish-s",
+   "op": "outline",
+   "at": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     0,
+     7
+    ]
+   ],
+   "box": [
+    -26,
+    -20,
+    2,
+    -7
+   ]
+  },
+  {
+   "tag": "p4-fish-u",
+   "op": "paste",
+   "from": [
+    2,
+    8
+   ],
+   "box": [
+    8,
+    -20,
+    18,
+    -2
+   ],
+   "to": [
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     2,
+     7
+    ]
+   ],
+   "_doc": "from behind the walk's legs are composed by rule from the standing frame's and dropped the fish hanging from his right hand (picture's right): the stance's fish laid in every back walk frame (the right arm does not swing, rig still_u R)"
+  },
+  {
+   "tag": "p4-hit",
+   "op": "lean",
+   "to": [
+    0,
+    13
+   ],
+   "from": [
+    0,
+    8
+   ],
+   "by": [
+    -2,
+    2
+   ],
+   "hip": -23,
+   "neck": -37,
+   "head_by": [
+    -1,
+    0
+   ]
+  },
+  {
+   "tag": "p4-hit",
+   "op": "lean",
+   "to": [
+    0,
+    22
+   ],
+   "from": [
+    0,
+    8
+   ],
+   "by": [
+    -1,
+    1
+   ],
+   "hip": -23
+  },
+  {
+   "tag": "p4-hit",
+   "op": "lean",
+   "to": [
+    0,
+    18
+   ],
+   "from": [
+    0,
+    8
+   ],
+   "by": [
+    0,
+    1
+   ],
+   "hip": -23,
+   "neck": -37
+  },
+  {
+   "tag": "p4-hit",
+   "op": "lean",
+   "to": [
+    1,
+    13
+   ],
+   "from": [
+    1,
+    8
+   ],
+   "by": [
+    0,
+    2
+   ],
+   "hip": -23,
+   "neck": -37,
+   "head_by": [
+    0,
+    0
+   ]
+  },
+  {
+   "tag": "p4-hit",
+   "op": "lean",
+   "to": [
+    1,
+    22
+   ],
+   "from": [
+    1,
+    8
+   ],
+   "by": [
+    0,
+    1
+   ],
+   "hip": -23
+  },
+  {
+   "tag": "p4-hit",
+   "op": "lean",
+   "to": [
+    1,
+    18
+   ],
+   "from": [
+    1,
+    8
+   ],
+   "by": [
+    0,
+    1
+   ],
+   "hip": -23,
+   "neck": -37
+  },
+  {
+   "tag": "p4-hit",
+   "op": "lean",
+   "to": [
+    2,
+    13
+   ],
+   "from": [
+    2,
+    8
+   ],
+   "by": [
+    0,
+    2
+   ],
+   "hip": -23,
+   "neck": -37,
+   "head_by": [
+    0,
+    0
+   ]
+  },
+  {
+   "tag": "p4-hit",
+   "op": "lean",
+   "to": [
+    2,
+    22
+   ],
+   "from": [
+    2,
+    8
+   ],
+   "by": [
+    0,
+    1
+   ],
+   "hip": -23
+  },
+  {
+   "tag": "p4-hit",
+   "op": "lean",
+   "to": [
+    2,
+    18
+   ],
+   "from": [
+    2,
+    8
+   ],
+   "by": [
+    0,
+    1
+   ],
+   "hip": -23,
+   "neck": -37
+  },
+  {
+   "tag": "p4-throw",
+   "op": "erase",
+   "at": [
+    1,
+    19
+   ],
+   "box": [
+    -41,
+    -33,
+    -14,
+    -8
+   ],
+   "colours": [
+    "#99AFBA",
+    "#C4C8CC",
+    "#DCE6EC",
+    "#3B6379",
+    "#56607A",
+    "#5F828D",
+    "#85A2AB",
+    "#284350",
+    "#213845",
+    "#2B3140",
+    "#15242D",
+    "#677072"
+   ],
+   "ink_too": true,
+   "_doc": "one fish: it leaves the hand in the first contact drawing (11) and is gone from the second (19); the shot is the pink fish from there (the Mail Carrier's parcel rule)"
+  },
+  {
+   "tag": "p4-throw",
+   "op": "erase",
+   "at": [
+    0,
+    19
+   ],
+   "box": [
+    34,
+    -36,
+    44,
+    -17
+   ],
+   "ink_too": true
+  },
+  {
+   "tag": "p4-throw",
+   "op": "erase",
+   "at": [
+    0,
+    19
+   ],
+   "box": [
+    28,
+    -28,
+    34,
+    -18
+   ],
+   "colours": [
+    "#99AFBA",
+    "#C4C8CC",
+    "#DCE6EC",
+    "#3B6379",
+    "#56607A",
+    "#5F828D",
+    "#85A2AB",
+    "#284350",
+    "#213845",
+    "#2B3140",
+    "#15242D",
+    "#677072"
+   ],
+   "ink_too": true
+  },
+  {
+   "tag": "p4-throw",
+   "op": "erase",
+   "at": [
+    2,
+    19
+   ],
+   "box": [
+    10,
+    -67,
+    33,
+    -56
+   ],
+   "ink_too": true
+  },
+  {
+   "tag": "p4-throw",
+   "op": "erase",
+   "at": [
+    2,
+    19
+   ],
+   "box": [
+    22,
+    -57,
+    33,
+    -49
+   ],
+   "ink_too": true
+  },
+  {
+   "tag": "p4-throw",
+   "op": "loose",
+   "at": [
+    [
+     0,
+     19
+    ],
+    [
+     1,
+     19
+    ],
+    [
+     2,
+     19
+    ]
+   ]
+  },
+  {
+   "tag": "p4-throw",
+   "op": "outline",
+   "at": [
+    [
+     0,
+     19
+    ],
+    [
+     1,
+     19
+    ],
+    [
+     2,
+     19
+    ]
+   ]
+  }
+ ],
+ "hand": {
+  "s": [
+   34,
+   -30
+  ],
+  "d": [
+   -24,
+   -21
+  ],
+  "u": [
+   20,
+   -60
+  ],
+  "_doc": "where the fish leaves the hand in the contact drawing (11), per row, from the foot point of the finished sheet"
+ }
+}

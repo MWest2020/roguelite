@@ -66,6 +66,11 @@ SKIP = {"de-klant": ORANGE, "de-stagiair": ORANGE + AMBER, "de-postbode": ORANGE
         "de-moderator": ORANGE + AMBER, "boss-klant": ORANGE[:2],
         "de-engagementboer": ORANGE[:2], "de-ambassadeur": ORANGE + AMBER,
         "de-influencer": ORANGE + AMBER, "de-marketeer": AMBER}
+# Phase 4 (floors 10-14): Dagon, a colleague a little bigger than the others (hurtbox up 62 against the Plumber's 59 at
+# 50 px and the bosses' 70-78 at 67-68: 54, the top of the colleague's range).
+FIGURES["de-dagon"] = "colleague"
+HEIGHT["de-dagon"] = 54
+SKIP["de-dagon"] = ORANGE + AMBER
 # Phase 2: the Picket Line (boss-picket) is a group (group.py): three "parts", each built as a figure of its own (64 px,
 # a boss's people before the group grows to 68), laid side by side under the banner. A part is no figure of the game:
 # its sheets are read by group.py and removed, it has no entry in figures.json.
@@ -1178,6 +1183,18 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
                         mm |= (part[..., :3] == hx(c)).all(-1)
                     m &= mm
                 part[m] = 0
+                if o.get("ink_too"):
+                    # (phase 4, Dagon's freed drawings: what is taken out by colour leaves its outline) the ink pixels of
+                    # the box that no longer touch a coloured pixel go with it; ink that touches the figure stays its outline
+                    v = view(cell)
+                    a = v[..., 3] > 0
+                    col = a & ~(v[..., :3] == INK).all(-1)
+                    pad = np.pad(col, 1)
+                    near = pad[1:-1, :-2] | pad[1:-1, 2:] | pad[:-2, 1:-1] | pad[2:, 1:-1]
+                    gone = a & ~col & ~near
+                    gm = np.zeros_like(gone)
+                    gm[y0:y1, x0:x1] = gone[y0:y1, x0:x1]
+                    v[gm] = 0
         elif kind == "move":
             y0, y1, x0, x1 = box_of(o["box"])
             v = view(o["at"])
@@ -2198,6 +2215,17 @@ def build_figure(fid, palette, check):
         head_ref = ink(scale(walk[1][fx.get("walk", {}).get("d", [0])[0]], fw), palette)
         blow, blow_lift = read_fit(f"{fid}-blow", 3, int(fx.get("blow_grid", [6])[0]), cuts.get("blow"), head_ref, target, fw, palette, fx.get("blow_pitch"), fx.get("blow_scale"))
         blow, blow_lift = pick_grid(blow, blow_lift, fx.get("blow_grid"))
+        if fx.get("blow_mid"):
+            # (phase 4, Dagon: the blow picture drew its in-betweens smaller than its ready stances, so the windup and the
+            # throw popped 5-8 px down) fixes "blow_mid": {"pitch": p, "scale": k, "rows": [...], "poses": [...]}: those
+            # poses of those rows read again at the picture's pitch p and the scale k
+            bm = fx["blow_mid"]
+            again, again_lift = read_fit(f"{fid}-blow", 3, int(fx.get("blow_grid", [6])[0]), cuts.get("blow"), head_ref, target, fw, palette, bm["pitch"], bm["scale"])
+            again, again_lift = pick_grid(again, again_lift, fx.get("blow_grid"))
+            for key in bm.get("rows", ["d", "u"]):
+                r = FACINGS.index(key)
+                for i in bm.get("poses", [1, 2, 3, 4]):
+                    blow[r][i], blow_lift[r][i] = again[r][i], again_lift[r][i]
         if list(SRC.glob(f"{fid}-blow2.*")):
             # (a second try of the blow picture, for the single poses fixes "src" names as "blow2:k")
             blow2, blow2_lift = read_fit(f"{fid}-blow2", 3, int(fx.get("blow2_per", 6)), cuts.get("blow2"), head_ref, target, fw, palette, fx.get("blow2_pitch"), fx.get("blow2_scale"))

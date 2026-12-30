@@ -433,11 +433,21 @@ def enemy_shots(hue: str = "pink", swap: bool = False) -> None:
     for y in (-1.5, 0.5, 2.5):
         sc.line(-3.5 + abs(y) * 0.6, y, 3.5 - abs(y) * 0.6, y, hot)
     shot("e-form", sc, "pink", turn=False)
-    # The arrow family: a dart with a white heart, its fins behind.
-    sc = Scene(upright=False)
-    sc.poly([(8, 0), (1, -4.5), (2, -1.5), (-4, -1.5), (-7, -4), (-5.5, 0), (-7, 4), (-4, 1.5), (2, 1.5), (1, 4.5)], ramp=_face(H))
-    sc.rect(-2, -0.5, 4, 0.5, hot)
+    # The arrow family: the fish (Dagon's, floors 10-14; phase 4: it was a dart with a white heart, the fins behind,
+    # which read as a chevron, not as the fish he holds): a plump body nosing forward, a forked tail, a dark eye and a hot
+    # gill arc; its back stays up whichever way it flies (upright).
+    sc = Scene()
+    sc.disc(1.6, 0, 6.8, 4.3, ramp=_face(H))
+    sc.poly([(-3.5, -1.6), (-9.0, -5.0), (-6.8, 0), (-9.0, 5.0), (-3.5, 1.6)], ramp=_face(H))
+    sc.rect(4, -2, 6, 0, dark)
+    sc.line(2, -2, 2, 2, hot).line(1, -3, 1, -3, hot).line(1, 3, 1, 3, hot)
     shot("e-fish", sc, "pink")
+    # Dagon's bubbles (his tide's ring; phase 4, it fell back to the old art): the circle family, its outline a big bubble
+    # with a small one beside it at its upper right (no other round shot comes as two), a white shine in each, the big one's
+    # middle the hot pink seen through the skin.
+    sc = Scene().disc(-1.5, 1.5, 5.2, ramp=_face(H)).disc(5.0, -5.0, 2.4, ramp=_face(H))
+    sc.disc(-1.0, 2.0, 3.0, colour=H[1]).rect(-5, -2, -3, -1, WHITE).rect(-5, -1, -4, 0, WHITE).dot(4, -6, WHITE)
+    shot("e-bubble", sc, "pink", turn=False)
     # The star family: a crescent, its back leading.
     sc = Scene(upright=False).disc(0, 0, 7.4, ramp=_face(H)).disc(-4.6, 0, 6.4, cut=True)
     shot("e-crescent", sc, "pink")

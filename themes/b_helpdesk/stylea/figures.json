@@ -24469,6 +24469,85 @@
     }
    }
   },
+  "de-dagon": {
+   "sheet": "figures/de-dagon.png",
+   "class": "colleague",
+   "cell": [
+    92,
+    68
+   ],
+   "foot": [
+    46,
+    67
+   ],
+   "cols": 27,
+   "height": 54,
+   "stride": 3.0,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9,
+     25,
+     26
+    ],
+    "wind": [
+     16,
+     10,
+     17,
+     23,
+     24
+    ],
+    "strike": [
+     11,
+     19,
+     20,
+     12
+    ],
+    "recover": [
+     21
+    ],
+    "hit": [
+     13,
+     22,
+     18
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "mirror_du": false,
+   "glow": "figures/de-dagon-glow.png",
+   "hand": {
+    "s": [
+     34,
+     -30
+    ],
+    "d": [
+     -24,
+     -21
+    ],
+    "u": [
+     20,
+     -60
+    ]
+   }
+  },
   "boss-picket": {
    "sheet": "figures/boss-picket.png",
    "class": "boss",

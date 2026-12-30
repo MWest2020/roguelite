@@ -363,3 +363,21 @@ Phase 3, floor 7 gate round 3 (the CEO and three of the Board's colleagues; no n
   the back hand at his side in the way in), the front hand is empty; his chest badge is the stance's lanyard and card in
   the windup (it smeared into a wide pale V).
 - **The Jurist**: the form is in her back hand in the way into the windup (it popped in a drawing later).
+
+Phase 4, floors 10-14 (Dagon, `de-dagon`; five pictures: walk, act, blow, side, hurt):
+
+- **A colleague a little bigger**: 54 px (`HEIGHT`), the top of the colleague's range: his hurtbox reaches 62 up, against the
+  Plumber's 59 at 50 px and the bosses' 70-78 at 67-68. He appears only on stage-3 floors and has no `variants`, so no stage
+  skin: his own drawing is the eldritch one (a sea-green scaled fish-man, crest fin, gills, barnacles, glowing eyes, violet
+  tentacles from behind the neck, a soggy red tie and a lanyard).
+- **One fish, in his right hand** (`mirror_du` false): it hangs from his hand in the walk, the idle and the hit, is drawn back
+  in the windup, leaves the hand in the first contact drawing (11) and is gone from the second (19, op `erase` with
+  `"ink_too"`: the ink of what was taken out by colour goes where it no longer touches a coloured pixel); the hand is empty
+  through the in-between and the recovery and holds a fish again in the way back up (21). The shot is the pink fish
+  (`fx.py` `e-fish`, now a fish with a forked tail and an eye, upright; it was a dart) and his tide's ring the pink bubble
+  pair (`e-bubble`, new in style A: it fell back to the old art).
+- **`blow_mid`** (fixes): the blow picture drew its front and back in-betweens a tenth smaller than its ready stances (the
+  windup and the throw popped 5-8 px down); those poses are read again at the picture's pitch and a larger scale.
+- The side walk's legs drawn by rule cut the fish at his hip: the stub is taken out and the stance's fish laid in each frame
+  where its hand is; from behind the walk's composed legs dropped it: the stance's fish laid in every back frame (his right
+  arm does not swing). The hit is a flinch of the ready stance (op `lean`): the hurt picture dropped the fish.

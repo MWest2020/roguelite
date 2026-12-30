@@ -469,6 +469,21 @@
   "src/de-loodgieter-walk.jpg",
   "ref/pose-strike.png"
  ],
+ "de-dagon-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-klant.png",
+  "ref/de-dagon-design.png"
+ ],
+ "de-dagon-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/de-dagon-design.png",
+  "src/de-dagon-walk.jpg"
+ ],
+ "de-dagon-strike": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/de-dagon-walk.jpg",
+  "ref/pose-strike.png"
+ ],
  "boss-cfo-walk": [
   "frames/frame-a-pixel-office.jpg",
   "ref/slice-pm.png",
@@ -960,6 +975,21 @@
  "de-loodgieter-hurt": [
   "src/de-loodgieter-walk.jpg",
   "src/de-loodgieter-act.jpg",
+  "ref/pose-hurt.png"
+ ],
+ "de-dagon-blow": [
+  "src/de-dagon-walk.jpg",
+  "src/de-dagon-act.jpg",
+  "ref/pose-blow-throw.png"
+ ],
+ "de-dagon-side": [
+  "src/de-dagon-walk.jpg",
+  "src/de-dagon-act.jpg",
+  "ref/pose-side-throw.png"
+ ],
+ "de-dagon-hurt": [
+  "src/de-dagon-walk.jpg",
+  "src/de-dagon-act.jpg",
   "ref/pose-hurt.png"
  ],
  "boss-cfo-blow": [

@@ -75,10 +75,17 @@
   },
   "projectiles/e-fish.png": {
    "atlas": "projectiles/a16/e-fish.png",
-   "frame": 24,
+   "frame": 28,
    "cols": 16,
-   "trail": "projectiles/a16/trail-pink-8-7-20.png",
-   "reach": 28
+   "trail": "projectiles/a16/trail-pink-10-8-23.png",
+   "reach": 33
+  },
+  "projectiles/e-bubble.png": {
+   "atlas": "projectiles/a16/e-bubble.png",
+   "frame": 28,
+   "cols": 1,
+   "trail": "projectiles/a16/trail-pink-6-11-19.png",
+   "reach": 25
   },
   "projectiles/e-crescent.png": {
    "atlas": "projectiles/a16/e-crescent.png",
@@ -356,8 +363,12 @@
    "frame": 68,
    "rows": 4
   },
-  "projectiles/a16/trail-pink-8-7-20.png": {
-   "frame": 72,
+  "projectiles/a16/trail-pink-10-8-23.png": {
+   "frame": 84,
+   "rows": 4
+  },
+  "projectiles/a16/trail-pink-6-11-19.png": {
+   "frame": 68,
    "rows": 4
   },
   "projectiles/a16/trail-pink-8-11-20.png": {
@@ -484,8 +495,12 @@
    "frame": 68,
    "rows": 4
   },
-  "projectiles/a16/trail-amber-8-7-20.png": {
-   "frame": 72,
+  "projectiles/a16/trail-amber-10-8-23.png": {
+   "frame": 84,
+   "rows": 4
+  },
+  "projectiles/a16/trail-amber-6-11-19.png": {
+   "frame": 68,
    "rows": 4
   },
   "projectiles/a16/trail-amber-8-11-20.png": {
@@ -654,10 +669,17 @@
   },
   "projectiles/e-fish.png": {
    "atlas": "projectiles/a16/swap/e-fish.png",
-   "frame": 24,
+   "frame": 28,
    "cols": 16,
-   "trail": "projectiles/a16/trail-amber-8-7-20.png",
-   "reach": 28
+   "trail": "projectiles/a16/trail-amber-10-8-23.png",
+   "reach": 33
+  },
+  "projectiles/e-bubble.png": {
+   "atlas": "projectiles/a16/swap/e-bubble.png",
+   "frame": 28,
+   "cols": 1,
+   "trail": "projectiles/a16/trail-amber-6-11-19.png",
+   "reach": 25
   },
   "projectiles/e-crescent.png": {
    "atlas": "projectiles/a16/swap/e-crescent.png",

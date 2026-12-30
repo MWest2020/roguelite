@@ -1059,6 +1059,21 @@ KEEP["de-loodgieter"] = "The ONE big silver-grey pipe wrench stays in his RIGHT 
 HURT_NOTE["de-consultant"] = " (the black briefcase still held in his left hand, clearly visible)"
 HURT_NOTE["de-accountmanager"] = " (the white contract still held in his left hand, clearly visible)"
 HURT_NOTE["de-loodgieter"] = " (the pipe wrench still held in his right hand, clearly visible; the beanie still on)"
+# ---- Phase 4 (30 Dec 2026), floors 10-14: Dagon, a colleague a little bigger than the others (54 px), who appears only on
+# stage-3 floors: his own drawing carries the eldritch look (no stage skin). One prop, the fish in his RIGHT hand, which
+# is what he throws (the shot is the pink fish from the contact on).
+FIGS["de-dagon"] = dict(cls="colleague", size="one fifth", ref="slice-klant", costume=True,
+    who="'the Fish-Man from the flooded basement archive': a hulking FISH-MAN office colleague, a little taller and much broader than an ordinary colleague, NOT a human: a heavy barrel chest and thick arms, a thick neck that merges into a big round fish head, sea-green scaly skin (darker green scales on the back, the arms and the legs), a pale sage-green ribbed belly, a dark blue spiny crest fin running from his brow over the top of the head and down the back of the neck, three dark gill slits on each side of the neck, big round bulging eyes that glow cyan without pupils, a wide down-turned lipless fish mouth, a few small white barnacles on his shoulders, webbed dark blue hands and big flat webbed dark blue feet. He wears NO shirt: only a soggy dark red necktie hanging from his bare neck down his belly and a pale grey lanyard with a white ID card on his chest. He holds ONE silver-blue fish (as long as his forearm, a dark blue back, a silver belly, a forked tail) by its tail in his RIGHT hand in every sprite, always the right, the fish hanging head down at his side when he walks; his left hand is free. He is possessed by something from the deep: two or three small dark violet tentacles curl up from behind his neck; he leans forward, hunched, the webbed hands like claws.",
+    wind="the right arm drawn far back behind the shoulder holding the silver-blue fish by its tail, about to throw it, the body turned",
+    strike1="the same right arm whipped forward at full stretch, the silver-blue fish just leaving the webbed fingers, leaning in",
+    strike2="the follow-through: the right arm down across the body, the right hand empty, leaning forward, the weight on the front foot",
+    freed=("freed and dazed: the same fish-man but NOT possessed any more: plain round dark eyes with black pupils (no glow), no tentacles, swaying, the left webbed hand on his head, the fish hanging from the right hand",
+           "freed and relieved: not possessed (plain dark eyes with black pupils, no tentacles), standing upright, the shoulders dropping, a small fishy smile, the fish hanging from the right hand"))
+STRIKES["de-dagon"] = {k: v + " (the fish is in his RIGHT hand)" for k, v in throw("the silver-blue fish by its tail").items()}
+BLOWS["de-dagon"] = ("throw", blow_throw(hand="the right hand", held=" holding the silver-blue fish by its tail", out="the silver-blue fish just leaving the webbed fingertips (its tail still touching the hand)", after=", the right hand empty",
+                                         ready=", the silver-blue fish hanging by its tail from the right hand at his side", rise=", a silver-blue fish hanging by its tail from the right hand again"))
+KEEP["de-dagon"] = "He is a big scaly sea-green fish-man in EVERY sprite (never a human face, never a shirt or a jacket): the dark blue crest fin over the head, the bulging eyes glowing cyan, the gill slits, the dark red necktie and the grey lanyard with its white card keep their shape; the ONE silver-blue fish is in his RIGHT hand (from the front on the picture's left, from behind on the picture's right), never in the left hand, never two fish, except where a pose says the hand is empty; the violet tentacles curl from behind his neck in every sprite. There are no water drops, bubbles, splashes or symbols in the air. "
+HURT_NOTE["de-dagon"] = " (the silver-blue fish still held by its tail in his right hand, clearly visible; the crest fin still on his head)"
 # ---- Phase 3 (30 Dec 2026), floors 5-7: the CFO, the CTO, the CEO and the Big Printer. Frugal (the image quota), as the
 # Purpose boss: no first `move-` pictures and no strike picture; each attack drawn once with its in-betweens (`mv-`).
 # Lessons from floor 4: one prop in ONE hand named in every pose; the cyan eyes in every possessed drawing (the build keeps
@@ -1265,6 +1280,18 @@ def main():
         # (phase 3: the approved small thing, the Printer, as the second reference)
         refs[f"{fid}-walk"] = ["frames/frame-a-pixel-office.jpg", "src/de-printer-walk.jpg", f"ref/{fid}-design.png"]
         refs[f"{fid}-act"] = refs[f"{fid}-walk"] + [f"src/{fid}-walk.jpg"]
+    # (phase 4: Dagon's action sheet with three references, the frame, his design and his walk sheet: with four the
+    # image tool came back three times without a picture)
+    refs["de-dagon-act"] = ["frames/frame-a-pixel-office.jpg", "ref/de-dagon-design.png", "src/de-dagon-walk.jpg"]
+    _p = HERE / "prompts" / "de-dagon-act.txt"
+    _t = _p.read_text()
+    for _a, _b in (("as the sprites in the second reference image (an approved sprite sheet of this game)", "as the sprites in the third reference image (this character's own approved walk sheet)"),
+                   ("FROM THE FIRST TWO IMAGES", "FROM THE FIRST AND THE THIRD IMAGE"),
+                   ("The FOURTH image is this character's own walk sheet", "The THIRD image is this character's own walk sheet"),
+                   ("Costume and colours from the third image", "Costume and colours from the second image")):
+        assert _a in _t, _a
+        _t = _t.replace(_a, _b)
+    _p.write_text(_t)
     (HERE / "refs.json").write_text(json.dumps(refs, indent=1) + "\n")
 
 

@@ -18,6 +18,8 @@ SRC["de-zwam"] = ("de-zwam.png", 4)
 # Phase 3, floors 5-7: the colleagues and the bosses of Service, the server room and the board.
 for _fid in ("de-consultant", "de-accountmanager", "de-loodgieter", "boss-printer", "boss-cfo", "boss-cto", "boss-ceo"):
     SRC[_fid] = (_fid + ".png", 4)
+# Phase 4: Dagon (floors 10-14).
+SRC["de-dagon"] = ("de-dagon.png", 4)
 for fid, (name, n) in SRC.items():
     im = Image.open(CH / name).convert("RGBA")
     w = im.width // n
