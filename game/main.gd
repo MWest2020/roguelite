@@ -1457,6 +1457,15 @@ func _build_nodes() -> void:
 		var rel := "status/%s.png" % id
 		icons.append(pack.texture(rel) if ResourceLoader.exists(pack.dir + rel) else null)
 	_fx.status_icons = icons
+	# (floor 7's gate round 2: a status icon right over a style A figure's head, fx_view a_head)
+	_fx.a_head = func(e: int) -> float:
+		if _afig == null or e < 0 or e >= sim.enemies.count:
+			return 0.0
+		var t: int = sim.enemies.type[e]
+		var fid: String = _afig_ids[t] if t >= 0 and t < _afig_ids.size() else ""
+		if fid.is_empty() or not _afig.has(fid):
+			return 0.0
+		return float(_a_head_up.get(e, _afig.height(fid) - FEET))
 	add_child(_fx)
 	var shots: Dictionary = _enemy_shot_specs()
 	# A shape the theme does not draw falls back to its first enemy-shot sprite.
@@ -5147,6 +5156,17 @@ const A_RING_LEAD_MAX := 24.0
 ## Buffer pixels across from a ring shot's line within which the hero is in its way (his half width
 ## and the shot's, with air): only such a shot's lead is fitted short of him.
 const A_RING_HERO_SIDE := 22.0
+## Floor 7's gate round 2: buffer pixels a fitted fan shot is spread across at most (_a_release).
+const A_FAN_SPREAD_MAX := 16.0
+## Buffer pixels two dealt pictures of a fitted fan keep apart across their flight, or along it (a
+## coin shot is about 20 long and 7 wide).
+const A_FAN_LAT := 11.0
+const A_FAN_LONG := 22.0
+## Floor 7's gate round 2: buffer pixels a tall figure's drawing is lowered at most to keep its top
+## under the top bar at the back wall (_a_enemy; ObjectLayer.A_TOP).
+const A_FIG_TOP_PUSH := 10.0
+## Per enemy slot, layout units from its middle up to the top of its drawing as drawn this frame.
+var _a_head_up := {}
 
 
 ## Phase 3: whether world point `p` lies inside the drawing of enemy slot `k` (figure `fid`): its
@@ -5195,6 +5215,8 @@ const A_THROW_TICKS := 9
 ## Phase 1d: per enemy shot (its fire point and tick) the hand offset and the lead decided when it
 ## was fired (_a_release), and the shifts of the last frame (the HUD keeps clear of the drawn shot).
 var _a_rel_cache := {}
+## Floor 7's gate round 2: a dealt fan's shot's spread across its flight (key as _a_rel_cache, layout units).
+var _a_rel_side := {}
 ## Code review f5-2 M2: a dealt fan's shot's place in its volley (key as _a_rel_cache), stable for its life.
 var _a_rel_slot := {}
 var _a_rel_last := {}
@@ -5793,15 +5815,41 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 	# (phase 3, floor 5: a bounce, the Printer rattling across the room, Purpose going viral, hops:
 	# each leg a parabola of whole pixels, StyleFigures.bounce_lift; the shadow stays on the floor and
 	# is a pixel narrower each side at the top)
+	var hop_lift := 0.0
+	var deck := 0.0
 	if en.mv_state[k] == EnemyPool.MV_BOUNCE and clip == "strike":
 		# (code review f5-2 L4: the height looked up once)
 		var top_px := _a_bounce_height(fid, mv)
 		var lift_px := StyleFigures.bounce_lift(sim.tick - int(st[6]), _a_bounce_leg(fid, mv), top_px)
+		# (a move drawn in a taller cell than the figure's own stands that much higher in it: the
+		# CTO on his drone's deck)
+		if not mv.is_empty():
+			var mc: Array = _afig.move_meta(fid, mv).get("cell", [])
+			var bc: Array = _afig.meta(fid).get("cell", [])
+			if mc.size() == 2 and bc.size() == 2:
+				deck = maxf(float(mc[1]) - float(bc[1]), 0.0) / GameView.A_K
 		if lift_px > 0:
 			s.position.y -= float(lift_px) / GameView.A_K
 			sh.position.y += float(lift_px) / GameView.A_K
+			hop_lift = float(lift_px) / GameView.A_K
 			if lift_px * 3 >= top_px * 2:
 				sh.scale.x *= A_BOUNCE_SHRINK
+	# (floor 7's gate round 2: "the CTO's head clips into the top HUD box when he hovers at the back
+	# wall"): a tall figure near the back wall has its top under the top bar, as what stands against
+	# the wall (object_layer.gd A_TOP): its hop comes down first, its shadow staying on the floor, then
+	# the whole drawing with its shadow is lowered, A_FIG_TOP_PUSH at most; where it sorts, where it
+	# is hit and the Core do not change
+	if big:
+		var fig_top := s.position.y - _afig.height(fid) - deck
+		if fig_top < ObjectLayer.A_TOP:
+			var back := minf(ObjectLayer.A_TOP - fig_top, hop_lift)
+			s.position.y += back
+			sh.position.y -= back
+			fig_top += back
+			if fig_top < ObjectLayer.A_TOP:
+				s.position.y += minf(ceilf((ObjectLayer.A_TOP - fig_top) * GameView.A_K), A_FIG_TOP_PUSH) / GameView.A_K
+	# (where the top of the drawing is, for a status icon over it: fx_view a_head)
+	_a_head_up[k] = GameView.to_screen(en.pos[k]).y - (s.position.y - _afig.height(fid) - deck)
 	var g := _glow_sprites[k]
 	var gt := _afig.glow(fid, skin) if mv.is_empty() else _afig.move_glow(fid, mv, skin)
 	g.visible = gt != null and clip != "freed" and not arriving
@@ -5837,6 +5885,12 @@ func _a_parity(i: int) -> int:
 	return (roundi(at.x) + roundi(at.y) + born + roundi(rad_to_deg((es.vel[i] as Vector2).angle()) / 7.0)) & 1
 
 
+## Floor 7's gate round 2: whether two dealt pictures `d` apart (buffer pixels), the shot flying
+## along `dir`, lie clear of each other: A_FAN_LAT across its flight or A_FAN_LONG along it.
+static func _a_fan_clear(d: Vector2, dir: Vector2) -> bool:
+	return absf(d.dot(Vector2(-dir.y, dir.x))) >= A_FAN_LAT or absf(d.dot(dir)) >= A_FAN_LONG
+
+
 func _a_release() -> Dictionary:
 	var out := {}
 	# (a clock that went back is a new run: what was decided for the last one goes)
@@ -5845,6 +5899,7 @@ func _a_release() -> Dictionary:
 		_a_rel_who.clear()
 		_a_rel_ring.clear()
 		_a_rel_slot.clear()
+		_a_rel_side.clear()
 	_a_rel_tick = sim.tick
 	var es := sim.eshots
 	var en := sim.enemies
@@ -5975,29 +6030,105 @@ func _a_release() -> Dictionary:
 					_a_rel_who[keys[order[j]]] = en.id[k]
 			continue
 		var levels := StyleShots.fan_levels(order.size(), gap)
-		# (how far the hero is from the thrower when it throws: a shot is never drawn so far ahead
-		# that its picture reaches the hero before it does, StyleShots.ahead_fit; decided now, so
-		# nothing jumps later)
-		var hero_d: float = en.pos[k].distance_to(sim.player_pos) * GameView.SCALE
-		# (code review f5-2 M1: one fit for the whole volley, every lead cut by the same amount, so the
-		# rows stay FAN_STEP apart however close the hero is; a fit per shot ended both rows at the
-		# same distance and a fan of nine closed into one arc again. The furthest shot decides it)
-		var max_lead := 0.0
-		var max_along := 0.0
-		var max_speed := 0.0
+		# (floor 7's gate round 2: "the budget-cut fan leaves as one overlapping pink pile at her feet
+		# for 4-8 frames": code review f5-2 M1's one fit for the whole volley cut every lead by what
+		# the furthest shot needed, so with the hero close the near row's lead was 0 and both rows lay
+		# on the hand. Only a shot whose line passes the hero, A_RING_HERO_SIDE across as a small
+		# ring's, can reach him ahead of itself: only those are fitted (ahead_fit), one cut for all of
+		# them, so their rows stay FAN_STEP apart while room allows; every other shot keeps its lead.
+		# Where a cut picture comes close to a neighbour, the shots are spread across instead, outwards
+		# from the fitted shot whose line passes closest to the hero and never towards him, until two
+		# neighbours lie clear of each other (_a_fan_clear), A_FAN_SPREAD_MAX at most; held and let go with
+		# the lead (release_shift `side`), across the flight only, so it never moves a picture along its line and no shot is shown later than it is,
+		# decided now, nothing jumps later)
+		var lead_full := []
+		var along_full := []
+		var in_way := []
+		var cut := 0.0
 		for j in order.size():
-			var dj := (es.vel[order[j]] as Vector2).normalized()
-			max_lead = maxf(max_lead, StyleShots.fan_lead(order.size(), gap, levels[j]))
-			max_along = maxf(max_along, hand.dot(dj))
-			max_speed = maxf(max_speed, es.vel[order[j]].length() * GameView.SCALE)
-		var f := StyleShots.ahead_fit(hero_d, max_speed, max_lead / GameView.A_K + max_along)
-		var cut := max_lead * (1.0 - f)
+			var i: int = order[j]
+			var dj := (es.vel[i] as Vector2).normalized()
+			var lj := StyleShots.fan_lead(order.size(), gap, levels[j])
+			var aj := maxf(hand.dot(dj), 0.0)
+			lead_full.append(lj)
+			along_full.append(aj)
+			var at_f: Vector2 = es.pos[i] - es.vel[i] * es.age[i]
+			var to_h: Vector2 = sim.player_pos - at_f
+			var al_h := to_h.dot(dj)
+			var side_f := (to_h - dj * al_h).length() * GameView.SCALE * GameView.A_K
+			var way := al_h > 0.0 and side_f < A_RING_HERO_SIDE
+			in_way.append(way)
+			if way:
+				var ahead := lj / GameView.A_K + aj
+				var keep := ahead * StyleShots.ahead_fit(al_h * GameView.SCALE, es.vel[i].length() * GameView.SCALE, ahead)
+				cut = maxf(cut, (ahead - keep) * GameView.A_K)
+		var lead_of := []
+		for j in order.size():
+			lead_of.append(maxf(float(lead_full[j]) - cut, 0.0) if in_way[j] else float(lead_full[j]))
+		# (the fitted shot whose line passes closest to the hero stays on its line; the others of the
+		# fitted few are spread away from it, so away from the hero too)
+		var anchor := -1
+		var anchor_side := INF
+		for j in order.size():
+			if in_way[j]:
+				var i2: int = order[j]
+				var d2 := (es.vel[i2] as Vector2).normalized()
+				var th: Vector2 = sim.player_pos - (es.pos[i2] - es.vel[i2] * es.age[i2])
+				var sd := absf(th.dot(Vector2(-d2.y, d2.x)))
+				if sd < anchor_side:
+					anchor_side = sd
+					anchor = j
+		# (where each picture is dealt to, buffer pixels from the hand, and how far it is spread across:
+		# from the anchor outwards each shot is moved away from it, a pixel at a time, until it is
+		# clear of the one or two before it (_a_fan_clear), A_FAN_SPREAD_MAX at most; never towards the hero)
+		var side_px := []
+		side_px.resize(order.size())
+		side_px.fill(0.0)
+		if anchor >= 0 and cut > 0.0:
+			var da := (es.vel[order[anchor]] as Vector2).normalized()
+			var pic := []
+			pic.resize(order.size())
+			for j in order.size():
+				var dj := (es.vel[order[j]] as Vector2).normalized()
+				pic[j] = dj * (StyleShots.FIRE_R * GameView.A_K + float(lead_of[j]))
+			for pass_s in [1, -1]:
+				var j: int = anchor + pass_s
+				while j >= 0 and j < order.size():
+					var i: int = order[j]
+					var dir := (es.vel[i] as Vector2).normalized()
+					var sgn := signf(da.cross(dir))
+					var perp := Vector2(-dir.y, dir.x) * sgn
+					var to_hh: Vector2 = sim.player_pos - (es.pos[i] - es.vel[i] * es.age[i])
+					if sgn != 0.0 and perp.dot(to_hh) <= 0.0:
+						var p0: Vector2 = pic[j]
+						var sp := 0.0
+						while sp < A_FAN_SPREAD_MAX:
+							var q := p0 + perp * sp
+							var clear := _a_fan_clear(q - (pic[j - pass_s] as Vector2), dir)
+							var j2: int = j - 2 * pass_s
+							if clear and j2 >= 0 and j2 < order.size():
+								clear = _a_fan_clear(q - (pic[j2] as Vector2), dir)
+							if clear:
+								break
+							sp += 1.0
+						side_px[j] = sp
+						pic[j] = p0 + perp * sp
+					j += pass_s
 		for j in order.size():
 			var i: int = order[j]
 			var dir := (es.vel[i] as Vector2).normalized()
-			var lead := maxf(StyleShots.fan_lead(order.size(), gap, levels[j]) - cut, 0.0)
-			var along := maxf(hand.dot(dir), 0.0)
-			_a_rel_cache[keys[i]] = [hand - dir * along * (1.0 - f), lead]
+			var lead: float = lead_of[j]
+			var along: float = along_full[j]
+			var side := Vector2.ZERO
+			if in_way[j] and cut > 0.0:
+				# (what the cut takes beyond the lead comes off the hand's part along the flight)
+				along = maxf(along - maxf(cut - float(lead_full[j]), 0.0) / GameView.A_K, 0.0)
+			if float(side_px[j]) > 0.0:
+				var da2 := (es.vel[order[anchor]] as Vector2).normalized()
+				side = Vector2(-dir.y, dir.x) * signf(da2.cross(dir)) * float(side_px[j]) / GameView.A_K
+			_a_rel_cache[keys[i]] = [hand - dir * (maxf(hand.dot(dir), 0.0) - along), lead]
+			if not side.is_zero_approx():
+				_a_rel_side[keys[i]] = side
 			_a_rel_slot[keys[i]] = j
 			_a_rel_who[keys[i]] = en.id[k]
 	_a_wall_pull.clear()
@@ -6028,7 +6159,7 @@ func _a_release() -> Dictionary:
 				if tk >= 0 and en.type[tk] < _afig_ids.size() and _afig_ids[en.type[tk]] != "" and _a_inside(tk, es.pos[i] + pull, _afig_ids[en.type[tk]]):
 					_a_wall_under[i] = true
 			continue
-		out[i] = StyleShots.release_shift(c[0], (es.vel[i] as Vector2).normalized(), c[1], es.age[i], es.vel[i].length() * GameView.SCALE)
+		out[i] = StyleShots.release_shift(c[0], (es.vel[i] as Vector2).normalized(), c[1], es.age[i], es.vel[i].length() * GameView.SCALE, _a_rel_side.get(keys[i], Vector2.ZERO))
 		# (phase 3, f4 gate 2: "the megaphone's slogans appear over the group's legs and bellies": a
 		# boss's or a group's shot drawn inside its thrower's drawing and flying away from the viewer,
 		# up the screen, is under the figures, as a wall's is, E_UNDER_MAX at most. Code review 3 M1:
@@ -6086,6 +6217,7 @@ func _a_release() -> Dictionary:
 				_a_rel_cache.erase(key)
 				_a_rel_who.erase(key)
 				_a_rel_ring.erase(key)
+				_a_rel_side.erase(key)
 	if _a_rel_slot.size() > 512:
 		var gone := sim.tick - 10 * CoreSim.TICKS_PER_SECOND
 		for key in _a_rel_slot.keys():
