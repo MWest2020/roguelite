@@ -2464,7 +2464,8 @@ func _strip_gap(tex: Texture2D, frames := 1) -> float:
 ## Style A, phase 2 (the gate of floor 2: "the shadows show as a dot mesh on the carpet"): on a
 ## department's floor a shadow is that floor's darkest tone, flat; the Helpdesk's translucent
 ## black lands on its teal's own dark, a department's floor it does not.
-const A_SHADOW := {"open": "#1E2230", "hr": "#302A2F", "marketing": "#0E1B23"}
+const A_SHADOW := {"open": "#1E2230", "hr": "#302A2F", "marketing": "#0E1B23",
+	"service": "#14121C", "server": "#14121C", "board": "#0B0E14"}
 func _shadow_texture(w: int) -> ImageTexture:
 	var img := Image.create(w, 6, false, Image.FORMAT_RGBA8)
 	var flat := str(A_SHADOW.get(_room_view.look, "")) if GameView.style_a and _room_view != null else ""

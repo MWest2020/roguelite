@@ -331,7 +331,10 @@ const A_FACE := 24.0
 ## Phase 2: the band's colours per department [band, its light line, its dark edge] (the
 ## Helpdesk's teal band is Marketing's floor tile and joint: there it melted into the floor).
 const A_BAND := {"": ["#213845", "#2D4A54", "#15242D"], "marketing": ["#2B3140", "#3A3F4E", "#1E2230"],
-	"hr": ["#302A2F", "#4B3F3A", "#14121C"]}
+	"hr": ["#302A2F", "#4B3F3A", "#14121C"],
+	# (phase 3: never the floor's own tile; the board's band in its panelling's dark wood)
+	"service": ["#2B3140", "#3A3F4E", "#14121C"], "server": ["#3A3F4E", "#415161", "#14121C"],
+	"board": ["#3A2218", "#5C3626", "#14121C"]}
 func _a_inner_walls(room: RoomLayout, face: Texture2D) -> void:
 	var mass := Color("#0E1B23")
 	var clocked := false
@@ -644,7 +647,11 @@ func _draw_decor(room: RoomLayout) -> void:
 ## Style A, phase 2: the department's own piece that stands in the back-wall row, per room in
 ## turn ("" none); a boss room the last of its list. Pictures of the department's own furniture.
 const A_SET := {"hr": ["", "room/hr/planter.png", "room/hr/planter.png"],
-	"marketing": ["", "room/marketing/planter.png", "room/marketing/planter.png"]}
+	"marketing": ["", "room/marketing/planter.png", "room/marketing/planter.png"],
+	# (phase 3: the self-service pillar, the half-height rack, the fig tree)
+	"service": ["", "room/service/planter.png", "room/service/planter.png"],
+	"server": ["", "room/server/planter.png", "room/server/planter.png"],
+	"board": ["", "room/board/planter.png", "room/board/planter.png"]}
 func _a_set_piece() -> String:
 	if not GameView.style_a or not A_SET.has(look):
 		return ""

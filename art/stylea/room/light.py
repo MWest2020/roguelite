@@ -327,6 +327,130 @@ LOOK_RAMPS = {
             "#99AFBA": ["#99AFBA", "#99AFBA", "#A8F0FF", "#A8F0FF", "#A8F0FF", "#A8F0FF"],
         },
     },
+    # Phase 3, Service (floor 5): a navy carpet #18305C, bevel #2B3140, joint #1E2230; a cool
+    # blue-grey plaster #5F828D, light line #85A2AB. Cyan tints the navy towards teal (#315E70,
+    # #3B6379), amber towards a warm dark (#4B3F3A, #5A5C50), violet to the beam's own tones;
+    # none of them is a tone of the carpet itself.
+    "service": {
+        "dark": {
+            "#18305C": ["#18305C", "#1E2230", "#14121C", "#0B0E14"],
+            "#2B3140": ["#2B3140", "#1E2230", "#14121C", "#0B0E14"],
+            "#3D4768": ["#3D4768", "#2B3140", "#1E2230", "#14121C"],
+            "#56607A": ["#415161", "#3A3F4E", "#2B3140", "#1E2230"],
+            "#1E2230": ["#1E2230", "#14121C", "#14121C", "#0B0E14"],
+            "#5F828D": ["#5B6D74", "#53595E", "#415161", "#2B3140"],
+            "#85A2AB": ["#5F828D", "#5B6D74", "#53595E", "#415161"],
+        },
+        "violet": {
+            # (the runner is #3D4768: the navy's beam goes to the violet-grey #483B58 first)
+            "#18305C": ["#483B58", "#483B58", "#483B58", M, M, S],
+            "#2B3140": ["#483B58", "#483B58", "#483B58", M, M, S],
+            "#3D4768": ["#624C8C", "#624C8C", "#624C8C", M, S, S],
+            "#56607A": ["#75617F", "#75617F", "#75617F", S, S, "#D9B0FF"],
+            "#1E2230": ["#1E2230", "#1E2230", "#24163F", "#24163F", "#3F2578", "#3F2578"],
+            "#5F828D": ["#5F828D", "#75617F", "#75617F", "#75617F", S, S],
+            "#85A2AB": ["#85A2AB", "#85A2AB", "#85A2AB", "#85A2AB", "#D9B0FF", "#D9B0FF"],
+        },
+        "amber": {
+            # (a warm brown on the navy read as a stain under the queue display: amber takes the
+            # blue out of the carpet towards a slate grey, warmer than the navy, never brown)
+            "#18305C": ["#18305C", "#3A3F4E", "#3A3F4E", "#415161", "#53595E", "#5A5C50"],
+            "#2B3140": ["#2B3140", "#415161", "#415161", "#53595E", "#5A5C50", "#5A5C50"],
+            "#1E2230": ["#1E2230", "#2B3140", "#2B3140", "#2B3140", "#3A3F4E", "#3A3F4E"],
+            "#3D4768": ["#3D4768", "#53595E", "#53595E", "#5B6D74", "#5A5C50", "#5A5C50"],
+            "#56607A": ["#56607A", "#677072", "#677072", "#828C91", "#828C91", "#C8B48E"],
+            "#5F828D": ["#5F828D", "#828C91", "#828C91", "#828C91", "#C8B48E", "#C8B48E"],
+            "#85A2AB": ["#85A2AB", "#C4C8CC", "#C4C8CC", "#C4C8CC", "#E0CBA3", "#E0CBA3"],
+        },
+        "cyan": {
+            "#18305C": ["#18305C", "#315E70", "#315E70", "#3B6379", "#5F828D", "#85A2AB"],
+            "#2B3140": ["#2B3140", "#315E70", "#315E70", "#3B6379", "#5F828D", "#85A2AB"],
+            "#1E2230": ["#1E2230", "#213845", "#213845", "#284350", "#315E70", "#3B6379"],
+            "#3D4768": ["#3D4768", "#3B6379", "#3B6379", "#5F828D", "#85A2AB", "#99AFBA"],
+            "#56607A": ["#56607A", "#5F828D", "#5F828D", "#85A2AB", "#85A2AB", "#99AFBA"],
+            "#5F828D": ["#5F828D", "#85A2AB", "#85A2AB", "#99AFBA", "#99AFBA", "#A8F0FF"],
+            "#85A2AB": ["#85A2AB", "#99AFBA", "#99AFBA", "#A8F0FF", "#A8F0FF", "#A8F0FF"],
+        },
+    },
+    # Phase 3, the server room (floor 6): the darkest floor, raised panels #2B3140, bevel
+    # #3A3F4E, joints and perforations #1E2230; metal walls #415161, mid #3A3F4E, shade #2B3140,
+    # light line #56607A. (The panel and the wall's shade share #2B3140: one ramp serves both.)
+    "server": {
+        "dark": {
+            "#2B3140": ["#2B3140", "#1E2230", "#14121C", "#0B0E14"],
+            "#3A3F4E": ["#3A3F4E", "#2B3140", "#1E2230", "#14121C"],
+            "#1E2230": ["#1E2230", "#14121C", "#14121C", "#0B0E14"],
+            "#56607A": ["#415161", "#3A3F4E", "#2B3140", "#1E2230"],
+        },
+        "violet": {
+            "#2B3140": ["#483B58", "#483B58", "#483B58", M, M, S],
+            "#3A3F4E": ["#483B58", "#483B58", "#483B58", M, M, S],
+            "#1E2230": ["#1E2230", "#1E2230", "#24163F", "#24163F", "#3F2578", "#3F2578"],
+            "#56607A": ["#75617F", "#75617F", "#75617F", S, S, "#D9B0FF"],
+        },
+        "amber": {
+            "#2B3140": ["#2B3140", "#302A2F", "#302A2F", "#4B3F3A", "#4B3F3A", "#5A5C50"],
+            "#3A3F4E": ["#3A3F4E", "#4B3F3A", "#4B3F3A", "#5A5C50", "#5A5C50", "#5A5C50"],
+            "#1E2230": ["#1E2230", "#1E2230", "#302A2F", "#302A2F", "#302A2F", "#4B3F3A"],
+            "#56607A": ["#56607A", "#6A7182", "#6A7182", "#828C91", "#828C91", "#C8B48E"],
+        },
+        "cyan": {
+            "#2B3140": ["#2B3140", "#213845", "#315E70", "#3B6379", "#5F828D", "#85A2AB"],
+            "#3A3F4E": ["#3A3F4E", "#315E70", "#315E70", "#3B6379", "#5F828D", "#85A2AB"],
+            "#1E2230": ["#1E2230", "#213845", "#213845", "#284350", "#315E70", "#3B6379"],
+            "#56607A": ["#56607A", "#5F828D", "#5F828D", "#85A2AB", "#85A2AB", "#99AFBA"],
+        },
+    },
+    # Phase 3, the board (floor 7): a near-black navy carpet #1E2230, bevel #2B3140, joint
+    # #14121C, a deep red rug #5A1A26 with a #9E2A36 line and a #3A2218 edge; dark wood panelling
+    # #5C3626, mid and worn #4B3F3A, shade #3A2218, its lit edge #86523A, skirting #282419. Amber
+    # warms the carpet to #302A2F and #4B3F3A and lights the wood to its own lighter browns.
+    "board": {
+        "dark": {
+            "#1E2230": ["#1E2230", "#14121C", "#14121C", "#0B0E14"],
+            "#2B3140": ["#2B3140", "#1E2230", "#14121C", "#0B0E14"],
+            "#14121C": ["#14121C", "#0B0E14", "#0B0E14", "#0B0E14"],
+            "#5A1A26": ["#5A1A26", "#5A1A26", "#3A2218", "#282419"],
+            "#9E2A36": ["#9E2A36", "#5A1A26", "#5A1A26", "#3A2218"],
+            "#5C3626": ["#5C3626", "#3A2218", "#3A2218", "#282419"],
+            "#4B3F3A": ["#4B3F3A", "#3A2218", "#302A2F", "#282419"],
+            "#3A2218": ["#3A2218", "#282419", "#282419", "#14121C"],
+            "#86523A": ["#5C3626", "#5C3626", "#3A2218", "#282419"],
+            "#282419": ["#282419", "#14121C", "#14121C", "#0B0E14"],
+        },
+        "violet": {
+            "#1E2230": ["#24163F", "#24163F", "#3F2578", "#3F2578", M, S],
+            "#2B3140": ["#3D4768", "#3D4768", "#483B58", "#483B58", S, "#D9B0FF"],
+            "#14121C": ["#14121C", "#14121C", "#24163F", "#24163F", "#24163F", "#3F2578"],
+            "#5C3626": ["#5C3626", "#483B58", "#483B58", "#75617F", "#75617F", S],
+            "#4B3F3A": ["#4B3F3A", "#483B58", "#483B58", "#75617F", "#75617F", S],
+            "#86523A": ["#86523A", "#75617F", "#75617F", S, "#D9B0FF", "#D9B0FF"],
+            "#3A2218": ["#3A2218", "#24163F", "#24163F", "#3F2578", "#3F2578", M],
+            "#282419": ["#282419", "#24163F", "#24163F", "#3F2578", "#3F2578", M],
+        },
+        "amber": {
+            "#1E2230": ["#1E2230", "#302A2F", "#302A2F", "#4B3F3A", "#4B3F3A", "#6C5949"],
+            "#2B3140": ["#2B3140", "#4B3F3A", "#4B3F3A", "#4B3F3A", "#6C5949", "#6C5949"],
+            "#14121C": ["#14121C", "#14121C", "#282419", "#282419", "#302A2F", "#302A2F"],
+            "#5A1A26": ["#5A1A26", "#5A1A26", "#72301A", "#72301A", "#9E2A36", "#9E2A36"],
+            "#9E2A36": ["#9E2A36", "#9E2A36", "#C45623", "#C45623", "#E5484D", "#E5484D"],
+            "#3A2218": ["#3A2218", "#5C3626", "#5C3626", "#86523A", "#86523A", "#AE7450"],
+            "#5C3626": ["#5C3626", "#86523A", "#86523A", "#86523A", "#AE7450", "#AE7450"],
+            "#4B3F3A": ["#4B3F3A", "#6C5949", "#6C5949", "#86523A", "#86523A", "#AE7450"],
+            "#86523A": ["#86523A", "#AE7450", "#AE7450", "#AE7450", "#C89440", "#C89440"],
+            "#282419": ["#282419", "#3A2218", "#3A2218", "#5C3626", "#5C3626", "#86523A"],
+        },
+        "cyan": {
+            "#1E2230": ["#1E2230", "#213845", "#213845", "#284350", "#315E70", "#3B6379"],
+            "#2B3140": ["#2B3140", "#315E70", "#315E70", "#3B6379", "#5F828D", "#85A2AB"],
+            "#14121C": ["#14121C", "#15242D", "#15242D", "#1B2E38", "#213845", "#284350"],
+            "#5C3626": ["#5C3626", "#6C5949", "#6C5949", "#677072", "#5F828D", "#85A2AB"],
+            "#4B3F3A": ["#4B3F3A", "#53595E", "#53595E", "#5B6D74", "#5F828D", "#85A2AB"],
+            "#86523A": ["#86523A", "#828C91", "#828C91", "#85A2AB", "#99AFBA", "#A8F0FF"],
+            "#3A2218": ["#3A2218", "#302A2F", "#302A2F", "#3A3F4E", "#415161", "#5F828D"],
+            "#282419": ["#282419", "#302A2F", "#302A2F", "#3A3F4E", "#415161", "#5F828D"],
+        },
+    },
 }
 
 # Phase 2 (the gate of floor 2: "the dark band is a field of dither"): in a department the dark
@@ -353,7 +477,7 @@ LOOK_GEO = {look: {"dark_seam": 0.02, "seams": {h: THIN for h in HUES}, "wall_se
                    "falloff": [[0, 0.9], [9, 0.84], [15, 0.72], [48, 0.43], [60, 0.29], [100, 0.08], [103, 0.0]],
                    "falloff_side": [[0, 0.6], [7, 0.43], [15, 0.29], [22, 0.08], [24, 0.0], [25, 0.0], [26, 0.0]],
                    "edge": [[0, 0.0], [2, 0.08], [9, 0.29], [15, 0.43], [18, 0.72], [21, 0.84], [22, 1.0]]}
-            for look in ("open", "hr", "marketing")}
+            for look in ("open", "hr", "marketing", "service", "server", "board")}
 for _look in LOOK_GEO:
     LOOK_GEO[_look]["dark_seam"] = 0.001
 # (HR: the white and red screen gives no pool on the carpet: a tan one read as dirt)
@@ -381,6 +505,24 @@ SCREENS = {
     # its row of hot desks, four laptops, a little dimmer)
     "room/open/workstation.png": [[19, 18, "cyan", 0.9], [56, 18, "cyan", 0.9], [94, 18, "cyan", 0.9]],
     "room/open/meeting-table.png": [[15, 28, "cyan", 0.6], [45, 28, "cyan", 0.6], [76, 28, "cyan", 0.6], [107, 28, "cyan", 0.6]],
+    # (phase 3, floors 5-7: the departments' own pieces; positions by eye on the kit's sheet)
+    "room/service/workstation.png": [[27, 15, "cyan", 0.9], [85, 15, "cyan", 0.9]],
+    "room/service/copier-station.png": [[96, 14, "cyan", 0.6]],
+    "room/service/planter.png": [[25, 12, "cyan", 0.8]],
+    "room/service/desk.png": [[20, 10, "cyan", 1.0]],
+    "room/service/desk-b.png": [[40, 10, "amber", 0.9]],
+    "room/server/workstation.png": [[28, 32, "cyan", 0.5], [86, 32, "cyan", 0.5]],
+    "room/server/meeting-table.png": [[40, 8, "cyan", 0.8], [61, 6, "cyan", 0.8], [82, 8, "cyan", 0.8]],
+    "room/server/copier-station.png": [[40, 29, "cyan", 0.4]],
+    "room/server/planter.png": [[26, 10, "cyan", 0.4]],
+    "room/server/cabinet.png": [[14, 22, "cyan", 0.4]],
+    "room/server/copier.png": [[37, 19, "cyan", 0.5]],
+    "room/server/desk.png": [[20, 10, "cyan", 1.0]],
+    "room/server/desk-b.png": [[22, 11, "amber", 1.0]],
+    "room/board/workstation.png": [[82, 8, "cyan", 0.8], [33, 6, "amber", 0.9]],
+    "room/board/workstation-back.png": [[96, 6, "amber", 0.9]],
+    "room/board/desk.png": [[27, 11, "cyan", 1.0]],
+    "room/board/desk-b.png": [[16, 12, "amber", 1.0]],
     # (the canteen's counter: its warm lamp over the trays)
     "props/counter.png": [[48, 16, "amber", 0.8]],
 }
