@@ -27,7 +27,9 @@
    "13": "hurt:2",
    "22": "hurt:4",
    "18": "hurt:6",
-   "12": "side:6"
+   "12": "side:6",
+   "16": "fix2:1",
+   "10": "fix2:3"
   },
   "d": {
    "13": "hurt:4",
@@ -156,6 +158,290 @@
     "b": "#C22670"
    },
    "above": -6
+  },
+  {
+   "tag": "p3-eyes",
+   "op": "cyan_eyes",
+   "at": [
+    [
+     0,
+     16
+    ],
+    [
+     0,
+     10
+    ],
+    [
+     0,
+     17
+    ],
+    [
+     0,
+     23
+    ],
+    [
+     0,
+     24
+    ],
+    [
+     1,
+     16
+    ],
+    [
+     1,
+     10
+    ],
+    [
+     1,
+     17
+    ],
+    [
+     1,
+     23
+    ],
+    [
+     1,
+     24
+    ],
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     19
+    ],
+    [
+     1,
+     20
+    ],
+    [
+     1,
+     12
+    ]
+   ],
+   "box": [
+    -20,
+    -60,
+    20,
+    -30
+   ],
+   "_doc": "phase 3 (f4 gate g1 agy: the eye glow went grey in the overhead windup): the windup's eyes the possessed cyan; so do the front blow's"
+  },
+  {
+   "tag": "p3-stick",
+   "op": "art",
+   "at": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     0,
+     7
+    ]
+   ],
+   "pt": [
+    5,
+    -35
+   ],
+   "rows": [
+    "#j#",
+    "#j#",
+    "#j#"
+   ],
+   "key": {
+    "j": "#86523A"
+   },
+   "_doc": "phase 3 (f4 gate g1 agy: the sign's stick broke between the placard and his fist in the side walk): the stick drawn through, three rows, and joined to the fist a pixel to the left; the placard's left edge an ink line where it met his hair in greys (the edge loop)"
+  },
+  {
+   "tag": "p3-stick",
+   "op": "art",
+   "at": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     0,
+     7
+    ]
+   ],
+   "pt": [
+    4,
+    -32
+   ],
+   "rows": [
+    "#j#"
+   ],
+   "key": {
+    "j": "#86523A"
+   }
+  },
+  {
+   "tag": "p3-stick",
+   "op": "art",
+   "at": [
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     5
+    ]
+   ],
+   "pt": [
+    5,
+    -34
+   ],
+   "rows": [
+    "#j#",
+    "#j#",
+    "#j#"
+   ],
+   "key": {
+    "j": "#86523A"
+   }
+  },
+  {
+   "tag": "p3-stick",
+   "op": "art",
+   "at": [
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     5
+    ]
+   ],
+   "pt": [
+    4,
+    -31
+   ],
+   "rows": [
+    "#j#"
+   ],
+   "key": {
+    "j": "#86523A"
+   }
+  },
+  {
+   "tag": "p3-stick",
+   "op": "art",
+   "at": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     0,
+     7
+    ]
+   ],
+   "pt": [
+    0,
+    -48
+   ],
+   "rows": [
+    "#",
+    "#",
+    "#",
+    "#",
+    "#",
+    "#",
+    "#",
+    "#",
+    "#",
+    "#"
+   ],
+   "key": {
+    "j": "#86523A"
+   }
+  },
+  {
+   "tag": "p3-stick",
+   "op": "art",
+   "at": [
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     5
+    ]
+   ],
+   "pt": [
+    0,
+    -47
+   ],
+   "rows": [
+    "#",
+    "#",
+    "#",
+    "#",
+    "#",
+    "#",
+    "#",
+    "#",
+    "#",
+    "#"
+   ],
+   "key": {
+    "j": "#86523A"
+   }
   }
  ],
  "drift": {
@@ -199,5 +485,6 @@
    ]
   ]
  },
- "note": "The Brand Ambassador holds ONE blank sign on a stick in BOTH hands in every drawing (no flag), so it cannot change hands; his blow is a two-handed slam with the sign (amb_chant; the march dash plays it too). The action drawings keep their own heads (the walk's head region holds the sign: a swapped head brought a second sign). Hits: the side recoil, the front and back stagger; the recovery is the way back up (no long crouch); the back row's way back up by rule (the drawing had the sign on the wrong side). The sign's whites are props for drift.py; the side contact's and the front in-between's faces were checked by eye (tone_ok: the brown hair sits in the skin ramps). mirror_du false. From behind his slam is the <id>-fix picture (gate of floor 4: the blow picture's back row swung the sign over the other shoulder from the walk): the way in, the windup, the slam, just after, the recovery and the way back up, all on his left side as in the back walk. Floor 4 gate round 1: his height counts the sign above his head (HEIGHT 54: the head stands at 48-49); every placard gets a shade step on its lower and right edge and a small pink brand mark (op plaque); the front windup is the action sheet's raised sign on its stick; from behind the windup is the sign raised over his left shoulder (fix:1); cyan eyes in the front walk and idle."
+ "note": "The Brand Ambassador holds ONE blank sign on a stick in BOTH hands in every drawing (no flag), so it cannot change hands; his blow is a two-handed slam with the sign (amb_chant; the march dash plays it too). The action drawings keep their own heads (the walk's head region holds the sign: a swapped head brought a second sign). Hits: the side recoil, the front and back stagger; the recovery is the way back up (no long crouch); the back row's way back up by rule (the drawing had the sign on the wrong side). The sign's whites are props for drift.py; the side contact's and the front in-between's faces were checked by eye (tone_ok: the brown hair sits in the skin ramps). mirror_du false. From behind his slam is the <id>-fix picture (gate of floor 4: the blow picture's back row swung the sign over the other shoulder from the walk): the way in, the windup, the slam, just after, the recovery and the way back up, all on his left side as in the back walk. Floor 4 gate round 1: his height counts the sign above his head (HEIGHT 54: the head stands at 48-49); every placard gets a shade step on its lower and right edge and a small pink brand mark (op plaque); the front windup is the action sheet's raised sign on its stick; from behind the windup is the sign raised over his left shoulder (fix:1); cyan eyes in the front walk and idle.",
+ "note_p3": "phase 3 (f4 gate g1 agy: his hair turned tall and spiky and his body to the front in the side windup): the side windup's way in and pull-back come from de-ambassadeur-fix2 (agy, 30 Dec 2026), drawn with his walk's head and hair in profile: pose 1 (the sign tipping back) and pose 3 (drawn back behind his head, in profile); the hold drawings are made from the pull-back"
 }

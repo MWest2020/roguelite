@@ -101,6 +101,517 @@
     0,
     0
    ]
+  },
+  {
+   "tag": "aim",
+   "op": "graft",
+   "to": [
+    1,
+    0
+   ],
+   "legs": [
+    1,
+    0
+   ],
+   "upper": [
+    1,
+    12
+   ],
+   "cut": [
+    42,
+    42
+   ],
+   "_doc": "phase 3 (f4 gate r3: the megaphone pointed sideways into the marcher in green most of the time): from the front he walks and stands with it held at the viewer, the upper body of the blow's recovery (column 12) over each drawing's own legs"
+  },
+  {
+   "tag": "aim",
+   "op": "graft",
+   "to": [
+    1,
+    1
+   ],
+   "legs": [
+    1,
+    1
+   ],
+   "upper": [
+    1,
+    12
+   ],
+   "cut": [
+    42,
+    42
+   ]
+  },
+  {
+   "tag": "aim",
+   "op": "graft",
+   "to": [
+    1,
+    2
+   ],
+   "legs": [
+    1,
+    2
+   ],
+   "upper": [
+    1,
+    12
+   ],
+   "cut": [
+    42,
+    42
+   ]
+  },
+  {
+   "tag": "aim",
+   "op": "graft",
+   "to": [
+    1,
+    3
+   ],
+   "legs": [
+    1,
+    3
+   ],
+   "upper": [
+    1,
+    12
+   ],
+   "cut": [
+    42,
+    42
+   ]
+  },
+  {
+   "tag": "aim",
+   "op": "graft",
+   "to": [
+    1,
+    4
+   ],
+   "legs": [
+    1,
+    4
+   ],
+   "upper": [
+    1,
+    12
+   ],
+   "cut": [
+    42,
+    42
+   ]
+  },
+  {
+   "tag": "aim",
+   "op": "graft",
+   "to": [
+    1,
+    5
+   ],
+   "legs": [
+    1,
+    5
+   ],
+   "upper": [
+    1,
+    12
+   ],
+   "cut": [
+    42,
+    42
+   ]
+  },
+  {
+   "tag": "aim",
+   "op": "graft",
+   "to": [
+    1,
+    6
+   ],
+   "legs": [
+    1,
+    6
+   ],
+   "upper": [
+    1,
+    12
+   ],
+   "cut": [
+    42,
+    42
+   ]
+  },
+  {
+   "tag": "aim",
+   "op": "graft",
+   "to": [
+    1,
+    7
+   ],
+   "legs": [
+    1,
+    7
+   ],
+   "upper": [
+    1,
+    12
+   ],
+   "cut": [
+    42,
+    42
+   ]
+  },
+  {
+   "tag": "aim",
+   "op": "graft",
+   "to": [
+    1,
+    8
+   ],
+   "legs": [
+    1,
+    8
+   ],
+   "upper": [
+    1,
+    12
+   ],
+   "cut": [
+    42,
+    42
+   ]
+  },
+  {
+   "tag": "aim",
+   "op": "graft",
+   "to": [
+    1,
+    9
+   ],
+   "legs": [
+    1,
+    9
+   ],
+   "upper": [
+    1,
+    12
+   ],
+   "cut": [
+    42,
+    42
+   ]
+  },
+  {
+   "tag": "p3-aim",
+   "op": "cell",
+   "to": [
+    [
+     1,
+     16
+    ]
+   ],
+   "from": [
+    1,
+    12
+   ],
+   "by": [
+    0,
+    0
+   ],
+   "_doc": "phase 3 (f4 gate g1 agy: in the front shout the megaphone pointed sideways while the fan went down): from the front the windup raises it at the viewer: the way in is the blow's lowered drawing, the held windup the contact drawing a pixel back up"
+  },
+  {
+   "tag": "p3-aim",
+   "op": "cell",
+   "to": [
+    [
+     1,
+     10
+    ],
+    [
+     1,
+     17
+    ],
+    [
+     1,
+     23
+    ],
+    [
+     1,
+     24
+    ]
+   ],
+   "from": [
+    1,
+    11
+   ],
+   "by": [
+    0,
+    -1
+   ]
+  },
+  {
+   "tag": "p3-aim",
+   "op": "cell",
+   "to": [
+    [
+     1,
+     13
+    ],
+    [
+     1,
+     22
+    ],
+    [
+     1,
+     18
+    ]
+   ],
+   "from": [
+    1,
+    8
+   ],
+   "by": [
+    0,
+    0
+   ],
+   "_doc": "and his front hit is his stance (the megaphone at the viewer), as from the side"
+  },
+  {
+   "tag": "p3-eyes",
+   "op": "cyan_eyes",
+   "at": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     0,
+     7
+    ],
+    [
+     0,
+     8
+    ],
+    [
+     0,
+     9
+    ],
+    [
+     0,
+     10
+    ],
+    [
+     0,
+     11
+    ],
+    [
+     0,
+     12
+    ],
+    [
+     0,
+     13
+    ],
+    [
+     0,
+     16
+    ],
+    [
+     0,
+     17
+    ],
+    [
+     0,
+     18
+    ],
+    [
+     0,
+     19
+    ],
+    [
+     0,
+     20
+    ],
+    [
+     0,
+     21
+    ],
+    [
+     0,
+     22
+    ],
+    [
+     0,
+     23
+    ],
+    [
+     0,
+     24
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     1,
+     7
+    ],
+    [
+     1,
+     8
+    ],
+    [
+     1,
+     9
+    ],
+    [
+     1,
+     10
+    ],
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     12
+    ],
+    [
+     1,
+     13
+    ],
+    [
+     1,
+     16
+    ],
+    [
+     1,
+     17
+    ],
+    [
+     1,
+     18
+    ],
+    [
+     1,
+     19
+    ],
+    [
+     1,
+     20
+    ],
+    [
+     1,
+     21
+    ],
+    [
+     1,
+     22
+    ],
+    [
+     1,
+     23
+    ],
+    [
+     1,
+     24
+    ]
+   ],
+   "box": [
+    -20,
+    -70,
+    20,
+    -36
+   ]
+  },
+  {
+   "tag": "p3-aim",
+   "op": "cell",
+   "to": [
+    [
+     1,
+     21
+    ]
+   ],
+   "from": [
+    1,
+    12
+   ],
+   "by": [
+    0,
+    0
+   ],
+   "_doc": "phase 3 (f4 gate g2 agy: one frame with the megaphone sideways at his waist in the front view, the drawing after the recovery): it is the recovery again, the megaphone at the viewer"
+  },
+  {
+   "tag": "freed-face",
+   "op": "shade",
+   "at": [
+    0,
+    15
+   ],
+   "box": [
+    -16,
+    -68,
+    16,
+    -40
+   ],
+   "light": "#AE7450",
+   "mid": "#86523A",
+   "grow": -1,
+   "half": true,
+   "note": "f4 gate (open since): the side row's relieved drawing had a flat-lit face, nearly all the mid tone, and read a lighter man than in his other drawings: its lower and right edge in his shade, as his stance is lit"
   }
  ]
 }

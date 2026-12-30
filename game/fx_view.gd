@@ -16,6 +16,44 @@ var status_icons: Array = []
 var _parts: Array = []
 ## v0.17 the hit sprite: [where (world), the shot's direction, age s, variant]; IMPACT_LIFE long.
 var _impacts: Array = []
+## Phase 3: whether enemy `e`'s stun is only the recovery after its own blow (CoreSim._end_move: the
+## attack's `recover` seconds from recover_tick), with nothing longer on top (a stun from the player).
+func _a_own_recover(e: int) -> bool:
+	var en := sim.enemies
+	var since := sim.tick - en.recover_tick[e]
+	if since < 0:
+		return false
+	var rec := 0.35
+	var t: int = en.type[e]
+	if t < sim.enemy_defs.size():
+		var attacks: Array = sim.enemy_defs[t].get("attacks", [])
+		var a := int(en.mv_attack[e])
+		if a < attacks.size() and attacks[a] is Dictionary:
+			rec = float(attacks[a].get("recover", 0.35))
+	var left := rec - float(since) / CoreSim.TICKS_PER_SECOND
+	return left > -0.02 and en.stun[e] <= left + 0.05
+
+
+## Phase 3 (f4 gate 2: "the purple pop of a freed colleague lands on a Notification that is just
+## arriving"): the bodies of the colleagues still arriving (within main's A_ARRIVE ticks and A_ARRIVING_AFTER more),
+## world units; a pop over one of them is not drawn (StyleFx.draw_puffs).
+## (main.gd's A_ARRIVE, the rise, and a few ticks more: a pop that began over a rising colleague is
+## not drawn over its first moments standing either; one constant, read from main)
+const A_ARRIVING_AFTER := 6
+var arrive_ticks := 24
+func _a_arriving() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var en := sim.enemies
+	for e in en.count:
+		if en.alive[e] != 0 and en.summoned[e] != 0 and sim.tick - en.born_tick[e] >= 0 and sim.tick - en.born_tick[e] <= arrive_ticks + A_ARRIVING_AFTER:
+			var r: float = en.hurt_r[e]
+			out.append(Rect2(en.pos[e].x - r, en.pos[e].y - en.hurt_up[e] - 8.0, r * 2.0, en.hurt_up[e] + en.hurt_down[e] + 8.0))
+	return out
+
+
+## Phase 3: world units of hurtbox height under which a target counts as a small thing (its hit's
+## knot lands on its edge). A colleague's is 47 and more.
+const A_SMALL_UP := 46.0
 ## v0.17 round 4: each colleague's movement sub-state last tick (by id), for launch and landing puffs.
 var _mp_prev := {}
 const IMPACT_LIFE := 0.14
@@ -121,8 +159,15 @@ func ingest() -> void:
 		var e_hit := sim.enemies.slot_of(int(ev[3])) if ev.size() > 3 else -1
 		var up := float(sim.enemies.hurt_up[e_hit]) * 0.55 if e_hit >= 0 else 18.0
 		var at := hp + Vector2(0, -maxf(up, 10.0)) - dir * 9.0
+		# Phase 3 (style A, f4 gate: "a white impact puff covers most of a small figure"): on a
+		# small thing (the Notification, the Fungus, the Printer: a hurtbox under a colleague's
+		# height) the hit lands on its edge towards the shot, not on its face, and shows only its
+		# sparks, without the knot (im[4], StyleFx.impacts).
+		var small := GameView.style_a and e_hit >= 0 and float(sim.enemies.hurt_up[e_hit]) < A_SMALL_UP
+		if small:
+			at = hp + Vector2(0, -maxf(up, 6.0)) - dir * (float(sim.enemies.radius[e_hit]) + 6.0)
 		if _impacts.size() < 24:
-			_impacts.append([at, dir, 0.0, rng.randi_range(0, 1)])
+			_impacts.append([at, dir, 0.0, rng.randi_range(0, 1), small])
 		for k in 6:
 			if GameView.style_a:
 				# Style A: three chips of 2 x 2 only, from the chest (where the hit is drawn), thrown
@@ -308,6 +353,19 @@ func ingest() -> void:
 					_parts.append([m[1] + Vector2(0, 6), Vector2(cos(a) * 90.0, sin(a) * 40.0 - 30.0), 0.35, [pal["paper"], pal["wall"]][k % 2], 2])
 	# v0.11 a shot stopped by a raised shield: a small spray of paper-white sparks off its face.
 	for b in sim.ev_shield_blocks:
+		# (phase 3, style A: the bearer that stopped it, the nearest of its type with a shield up,
+		# shows its arc for A_SHIELD_SHOW ticks, _a_shields)
+		if GameView.style_a:
+			var best := -1
+			var bd := INF
+			for e in sim.enemies.count:
+				if sim.enemies.alive[e] != 0 and sim.enemies.type[e] == int(b[1]) and sim.enemies.has_shield(e) and sim.shield_up(e):
+					var d: float = (sim.enemies.pos[e] as Vector2).distance_squared_to(b[0])
+					if d < bd:
+						bd = d
+						best = e
+			if best >= 0:
+				_a_shield_lit[sim.enemies.id[best]] = sim.tick
 		for k in 5:
 			var a := rng.randf() * TAU
 			_parts.append([b[0], Vector2(cos(a) * 70.0, sin(a) * 50.0 - 40.0), 0.2, [pal["paper"], pal["fluorescent"]][k % 2], 1])
@@ -514,7 +572,13 @@ const A_WALL_FACE := 18.0
 func a_floor_rect() -> Rect2:
 	if sim == null or sim.room == null:
 		return Rect2(-4096, -4096, 8192, 8192)
-	var r := GameView.rect(Rect2(sim.room.inner))
+	var inner := Rect2(sim.room.inner)
+	# (phase 3, f4 gate 3: "the shockwave ring climbs over the back wall into the void above": in a
+	# closet or a hall the floor is the Core's open box or band, read only; code review 4 M2: the box
+	# built from the wall blocks stayed the whole room on a side with a door)
+	if not sim.room.wall_blocks.is_empty():
+		inner = Rect2(sim.room.open_rect)
+	var r := GameView.rect(inner)
 	return Rect2(r.position + Vector2(0, A_WALL_FACE), r.size - Vector2(0, A_WALL_FACE))
 
 
@@ -551,6 +615,7 @@ func a_floor_draw(ci: CanvasItem) -> void:
 		return
 	_a_zones(ci)
 	_a_shields(ci)
+	_a_slam_dust(ci)
 	if hints:
 		_a_telegraphs(ci)
 	var en := sim.enemies
@@ -611,7 +676,9 @@ func _a_bodies(c: Vector2, r: float) -> Array:
 const A_HASTE := Color("#B14DFF")
 const A_SHIELD_EDGE := Color("#3F2578")
 ## Phase 2: the first flash of an enemy's slam ring, the pink ramp's light step.
-const A_FLASH_PINK := Color("#FFD0E4")
+## (floor 5 gate 1: "the shockwave flashes near-white on its first frame": the pink ramp's light
+## step, #FF8CC0, a palette colour; #FFD0E4 was none and went to the near-white)
+const A_FLASH_PINK := Color("#FF8CC0")
 const A_SHIELD_RIM := Color("#7A1848")
 const A_BOSS_H := 68.0
 const A_FOE_H := 50.0
@@ -621,16 +688,36 @@ const A_FOE_H := 50.0
 ## layer, under the figures, in the enemy's dark pink with a darker rim, two pixels: phase 2's gates
 ## read a white arc as the player's, a bright pink one as an attack that never came, a violet one as
 ## the door's and, drawn over the figures, as crossing their faces. It stops shots, it does not hurt.
+## Phase 3 (f4 gate 3: "the Ambassador's arc is always on; a telegraph that never goes off teaches
+## the player to ignore it"): at rest the shield is a quiet arc, one pixel of the dark pink and no
+## rim (where it is stays readable, rule 8); for A_SHIELD_SHOW ticks after it stopped a shot
+## (sim.ev_shield_blocks) it is the bold two-pixel arc.
+const A_SHIELD_SHOW := 18
+var _a_shield_lit := {}
+var _a_shield_sim: Object = null
+var _a_shield_tick := 0
+
+
 func _a_shields(ci: CanvasItem) -> void:
 	var en := sim.enemies
+	# (a new run or a clock that went back: the last run's blocks go; code review L3)
+	if _a_shield_lit.size() > 256 or sim != _a_shield_sim or sim.tick < _a_shield_tick:
+		_a_shield_lit.clear()
+		_a_shield_sim = sim
+	_a_shield_tick = sim.tick
 	for e in en.count:
 		if en.alive[e] == 0 or not en.has_shield(e) or not sim.shield_up(e):
 			continue
+		var lit: int = sim.tick - int(_a_shield_lit.get(en.id[e], -1000))
+		var bold := lit >= 0 and lit < A_SHIELD_SHOW
 		var f: Vector2 = en.face[e]
 		var mid: Vector2 = en.pos[e] + Vector2(0.0, (en.hurt_down[e] - en.hurt_up[e]) * 0.5)
 		var reach: float = en.hurt_r[e] + absf(f.y) * (en.hurt_up[e] + en.hurt_down[e]) * 0.5 + CoreSim.SHIELD_PAD
 		var half := acos(clampf(en.shield_cos[e], -1.0, 1.0))
-		StyleFx.arc(ci, GameView.to_screen(mid), reach * GameView.SCALE, f.angle() - half, f.angle() + half, StyleFx.DANGER_DARK, 2, A_SHIELD_RIM)
+		if bold:
+			StyleFx.arc(ci, GameView.to_screen(mid), reach * GameView.SCALE, f.angle() - half, f.angle() + half, StyleFx.DANGER_DARK, 2, A_SHIELD_RIM)
+		else:
+			StyleFx.arc(ci, GameView.to_screen(mid), reach * GameView.SCALE, f.angle() - half, f.angle() + half, A_SHIELD_RIM, 1, A_SHIELD_RIM, true)
 
 
 ## Style A: what a boss is about to do (`_telegraphs`), drawn on the floor under the figures in
@@ -698,6 +785,56 @@ func _a_telegraphs(ci: CanvasItem) -> void:
 			_:
 				var length := float(at.get("speed", 450.0)) * float(at.get("time", 0.4))
 				_a_lane(ci, c0, GameView.to_screen(p + dir * length), dir, red, fill, 2)
+
+
+## Phase 3 (floor 5 gate 1, agy: "speech bubbles clip the shockwaves"): the boxes of the rings on the
+## floor now, a slam's blast and a rally's pulse, in view units (the HUD keeps its boxes off them).
+func a_ring_rects() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for sl in _slams:
+		var r: float = sl[1] * GameView.SCALE
+		var c := GameView.to_view(sl[0])
+		out.append(Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0))
+	for rl in _rallies:
+		var r: float = rl[1] * GameView.SCALE
+		var c := GameView.to_view(rl[0])
+		out.append(Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0))
+	return out
+
+
+## Phase 3 (floor 5 gate 1: "the CFO holds her windup 0.85 s with nothing on the floor; the ring and
+## the invoices come in one frame"): a slam about to land marks where it will hit, without the red
+## hints (Mark, 15 Dec 2026: no red hints by default; `hints` draws the danger zone and its fill).
+## Floor 5 gate 2 ("a scatter of single white dots that reads as snow"): a drawn ring in the enemy's
+## dark pink at the slam's reach that closes round its thrower as the fuse runs down, a twelfth at a
+## time from the top, then the whole ring in the pink for its last quarter; under the figures. A
+## colleague's slam the same, at its own reach. Nothing white, nothing that blinks.
+const A_SLAM_STEPS := 12
+func _a_slam_dust(ci: CanvasItem) -> void:
+	if hints:
+		return
+	var en := sim.enemies
+	for e in en.count:
+		if en.alive[e] == 0 or en.mv_state[e] != EnemyPool.MV_WINDUP or EnemyPhase.move_kind(sim, e) != "slam":
+			continue
+		var t: int = en.type[e]
+		var attacks: Array = sim.enemy_defs[t].get("attacks", []) if t < sim.enemy_defs.size() else []
+		var a := int(en.mv_attack[e])
+		if a >= attacks.size() or not attacks[a] is Dictionary:
+			continue
+		# (code review f5-2 L4: the Core's own fill of a windup)
+		var fill := EnemyPhase.fill(sim, e)
+		var r := float(attacks[a].get("radius", 80.0)) * GameView.SCALE
+		var c := GameView.to_screen(en.pos[e])
+		# (floor 6's gate round 1: "the ring telegraphs are thin and similar: the pink ring round a
+		# colleague is the same thin pink line as the quiet shield arc": its last quarter, the whole
+		# ring, three pixels, so it can't be taken for a resting shield's one)
+		if fill >= 0.75:
+			StyleFx.ring(ci, c, r, StyleFx.DANGER, 1.0, 3)
+			continue
+		var k := clampi(floori(fill / 0.75 * A_SLAM_STEPS) + 1, 1, A_SLAM_STEPS)
+		var sweep := TAU * float(k) / float(A_SLAM_STEPS)
+		StyleFx.arc(ci, c, r, -PI / 2.0, -PI / 2.0 + sweep, StyleFx.DANGER_DARK, 2, StyleFx.DANGER_DARK, true, true)
 
 
 ## A lane on the floor from `a` to `b`: dashes in the dark pink, filled up to `fill` in the pink,
@@ -776,7 +913,7 @@ func _draw() -> void:
 		PixelDraw.ring(self, GameView.to_screen(a[0]), a[1] * GameView.SCALE * (1.0 - a[2] / AURA_LIFE), c)
 	if GameView.style_a:
 		StyleFx.parts(self, _parts, spark_tex)
-		StyleFx.draw_puffs(self)
+		StyleFx.draw_puffs(self, _a_arriving())
 	for p in _parts:
 		if GameView.style_a:
 			break
@@ -1079,14 +1216,15 @@ func _body_tells() -> void:
 						draw_rect(Rect2(at, Vector2(3, 2)), dust)
 				else:
 					var r := 6.0 + 7.0 * grow
+					# (style A, floor 5 gate 2: "white dots that read as snow": the slam's mark at the
+					# reach, _a_slam_dust, tells it; no paper chips circling the feet)
+					if GameView.style_a:
+						continue
 					for k in 8:
 						var a := TAU * float(k) / 8.0 + float(sim.tick / 6) * 0.2
 						var at := feet + Vector2(cos(a) * r, sin(a) * r * 0.45).round()
 						dust.a = 0.45 + 0.4 * grow
 						shade.a = dust.a
-						if GameView.style_a:
-							StyleFx.chip(self, at, pal["paper"], 0.45 + 0.4 * grow)
-							continue
 						draw_rect(Rect2(at + Vector2(0, 1), Vector2(2, 2)), shade)
 						draw_rect(Rect2(at, Vector2(2, 2)), dust)
 		# Round 8: a running dash, a dart's burst or a charge leaves short speed lines behind it
@@ -1120,7 +1258,10 @@ func _body_tells() -> void:
 			draw_arc(mid, 9.0, 0.2, PI - 0.2, 10, tc, 1.0)
 			draw_arc(mid + Vector2(0, -5), 8.0, 0.3, PI - 0.3, 10, ink, 3.0)
 			draw_arc(mid + Vector2(0, -5), 8.0, 0.3, PI - 0.3, 10, tc, 1.0)
-		elif en.stun[e] > 0.2 and en.mv_state[e] == EnemyPool.MV_NONE:
+		elif en.stun[e] > 0.2 and en.mv_state[e] == EnemyPool.MV_NONE and (not GameView.style_a or not _a_own_recover(e)):
+			# (phase 3, style A, f4 gate 2: "two white specks over the Ring Light as it flashes": no
+			# stars over a colleague that only stands still after its own blow; code review 2 M2: a
+			# stun from the player, a card, a weapon, a status, still shows them)
 			for k in 2:
 				var a := sim.tick * 0.25 + PI * k
 				if GameView.style_a:

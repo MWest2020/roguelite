@@ -31,6 +31,8 @@ const MUZZLE_OUT := 5.0
 const FAMILIAR_APART := 13.0
 const PUFF_LIFE := 0.4
 const PUFF_FRAMES := 5
+## Phase 3: world units from a pop's middle to its edge (its frame is 40 pixels).
+const PUFF_HALF := 30.0
 
 static var hit_tex: Texture2D
 static var muzzle_tex: Texture2D
@@ -57,6 +59,9 @@ class FloorLayer extends Node2D:
 		if StyleFx.floor == self:
 			StyleFx.floor = null
 static var _palette := PackedColorArray()
+## The palette's first colours that sprites, shots and effects may use (art/stylea/palette.py: the
+## two after them are the room light's pink floor tones).
+const SPRITE_COLOURS := 103
 static var _ramps := {}
 ## A freed colleague's puffs: [where (world), age s].
 static var puffs: Array = []
@@ -82,7 +87,9 @@ static func open(pack: ThemePack) -> void:
 	_baked_bytes = 0
 	if pack.has_style("palette.png"):
 		var img: Image = pack.texture("palette.png").get_image()
-		for x in img.get_width():
+		# (code review f5, M2: a tint or an effect ramp snaps to the sprites' colours only, never to
+		# the two pink floor tones of the room's light)
+		for x in mini(img.get_width(), SPRITE_COLOURS):
 			_palette.append(img.get_pixel(x, 0))
 
 
@@ -214,7 +221,12 @@ static func impacts(ci: CanvasItem, list: Array, life: float, muzzles: Array, mu
 		# (the knot for the first third only; after it a few pixels, so a face stays readable;
 		# and a little lower than the game puts it: on the chest, not on the face)
 		var f := clampi(int(im[2] / life * 3.0), 0, 2)
-		frame(ci, hit_tex, 6, f + 3 * (int(im[3]) & 1), GameView.to_screen_f(im[0]) + Vector2(0, HIT_DROP))
+		# (phase 3: on a small thing the knot is skipped, only its sparks, and they sit on its edge
+		# towards the shot, fx_view: the thing stays in sight)
+		var small: bool = im.size() > 4 and bool(im[4])
+		if small:
+			f = maxi(f, 1)
+		frame(ci, hit_tex, 6, f + 3 * (int(im[3]) & 1), GameView.to_screen_f(im[0]) + Vector2(0, 0.0 if small else HIT_DROP))
 	for mz in muzzles:
 		# The flash at the hand, in front of the body, for the first ticks; then three pixels.
 		var a: Vector2 = mz[1]
@@ -239,8 +251,16 @@ static func step(dt: float) -> void:
 	puffs = keep_p
 
 
-static func draw_puffs(ci: CanvasItem) -> void:
+## `avoid` (phase 3): world rectangles of colleagues still arriving; a pop over one is not drawn.
+static func draw_puffs(ci: CanvasItem, avoid: Array[Rect2] = []) -> void:
 	for p in puffs:
+		var hide := false
+		for r in avoid:
+			if r.grow(PUFF_HALF).has_point(p[0]):
+				hide = true
+				break
+		if hide:
+			continue
 		frame(ci, puff_tex, PUFF_FRAMES, clampi(int(p[1] / PUFF_LIFE * PUFF_FRAMES), 0, PUFF_FRAMES - 1), GameView.to_screen_f(p[0]))
 
 
@@ -400,8 +420,12 @@ static func _bake_ring(rp: int, thick: int, stage: int, squash: float, col: Colo
 	# the gaps between them come from the ring's own numbers (the same ring, the same pixels).
 	var pieces := []
 	var s := _hash(seed_, 1) % 9
+	# (floor 5 gate 2: "the shockwave rings show a seam notch at 3 o'clock": the pieces run once
+	# round from where the first begins, so the last closes on the first and the stretch before
+	# the first piece, angle 0, is drawn too)
+	var s_end := s + circ
 	var i := 0
-	while s < circ:
+	while s < s_end:
 		var q := _hash(seed_, 100 + i)
 		var length := circ
 		var gap := 0
@@ -420,7 +444,7 @@ static func _bake_ring(rp: int, thick: int, stage: int, squash: float, col: Colo
 			3:
 				length = 0
 				gap = maxi(circ * (5 + (q >> 8) % 6) / 100, 6)
-		length = mini(length, circ - s)
+		length = mini(length, s_end - s)
 		pieces.append([s, length, q])
 		s += length + gap
 		i += 1
@@ -464,21 +488,36 @@ static func _bake_ring(rp: int, thick: int, stage: int, squash: float, col: Colo
 ## A drawn arc round layout point `c` (a raised shield, the hold on a caught colleague): `thick`
 ## pixels in `col`'s light and base tones, with a dark row outside and inside and closed ends,
 ## from angle `a0` to `a1`. Its middle is baked on 32 directions, its span in sixteenths; one quad.
-static func arc(ci: CanvasItem, c: Vector2, r: float, a0: float, a1: float, col: Color, thick: int = 2, edge := Color("#14121C")) -> void:
-	var rp := roundi(r * GameView.A_K)
+## `flat` (phase 3, a shield at rest): every row in `col` itself, no light tone and no dark rows.
+## `exact` (code review f5-3 M1): the arc starts at `a0` and ends at `a1`, both on steps of TAU/48,
+## at ring()'s radius steps (ring_step), so an arc that grows from one start never shifts and meets
+## the whole ring at the same radius; otherwise its middle and length are rounded (TAU/32, 1/16 rad).
+static func arc(ci: CanvasItem, c: Vector2, r: float, a0: float, a1: float, col: Color, thick: int = 2, edge := Color("#14121C"), flat := false, exact := false) -> void:
+	var rp := ring_step(r * GameView.A_K) if exact else roundi(r * GameView.A_K)
 	if rp < 3 or a1 <= a0:
 		return
-	var mk := posmod(roundi((a0 + a1) * 0.5 / (TAU / 32.0)), 32)
-	var hk := maxi(roundi((a1 - a0) * 0.5 * 16.0), 1)
-	var key := "a|%d|%d|%d|%d|%s" % [rp, mk, hk, thick, col.to_html(false)]
+	var mk: int
+	var hk: int
+	if exact:
+		var s0 := roundi(a0 / (TAU / 48.0))
+		var s1 := maxi(roundi(a1 / (TAU / 48.0)), s0 + 1)
+		mk = posmod(s0, 48)
+		hk = s1 - s0
+	else:
+		mk = posmod(roundi((a0 + a1) * 0.5 / (TAU / 32.0)), 32)
+		hk = maxi(roundi((a1 - a0) * 0.5 * 16.0), 1)
+	var key := "a|%d|%d|%d|%d|%s|%s|%d|%d" % [rp, mk, hk, thick, col.to_html(false), edge.to_html(false), int(flat), int(exact)]
 	var tex := _cached(key)
 	if tex == null:
 		var w := 2 * (rp + 3) + 1
 		var img := Image.create_empty(w, w, false, Image.FORMAT_RGBA8)
 		var o := w / 2
 		var t: Array = tones_of(col)
-		var mid := mk * TAU / 32.0
 		var half := hk / 16.0
+		var mid := mk * TAU / 32.0
+		if exact:
+			half = hk * TAU / 96.0
+			mid = mk * TAU / 48.0 + half
 		var n := int(ceil(2.0 * half * rp * 1.6))
 		for k in n + 1:
 			var a := mid - half + 2.0 * half * k / maxf(n, 1.0)
@@ -486,6 +525,10 @@ static func arc(ci: CanvasItem, c: Vector2, r: float, a0: float, a1: float, col:
 			for j in range(-1, thick + 1):
 				var px := o + roundi(cos(a) * (rp - j))
 				var py := o + roundi(sin(a) * (rp - j))
+				if flat:
+					if j >= 0 and j < thick:
+						img.set_pixel(px, py, col)
+					continue
 				img.set_pixel(px, py, edge if cap or j < 0 or j == thick else (t[0] if j == 0 else t[1]))
 		tex = _store(key, img)
 	var q := bp(c)

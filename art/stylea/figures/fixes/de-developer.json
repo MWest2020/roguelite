@@ -27,9 +27,9 @@
    ]
   },
   "ready_own_legs": true,
-  "arm_d": 1.5,
+  "arm_d": 2.5,
   "arm_u": 1.5,
-  "raise_d": 2.6,
+  "raise_d": 1.8,
   "raise_u": 2.2
  },
  "drift": {
@@ -84,17 +84,38 @@
     [
      0,
      11
-    ],
+    ]
+   ],
+   "at": [
+    11,
+    -25
+   ],
+   "note": "f6 g2: at his chest under the throwing arm, where the windup and the recovery hold it (at the hip it jumped 6 px down and back for the two contact drawings)"
+  },
+  {
+   "tag": "laptop-s",
+   "op": "paste",
+   "from": [
+    0,
+    8
+   ],
+   "box": [
+    9,
+    -28,
+    18,
+    -18
+   ],
+   "to": [
     [
      0,
      19
     ]
    ],
    "at": [
-    6,
-    -22
+    12,
+    -25
    ],
-   "note": "r2 (agy): gripped at his hip in front of him, clear of the throwing arm"
+   "note": "f6 g2: the held contact a pixel further into the blow"
   },
   {
    "tag": "laptop-s",
@@ -526,8 +547,14 @@
  "swap_head": {
   "s": [
    10,
-   16
+   16,
+   11,
+   19,
+   20,
+   12,
+   21
   ]
  },
- "note_r2": "phase 2 gate round 2: the code card is drawn in the shot's own pink from the windup to the contact (it read as a white mug); the laptop hangs from his free hand in the freed drawings (front 14 mirrored so the hand on his head is his right)."
+ "note_r2": "phase 2 gate round 2: the code card is drawn in the shot's own pink from the windup to the contact (it read as a white mug); the laptop hangs from his free hand in the freed drawings (front 14 mirrored so the hand on his head is his right).",
+ "note_f6": "phase 3, floor 6 gate round 2: the side contact drawings (11, 19) hold the laptop at his chest under the throwing arm, where the windup and the recovery hold it (at the hip it jumped 6 px down and back); the side blow, its in-betweens and the way back up take the walk's head (the hair flattened to a cap in 20 and 12)."
 }

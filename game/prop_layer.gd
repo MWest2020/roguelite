@@ -23,6 +23,10 @@ var drift := 0.0
 var _room: RoomLayout
 var _sprites: Array[Sprite2D] = []
 var _flipped := {}
+## Style A, phase 3: pieces with a second picture (`<file>-blink.png`: the server racks' status
+## lights), [Sprite2D, picture, its blink, phase]; swapped on the tick, view only.
+var _blinks: Array = []
+const BLINK_TICKS := 20
 
 
 func refresh_if_needed() -> void:
@@ -34,6 +38,11 @@ func refresh_if_needed() -> void:
 			var s := _sprites[k]
 			var base: Vector2 = s.get_meta("offset0", s.offset)
 			s.offset = base - Vector2(0, roundf((0.5 + 0.5 * sin(sim.tick * 0.03 + k * 1.7)) * 2.0 * drift))
+	# (the blink: its other picture one beat in three, each piece on its own phase)
+	for b in _blinks:
+		var t: Texture2D = b[2] if posmod(floori(sim.tick / float(BLINK_TICKS)) + int(b[3]), 3) == 0 else b[1]
+		if b[0].texture != t:
+			b[0].texture = t
 	queue_redraw()
 
 
@@ -41,6 +50,7 @@ func _rebuild() -> void:
 	for s in _sprites:
 		s.queue_free()
 	_sprites.clear()
+	_blinks.clear()
 	var tdef: Dictionary = _room.template_def
 	if tdef.is_empty():
 		if _room.template < 0 or _room.template >= pack.room_templates.size():
@@ -64,6 +74,8 @@ func _rebuild() -> void:
 		var tex := _texture(rel, flip)
 		if tex == null:
 			continue
+		var blink_rel := rel.get_basename() + "-blink.png"
+		var blink_tex: Texture2D = _texture(blink_rel, flip) if own and pack.has_style(blink_rel) else null
 		var foot_w := Vector2(float(p["foot"][0]), float(p["foot"][1]))
 		if _room.mirrored:
 			foot_w.x = RoomLayout.SCREEN.size.x - foot_w.x
@@ -82,6 +94,8 @@ func _rebuild() -> void:
 				_a_companions(str(p.get("sprite", "")), s, flip)
 		sort_root.add_child(s)
 		_sprites.append(s)
+		if blink_tex != null:
+			_blinks.append([s, tex, blink_tex, _sprites.size() * 2])
 
 
 ## Style A: what stands with a piece of the template's furniture, as in the frame: office chairs
@@ -150,6 +164,55 @@ func a_pieces() -> Array:
 		if is_instance_valid(s) and s.has_meta("a_piece"):
 			var m: Array = s.get_meta("a_piece")
 			out.append([m[0], s.position + s.get_meta("offset0", s.offset), m[1]])
+	return out
+
+
+## Phase 3 (style A): the solid piece that stands in front of a figure whose feet are at layout y
+## `feet` and hides at least `share` of its body box `body` (layout units), the one that hides most;
+## null when none does (main.gd `_a_ghost` draws the figure's outline over it).
+## `extra` (phase 3): more solid pieces to look at, the room objects (ObjectLayer.a_solid: the
+## computers and the terminal), every one of them solid.
+func a_cover(body: Rect2, feet: float, share: float, extra: Array = []) -> Sprite2D:
+	var best: Sprite2D = null
+	var most := share * body.get_area()
+	# (code review 3 L8: the two lists one after the other, nothing allocated)
+	for s in _sprites:
+		if not is_instance_valid(s) or not s.get_meta("solid", true) or not (s.get_meta("obstacle", Rect2()) as Rect2).has_area():
+			continue
+		var a := _a_hides(s, body, feet)
+		if a >= most:
+			most = a
+			best = s
+	for s in extra:
+		var a := _a_hides(s, body, feet)
+		if a >= most:
+			most = a
+			best = s
+	return best
+
+
+## Phase 3: how much of `body` sprite `s` hides when it stands in front of feet at `feet` (0: none).
+func _a_hides(s: Sprite2D, body: Rect2, feet: float) -> float:
+	if not is_instance_valid(s) or not s.visible or s.texture == null:
+		return 0.0
+	# (in front: its foot line is lower on the screen than the figure's feet)
+	if s.position.y <= feet:
+		return 0.0
+	var cut := Rect2(s.position + s.offset, s.texture.get_size()).intersection(body)
+	return cut.get_area() if cut.has_area() else 0.0
+
+
+## Phase 3: built for the room the sim is in.
+func ready_for(room: RoomLayout) -> bool:
+	return _room == room
+
+
+## Phase 3: the template's pieces standing in the room (for the wall pieces, room_view.a_hangings).
+func a_standing() -> Array:
+	var out: Array = []
+	for s in _sprites:
+		if is_instance_valid(s) and s.visible and s.texture != null:
+			out.append(s)
 	return out
 
 

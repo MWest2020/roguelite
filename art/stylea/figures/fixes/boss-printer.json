@@ -1,0 +1,2666 @@
+{
+ "note": "phase 3 (floors 5 and 6, 30 Dec 2026): the Big Printer, a copier on four stubby feet (class boss, 68 px, no grow: a box has no legs to lengthen): its walk is made by rule from its standing pose (waddle: the viewer's left pair of feet, then the right), so the box, its face and its paper never change; the generated walk sheet gives the scale and the three views only. Its three other attacks keep their own drawing (move_own_head: a box has no head to lay).",
+ "waddle": {
+  "feet": 6,
+  "lift": 3,
+  "sink": 1,
+  "lift_d": 2,
+  "lift_u": 2,
+  "step": 2
+ },
+ "no_headlock": [
+  "s",
+  "d",
+  "u"
+ ],
+ "meta": {
+  "stride": 2.0
+ },
+ "idle": {
+  "s": "act7",
+  "d": "act7",
+  "u": "act7"
+ },
+ "move_own_head": [
+  "paper_jam",
+  "toner_spray",
+  "printer_bounce"
+ ],
+ "move_scale": {
+  "toner_spray": 1.16,
+  "_doc": "a box has no head to fit: toner_spray came drawn larger (read at its own pitch, 4.67) and is brought to the stance's width"
+ },
+ "move_pitch": {
+  "toner_spray": 4.67
+ },
+ "hand": {
+  "s": [
+   24,
+   -34
+  ],
+  "d": [
+   0,
+   -30
+  ],
+  "u": [
+   0,
+   -62
+  ],
+  "moves": {
+   "toner_spray": {
+    "s": [
+     34,
+     -16
+    ],
+    "d": [
+     0,
+     -13
+    ],
+    "u": [
+     0,
+     -14
+    ]
+   }
+  },
+  "_doc": "paper_storm (the main blow) is a ring and leaves the body by the ring rule; the main hand is the mouth tray anyway. toner_spray: the toner leaves the mouth tray (from behind: over the top of the box). printer_bounce and paper_jam throw nothing. Buffer pixels from the foot point. f5 gate g2: toner_spray leaves the toner nozzle (front: the open hatch in the lower drawer; side: the nozzle out of the front face, where the burst is drawn; from behind: low, as through the box), never over the face."
+ },
+ "mv_src": {
+  "paper_jam": {
+   "d": {
+    "1": "main:11",
+    "0": "main:8"
+   },
+   "s": {
+    "0": "main:8"
+   },
+   "u": {
+    "0": "main:8",
+    "1": "main:11",
+    "2": "main:19"
+   }
+  },
+  "_doc": "paper_jam's front blow came drawn in the three-quarter side view: the front row takes the main sheet's front blow (the lid flung up, paper out of the tray) instead",
+  "printer_bounce": {
+   "s": {
+    "0": "main:8"
+   },
+   "d": {
+    "0": "main:8"
+   },
+   "u": {
+    "0": "main:8"
+   }
+  },
+  "toner_spray": {
+   "s": {
+    "0": "main:8"
+   },
+   "d": {
+    "0": "main:8"
+   },
+   "u": {
+    "0": "main:8"
+   }
+  },
+  "_doc_p3g2": "f5 gate g2 (two front drawing families: the moves came drawn with a beige face band and a dark panel, the main sheet grey-banded, and they switched at every move's start): every move's windup (pose 0, its holds by rule) is the ready stance of the main sheet, and so is its way back up (ops p3g2-family), so a move starts and ends in the body the printer walks in; only the blows are the moves' own drawings",
+  "_doc_p3f6": "f6: paper_jam's blow from behind came drawn with the lid flung open and paper over it, 84 px against the windup's 67 (a 17 px jump from behind, the front's blow is 74): the back row takes the main sheet's own blow from behind and its held second drawing (72 px), as the front row does"
+ },
+ "ops": [
+  {
+   "tag": "p3f6-green",
+   "op": "recolour",
+   "at": "all",
+   "map": {
+    "#22603A": "#3A3F4E",
+    "#16382B": "#2B3140"
+   }
+  },
+  {
+   "tag": "p3f6-green",
+   "op": "recolour",
+   "at": "all",
+   "map": {
+    "#22603A": "#3A3F4E",
+    "#16382B": "#2B3140"
+   },
+   "sheet": "moves"
+  },
+  {
+   "tag": "p3g2-hit",
+   "op": "lean",
+   "to": [
+    1,
+    13
+   ],
+   "from": [
+    1,
+    8
+   ],
+   "by": [
+    0,
+    2
+   ],
+   "hip": -9
+  },
+  {
+   "tag": "p3g2-hit",
+   "op": "lean",
+   "to": [
+    2,
+    13
+   ],
+   "from": [
+    2,
+    8
+   ],
+   "by": [
+    0,
+    2
+   ],
+   "hip": -9
+  },
+  {
+   "tag": "p3g2-hit",
+   "op": "lean",
+   "to": [
+    1,
+    22
+   ],
+   "from": [
+    1,
+    8
+   ],
+   "by": [
+    1,
+    1
+   ],
+   "hip": -9
+  },
+  {
+   "tag": "p3g2-hit",
+   "op": "lean",
+   "to": [
+    2,
+    22
+   ],
+   "from": [
+    2,
+    8
+   ],
+   "by": [
+    -1,
+    1
+   ],
+   "hip": -9
+  },
+  {
+   "tag": "p3g2-storm-tell",
+   "op": "lift",
+   "at": [
+    1,
+    16
+   ],
+   "line": -54,
+   "x": [
+    -20,
+    18
+   ],
+   "by": 1,
+   "fill": [
+    "#FFFFFF",
+    "#DCE6EC",
+    "#3A3F4E"
+   ]
+  },
+  {
+   "tag": "p3g2-storm-tell",
+   "op": "lift",
+   "at": [
+    1,
+    10
+   ],
+   "line": -56,
+   "x": [
+    -20,
+    18
+   ],
+   "by": 2,
+   "fill": [
+    "#FFFFFF",
+    "#DCE6EC",
+    "#3A3F4E"
+   ]
+  },
+  {
+   "tag": "p3g2-storm-tell",
+   "op": "lift",
+   "at": [
+    1,
+    17
+   ],
+   "line": -55,
+   "x": [
+    -20,
+    18
+   ],
+   "by": 3,
+   "fill": [
+    "#FFFFFF",
+    "#DCE6EC",
+    "#3A3F4E"
+   ]
+  },
+  {
+   "tag": "p3g2-storm-tell",
+   "op": "lift",
+   "at": [
+    1,
+    23
+   ],
+   "line": -54,
+   "x": [
+    -20,
+    18
+   ],
+   "by": 1,
+   "fill": [
+    "#FFFFFF",
+    "#DCE6EC",
+    "#3A3F4E"
+   ]
+  },
+  {
+   "tag": "p3g2-storm-tell",
+   "op": "lift",
+   "at": [
+    1,
+    24
+   ],
+   "line": -55,
+   "x": [
+    -20,
+    18
+   ],
+   "by": 3,
+   "fill": [
+    "#FFFFFF",
+    "#DCE6EC",
+    "#3A3F4E"
+   ]
+  },
+  {
+   "tag": "p3g2-storm-tell",
+   "op": "lift",
+   "at": [
+    2,
+    16
+   ],
+   "line": -57,
+   "x": [
+    -17,
+    18
+   ],
+   "by": 1,
+   "fill": [
+    "#FFFFFF",
+    "#DCE6EC",
+    "#3A3F4E"
+   ]
+  },
+  {
+   "tag": "p3g2-storm-tell",
+   "op": "lift",
+   "at": [
+    2,
+    10
+   ],
+   "line": -59,
+   "x": [
+    -17,
+    18
+   ],
+   "by": 2,
+   "fill": [
+    "#FFFFFF",
+    "#DCE6EC",
+    "#3A3F4E"
+   ]
+  },
+  {
+   "tag": "p3g2-storm-tell",
+   "op": "lift",
+   "at": [
+    2,
+    17
+   ],
+   "line": -58,
+   "x": [
+    -17,
+    18
+   ],
+   "by": 3,
+   "fill": [
+    "#FFFFFF",
+    "#DCE6EC",
+    "#3A3F4E"
+   ]
+  },
+  {
+   "tag": "p3g2-storm-tell",
+   "op": "lift",
+   "at": [
+    2,
+    23
+   ],
+   "line": -57,
+   "x": [
+    -17,
+    18
+   ],
+   "by": 1,
+   "fill": [
+    "#FFFFFF",
+    "#DCE6EC",
+    "#3A3F4E"
+   ]
+  },
+  {
+   "tag": "p3g2-storm-tell",
+   "op": "lift",
+   "at": [
+    2,
+    24
+   ],
+   "line": -58,
+   "x": [
+    -17,
+    18
+   ],
+   "by": 3,
+   "fill": [
+    "#FFFFFF",
+    "#DCE6EC",
+    "#3A3F4E"
+   ]
+  },
+  {
+   "tag": "p3g2-hit",
+   "op": "art",
+   "at": [
+    1,
+    13
+   ],
+   "pt": [
+    -12,
+    -43
+   ],
+   "rows": [
+    "kknnkkkkkkkkkkkkkkknnkk",
+    "kkkknnkkkkkkkkkkknnkkkk",
+    "kkkkkknnkkkkkkknnkkkkkk",
+    "kkkknnkkkkkkkkkkknnkkkk",
+    "kknnkkkkkkkkkkkkkkknnkk",
+    "kkkkkkkkkkkkkkkkkkkkkkk"
+   ],
+   "key": {
+    "k": "#315E70",
+    "n": "#A8F0FF"
+   }
+  },
+  {
+   "tag": "p3f6-turn",
+   "op": "turn",
+   "from_row": 1,
+   "to_row": 0,
+   "flank": 11,
+   "drop": [
+    -10,
+    -8,
+    -2,
+    4,
+    8
+   ],
+   "at_x": -21,
+   "dx": -2,
+   "seam": {
+    "#C8B48E": "#6C5949",
+    "#E0CBA3": "#6C5949",
+    "#FFE4C8": "#6C5949",
+    "#937A5D": "#6C5949",
+    "#C4C8CC": "#53595E",
+    "#828C91": "#53595E",
+    "#99AFBA": "#53595E",
+    "#DCE6EC": "#53595E",
+    "#677072": "#3A3F4E",
+    "#53595E": "#3A3F4E",
+    "#6A7182": "#3A3F4E",
+    "#5F828D": "#3A3F4E",
+    "#3A3F4E": "#2B3140",
+    "#415161": "#2B3140",
+    "#F4F1E8": "#C4C8CC"
+   },
+   "cols": "all",
+   "flank_map": {
+    "#C8B48E": "#937A5D",
+    "#E0CBA3": "#937A5D",
+    "#FFE4C8": "#937A5D",
+    "#937A5D": "#937A5D",
+    "#C4C8CC": "#677072",
+    "#828C91": "#677072",
+    "#99AFBA": "#677072",
+    "#DCE6EC": "#677072",
+    "#677072": "#53595E",
+    "#53595E": "#53595E",
+    "#6A7182": "#53595E",
+    "#5F828D": "#53595E",
+    "#3A3F4E": "#2B3140",
+    "#415161": "#2B3140"
+   },
+   "top": [
+    "#F4F1E8"
+   ]
+  },
+  {
+   "tag": "p3g2-hit",
+   "op": "lean",
+   "to": [
+    0,
+    13
+   ],
+   "by": [
+    -2,
+    -1
+   ],
+   "hip": -7
+  },
+  {
+   "tag": "p3g2-hit",
+   "op": "lean",
+   "to": [
+    0,
+    22
+   ],
+   "by": [
+    -2,
+    0
+   ],
+   "hip": -7
+  },
+  {
+   "tag": "hop",
+   "sheet": "moves",
+   "op": "cell",
+   "from": [
+    1,
+    17
+   ],
+   "to": [
+    1,
+    18
+   ]
+  },
+  {
+   "tag": "hop",
+   "sheet": "moves",
+   "op": "cell",
+   "from": [
+    1,
+    15
+   ],
+   "to": [
+    1,
+    16
+   ]
+  },
+  {
+   "tag": "hop",
+   "sheet": "moves",
+   "op": "cell",
+   "from": [
+    1,
+    16
+   ],
+   "to": [
+    1,
+    15
+   ],
+   "by": [
+    0,
+    3
+   ]
+  },
+  {
+   "tag": "hop",
+   "sheet": "moves",
+   "op": "cell",
+   "from": [
+    1,
+    16
+   ],
+   "to": [
+    1,
+    17
+   ],
+   "by": [
+    0,
+    3
+   ]
+  },
+  {
+   "tag": "hop",
+   "sheet": "moves",
+   "op": "cell",
+   "from": [
+    2,
+    17
+   ],
+   "to": [
+    2,
+    18
+   ]
+  },
+  {
+   "tag": "hop",
+   "sheet": "moves",
+   "op": "cell",
+   "from": [
+    2,
+    15
+   ],
+   "to": [
+    2,
+    16
+   ]
+  },
+  {
+   "tag": "hop",
+   "sheet": "moves",
+   "op": "cell",
+   "from": [
+    2,
+    16
+   ],
+   "to": [
+    2,
+    15
+   ],
+   "by": [
+    0,
+    3
+   ]
+  },
+  {
+   "tag": "hop",
+   "sheet": "moves",
+   "op": "cell",
+   "from": [
+    2,
+    16
+   ],
+   "to": [
+    2,
+    17
+   ],
+   "by": [
+    0,
+    3
+   ]
+  },
+  {
+   "tag": "p3g2-family",
+   "sheet": "moves",
+   "op": "erase",
+   "at": [
+    1,
+    9
+   ],
+   "box": [
+    -46,
+    -99,
+    46,
+    1
+   ]
+  },
+  {
+   "tag": "p3g2-family",
+   "sheet": "moves",
+   "op": "paste",
+   "from_sheet": "main",
+   "from": [
+    1,
+    8
+   ],
+   "box": [
+    -34,
+    -83,
+    34,
+    1
+   ],
+   "to": [
+    1,
+    9
+   ]
+  },
+  {
+   "tag": "p3g2-family",
+   "sheet": "moves",
+   "op": "erase",
+   "at": [
+    2,
+    9
+   ],
+   "box": [
+    -46,
+    -99,
+    46,
+    1
+   ]
+  },
+  {
+   "tag": "p3g2-family",
+   "sheet": "moves",
+   "op": "paste",
+   "from_sheet": "main",
+   "from": [
+    2,
+    8
+   ],
+   "box": [
+    -34,
+    -83,
+    34,
+    1
+   ],
+   "to": [
+    2,
+    9
+   ]
+  },
+  {
+   "tag": "p3g2-family",
+   "sheet": "moves",
+   "op": "erase",
+   "at": [
+    1,
+    19
+   ],
+   "box": [
+    -46,
+    -99,
+    46,
+    1
+   ]
+  },
+  {
+   "tag": "p3g2-family",
+   "sheet": "moves",
+   "op": "paste",
+   "from_sheet": "main",
+   "from": [
+    1,
+    8
+   ],
+   "box": [
+    -34,
+    -83,
+    34,
+    1
+   ],
+   "to": [
+    1,
+    19
+   ]
+  },
+  {
+   "tag": "p3g2-family",
+   "sheet": "moves",
+   "op": "erase",
+   "at": [
+    2,
+    19
+   ],
+   "box": [
+    -46,
+    -99,
+    46,
+    1
+   ]
+  },
+  {
+   "tag": "p3g2-family",
+   "sheet": "moves",
+   "op": "paste",
+   "from_sheet": "main",
+   "from": [
+    2,
+    8
+   ],
+   "box": [
+    -34,
+    -83,
+    34,
+    1
+   ],
+   "to": [
+    2,
+    19
+   ]
+  },
+  {
+   "tag": "p3g2-family",
+   "sheet": "moves",
+   "op": "erase",
+   "at": [
+    1,
+    29
+   ],
+   "box": [
+    -46,
+    -99,
+    46,
+    1
+   ]
+  },
+  {
+   "tag": "p3g2-family",
+   "sheet": "moves",
+   "op": "paste",
+   "from_sheet": "main",
+   "from": [
+    1,
+    8
+   ],
+   "box": [
+    -34,
+    -83,
+    34,
+    1
+   ],
+   "to": [
+    1,
+    29
+   ]
+  },
+  {
+   "tag": "p3g2-family",
+   "sheet": "moves",
+   "op": "erase",
+   "at": [
+    2,
+    29
+   ],
+   "box": [
+    -46,
+    -99,
+    46,
+    1
+   ]
+  },
+  {
+   "tag": "p3g2-family",
+   "sheet": "moves",
+   "op": "paste",
+   "from_sheet": "main",
+   "from": [
+    2,
+    8
+   ],
+   "box": [
+    -34,
+    -83,
+    34,
+    1
+   ],
+   "to": [
+    2,
+    29
+   ]
+  },
+  {
+   "tag": "p3g2-crouch",
+   "sheet": "moves",
+   "op": "stretch",
+   "at": [
+    1,
+    10
+   ],
+   "axis": "y",
+   "line": -14,
+   "by": -2
+  },
+  {
+   "tag": "p3g2-crouch",
+   "sheet": "moves",
+   "op": "stretch",
+   "at": [
+    2,
+    10
+   ],
+   "axis": "y",
+   "line": -14,
+   "by": -2
+  },
+  {
+   "tag": "p3g2-crouch",
+   "sheet": "moves",
+   "op": "stretch",
+   "at": [
+    1,
+    11
+   ],
+   "axis": "y",
+   "line": -14,
+   "by": -4
+  },
+  {
+   "tag": "p3g2-crouch",
+   "sheet": "moves",
+   "op": "stretch",
+   "at": [
+    1,
+    11
+   ],
+   "axis": "x",
+   "line": 0,
+   "by": 2,
+   "rows": [
+    -70,
+    -9
+   ]
+  },
+  {
+   "tag": "p3g2-crouch",
+   "sheet": "moves",
+   "op": "stretch",
+   "at": [
+    2,
+    11
+   ],
+   "axis": "y",
+   "line": -14,
+   "by": -4
+  },
+  {
+   "tag": "p3g2-crouch",
+   "sheet": "moves",
+   "op": "stretch",
+   "at": [
+    2,
+    11
+   ],
+   "axis": "x",
+   "line": 0,
+   "by": 2,
+   "rows": [
+    -70,
+    -9
+   ]
+  },
+  {
+   "tag": "p3g2-crouch",
+   "sheet": "moves",
+   "op": "stretch",
+   "at": [
+    1,
+    12
+   ],
+   "axis": "y",
+   "line": -14,
+   "by": -5
+  },
+  {
+   "tag": "p3g2-crouch",
+   "sheet": "moves",
+   "op": "stretch",
+   "at": [
+    1,
+    12
+   ],
+   "axis": "x",
+   "line": 0,
+   "by": 2,
+   "rows": [
+    -70,
+    -9
+   ]
+  },
+  {
+   "tag": "p3g2-crouch",
+   "sheet": "moves",
+   "op": "stretch",
+   "at": [
+    2,
+    12
+   ],
+   "axis": "y",
+   "line": -14,
+   "by": -5
+  },
+  {
+   "tag": "p3g2-crouch",
+   "sheet": "moves",
+   "op": "stretch",
+   "at": [
+    2,
+    12
+   ],
+   "axis": "x",
+   "line": 0,
+   "by": 2,
+   "rows": [
+    -70,
+    -9
+   ]
+  },
+  {
+   "tag": "p3g2-crouch",
+   "sheet": "moves",
+   "op": "stretch",
+   "at": [
+    1,
+    13
+   ],
+   "axis": "y",
+   "line": -14,
+   "by": -6
+  },
+  {
+   "tag": "p3g2-crouch",
+   "sheet": "moves",
+   "op": "stretch",
+   "at": [
+    1,
+    13
+   ],
+   "axis": "x",
+   "line": 0,
+   "by": 2,
+   "rows": [
+    -70,
+    -9
+   ]
+  },
+  {
+   "tag": "p3g2-crouch",
+   "sheet": "moves",
+   "op": "stretch",
+   "at": [
+    2,
+    13
+   ],
+   "axis": "y",
+   "line": -14,
+   "by": -6
+  },
+  {
+   "tag": "p3g2-crouch",
+   "sheet": "moves",
+   "op": "stretch",
+   "at": [
+    2,
+    13
+   ],
+   "axis": "x",
+   "line": 0,
+   "by": 2,
+   "rows": [
+    -70,
+    -9
+   ]
+  },
+  {
+   "tag": "p3g2-crouch",
+   "sheet": "moves",
+   "op": "stretch",
+   "at": [
+    1,
+    14
+   ],
+   "axis": "y",
+   "line": -14,
+   "by": -5
+  },
+  {
+   "tag": "p3g2-crouch",
+   "sheet": "moves",
+   "op": "stretch",
+   "at": [
+    1,
+    14
+   ],
+   "axis": "x",
+   "line": 0,
+   "by": 2,
+   "rows": [
+    -70,
+    -9
+   ]
+  },
+  {
+   "tag": "p3g2-crouch",
+   "sheet": "moves",
+   "op": "stretch",
+   "at": [
+    2,
+    14
+   ],
+   "axis": "y",
+   "line": -14,
+   "by": -5
+  },
+  {
+   "tag": "p3g2-crouch",
+   "sheet": "moves",
+   "op": "stretch",
+   "at": [
+    2,
+    14
+   ],
+   "axis": "x",
+   "line": 0,
+   "by": 2,
+   "rows": [
+    -70,
+    -9
+   ]
+  },
+  {
+   "tag": "p3g2-toner",
+   "sheet": "moves",
+   "op": "erase",
+   "at": [
+    1,
+    25
+   ],
+   "box": [
+    -46,
+    -99,
+    46,
+    1
+   ]
+  },
+  {
+   "tag": "p3g2-toner",
+   "sheet": "moves",
+   "op": "paste",
+   "from_sheet": "main",
+   "from": [
+    1,
+    8
+   ],
+   "box": [
+    -34,
+    -83,
+    34,
+    1
+   ],
+   "to": [
+    1,
+    25
+   ]
+  },
+  {
+   "tag": "p3g2-toner",
+   "sheet": "moves",
+   "op": "erase",
+   "at": [
+    2,
+    25
+   ],
+   "box": [
+    -46,
+    -99,
+    46,
+    1
+   ]
+  },
+  {
+   "tag": "p3g2-toner",
+   "sheet": "moves",
+   "op": "paste",
+   "from_sheet": "main",
+   "from": [
+    2,
+    8
+   ],
+   "box": [
+    -34,
+    -83,
+    34,
+    1
+   ],
+   "to": [
+    2,
+    25
+   ]
+  },
+  {
+   "tag": "p3g2-toner",
+   "sheet": "moves",
+   "op": "erase",
+   "at": [
+    1,
+    26
+   ],
+   "box": [
+    -46,
+    -99,
+    46,
+    1
+   ]
+  },
+  {
+   "tag": "p3g2-toner",
+   "sheet": "moves",
+   "op": "paste",
+   "from_sheet": "main",
+   "from": [
+    1,
+    8
+   ],
+   "box": [
+    -34,
+    -83,
+    34,
+    1
+   ],
+   "to": [
+    1,
+    26
+   ]
+  },
+  {
+   "tag": "p3g2-toner",
+   "sheet": "moves",
+   "op": "erase",
+   "at": [
+    2,
+    26
+   ],
+   "box": [
+    -46,
+    -99,
+    46,
+    1
+   ]
+  },
+  {
+   "tag": "p3g2-toner",
+   "sheet": "moves",
+   "op": "paste",
+   "from_sheet": "main",
+   "from": [
+    2,
+    8
+   ],
+   "box": [
+    -34,
+    -83,
+    34,
+    1
+   ],
+   "to": [
+    2,
+    26
+   ]
+  },
+  {
+   "tag": "p3g2-toner",
+   "sheet": "moves",
+   "op": "erase",
+   "at": [
+    1,
+    27
+   ],
+   "box": [
+    -46,
+    -99,
+    46,
+    1
+   ]
+  },
+  {
+   "tag": "p3g2-toner",
+   "sheet": "moves",
+   "op": "paste",
+   "from_sheet": "main",
+   "from": [
+    1,
+    8
+   ],
+   "box": [
+    -34,
+    -83,
+    34,
+    1
+   ],
+   "to": [
+    1,
+    27
+   ]
+  },
+  {
+   "tag": "p3g2-toner",
+   "sheet": "moves",
+   "op": "erase",
+   "at": [
+    2,
+    27
+   ],
+   "box": [
+    -46,
+    -99,
+    46,
+    1
+   ]
+  },
+  {
+   "tag": "p3g2-toner",
+   "sheet": "moves",
+   "op": "paste",
+   "from_sheet": "main",
+   "from": [
+    2,
+    8
+   ],
+   "box": [
+    -34,
+    -83,
+    34,
+    1
+   ],
+   "to": [
+    2,
+    27
+   ]
+  },
+  {
+   "tag": "p3g2-toner",
+   "sheet": "moves",
+   "op": "erase",
+   "at": [
+    1,
+    28
+   ],
+   "box": [
+    -46,
+    -99,
+    46,
+    1
+   ]
+  },
+  {
+   "tag": "p3g2-toner",
+   "sheet": "moves",
+   "op": "paste",
+   "from_sheet": "main",
+   "from": [
+    1,
+    8
+   ],
+   "box": [
+    -34,
+    -83,
+    34,
+    1
+   ],
+   "to": [
+    1,
+    28
+   ]
+  },
+  {
+   "tag": "p3g2-toner",
+   "sheet": "moves",
+   "op": "erase",
+   "at": [
+    2,
+    28
+   ],
+   "box": [
+    -46,
+    -99,
+    46,
+    1
+   ]
+  },
+  {
+   "tag": "p3g2-toner",
+   "sheet": "moves",
+   "op": "paste",
+   "from_sheet": "main",
+   "from": [
+    2,
+    8
+   ],
+   "box": [
+    -34,
+    -83,
+    34,
+    1
+   ],
+   "to": [
+    2,
+    28
+   ]
+  },
+  {
+   "tag": "p3g2-crouch",
+   "sheet": "moves",
+   "op": "erase",
+   "at": [
+    1,
+    18
+   ],
+   "box": [
+    -46,
+    -99,
+    46,
+    1
+   ]
+  },
+  {
+   "tag": "p3g2-crouch",
+   "sheet": "moves",
+   "op": "paste",
+   "from_sheet": "main",
+   "from": [
+    1,
+    8
+   ],
+   "box": [
+    -34,
+    -83,
+    34,
+    1
+   ],
+   "to": [
+    1,
+    18
+   ]
+  },
+  {
+   "tag": "p3g2-crouch",
+   "sheet": "moves",
+   "op": "stretch",
+   "at": [
+    1,
+    18
+   ],
+   "axis": "y",
+   "line": -14,
+   "by": -4
+  },
+  {
+   "tag": "p3g2-crouch",
+   "sheet": "moves",
+   "op": "stretch",
+   "at": [
+    1,
+    18
+   ],
+   "axis": "x",
+   "line": 0,
+   "by": 2,
+   "rows": [
+    -70,
+    -9
+   ]
+  },
+  {
+   "tag": "p3g2-crouch",
+   "sheet": "moves",
+   "op": "erase",
+   "at": [
+    2,
+    18
+   ],
+   "box": [
+    -46,
+    -99,
+    46,
+    1
+   ]
+  },
+  {
+   "tag": "p3g2-crouch",
+   "sheet": "moves",
+   "op": "paste",
+   "from_sheet": "main",
+   "from": [
+    2,
+    8
+   ],
+   "box": [
+    -34,
+    -83,
+    34,
+    1
+   ],
+   "to": [
+    2,
+    18
+   ]
+  },
+  {
+   "tag": "p3g2-crouch",
+   "sheet": "moves",
+   "op": "stretch",
+   "at": [
+    2,
+    18
+   ],
+   "axis": "y",
+   "line": -14,
+   "by": -4
+  },
+  {
+   "tag": "p3g2-crouch",
+   "sheet": "moves",
+   "op": "stretch",
+   "at": [
+    2,
+    18
+   ],
+   "axis": "x",
+   "line": 0,
+   "by": 2,
+   "rows": [
+    -70,
+    -9
+   ]
+  },
+  {
+   "tag": "p3f6-turn",
+   "op": "turn",
+   "from_row": 1,
+   "to_row": 0,
+   "flank": 11,
+   "drop": [
+    -10,
+    -8,
+    -2,
+    4,
+    8
+   ],
+   "at_x": -21,
+   "dx": -3,
+   "seam": {
+    "#C8B48E": "#6C5949",
+    "#E0CBA3": "#6C5949",
+    "#FFE4C8": "#6C5949",
+    "#937A5D": "#6C5949",
+    "#C4C8CC": "#53595E",
+    "#828C91": "#53595E",
+    "#99AFBA": "#53595E",
+    "#DCE6EC": "#53595E",
+    "#677072": "#3A3F4E",
+    "#53595E": "#3A3F4E",
+    "#6A7182": "#3A3F4E",
+    "#5F828D": "#3A3F4E",
+    "#3A3F4E": "#2B3140",
+    "#415161": "#2B3140",
+    "#F4F1E8": "#C4C8CC"
+   },
+   "cols": "all",
+   "sheet": "moves",
+   "flank_map": {
+    "#C8B48E": "#937A5D",
+    "#E0CBA3": "#937A5D",
+    "#FFE4C8": "#937A5D",
+    "#937A5D": "#937A5D",
+    "#C4C8CC": "#677072",
+    "#828C91": "#677072",
+    "#99AFBA": "#677072",
+    "#DCE6EC": "#677072",
+    "#677072": "#53595E",
+    "#53595E": "#53595E",
+    "#6A7182": "#53595E",
+    "#5F828D": "#53595E",
+    "#3A3F4E": "#2B3140",
+    "#415161": "#2B3140"
+   },
+   "top": [
+    "#F4F1E8"
+   ]
+  },
+  {
+   "tag": "p3g2-toner",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    1,
+    25
+   ],
+   "pt": [
+    -9,
+    -18
+   ],
+   "rows": [
+    "###################",
+    "#qqqqqqqqqqqqqqqqq#",
+    "#qqqqqqq###qqqqqqq#",
+    "#qqqqqq#aaa#qqqqqq#",
+    "#qqqqq#appla#qqqqq#",
+    "#qqqqq#apppa#qqqqq#",
+    "#qqqqqq#aaa#qqqqqq#",
+    "#qqqqqqq###qqqqqqq#",
+    "###################"
+   ],
+   "key": {
+    "q": "#2B3140",
+    "a": "#53595E",
+    "g": "#828C91",
+    "d": "#7A1848",
+    "m": "#C22670",
+    "p": "#FF2E88",
+    "l": "#FF8CC0"
+   }
+  },
+  {
+   "tag": "p3g2-toner",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    1,
+    26
+   ],
+   "pt": [
+    -9,
+    -18
+   ],
+   "rows": [
+    "###################",
+    "#qqqqqqqqqqqqqqqqq#",
+    "#qqqqqqq###qqqqqqq#",
+    "#qqqqqq#aaa#qqqqqq#",
+    "#qqqqq#appla#qqqqq#",
+    "#qqqqq#apppa#qqqqq#",
+    "#qqqqqq#aaa#qqqqqq#",
+    "#qqqqqqq###qqqqqqq#",
+    "###################"
+   ],
+   "key": {
+    "q": "#2B3140",
+    "a": "#53595E",
+    "g": "#828C91",
+    "d": "#7A1848",
+    "m": "#C22670",
+    "p": "#FF2E88",
+    "l": "#FF8CC0"
+   }
+  },
+  {
+   "tag": "p3g2-toner",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    1,
+    27
+   ],
+   "pt": [
+    -9,
+    -18
+   ],
+   "rows": [
+    "###################",
+    "#qqqqqqqqqqqqqqqqq#",
+    "#qqqqqqq###qqqqqqq#",
+    "#qqqqqq#aaa#qqqqqq#",
+    "#qqqqq#appla#qqqqq#",
+    "#qqqqq#apppa#qqqqq#",
+    "#qqqqqq#aaa#qqqqqq#",
+    "#qqqqqqq###qqqqqqq#",
+    "###################"
+   ],
+   "key": {
+    "q": "#2B3140",
+    "a": "#53595E",
+    "g": "#828C91",
+    "d": "#7A1848",
+    "m": "#C22670",
+    "p": "#FF2E88",
+    "l": "#FF8CC0"
+   }
+  },
+  {
+   "tag": "p3g2-toner",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    1,
+    28
+   ],
+   "pt": [
+    -9,
+    -18
+   ],
+   "rows": [
+    "###################",
+    "#qqqqqqqqqqqqqqqqq#",
+    "#qqqqqqq###qqqqqqq#",
+    "#qqqqqq#aaa#qqqqqq#",
+    "#qqqqq#appla#qqqqq#",
+    "#qqqqq#apppa#qqqqq#",
+    "#qqqqqq#aaa#qqqqqq#",
+    "#qqqqqqq###qqqqqqq#",
+    "###################"
+   ],
+   "key": {
+    "q": "#2B3140",
+    "a": "#53595E",
+    "g": "#828C91",
+    "d": "#7A1848",
+    "m": "#C22670",
+    "p": "#FF2E88",
+    "l": "#FF8CC0"
+   }
+  },
+  {
+   "tag": "p3f6-toner",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    1,
+    25
+   ],
+   "pt": [
+    -12,
+    -19
+   ],
+   "rows": [
+    ".........##..............",
+    "........#dd##.....#......",
+    ".......#dmmdd#####d#.....",
+    "....####dmpmmdddddmd#....",
+    "..##ddddmplppmmmmmmd#....",
+    ".#ddmmmmpllllpppppmd#....",
+    ".#dmppppllllllpppppmd##..",
+    "..#dmpllllllppppppppmdd#.",
+    "...#dmpllllppppppppmmmmd#",
+    "..#dmplllppppppppmmmmdd#.",
+    ".#dmppppppppppppmmmmd##..",
+    ".#ddmmmmppppppmmmmmd#....",
+    "..##ddddmppppmmmmmmd#....",
+    "....####dmpmmdddddmd#....",
+    ".......#dmmdd#####d#.....",
+    "........#dd##.....#......",
+    ".........##.............."
+   ],
+   "key": {
+    "q": "#2B3140",
+    "a": "#53595E",
+    "g": "#828C91",
+    "d": "#7A1848",
+    "m": "#C22670",
+    "p": "#FF2E88",
+    "l": "#FF8CC0"
+   }
+  },
+  {
+   "tag": "p3f6-toner",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    1,
+    26
+   ],
+   "pt": [
+    -15,
+    -21
+   ],
+   "rows": [
+    "...............###.............",
+    "..............#ddd#............",
+    "......#####..#dmmmd#...###.....",
+    ".....#ddddd##dmppmd####ddd#....",
+    ".....#dmmmmddmpllpmddddmmd#....",
+    ".....#dmpppmmpllllpmmmmpmd#....",
+    "..####dmpllppllllllppppmd#.....",
+    ".#ddddmpllllllllllpppppmd####..",
+    "#dmmmmplllllllllppppppppmdddd#.",
+    ".#ddmplllllllllppppppppppmmmmd#",
+    "..##dmpllllllpppppppppppmmmdd#.",
+    "....#dmpllllppppppppppmmmmd##..",
+    "..##dmppllpppppppppppmmmmd#....",
+    ".#ddmmmmpppppppppppmmmmmmmd#...",
+    ".#ddddddmppppppppmmmmmmmmmmd#..",
+    "..######dmppppppmmmmmmdddddd#..",
+    ".......#dmpppmmmmmmmmd######...",
+    ".......#dmmmmddddmmmd#.........",
+    "........#dddd####dmmd#.........",
+    ".........####....#dd#..........",
+    "..................##..........."
+   ],
+   "key": {
+    "q": "#2B3140",
+    "a": "#53595E",
+    "g": "#828C91",
+    "d": "#7A1848",
+    "m": "#C22670",
+    "p": "#FF2E88",
+    "l": "#FF8CC0"
+   }
+  },
+  {
+   "tag": "p3f6-toner",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    1,
+    27
+   ],
+   "pt": [
+    -10,
+    -18
+   ],
+   "rows": [
+    "........##...........",
+    ".......#dd#..####....",
+    "......#dddd##dddd#...",
+    "..####ddmmddddddd#...",
+    ".#dddddmmmmddmmdd##..",
+    ".#ddddmmmmmmmmddddd#.",
+    "..#ddmmmmmmmdddddddd#",
+    ".#ddddmmmmddddddddd#.",
+    ".#dddddmddddddddd##..",
+    "..####ddddddddddd#...",
+    "......#dddd##dddd#...",
+    ".......#dd#..####....",
+    "........##..........."
+   ],
+   "key": {
+    "q": "#2B3140",
+    "a": "#53595E",
+    "g": "#828C91",
+    "d": "#7A1848",
+    "m": "#C22670",
+    "p": "#FF2E88",
+    "l": "#FF8CC0"
+   }
+  },
+  {
+   "tag": "p3f6-toner-kick",
+   "sheet": "moves",
+   "op": "lift",
+   "at": [
+    1,
+    25
+   ],
+   "line": -54,
+   "x": [
+    -20,
+    18
+   ],
+   "by": 2,
+   "fill": [
+    "#FFFFFF",
+    "#DCE6EC",
+    "#3A3F4E"
+   ]
+  },
+  {
+   "tag": "p3f6-toner-kick",
+   "sheet": "moves",
+   "op": "lift",
+   "at": [
+    1,
+    26
+   ],
+   "line": -54,
+   "x": [
+    -20,
+    18
+   ],
+   "by": 1,
+   "fill": [
+    "#FFFFFF",
+    "#DCE6EC",
+    "#3A3F4E"
+   ]
+  },
+  {
+   "tag": "p3f6-toner-kick",
+   "sheet": "moves",
+   "op": "lift",
+   "at": [
+    2,
+    25
+   ],
+   "line": -57,
+   "x": [
+    -17,
+    18
+   ],
+   "by": 2,
+   "fill": [
+    "#FFFFFF",
+    "#DCE6EC",
+    "#3A3F4E"
+   ]
+  },
+  {
+   "tag": "p3f6-toner-kick",
+   "sheet": "moves",
+   "op": "lift",
+   "at": [
+    2,
+    26
+   ],
+   "line": -57,
+   "x": [
+    -17,
+    18
+   ],
+   "by": 1,
+   "fill": [
+    "#FFFFFF",
+    "#DCE6EC",
+    "#3A3F4E"
+   ]
+  },
+  {
+   "tag": "p3f6-toner-kick",
+   "sheet": "moves",
+   "op": "lift",
+   "at": [
+    0,
+    25
+   ],
+   "line": -54,
+   "x": [
+    -24,
+    21
+   ],
+   "by": 2,
+   "fill": [
+    "#FFFFFF",
+    "#DCE6EC",
+    "#3A3F4E"
+   ]
+  },
+  {
+   "tag": "p3f6-toner-kick",
+   "sheet": "moves",
+   "op": "lift",
+   "at": [
+    0,
+    26
+   ],
+   "line": -54,
+   "x": [
+    -24,
+    21
+   ],
+   "by": 1,
+   "fill": [
+    "#FFFFFF",
+    "#DCE6EC",
+    "#3A3F4E"
+   ]
+  },
+  {
+   "tag": "p3g2-toner",
+   "sheet": "moves",
+   "op": "lean",
+   "to": [
+    1,
+    25
+   ],
+   "by": [
+    0,
+    1
+   ],
+   "hip": -9
+  },
+  {
+   "tag": "p3g2-toner",
+   "sheet": "moves",
+   "op": "lean",
+   "to": [
+    2,
+    25
+   ],
+   "by": [
+    0,
+    1
+   ],
+   "hip": -9
+  },
+  {
+   "tag": "p3g2-toner",
+   "sheet": "moves",
+   "op": "lean",
+   "to": [
+    1,
+    26
+   ],
+   "by": [
+    0,
+    1
+   ],
+   "hip": -9
+  },
+  {
+   "tag": "p3g2-toner",
+   "sheet": "moves",
+   "op": "lean",
+   "to": [
+    2,
+    26
+   ],
+   "by": [
+    0,
+    1
+   ],
+   "hip": -9
+  },
+  {
+   "tag": "p3g2-toner-tell",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    1,
+    22
+   ],
+   "pt": [
+    -9,
+    -18
+   ],
+   "rows": [
+    "###################",
+    "#qqqqqqqqqqqqqqqqq#",
+    "#qqqqqqq###qqqqqqq#",
+    "#qqqqqq#aaa#qqqqqq#",
+    "#qqqqq#appla#qqqqq#",
+    "#qqqqq#apppa#qqqqq#",
+    "#qqqqqq#aaa#qqqqqq#",
+    "#qqqqqqq###qqqqqqq#",
+    "###################"
+   ],
+   "key": {
+    "q": "#2B3140",
+    "a": "#53595E",
+    "g": "#828C91",
+    "d": "#7A1848",
+    "m": "#C22670",
+    "p": "#FF2E88",
+    "l": "#FF8CC0"
+   }
+  },
+  {
+   "tag": "p3g2-toner-tell",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    1,
+    23
+   ],
+   "pt": [
+    -9,
+    -18
+   ],
+   "rows": [
+    "###################",
+    "#qqqqqqqqqqqqqqqqq#",
+    "#qqqqqqq###qqqqqqq#",
+    "#qqqqqq#aaa#qqqqqq#",
+    "#qqqqq#appla#qqqqq#",
+    "#qqqqq#apppa#qqqqq#",
+    "#qqqqqq#aaa#qqqqqq#",
+    "#qqqqqqq###qqqqqqq#",
+    "###################"
+   ],
+   "key": {
+    "q": "#2B3140",
+    "a": "#53595E",
+    "g": "#828C91",
+    "d": "#7A1848",
+    "m": "#C22670",
+    "p": "#FF2E88",
+    "l": "#FF8CC0"
+   }
+  },
+  {
+   "tag": "p3g2-toner-tell",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    1,
+    24
+   ],
+   "pt": [
+    -9,
+    -18
+   ],
+   "rows": [
+    "###################",
+    "#qqqqqqqqqqqqqqqqq#",
+    "#qqqqqqq###qqqqqqq#",
+    "#qqqqqq#aaa#qqqqqq#",
+    "#qqqqq#appla#qqqqq#",
+    "#qqqqq#apppa#qqqqq#",
+    "#qqqqqq#aaa#qqqqqq#",
+    "#qqqqqqq###qqqqqqq#",
+    "###################"
+   ],
+   "key": {
+    "q": "#2B3140",
+    "a": "#53595E",
+    "g": "#828C91",
+    "d": "#7A1848",
+    "m": "#C22670",
+    "p": "#FF2E88",
+    "l": "#FF8CC0"
+   }
+  },
+  {
+   "tag": "p3f6-toner",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    0,
+    23
+   ],
+   "pt": [
+    21,
+    -19
+   ],
+   "rows": [
+    "#########",
+    "aaaaaaaa#",
+    "gqqqqqpp#",
+    "gqqqqqpl#",
+    "aaaaaaaa#",
+    "#########"
+   ],
+   "key": {
+    "q": "#2B3140",
+    "a": "#53595E",
+    "g": "#828C91",
+    "d": "#7A1848",
+    "m": "#C22670",
+    "p": "#FF2E88",
+    "l": "#FF8CC0"
+   }
+  },
+  {
+   "tag": "p3f6-toner",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    0,
+    24
+   ],
+   "pt": [
+    21,
+    -19
+   ],
+   "rows": [
+    "#########",
+    "aaaaaaaa#",
+    "gqqqqqpp#",
+    "gqqqqqpl#",
+    "aaaaaaaa#",
+    "#########"
+   ],
+   "key": {
+    "q": "#2B3140",
+    "a": "#53595E",
+    "g": "#828C91",
+    "d": "#7A1848",
+    "m": "#C22670",
+    "p": "#FF2E88",
+    "l": "#FF8CC0"
+   }
+  },
+  {
+   "tag": "p3f6-toner",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    0,
+    25
+   ],
+   "pt": [
+    21,
+    -19
+   ],
+   "rows": [
+    "#########",
+    "aaaaaaaa#",
+    "gqqqqqpp#",
+    "gqqqqqpl#",
+    "aaaaaaaa#",
+    "#########"
+   ],
+   "key": {
+    "q": "#2B3140",
+    "a": "#53595E",
+    "g": "#828C91",
+    "d": "#7A1848",
+    "m": "#C22670",
+    "p": "#FF2E88",
+    "l": "#FF8CC0"
+   }
+  },
+  {
+   "tag": "p3f6-toner",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    0,
+    26
+   ],
+   "pt": [
+    21,
+    -19
+   ],
+   "rows": [
+    "#########",
+    "aaaaaaaa#",
+    "gqqqqqpp#",
+    "gqqqqqpl#",
+    "aaaaaaaa#",
+    "#########"
+   ],
+   "key": {
+    "q": "#2B3140",
+    "a": "#53595E",
+    "g": "#828C91",
+    "d": "#7A1848",
+    "m": "#C22670",
+    "p": "#FF2E88",
+    "l": "#FF8CC0"
+   }
+  },
+  {
+   "tag": "p3f6-toner",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    0,
+    27
+   ],
+   "pt": [
+    21,
+    -19
+   ],
+   "rows": [
+    "#########",
+    "aaaaaaaa#",
+    "gqqqqqpp#",
+    "gqqqqqpl#",
+    "aaaaaaaa#",
+    "#########"
+   ],
+   "key": {
+    "q": "#2B3140",
+    "a": "#53595E",
+    "g": "#828C91",
+    "d": "#7A1848",
+    "m": "#C22670",
+    "p": "#FF2E88",
+    "l": "#FF8CC0"
+   }
+  },
+  {
+   "tag": "p3f6-toner",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    0,
+    28
+   ],
+   "pt": [
+    21,
+    -19
+   ],
+   "rows": [
+    "#########",
+    "aaaaaaaa#",
+    "gqqqqqpp#",
+    "gqqqqqpl#",
+    "aaaaaaaa#",
+    "#########"
+   ],
+   "key": {
+    "q": "#2B3140",
+    "a": "#53595E",
+    "g": "#828C91",
+    "d": "#7A1848",
+    "m": "#C22670",
+    "p": "#FF2E88",
+    "l": "#FF8CC0"
+   }
+  },
+  {
+   "tag": "p3f6-toner",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    0,
+    25
+   ],
+   "pt": [
+    27,
+    -21
+   ],
+   "rows": [
+    "......##.........",
+    ".....#dd#..##....",
+    ".....#dmd##dd#...",
+    "..###dmpmddmmd#..",
+    ".#dddmplpmmmd##..",
+    ".#dmmplllpppmdd#.",
+    "..#dmplppppppmmd#",
+    ".#dmmppppppmmdd#.",
+    ".#dddmpppmmmd##..",
+    "..###dmpmddmmd#..",
+    ".....#dmd##dd#...",
+    ".....#dd#..##....",
+    "......##........."
+   ],
+   "key": {
+    "q": "#2B3140",
+    "a": "#53595E",
+    "g": "#828C91",
+    "d": "#7A1848",
+    "m": "#C22670",
+    "p": "#FF2E88",
+    "l": "#FF8CC0"
+   }
+  },
+  {
+   "tag": "p3f6-toner",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    0,
+    26
+   ],
+   "pt": [
+    25,
+    -24
+   ],
+   "rows": [
+    "..........##.........",
+    ".....#...#dd#........",
+    "....#d###dmmd####....",
+    "...#dmdddmpmd#ddd#...",
+    "....#dmmmplpmdmmd#...",
+    ".####dmpplllpmpmd#...",
+    "#ddddmplllllppppmd##.",
+    ".#dmmpllllpppppppmdd#",
+    "..#dmplllpppppppmmd#.",
+    "..#dmpllppppppmmmd#..",
+    ".#dmmmpppppppmmmmd#..",
+    ".#ddddmpppppmmmmmd#..",
+    "..####dmpmmmmmdddd#..",
+    ".....#dmmddmmd####...",
+    ".....#ddd##dmd#......",
+    "......###..#d#.......",
+    "............#........"
+   ],
+   "key": {
+    "q": "#2B3140",
+    "a": "#53595E",
+    "g": "#828C91",
+    "d": "#7A1848",
+    "m": "#C22670",
+    "p": "#FF2E88",
+    "l": "#FF8CC0"
+   }
+  },
+  {
+   "tag": "p3f6-toner",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    0,
+    27
+   ],
+   "pt": [
+    28,
+    -20
+   ],
+   "rows": [
+    "......#........",
+    ".....#d#####...",
+    "..###ddddddd#..",
+    ".#ddddmddddd#..",
+    ".#dddmmmmmdd##.",
+    "..#ddmmmmddddd#",
+    ".#dddmmddddd##.",
+    ".#dddddddddd#..",
+    "..###ddddddd#..",
+    ".....#d#####...",
+    "......#........"
+   ],
+   "key": {
+    "q": "#2B3140",
+    "a": "#53595E",
+    "g": "#828C91",
+    "d": "#7A1848",
+    "m": "#C22670",
+    "p": "#FF2E88",
+    "l": "#FF8CC0"
+   }
+  },
+  {
+   "tag": "p3f6-toner",
+   "sheet": "moves",
+   "op": "lean",
+   "to": [
+    0,
+    25
+   ],
+   "by": [
+    -2,
+    0
+   ],
+   "hip": -7
+  },
+  {
+   "tag": "p3f6-toner",
+   "sheet": "moves",
+   "op": "lean",
+   "to": [
+    0,
+    26
+   ],
+   "by": [
+    -1,
+    0
+   ],
+   "hip": -7
+  },
+  {
+   "tag": "p3f6-toner",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    2,
+    25
+   ],
+   "pt": [
+    -32,
+    -20
+   ],
+   "rows": [
+    ".....#.......",
+    "....#d####...",
+    "..##dmdddd#..",
+    ".#ddmpmmmd#..",
+    ".#dmplpppmd#.",
+    "..#dmppppmmd#",
+    ".#dmppppmmd#.",
+    ".#ddmpmmmd#..",
+    "..##dmdddd#..",
+    "....#d####...",
+    ".....#......."
+   ],
+   "key": {
+    "q": "#2B3140",
+    "a": "#53595E",
+    "g": "#828C91",
+    "d": "#7A1848",
+    "m": "#C22670",
+    "p": "#FF2E88",
+    "l": "#FF8CC0"
+   }
+  },
+  {
+   "tag": "p3f6-toner",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    2,
+    25
+   ],
+   "pt": [
+    19,
+    -20
+   ],
+   "rows": [
+    ".....#.......",
+    "....#d####...",
+    "..##dmdddd#..",
+    ".#ddmpmmmd#..",
+    ".#dmplpppmd#.",
+    "..#dmppppmmd#",
+    ".#dmppppmmd#.",
+    ".#ddmpmmmd#..",
+    "..##dmdddd#..",
+    "....#d####...",
+    ".....#......."
+   ],
+   "key": {
+    "q": "#2B3140",
+    "a": "#53595E",
+    "g": "#828C91",
+    "d": "#7A1848",
+    "m": "#C22670",
+    "p": "#FF2E88",
+    "l": "#FF8CC0"
+   }
+  },
+  {
+   "tag": "p3f6-toner",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    2,
+    26
+   ],
+   "pt": [
+    -34,
+    -22
+   ],
+   "rows": [
+    "......#........",
+    ".....#d#.###...",
+    "....#dmd#ddd#..",
+    "..##dmpmdmmd#..",
+    ".#ddmplpmpmd#..",
+    ".#dmplllpppmd#.",
+    "..#dmppppppmmd#",
+    ".#dmppppppmmd#.",
+    ".#ddmpppmmmd#..",
+    "..##dmpmdmmd#..",
+    "....#dmd#ddd#..",
+    ".....#d#.###...",
+    "......#........"
+   ],
+   "key": {
+    "q": "#2B3140",
+    "a": "#53595E",
+    "g": "#828C91",
+    "d": "#7A1848",
+    "m": "#C22670",
+    "p": "#FF2E88",
+    "l": "#FF8CC0"
+   }
+  },
+  {
+   "tag": "p3f6-toner",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    2,
+    26
+   ],
+   "pt": [
+    19,
+    -22
+   ],
+   "rows": [
+    "......#........",
+    ".....#d#.###...",
+    "....#dmd#ddd#..",
+    "..##dmpmdmmd#..",
+    ".#ddmplpmpmd#..",
+    ".#dmplllpppmd#.",
+    "..#dmppppppmmd#",
+    ".#dmppppppmmd#.",
+    ".#ddmpppmmmd#..",
+    "..##dmpmdmmd#..",
+    "....#dmd#ddd#..",
+    ".....#d#.###...",
+    "......#........"
+   ],
+   "key": {
+    "q": "#2B3140",
+    "a": "#53595E",
+    "g": "#828C91",
+    "d": "#7A1848",
+    "m": "#C22670",
+    "p": "#FF2E88",
+    "l": "#FF8CC0"
+   }
+  },
+  {
+   "tag": "p3f6-toner",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    2,
+    27
+   ],
+   "pt": [
+    -30,
+    -17
+   ],
+   "rows": [
+    "....#......",
+    "...#d###...",
+    "..##dddd#..",
+    ".#dddddd##.",
+    ".#ddmmdddd#",
+    ".#dddddd##.",
+    "..##dddd#..",
+    "...#d###...",
+    "....#......"
+   ],
+   "key": {
+    "q": "#2B3140",
+    "a": "#53595E",
+    "g": "#828C91",
+    "d": "#7A1848",
+    "m": "#C22670",
+    "p": "#FF2E88",
+    "l": "#FF8CC0"
+   }
+  },
+  {
+   "tag": "p3f6-toner",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    2,
+    27
+   ],
+   "pt": [
+    19,
+    -17
+   ],
+   "rows": [
+    "....#......",
+    "...#d###...",
+    "..##dddd#..",
+    ".#dddddd##.",
+    ".#ddmmdddd#",
+    ".#dddddd##.",
+    "..##dddd#..",
+    "...#d###...",
+    "....#......"
+   ],
+   "key": {
+    "q": "#2B3140",
+    "a": "#53595E",
+    "g": "#828C91",
+    "d": "#7A1848",
+    "m": "#C22670",
+    "p": "#FF2E88",
+    "l": "#FF8CC0"
+   }
+  }
+ ],
+ "mv_meta": {
+  "printer_bounce": {
+   "strike_cycle": 5,
+   "strike": [
+    19,
+    19,
+    19,
+    14
+   ]
+  }
+ },
+ "live": {
+  "s": {
+   "sinks": [
+    1,
+    2,
+    1
+   ]
+  },
+  "d": {
+   "sinks": [
+    1,
+    2,
+    1
+   ]
+  },
+  "u": {
+   "sinks": [
+    1,
+    2,
+    1
+   ]
+  }
+ },
+ "mv_live": {
+  "toner_spray": {
+   "all": {
+    "sinks": [
+     1,
+     2,
+     1
+    ]
+   }
+  },
+  "paper_jam": {
+   "all": {
+    "sinks": [
+     1,
+     2,
+     1
+    ]
+   }
+  }
+ },
+ "note_p3_live": "phase 3 (f5 gate g1 agy: paper_storm had no windup tell, toner_spray's hold stood still): the held windups coil a pixel, two, one (live() sinks), the main blow's and the moves'",
+ "note_p3g2_storm": "phase 3 (f5 gate g2: paper_storm had no windup tell; its hold showed one drawing, because the printer has no second-pass pictures and 23, 24 were copies of 17): the hold is made by rule (build.py: fixes live in that branch too) and its lid lifts over a band of paper, one, two, three, one, three pixels through the way in and the hold (op lift, p3g2-storm-tell), so the paper storm rattles before it bursts; the burst (11) flings the lid open",
+ "act": {
+  "d": {
+   "10": 7
+  }
+ },
+ "note_p3g2_family": "f5 gate g2: the front pull-back (10, and 16, 17, 23, 24 made from it) is the action sheet's last stance (act 7), the idle's own drawing, not its first pose, which came with a darker face panel (fixes act)",
+ "note_p3g2_crouch": "f5 gate g2 (printer_bounce took off from a standing pose in one frame): its windup is the ready stance crouching onto its feet, two, four, then five, six, five rows squashed out of the drawers (op stretch) and two columns wider, so the box coils before the first hop (ops p3g2-crouch)",
+ "note_p3g2_toner": "f5 gate g2 (toner_spray had no firing pose; the droplets came out over its eyes): its blow is the ready stance with the lower drawer's toner hatch open and its nozzle glowing (front), a nozzle out of the front face (side), and a pink toner burst from it, big, bigger, fading, gone (ops p3g2-toner); the box recoils a pixel on the burst (op lean); the shots leave the nozzle (hand) Its windup opens the hatch (front, the last three hold drawings) and pushes the nozzle out (side, the last two) before the burst (ops p3g2-toner-tell).",
+ "note_p3g2_land": "f5 gate g2: the hop lands in the crouch (18, the stance squashed four rows) and stands up in the recovery (19, the stance)",
+ "drift": {
+  "props": [
+   "#7A1848",
+   "#C22670",
+   "#FF2E88",
+   "#FF8CC0"
+  ]
+ },
+ "note_p3g2_hit": "f5 gate g2 (its hit was its paper_storm blow, lid flung open and paper out): the recoil (13) and the stagger (22) are the ready stance knocked back by rule (op lean), the box jolted two pixels, then one, its feet where they stand; in the recoil its eyes squeeze shut (> <, as the action sheet's own hit drew them)",
+ "note_p3g3_hop": "f5 gate g3 (Opus: the hop alternated the moves picture's open-lid drawings, 91 px, with a closed one, 72 px: the boss grew and changed design mid-hop): the hop is the ready stance (the recovery, cell 19, the main sheet's body) for rise, apex and fall and the deepest crouch (14) for the landing; the engine's hop carries the motion",
+ "note_p3f6_toner": "f6 (agy at the f5 gate round 3: toner_spray read as unanimated, a 13 px pink blob on the lower drawer at 1x): the burst is twice the size and three drawings (big, bigger, fading; the engine flips between the first two while the strike lasts), the lid jumps two pixels, then one, on the burst (op lift) and the box jolts back (lean); from the side the nozzle sticks out of the turned face's lower edge and the burst goes forward from it; from behind the burst shows round both sides of the base (ops p3f6-toner, p3f6-toner-kick)",
+ "note_p3f6_turn": "f6 (both reviewers at the f5 gate round 3, worst item: every front<->side turn popped 5-8 px and changed the machine, two flat feet from the front, a taller isometric box on four long legs from the side; s/d/u standing 76/68/67): the side row is the front row turned by rule (op turn, p3f6-turn, on the main sheet and the moves sheet, every column): five face columns out (rel -10, -8, -2, 4, 8, the flattest), an 11 px flank on the trailing side whose rows are the face's own left edge one step darker (the lid, the grey band, the casing and the base wrap round), the corner a step darker still, the ear and cable moved out with it, a third (far) foot where the front's left foot stands; the box keeps its middle (dx -3). Heights, lid line, feet and soles are the front's, so a turn changes no height (side and front now 68 px). The side's row-0 ops of before (storm-tell lifts, hop copies, family pastes, crouch, toner) are gone: the turn carries the front's. Side hits lean the turned front hit back (hip -7, the base moves with the box). All dark-green specks (#22603A, #16382B: quantization on the cables, lid edge and feet, agy) are slate (op recolour p3f6-green)"
+}

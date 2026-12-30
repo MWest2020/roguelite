@@ -421,6 +421,87 @@
   "src/de-marketeer-walk.jpg",
   "ref/pose-strike.png"
  ],
+ "de-consultant-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-klant.png",
+  "ref/de-consultant-design.png"
+ ],
+ "de-consultant-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-klant.png",
+  "ref/de-consultant-design.png",
+  "src/de-consultant-walk.jpg"
+ ],
+ "de-consultant-strike": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/de-consultant-walk.jpg",
+  "ref/pose-strike.png"
+ ],
+ "de-accountmanager-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-stagiair.png",
+  "ref/de-accountmanager-design.png"
+ ],
+ "de-accountmanager-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-stagiair.png",
+  "ref/de-accountmanager-design.png",
+  "src/de-accountmanager-walk.jpg"
+ ],
+ "de-accountmanager-strike": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/de-accountmanager-walk.jpg",
+  "ref/pose-strike.png"
+ ],
+ "de-loodgieter-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-klant.png",
+  "ref/de-loodgieter-design.png"
+ ],
+ "de-loodgieter-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-klant.png",
+  "ref/de-loodgieter-design.png",
+  "src/de-loodgieter-walk.jpg"
+ ],
+ "de-loodgieter-strike": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/de-loodgieter-walk.jpg",
+  "ref/pose-strike.png"
+ ],
+ "boss-cfo-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-pm.png",
+  "ref/boss-cfo-design.png"
+ ],
+ "boss-cfo-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-pm.png",
+  "ref/boss-cfo-design.png",
+  "src/boss-cfo-walk.jpg"
+ ],
+ "boss-cto-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-pm.png",
+  "ref/boss-cto-design.png"
+ ],
+ "boss-cto-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-pm.png",
+  "ref/boss-cto-design.png",
+  "src/boss-cto-walk.jpg"
+ ],
+ "boss-ceo-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-pm.png",
+  "ref/boss-ceo-design.png"
+ ],
+ "boss-ceo-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-pm.png",
+  "ref/boss-ceo-design.png",
+  "src/boss-ceo-walk.jpg"
+ ],
  "eerstelijns-blow": [
   "src/eerstelijns-walk.jpg",
   "src/eerstelijns-act.jpg",
@@ -836,6 +917,96 @@
   "src/de-marketeer-act.jpg",
   "ref/pose-hurt.png"
  ],
+ "de-consultant-blow": [
+  "src/de-consultant-walk.jpg",
+  "src/de-consultant-act.jpg",
+  "ref/pose-blow-throw.png"
+ ],
+ "de-consultant-side": [
+  "src/de-consultant-walk.jpg",
+  "src/de-consultant-act.jpg",
+  "ref/pose-side-throw.png"
+ ],
+ "de-consultant-hurt": [
+  "src/de-consultant-walk.jpg",
+  "src/de-consultant-act.jpg",
+  "ref/pose-hurt.png"
+ ],
+ "de-accountmanager-blow": [
+  "src/de-accountmanager-walk.jpg",
+  "src/de-accountmanager-act.jpg",
+  "ref/pose-blow-throw.png"
+ ],
+ "de-accountmanager-side": [
+  "src/de-accountmanager-walk.jpg",
+  "src/de-accountmanager-act.jpg",
+  "ref/pose-side-throw.png"
+ ],
+ "de-accountmanager-hurt": [
+  "src/de-accountmanager-walk.jpg",
+  "src/de-accountmanager-act.jpg",
+  "ref/pose-hurt.png"
+ ],
+ "de-loodgieter-blow": [
+  "src/de-loodgieter-walk.jpg",
+  "src/de-loodgieter-act.jpg",
+  "ref/pose-blow-slam.png"
+ ],
+ "de-loodgieter-side": [
+  "src/de-loodgieter-walk.jpg",
+  "src/de-loodgieter-act.jpg",
+  "ref/pose-side-slam.png"
+ ],
+ "de-loodgieter-hurt": [
+  "src/de-loodgieter-walk.jpg",
+  "src/de-loodgieter-act.jpg",
+  "ref/pose-hurt.png"
+ ],
+ "boss-cfo-blow": [
+  "src/boss-cfo-walk.jpg",
+  "src/boss-cfo-act.jpg",
+  "ref/pose-blow-throw.png"
+ ],
+ "boss-cfo-side": [
+  "src/boss-cfo-walk.jpg",
+  "src/boss-cfo-act.jpg",
+  "ref/pose-side-throw.png"
+ ],
+ "boss-cfo-hurt": [
+  "src/boss-cfo-walk.jpg",
+  "src/boss-cfo-act.jpg",
+  "ref/pose-hurt.png"
+ ],
+ "boss-cto-blow": [
+  "src/boss-cto-walk.jpg",
+  "src/boss-cto-act.jpg",
+  "ref/pose-blow-throw.png"
+ ],
+ "boss-cto-side": [
+  "src/boss-cto-walk.jpg",
+  "src/boss-cto-act.jpg",
+  "ref/pose-side-throw.png"
+ ],
+ "boss-cto-hurt": [
+  "src/boss-cto-walk.jpg",
+  "src/boss-cto-act.jpg",
+  "ref/pose-hurt.png"
+ ],
+ "boss-ceo-blow": [
+  "src/boss-ceo-walk.jpg",
+  "src/boss-ceo-act.jpg",
+  "ref/pose-blow-throw.png"
+ ],
+ "boss-ceo-side": [
+  "src/boss-ceo-walk.jpg",
+  "src/boss-ceo-act.jpg",
+  "ref/pose-side-throw.png"
+ ],
+ "boss-ceo-hurt": [
+  "src/boss-ceo-walk.jpg",
+  "src/boss-ceo-act.jpg",
+  "ref/pose-hurt.png"
+ ],
  "boss-manager-move-memo_ring": [
   "frames/frame-a-pixel-office.jpg",
   "src/boss-manager-walk.jpg"
@@ -973,6 +1144,38 @@
   "src/boss-klant-act.jpg",
   "src/boss-klant-move-ask_manager.jpg"
  ],
+ "boss-cfo-mv-audit_ring": [
+  "src/boss-cfo-walk.jpg",
+  "src/boss-cfo-act.jpg"
+ ],
+ "boss-cfo-mv-cfo_slam": [
+  "src/boss-cfo-walk.jpg",
+  "src/boss-cfo-act.jpg"
+ ],
+ "boss-cto-mv-migration_ring": [
+  "src/boss-cto-walk.jpg",
+  "src/boss-cto-act.jpg"
+ ],
+ "boss-cto-mv-hire_devs": [
+  "src/boss-cto-walk.jpg",
+  "src/boss-cto-act.jpg"
+ ],
+ "boss-cto-mv-cto_bounce": [
+  "src/boss-cto-walk.jpg",
+  "src/boss-cto-act.jpg"
+ ],
+ "boss-ceo-mv-keynote_ring": [
+  "src/boss-ceo-walk.jpg",
+  "src/boss-ceo-act.jpg"
+ ],
+ "boss-ceo-mv-reorg": [
+  "src/boss-ceo-walk.jpg",
+  "src/boss-ceo-act.jpg"
+ ],
+ "boss-ceo-mv-ceo_dash": [
+  "src/boss-ceo-walk.jpg",
+  "src/boss-ceo-act.jpg"
+ ],
  "de-klant-fix": [
   "src/de-klant-walk.jpg",
   "src/de-klant-act.jpg",
@@ -1043,6 +1246,11 @@
   "src/de-ambassadeur-act.jpg",
   "src/de-ambassadeur-blow.jpg"
  ],
+ "de-ambassadeur-fix2": [
+  "src/de-ambassadeur-walk.jpg",
+  "src/de-ambassadeur-act.jpg",
+  "src/de-ambassadeur-side.jpg"
+ ],
  "de-moderator-fix2": [
   "src/de-moderator-walk.jpg",
   "src/de-moderator-act.jpg",
@@ -1065,36 +1273,65 @@
   "ref/de-printer-design.png",
   "src/de-printer-walk.jpg"
  ],
- "de-ringlamp-walk": [
+ "boss-printer-walk": [
   "frames/frame-a-pixel-office.jpg",
   "ref/slice-klant.png",
+  "ref/boss-printer-design.png"
+ ],
+ "boss-printer-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-klant.png",
+  "ref/boss-printer-design.png",
+  "src/boss-printer-walk.jpg"
+ ],
+ "boss-printer-move-paper_jam": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-klant.png",
+  "ref/boss-printer-design.png",
+  "src/boss-printer-walk.jpg"
+ ],
+ "boss-printer-move-toner_spray": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-klant.png",
+  "ref/boss-printer-design.png",
+  "src/boss-printer-walk.jpg"
+ ],
+ "boss-printer-move-printer_bounce": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-klant.png",
+  "ref/boss-printer-design.png",
+  "src/boss-printer-walk.jpg"
+ ],
+ "de-ringlamp-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/de-printer-walk.jpg",
   "ref/de-ringlamp-design.png"
  ],
  "de-ringlamp-act": [
   "frames/frame-a-pixel-office.jpg",
-  "ref/slice-klant.png",
+  "src/de-printer-walk.jpg",
   "ref/de-ringlamp-design.png",
   "src/de-ringlamp-walk.jpg"
  ],
  "de-melding-walk": [
   "frames/frame-a-pixel-office.jpg",
-  "ref/slice-klant.png",
+  "src/de-printer-walk.jpg",
   "ref/de-melding-design.png"
  ],
  "de-melding-act": [
   "frames/frame-a-pixel-office.jpg",
-  "ref/slice-klant.png",
+  "src/de-printer-walk.jpg",
   "ref/de-melding-design.png",
   "src/de-melding-walk.jpg"
  ],
  "de-zwam-walk": [
   "frames/frame-a-pixel-office.jpg",
-  "ref/slice-klant.png",
+  "src/de-printer-walk.jpg",
   "ref/de-zwam-design.png"
  ],
  "de-zwam-act": [
   "frames/frame-a-pixel-office.jpg",
-  "ref/slice-klant.png",
+  "src/de-printer-walk.jpg",
   "ref/de-zwam-design.png",
   "src/de-zwam-walk.jpg"
  ]

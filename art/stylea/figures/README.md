@@ -133,3 +133,156 @@ Phase 1c (motion gate 4: continuity; hand work per frame, all of it data in `fix
   drawing-out yet.
 - **Side walks**: the Manager's and the Kater's near arm is forward at [4] (`rig.upper.s`), HR steps wider
   (`"A_s": 7`).
+
+Phase 3 (floor 4 polish; no new pictures, all by rule or as fixes data):
+
+- **The idle is four drawings** (`idle_cycle()` in `build.py`, the build's last step after `grow_figure`): every
+  colleague and boss whose idle is the ready stance and its breath gets two more columns, the same two with the body
+  above the hips (`SWAY_HIP`, 0.42 of the height) a pixel over, so the idle plays rest, breath, rest shifted, breath
+  shifted in 1.2 s (the engine plays every drawing of the idle clip). Heroes keep two (their worn items have anchors
+  per column); a thing with its own idle keeps it, and so do the things of `things.py` (`SWAY_SKIP`); fixes
+  `"idle_sway": false` opts out. Below the hips only the legs stay (`sway()`: the pieces of colour inside the ink that
+  reach the feet); a hand that hangs lower and what it holds (the Moderator's hammer, the parcel) move with the arm, and
+  so do colours fixes `"sway_loose"` names (the Picket Line's poles). The glow sheet's new columns are the cyan of the
+  main sheet's new drawings (never `sway()` on a glow sheet: its outline step would put ink in the glow).
+- **The Picket Line marches** (`group.Part.march`): from the front and behind, the ready stance with one lower leg
+  lifted four pixels and the body a pixel up on that beat (the banner in the fists rises with it), the drummer's arms
+  from his blow on the beats (`DRUM_BEAT`: the stick on the drum, raised); from the side the walk's own drawings. The
+  march's windup is a four-beat step with each marcher a beat after the one beside him; its blow is the whole cycle
+  (`MOVE_META`: `"strike_cycle": true` on the move, so the engine plays its four strike drawings in turn), the speaker
+  on the other foot from the two bearers, all feet down in the last drawing, which the recovery holds. The speaker walks at the head of the file in the side row and
+  holds the megaphone at the viewer from the front (`picket-mega` op `aim`), so it never points into a teammate.
+- **The Chief Purpose Officer is one man**: the main sheet's windups, blows and hits have the possessed cyan eyes
+  (op `eyes-act`; they came white), the grey phase greys his skin too (`skins.PHASE_SICK`), and the long viral bounce
+  holds one drawing (op `bounce-hold`) instead of flipping between the two sides of the spin every four ticks. From the
+  side his tablet over his head is drawn again by rule (op `tablet_side` in `sheet_ops`: the tall slab and its bezel go,
+  the landscape tablet of the front view is laid three-quarter from below, leaning back, its screen and heart glowing,
+  in front of the hand that holds it), in every side drawing that holds it overhead but repost_ring's blow; his
+  overhead faces are lit as the chest-high ones (op `one-face`: the lit patch a ring larger, the tablet's cast shadow
+  the face's mid tone).
+- **A hold that coils** (phase 3, gate g2: the Purpose boss's squat windup stood still for 1.5 s): `live()` takes
+  `"sinks": [l1, l2, l3]`, each hold drawing's drop (default a pixel on the odd ones). A crouched hold whose arms and prop
+  are part of the body's bulk has no limb for the rule to push; fixes `"mv_live": {attack: {"all": {"sinks": [1, 2, 1]}}}`
+  makes it coil and ease instead. Given to the boss moves whose hold barely moved by rule (the Purpose boss's five, the
+  Kater's keyboard and coffee, the Customer's call and slam, HR's form burst, the Manager's memo ring and dash).
+
+Phase 3, floor 5 gate round 2 (the two floor-5 bosses; no new pictures, all by rule or as fixes data):
+
+- **A boss's hit is a flinch** (op `lean`): the ready stance with the body above the hips knocked back two pixels
+  and down (the head a pixel further back), then one pixel; the legs stand, and what hangs from the hand (the CFO's
+  scissors) moves with the arm (`sway()` with `by`). The CFO's arms-flung-up recoil and his visor clutch without the
+  scissors are gone, and the Big Printer's hit no longer is its paper_storm blow.
+- **Possessed as far as his floor** (`skins.POSSESS`): the CFO's own sheets take the stage-2 skin in place before his
+  red phase is drawn from them (SEA, the darker ramp's patches that touch the skin, his scissor fist among them, by the
+  grow map), and his tentacles the possession's cyan. A colour map only, so a second run of `skins.py` changes nothing.
+- **The CFO's snip**: budget_cut's contact drawings (11, 19) close the scissors (ops `p3g2-snip`, the closed blade
+  drawn by rule); audit_ring's crossed-arms windup is mirrored so the blades stay on his right-hand side; cfo_slam's
+  overhead hold coils deeper and pushes the raised arms up against it (`mv_live` `r` 3, `dir` up).
+- **The Big Printer**: a figure without second-pass pictures now gets its hold drawings by rule too when fixes name
+  `live` (its 17, 23, 24 were one copy); paper_storm's windup lifts the lid over a band of paper, rattling 1-3 px
+  (op `lift`); every move's windup and way back up is the main sheet's ready stance (one body ramp; `mv_src` pose 0
+  `main:8`, a `paste` `from_sheet` for the recovery); printer_bounce crouches before the hop and lands in the crouch
+  (op `stretch`); toner_spray opens a hatch with a nozzle and bursts pink toner from it (ops `p3g2-toner`), and its
+  shots leave the nozzle (`hand`); the hot phase is one warm step per casing step, its light greys included.
+- **The Big Printer, one machine from every side** (floor 6, after the f5 gate round 3): the side row is the front row turned by
+  rule (op `turn` in `sheet_ops`, every column of the main and the moves sheet): a few flat face columns out (`drop`), a flank of
+  `flank` pixels on the trailing side whose rows are the face's own left edge (`flank_map`, a step darker; `seam` for the corner;
+  `top` names the lid's top surface, which runs on round the corner), the ear and cable moved out, the far foot where the front's left
+  foot stands, `dx` so the box keeps its middle. Heights, lid line and feet are the front's, so a turn changes no height (it was 8 px
+  and another chassis). toner_spray's burst is twice the size and three drawings, the lid kicks two pixels then one (`lift`), the box
+  jolts back; from the side the burst goes forward from a nozzle, from behind it shows at both sides of the base. The hot phase is
+  scorched, not lit: muted warm steps (peach, terracotta, rust, burnt brown), one per casing step, the paper and the lid top white.
+
+- **The CTO** (floors 6 and 7; `fixes/boss-cto.json`): his tablet in his left hand in every drawing (the back hit, its
+  stagger and the way back up mirrored or made by rule; its edge laid into the back in-between and recovery). The recoil
+  and the stagger take the walk's head (possessed, the goggles on the forehead). `cto_bounce` rides the drone for the
+  whole bounce: its strike drawings are the two riding drawings in turn (`mv_meta` `strike_cycle` 5, `lift` 4: the
+  engine's hop, one leg a round), the landing is the recovery, and the drone hovers in behind his legs through the
+  windup (op `drone-come`), so it never comes from nowhere. The side walk's drawn legs are the stance's jeans and
+  sneakers (`rig` `leg`, `shoe`). His late phase (`skins.PHASE` "glitch") turns the hoodie violet only above
+  `PHASE_ABOVE` (0.26 of his height over each cell's foot point): the hoodie's slate greys also shade his jeans and the
+  drone, which keep theirs.
+
+- **Stage 2 by rule, behind the figure** (phase 3, floor-5 gate round 2, `skins.py`): a tendril pixel is never laid on any
+  pixel of the figure, so a raised arm or a raised prop (the Consultant's invoice, the Customer's fist) is in front of it and
+  the tendril shows again beyond it (drawn over clothes, it lay across them). Paper white `#F4F1E8` is not in `SEA_GROW`
+  (the c2 sheets come from the base sheets, where it is real white: teeth and eye whites went grey, and the Account Manager's
+  grin flickered from white to grey with the frame). `SEA_FIG` per figure: `hair` keeps a head of hair drawn with skin-ramp
+  browns brown (the colours joined to the hair's main colour, from a patch of it of 12 pixels and more), `grow` remaps more
+  warm specks (the Consultant).
+- **One card** (the Account Manager): the white contract was his card's drawing in white; it is drawn in the card's pink and
+  he throws with the hand that holds it (front and back windups and throws mirrored, the other hand's prop taken out; from the
+  side the card stays in the front hand, at the chest in the windup).
+
+Phase 3, floors 6 and 7 pre-gate (the CTO and the CEO; no new pictures, all by rule or as fixes data):
+
+- **Possessed as far as their floors** (`skins.POSSESS`, as the CFO): both are stage-2 floors' bosses (floors.json
+  `corruption` 2 on floors 6 and 7), so their own sheets take the drowned skin and cyan tentacles. The CTO's brown hair is
+  drawn in the skin ramp's browns (from behind mostly `#7A4A3A`): `"hair_top"` keeps, per drawing, the patches of those
+  colours that reach the drawing's top rows, down to `HAIR_DEPTH` (0.3) of the height; `"specks"` is a second pass for brown
+  specks of at most `specks_most` pixels touching the new skin (his fingers), so his beard stays brown.
+- **A late phase that spares a thin prop** (`skins.PHASE_THIN`, the CEO's gold): the map works on the bulk of the mapped
+  colours only (an opening by a 3 x 3 square, grown back two pixels inside them), so his club's grip and shaft and the
+  tentacles, drawn in the suit's navy, keep their colours; under `below` (0.3 of the height) the whole map works, the legs
+  drawn by rule being thin too. The front drive's club head, drawn in navy as a block, is in the club's greys (op recolour).
+- **New ops**: `tendril` (the thin pixels of some colours in a box recoloured: tentacles drawn in a suit's navy go to the
+  tentacles' colours, so the possession's cyan reaches them), `dome` (a round head of hair from behind in two flat steps:
+  the speckled light pixels of its largest patch to the base colour, one lit patch at its top left), and `paste` takes
+  `"colours"` (only the piece's pixels of those colours). drift `tone_ok` may name `[row, column, "moves"]`.
+- **The CTO**: hits are leans of the ready stance (the tablet stays in his left hand); the side walk's frames 4 and 5 swung
+  the near hand empty and get frame 3's tablet; migration_ring's spin turns through the views (front, side, back from the
+  front; back, side, front from behind; side, back, front from the side), three distinct blow drawings; the tablet's screen
+  is its own blue-grey everywhere, never the player shots' cyan-white `#A8F0FF` (a glow too); side and front 18 and 21 by
+  rule (the pictures drew their tentacles in the hoodie's greys); his tentacles, drawn mostly in the hoodie's greys (the
+  crouches in the T-shirt's), take the tentacles' colours by `tendril`, so the possession's cyan reaches them (in the game
+  they read dark); the tablet's edge from behind never glows the possession's cyan either.
+- **The CEO**: hits are leans; keynote_ring's blow from behind mirrored (the club in his right hand), its follow-through
+  (a smaller, stooped man on a cane) is the windup's cane pose; reorg's follow-through is the picture's own again (the club
+  planted, both hands), possessed by the stage-2 skin, its tentacles laid in from the way back up; the back in-between
+  without the club is made by rule; ceo_dash's crouched hold coils (`mv_live` sinks).
+
+Phase 3, floor 6 gate round 2 (the floor-6 colleagues; no new pictures, all by rule or as fixes data):
+
+- **The Developer's laptop stays at his chest** through the side blow: the contact drawings (11, 19) hold it under the
+  throwing arm where the windup and the recovery hold it (at the hip it jumped 6 px down and back for two drawings). The
+  side blow, its in-betweens and the way back up take the walk's head (`swap_head` s: the hair flattened to a cap in 20 and
+  12); the front walk lifts its foot less and swings the free arm more (`rig` `raise_d` 1.8, `arm_d` 2.5).
+- **The Plumber keeps his wrench hand and eases up**: the way back up (21) is an in-between by rule, the stance's body a
+  pixel forward on the windup's wider legs (op `graft`), the wrench in the same hand swung down to his side (drawn by
+  hand, `art`); its head is 2 px over the crouch's and 2 under the walk's (it was at walk height, a 4 px pop from the
+  crouch, and the wrench went from in front of him to behind in one drawing). Front and back, 21 is a 2 px crouch of its
+  own drawing (op `lean`, `by` [0, 2]). The side way into the windup (16) is the in-between the snap lacked: the arm
+  straight back at shoulder height, the wrench up (drawn by hand on the pull-back's body). The violet tentacle over the
+  raised arm's shoulder is the sleeve's grey (in the stage-2 skin it stayed a violet stripe), and a yellow speck on one
+  walk frame's nose is gone.
+- **The Programmer's jumper is green** (op `garment` in `sheet_ops`): grey hair, a grey-teal stage-2 face, a grey jumper
+  and grey trousers on the server room's slate floor read only by the outline. The jumper takes the plants' ramp (light,
+  base, shade), between the collar and the hips by shares of the figure's height, so a crouch has its hips lower; the
+  trousers keep the charcoal-blue. The keyboard is drawn in the jumper's own greys: from the side and the front it is kept by
+  its own lighter greys (`keep`), from behind by a box per drawing (`keep_box`); four drawings put back what the rule took
+  (an open mouth, a nape, the keyboard's edge in one stagger).
+
+Phase 3, floor 6 gate round 2 (the CTO; no new pictures, all by rule or as fixes data):
+
+- **The drone ride hops.** The engine's hop worked, but at `lift` 4 over a 20-tick leg it sat at 3-4 px most of the
+  time: a hover with the shadow at one distance. Now `strike_cycle` 7 and `lift` 10 (a 28-tick leg, about five hops
+  in the bounce). The ride is his own ready stance, the main sheet's with every fix in it (a `paste` `from_sheet`), standing
+  on the drone's deck 10 px up, so he keeps his standing height (he crouched to 1.13 a colleague's height on the
+  picture's drawing). The drone is drawn by rule (op `art`, both blur drawings of its rotors). Four drawings a hop: the push-off
+  crouch, stretched, a pixel's sway, the knees giving for the landing, which the landing holds on the floor (`lean` with
+  `feet`). In the windup the drone hovers in behind his legs, beside him (never between his legs, where he
+  straddled it). The way back is the stance four pixels up with soft knees (half the drop) and the drone rising away
+  behind his legs. The ops are tagged `p3g2-ride`, `p3g2-drone` and `p3g2-dismount`.
+- **New keys**: fixes `"mv_lift": {attack: {row or "all": {column: px}}}` stands a move's drawing that many pixels off the
+  floor (the cell grows to hold it); op `art` takes `"under"`; op `lean` takes `"feet"` (the
+  soles' row of a drawing that stands off the floor, so its legs are found).
+- **Nothing cut by its cell** (f6 code review M1/L1): fixes `"mv_pad": n` or `[sides, top]` gives a moves cell that many more
+  pixels left and right of the foot point and above it, for what the sheet ops draw past the read drawings (the ops count from
+  the foot point, so they keep their places). The CTO's is `[6, 4]`: his moves cell is 84 x 84 (it was 72 x 80, and the ride's
+  head top and the drone's left rotor arm were cut). The Big Printer's `turn` has `dx` -2 (at -3 its side hit's tray was cut;
+  the side row now sits one pixel right of the front's middle). The build fails when a cell of a figure's main or moves sheet
+  has a pixel other than the ink outline on its top, left or right border (`CUT` lines; the bottom border, the foot line, is
+  reported only), and `turn` raises when `dx` or the flank would push a drawing past its cell.
+- **The side blow's in-between** (column 20) has the held contact's tablet at his chest (it dropped out for a frame).
+- **The goggles stay grey in the late phase** (`skins.PHASE_HEAD`): a patch of the mapped colours that lies wholly within
+  17 rows of the drawing's top keeps its colours.

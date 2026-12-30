@@ -190,6 +190,12 @@ func draw_under(ci: CanvasItem) -> void:
 		return
 	_ci = ci
 	_a_draw_base(sim.room)
+	_a_draw_runner()
+	_a_draw_rug()
+	for h in a_hangings():
+		var ht := pack.texture(str(h["pic"]))
+		if ht != null:
+			_ci.draw_texture(ht, Vector2(float(h["at"][0]), float(h["at"][1])) / GameView.A_K)
 	_draw_floor_decals(sim.room)
 	_ci = self
 
@@ -331,10 +337,16 @@ const A_FACE := 24.0
 ## Phase 2: the band's colours per department [band, its light line, its dark edge] (the
 ## Helpdesk's teal band is Marketing's floor tile and joint: there it melted into the floor).
 const A_BAND := {"": ["#213845", "#2D4A54", "#15242D"], "marketing": ["#2B3140", "#3A3F4E", "#1E2230"],
-	"hr": ["#302A2F", "#4B3F3A", "#14121C"]}
+	"hr": ["#302A2F", "#4B3F3A", "#14121C"],
+	# (phase 3: never the floor's own tile; the board's band in its panelling's dark wood)
+	# (code review L5: never the floor's bevel either; service's and the server room's band in
+	# their wall's own tones, a step apart from the floor)
+	"service": ["#415161", "#5B6D74", "#14121C"], "server": ["#415161", "#56607A", "#14121C"],
+	"board": ["#3A2218", "#5C3626", "#14121C"]}
 func _a_inner_walls(room: RoomLayout, face: Texture2D) -> void:
 	var mass := Color("#0E1B23")
 	var clocked := false
+	var a_faces := 0
 	var bc: Array = A_BAND.get(look, A_BAND[""])
 	var band := Color(bc[0])
 	var line := Color(bc[1])
@@ -432,6 +444,13 @@ func _a_inner_walls(room: RoomLayout, face: Texture2D) -> void:
 					# (in a department its own wall piece where there is room, else on a face
 					# that has no clock: floor 4's gate saw halls carry only a clock and a vent)
 					var own_w := "room/%s/wall-a.png" % look if not look.is_empty() else ""
+					# (phase 3, floor 4's gate: one picture on every face read as a stamp; a
+					# department's other wall pieces, wall-a-1, wall-a-2, in turn)
+					if not own_w.is_empty() and a_faces > 0:
+						var alt_w := "room/%s/wall-a-%d.png" % [look, a_faces % 3]
+						if pack.has_style(alt_w):
+							own_w = alt_w
+					a_faces += 1
 					if not own_w.is_empty() and pack.has_style(own_w) and (hang.is_empty() or seg.size.x >= 130.0):
 						hang.append([own_w, 0.5 if hang.is_empty() else 0.7])
 					elif seg.size.x >= 130.0:
@@ -439,9 +458,38 @@ func _a_inner_walls(room: RoomLayout, face: Texture2D) -> void:
 					for h in hang:
 						if pack.has_style(h[0]):
 							var wt := pack.texture(h[0])
-							_ci.draw_texture(wt, GameView.snap(Vector2(seg.position.x + seg.size.x * float(h[1]) - wt.get_width() / 2.0, seg.position.y - high + 4.0)))
+							var at_f := float(h[1])
+							# (floor 6's gate round 1, agy: "the patch panel hangs directly behind the crash-cart
+							# laptop in a closet": on floors 5-7 a face's piece moves along the face to where the
+							# lore terminal does not stand in front of it, else it is not hung)
+							if GameView.style_a and look in A_SLIDE_LOOKS:
+								at_f = _a_face_free(room, seg, wt.get_width(), [at_f, 0.25, 0.75, 0.5, 0.85, 0.15])
+								if at_f < 0.0:
+									continue
+							_ci.draw_texture(wt, GameView.snap(Vector2(seg.position.x + seg.size.x * at_f - wt.get_width() / 2.0, seg.position.y - high + 4.0)))
 			else:
 				x += cell
+
+
+## Style A, floors 5-7 (floor 6's gate round 1): the first of `places` (shares of face `seg`, layout
+## units) where a piece `w` layout units wide hangs clear of the lore terminal standing in front of the
+## face (its columns, with two units of air, when its foot is within a cell and a half of the face);
+## -1 when there is none.
+func _a_face_free(room: RoomLayout, seg: Rect2, w: float, places: Array) -> float:
+	if room.terminal < 0:
+		return float(places[0])
+	# (the terminal's drawing is wider than its obstacle: a crash cart of 40 pixels on 22 units)
+	var tr := GameView.rect(Rect2(room.obstacles[room.terminal])).grow_individual(6.0, 0.0, 6.0, 0.0)
+	if tr.end.y < seg.position.y or tr.position.y > seg.position.y + 36.0:
+		return float(places[0])
+	var half := w / 2.0 + 2.0
+	for f in places:
+		var cx: float = seg.position.x + seg.size.x * float(f)
+		if cx - half < seg.position.x or cx + half > seg.end.x:
+			continue
+		if cx + half <= tr.position.x or cx - half >= tr.end.x:
+			return float(f)
+	return -1.0
 
 
 ## The layout rectangle of block `b`'s dark mass: the block, and the room's own wall beyond it on
@@ -601,21 +649,44 @@ func _draw_decor(room: RoomLayout) -> void:
 	# Style A, phase 2 (floor 4's gate: "boss rooms bare, the back-wall row repeats"): in a
 	# department one of its own pieces stands in this row in two rooms of three and in the boss
 	# room, A_SET; view only, as all of this row.
+	# (floor 5's gate round 1: a framed print hung over the ticket kiosk) A note on the back wall
+	# (the whiteboard, a poster, the rainbow) keeps its place free of the row's furniture in style A.
+	# (code review f5-2 L2: on every floor in style A, checked on floors 1-4: without it floor 4's
+	# copier and printer stood behind the whiteboard and the poster)
+	var notes := _a_note_spans()
+	# Style A (floor 5's gate round 2: "the smiley kiosk overlaps the back-wall locker"): in a
+	# department the corner pieces are decided first, and every piece of the row keeps clear of what
+	# already stands there (a piece is placed only where it does not collide, as a wall piece is
+	# hung); the Helpdesk's plants stand in front of its cabinets as before, the game's own look too.
+	var corner_ok := _a_corner_free(taken)
+	# (floors 2-4 passed their gates with their rows as they were: the rule is floors 5-7's, A_SLIDE_LOOKS)
+	var keep_clear := GameView.style_a and look in A_SLIDE_LOOKS
+	if keep_clear:
+		for k in CORNER_DECOR.size():
+			var cs: Array = CORNER_DECOR[k]
+			var ct := _tex(cs[0])
+			if corner_ok[k] and ct != null and (cs[1] as Vector2).y < mid:
+				notes.append(_a_span(ct, cs[1]))
 	var set_rel := _a_set_piece()
 	if not set_rel.is_empty():
 		# (at the first of the row's places that is free, the cooler's first; that place then
 		# shows nothing else)
 		var st := pack.texture(set_rel)
-		for x in [160.0, 74.0, 412.0, 300.0, 42.0]:
+		for x in A_SET_SLOTS.get(look, [160.0, 74.0, 412.0, 300.0, 42.0]):
 			var half := st.get_width() / 2.0 + 2.0
 			var ok := true
 			for o in taken:
 				var r := GameView.rect(Rect2(o))
 				if o.get_center().y <= mid and x + half > r.position.x and x - half < r.end.x:
 					ok = false
+			for sp in notes:
+				if x + half > sp.x and x - half < sp.y:
+					ok = false
 			if ok:
 				_put_tex(st, set_rel, Vector2(x, WALL_FOOT))
 				used[{160.0: "cooler", 74.0: "copier", 412.0: "printer", 300.0: "desk", 42.0: "cabinet"}[x]] = true
+				if keep_clear:
+					notes.append(_a_span(st, Vector2(x, WALL_FOOT)))
 				break
 	for d in BACK_WALL_DECOR:
 		var t := _tex(d[0])
@@ -628,8 +699,21 @@ func _draw_decor(room: RoomLayout) -> void:
 			var r := GameView.rect(Rect2(o))
 			if o.get_center().y <= mid and x + half > r.position.x and x - half < r.end.x:
 				free = false
+		for sp in notes:
+			if x + half > sp.x and x - half < sp.y:
+				free = false
 		if free:
 			_put(d[0], Vector2(x, WALL_FOOT))
+			if keep_clear:
+				notes.append(_a_span(t, Vector2(x, WALL_FOOT)))
+	for k in CORNER_DECOR.size():
+		if corner_ok[k]:
+			_put(CORNER_DECOR[k][0], CORNER_DECOR[k][1], CORNER_DECOR[k][2])
+
+
+## Which of CORNER_DECOR's places are free of the room's wall obstacles (`taken`).
+func _a_corner_free(taken: Array) -> Array:
+	var out := []
 	for s in CORNER_DECOR:
 		var foot: Vector2 = s[1]
 		var free := true
@@ -637,14 +721,180 @@ func _draw_decor(room: RoomLayout) -> void:
 			var r := GameView.rect(Rect2(o)).grow(4)
 			if foot.x > r.position.x - 8 and foot.x < r.end.x + 8 and absf(foot.y - r.end.y) < 24:
 				free = false
-		if free:
-			_put(s[0], foot, s[2])
+		out.append(free)
+	return out
+
+
+## Style A: the columns (layout units) picture `t` takes with its bottom centre at `foot`, as
+## `_put_tex` places it (kept inside the side walls), with a unit of air each side.
+func _a_span(t: Texture2D, foot: Vector2) -> Vector2:
+	var w := t.get_width()
+	var x0 := clampf(floorf(foot.x - w / 2.0), 15.0, GameView.room_px(sim.room).x - 15.0 - w)
+	return Vector2(x0 - 1.0, x0 + w + 1.0)
+
+
+## Style A, phase 3 (floor 4's gate: "back-wall hangings collide with and draw over wall
+## furniture"): a department's wall pieces are pictures of their own (room/<look>/hangings.json,
+## art/stylea/room/build.py), each hung only where nothing stands in front of it in the back-wall
+## row (furniture, a desk, the set piece, a corner plant) and no note hangs (the whiteboard, a
+## poster, the rainbow); none in a closet, a hall or an arena. glow_view.gd lights the floor under
+## the ones hung. Worked out once per room.
+var _hang_room := -1
+var _hang_look := ""
+var _hang_vis: Array = []
+## Phase 3: what else stands in the room (main.gd sets it): the drawn rectangles of the room objects
+## and the template furniture, layout units.
+var a_more: Callable = Callable()
+const A_HANG_NOTES := ["whiteboard", "poster", "rainbow"]
+func a_hangings() -> Array:
+	if not GameView.style_a or look.is_empty() or front or sim == null or sim.room == null:
+		return []
+	# (code review 3, L2/L3: decided once per room, from what stands in it when the room's objects and
+	# furniture are built; the key is cheap and nothing is gathered while it holds. A computer that
+	# bursts in the fight does not hang the wall again)
+	if sim.room_index == _hang_room and look == _hang_look:
+		return _hang_vis
+	var got = a_more.call() if a_more.is_valid() else []
+	if got == null:
+		return []
+	var more: Array = got
+	_hang_room = sim.room_index
+	_hang_look = look
+	_hang_vis = []
+	var rows: Array = pack.style_json("room/%s/hangings.json" % look).get(str(posmod(sim.room_index, 3)), [])
+	if rows.is_empty() or not sim.room.wall_blocks.is_empty() or _arena_base() != null or _is_hall():
+		return _hang_vis
+	# What stands in the back-wall row, as column ranges in layout units (its foot near the wall's).
+	var spans: Array[Vector2] = []
+	for pc in a_pieces():
+		var t := pack.texture(str(pc[0]))
+		var at: Vector2 = pc[1]
+		if t != null and at.y + t.get_height() <= WALL_FOOT + 12.0:
+			spans.append(Vector2(at.x, at.x + t.get_width()))
+	# (code review 2, L5: the room's objects, a computer or the lore terminal, and the template's
+	# furniture that stand in the back-wall row: their drawn rectangles, layout units)
+	# (floor 5's gate round 2: "the pedestal computer blocks the wall SLA monitor": one that stands
+	# further out but reaches up in front of a piece's own height hides it too, `tall`)
+	var tall: Array[Rect2] = []
+	for r in more:
+		var rr: Rect2 = r
+		if rr.end.y <= WALL_FOOT + 12.0:
+			spans.append(Vector2(rr.position.x, rr.end.x))
+		elif look in A_SLIDE_LOOKS:
+			# (floors 5-7 only: floors 2-4 kept their hangings as their gates saw them)
+			tall.append(rr)
+	spans.append_array(_a_note_spans())
+	# (the back door and its frame: nothing hangs over it)
+	if sim.room.has_door(0):
+		var dr := GameView.rect(Rect2(sim.room.doors[0]))
+		spans.append(Vector2(dr.position.x - 4.0, dr.end.x + 4.0))
+	var wall_x := Vector2(GameView.rect(Rect2(sim.room.inner)).position.x + 12.0, GameView.rect(Rect2(sim.room.inner)).end.x - 12.0)
+	for h in rows:
+		# (four layout units of air: a hanging that nearly touched an easel read as pressed flat to it)
+		var x0 := float(h["span"][0]) / GameView.A_K - 4.0
+		var x1 := float(h["span"][1]) / GameView.A_K + 4.0
+		# (the piece's lower edge, layout units: what stands in front and reaches above it hides it)
+		var ht := pack.texture(str(h["pic"]))
+		var hang_foot: float = float(h["at"][1]) / GameView.A_K + (float(ht.get_height()) if ht != null else 0.0) - 4.0
+		# (floor 4's gate round 2: a piece that lights the room, the softbox, a wall screen, moves
+		# along the wall to the nearest free place, up to 48 pixels, rather than go dark)
+		# (floor 5's gate round 2, "under-dressed": on floors 5-7 every piece moves so, the small ones
+		# find the gaps between the row's furniture)
+		var slides: bool = h.get("light", null) != null or look in A_SLIDE_LOOKS
+		var tries: Array = [0] if not slides else [0, -8, 8, -16, 16, -24, 24, -32, 32, -40, 40, -48, 48]
+		for dx_px in tries:
+			var dx := float(dx_px) / GameView.A_K
+			if x0 + dx < wall_x.x or x1 + dx > wall_x.y:
+				continue
+			var free := true
+			for sp in spans:
+				if sp.y > x0 + dx and sp.x < x1 + dx:
+					free = false
+					break
+			for tr in tall:
+				if tr.end.x > x0 + dx and tr.position.x < x1 + dx and tr.position.y < hang_foot:
+					free = false
+					break
+			if free:
+				var hv: Dictionary = h if dx_px == 0 else h.duplicate(true)
+				if dx_px != 0:
+					hv["at"][0] = int(hv["at"][0]) + int(dx_px)
+					if hv.get("light", null) is Array:
+						hv["light"][0] = float(hv["light"][0]) + float(dx_px)
+				_hang_vis.append(hv)
+				# (and what hangs takes its place: the next piece keeps clear of it)
+				spans.append(Vector2(x0 + dx, x1 + dx))
+				break
+	# (the ones with a halo first: a piece beside one hangs over the halo's plaster, never under it)
+	var lit: Array = _hang_vis.filter(func(v): return v.get("light", null) != null)
+	_hang_vis = lit + _hang_vis.filter(func(v): return v.get("light", null) == null)
+	return _hang_vis
+
+
+## Style A, phase 3 (floor 5's gate round 1): a department's carpet runner (room/<look>/runner.png)
+## from the back door to the front door, only in a room that has both, no closet, hall or boss room:
+## a runner with no door at its end read as a beam with no source.
+func _a_draw_runner() -> void:
+	if look.is_empty() or not sim.room.has_door(0) or not sim.room.has_door(2) or not sim.room.wall_blocks.is_empty():
+		return
+	if sim.floor_mode and sim.floor != null and sim.floor.room(sim.room_id).kind == "boss":
+		return
+	var rel := "room/%s/runner.png" % look
+	if not pack.has_style(rel):
+		return
+	var t := pack.texture(rel)
+	_ci.draw_texture(t, Vector2(320.0 - 28.0, 76.0) / GameView.A_K)
+
+
+## Style A, phase 3 (floor 5's gate round 2: "the boss room is nearly bare"): a department's
+## waiting-area carpet (room/<look>/rug.png, seven tiles by three) in the lower middle of its boss
+## room, on the floor's joints; not in a closet, a hall or an arena with a base of its own.
+func _a_draw_rug() -> void:
+	if look.is_empty() or not sim.room.wall_blocks.is_empty() or _arena_base() != null or _is_hall():
+		return
+	if not sim.floor_mode or sim.floor == null or sim.floor.room(sim.room_id).kind != "boss":
+		return
+	var rel := "room/%s/rug.png" % look
+	if not pack.has_style(rel):
+		return
+	var t := pack.texture(rel)
+	_ci.draw_texture(t, Vector2(208.0, 216.0) / GameView.A_K)
+
+
+## Phase 3: the departments whose wall pieces all move along the wall to a free place (floors 5-7).
+const A_SLIDE_LOOKS := ["service", "server", "board"]
+## Style A: the column ranges (layout units) of the notes that hang on the back wall (the
+## whiteboard, a poster, the rainbow; object_layer.gd draws them flat on the wall), [] outside style A.
+func _a_note_spans() -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	if not GameView.style_a or sim == null:
+		return out
+	for p in sim.pickups:
+		if p.kind == "note" and str(p.note) in A_HANG_NOTES:
+			var nt := pack.texture(str(pack.meta.get("props", {}).get(str(p.note), "")))
+			if nt != null:
+				var nx := GameView.to_screen(p.pos).x
+				out.append(Vector2(nx - nt.get_width() / 2.0 - 2.0, nx + nt.get_width() / 2.0 + 2.0))
+	return out
 
 
 ## Style A, phase 2: the department's own piece that stands in the back-wall row, per room in
 ## turn ("" none); a boss room the last of its list. Pictures of the department's own furniture.
 const A_SET := {"hr": ["", "room/hr/planter.png", "room/hr/planter.png"],
-	"marketing": ["", "room/marketing/planter.png", "room/marketing/planter.png"]}
+	"marketing": ["", "room/marketing/planter.png", "room/marketing/planter.png"],
+	# (phase 3: the self-service pillar, the half-height rack, the fig tree)
+	# (floor 5's gate round 1: the planter pieces stood into the HUD band; set.png is the same piece
+	# at most 48 pixels tall)
+	# (floor 5's gate round 2: "normal rooms lack one strong glowing source": the ticket kiosk, the
+	# room's focal light (light.json: its screen's reach), stands in every Service room)
+	"service": ["room/service/set.png", "room/service/set.png", "room/service/set.png"],
+	# (floor 6's gate round 1: "the server room barely glows": its set piece, the rack with the lit
+	# console, is the room's focal light as Service's kiosk is, light.json; in every room)
+	"server": ["room/server/set.png", "room/server/set.png", "room/server/set.png"],
+	"board": ["", "room/board/set.png", "room/board/set.png"]}
+## (floor 6's gate round 2: the server room's console rack stands in every room, so it takes the
+## copier's place first and leaves the water cooler, frame A's, where it was)
+const A_SET_SLOTS := {"server": [74.0, 412.0, 300.0, 160.0, 42.0]}
 func _a_set_piece() -> String:
 	if not GameView.style_a or not A_SET.has(look):
 		return ""

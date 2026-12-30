@@ -2961,6 +2961,21 @@
    ]
   },
   {
+   "tag": "p3-hit-face",
+   "op": "flip",
+   "at": [
+    [
+     0,
+     13
+    ],
+    [
+     0,
+     22
+    ]
+   ],
+   "_doc": "phase 3 (f2 gate r4: the flinch turned her for a frame): the side recoil and stagger came drawn facing the other way (the act picture's pose 4); mirrored about the foot point so she flinches facing the way she stands, before the papers are painted in her hand (r3-hit)"
+  },
+  {
    "tag": "r3-hit",
    "op": "art",
    "at": [

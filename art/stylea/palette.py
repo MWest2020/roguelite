@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""Style A's master palette: 103 colours, one file, the same for every sprite, room and screen.
+"""Style A's master palette: 105 colours, one file, the same for every sprite, room and screen.
 
     cd /tmp && uv run --quiet --with pillow --with numpy python <repo>/art/stylea/palette.py
 
 Writes art/stylea/palette.json (the colours, with a name per ramp), themes/b_helpdesk/stylea/palette.png
-(103 x 1, the palette as a picture) and themes/b_helpdesk/stylea/palette-lut.png (the look-up
+(105 x 1, the palette as a picture) and themes/b_helpdesk/stylea/palette-lut.png (the look-up
 the game's screen pass reads: 64 x 64 x 64 RGB cells laid out 4096 x 64, each holding the nearest
 palette colour in Lab; a cell that holds a palette colour maps to it, so art on the palette passes
 unchanged). docs/reference/style-a.md says how the palette was chosen.
 
-The palette has three parts, in this order:
+The palette has five parts, in this order (the first 103 are the sprites' colours; the two pink floor
+tones of part 5 are the room light's only):
 1. ANCHORS: the theme's 22 colour tokens (theme.json `palette`): the HUD, the effects and the
    statuses are written in them, so they are in the palette exactly.
 2. RAMPS: hand-picked ramps for what style frame A does not show but the game needs (greens for
@@ -23,6 +24,8 @@ The palette has three parts, in this order:
    and under an amber screen (two), the back wall's mid tone, and a floor dark between the two
    darkest teals. New colours are only ever appended, so every picture made on the palette stays
    on it.
+5. Phase 3 (issue #170): two pink floor tones, so a pink light (Marketing's neon heart) tints the
+   floor in its own hue instead of a dot pattern or the violet beam's tones.
 """
 import json
 import pathlib
@@ -68,6 +71,10 @@ LIGHT = {
     "light_wall": ["#5B6D74"],
     # The floor between its two darkest teals (#15242D and #213845): the soft edge of the dark.
     "light_floor": ["#1B2E38"],
+    # Phase 3 (issue #170): a pink sign's pool on a teal floor: Marketing's tile #213845 with 26 and
+    # 38 per cent of the enemy pink #FF2E88 (dE 10.7 from the plum #483B58, 14.1 from #7A1848), dark
+    # floor tints a step over the tile, never the shots' pink (AGENTS.md rule 8).
+    "light_pink": ["#5B3556", "#75345E"],
 }
 N = BASE_N + sum(len(v) for v in LIGHT.values())
 

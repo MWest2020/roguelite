@@ -832,55 +832,82 @@ THING_ROWS = ("TOP row: SIDE VIEW, facing RIGHT. MIDDLE row: FRONT VIEW, toward 
 THING_LAYOUT = ("Lay out exactly TWENTY-FOUR sprites of this one thing in a grid of THREE rows and EIGHT columns (eight sprites in every "
                 "row, count them), widely and evenly spaced, never touching, all at exactly the same small scale (each sprite about {size} "
                 "of the image height, so the sheet is mostly empty background), each row standing on its own ground line. ")
-RINGLAMP_WHO = ("The character is 'the Ring Light': a possessed ring light on a tripod, NOT a person, no arms: a big round ring lamp (a thick "
-                "pale cream glowing ring with a dark rim) on top of a thin black telescopic pole that stands on three thin black tripod legs. "
-                "In the middle of the ring sits a phone holder with a small black phone whose screen is its face: ONE big glowing cyan eye "
-                "without a pupil. Two or three small dark violet tentacles curl out from behind the ring. Costume and colours from the third "
-                "image (the game's older sprite of this ring light: take ONLY its look and colours). ")
-MELDING_WHO = ("The character is 'the Notification': a possessed notification bubble, NOT a person: a small round hot-red badge bubble "
-               "with a short pointed tail at the bottom like a speech bubble, two small white devil horns on top, and on its front a face: "
-               "two glowing cyan eyes without pupils and a small grin. It floats in the air (no legs, no feet). A small dark violet "
-               "tentacle curls from behind it. Costume and colours from the third image (the game's older sprite: take ONLY its look and "
-               "colours). ")
-ZWAM_WHO = ("The character is 'the Fungus': a possessed clump of office mould, NOT a person, it never walks: three glowing mint-cyan "
-            "mushroom caps of different sizes (the biggest in the middle) with darker violet gills under the caps and pale cream stems, "
-            "growing out of a small grey plastic power adapter brick lying on the floor with a short black cable. Tiny pale spore specks "
-            "float above the caps. The caps are its face: two small glowing cyan eyes without pupils under the rim of the biggest cap. "
-            "Costume and colours from the third image (the game's older sprite: take ONLY its look and colours). ")
-OWN["de-ringlamp-walk"] = (THING_STYLE + RINGLAMP_WHO + THING_LAYOUT.format(size="one fifth") +
-    "Every row is one eight-frame WALK cycle on its tripod: 1 all three legs on the ground; 2 the front leg lifted a little, the pole "
-    "tilted a hair forward; 3 the front leg set down ahead; 4 all legs down, the ring a pixel lower; 5 the back leg lifted a little; 6 the "
-    "back leg set down; 7 all legs down, the ring a pixel lower; 8 standing again. The ring, the phone face and the pole stay EXACTLY the "
-    "same in all eight; only the legs and a one-pixel tilt change. " + THING_ROWS)
-OWN["de-ringlamp-act"] = (THING_STYLE + RINGLAMP_WHO + "The FOURTH image is this ring light's own walk sheet: the same design, size and pixel size exactly. " +
+# Phase 3 (30 Dec 2026): the three things made again with the image model (phase 2 drew them in code when the quota was
+# out). What the floor-4 gate asked for is in the texts: the Ring Light's side row a three-quarter view (no pop when it
+# turns), its ring a lit warm white with a near-white inner edge that dims only after its flash; the Notification's tail
+# behind it from the side and at its bottom middle from the front and behind; the Fungus's adapter without a cable (the
+# cable read as a shadow that came and went) and a clear swell and pop.
+THING_STYLE3 = THING_STYLE.replace("(an approved sprite sheet of this game)", "(an approved sprite sheet of this game: a possessed office "
+                                   "printer, a thing of the same small class; copy its pixel size, outline and shading exactly)")
+RINGLAMP_WHO = ("The character is 'the Ring Light': a possessed photo ring light on a tripod, NOT a person, no arms: a big round ring "
+                "lamp (a thick glowing ring of warm white light with a NEAR-WHITE inner edge and a thin dark grey housing round its "
+                "outside) on top of a thin black telescopic pole that stands on three thin black tripod legs, splayed wide. In the middle "
+                "of the ring sits a small black phone in a holder; its screen is its face: ONE big glowing cyan eye without a pupil. Two "
+                "small dark violet tentacles curl out from behind the top of the ring. Look and colours from the third image (the game's "
+                "older sprite of this ring light: take ONLY its look and colours). ")
+RINGLAMP_ROWS = ("TOP row: THREE-QUARTER VIEW turned to the RIGHT (NOT a flat profile): the ring turned only about thirty degrees, so it "
+                 "is an upright oval about four fifths as wide as it is tall, the phone and its eye still clearly visible, shifted a "
+                 "little to the right. MIDDLE row: FRONT VIEW, the ring a full circle facing the viewer. BOTTOM row: BACK VIEW, seen "
+                 "from behind: the ring's dark back housing and the phone holder's back, NO eye, the ring's light showing only as a thin "
+                 "bright rim. All as seen from the game's high three-quarter top-down camera. The design, colours and size are identical "
+                 "in all sprites. Background: one perfectly flat solid pure green colour (#00FF00) everywhere, no shadows, no floor, no "
+                 "grid lines, no frames. No text, no numbers, no labels, no letters, no symbols written anywhere.")
+MELDING_WHO = ("The character is 'the Notification': a possessed notification badge, NOT a person: a small round hot-red badge "
+               "bubble, plump and glossy, with a short pointed tail like a speech bubble's, two small white devil horns on top, and on "
+               "its front a face: two glowing cyan eyes without pupils and a small wicked grin. It floats in the air (no legs, no feet). "
+               "One small dark violet tentacle curls from behind it. Look and colours from the third image (the game's older sprite: "
+               "take ONLY its look and colours). ")
+MELDING_ROWS = ("TOP row: SIDE VIEW, facing RIGHT: the tail points DOWN and BACK, at the bubble's lower LEFT (behind it), in every "
+                "sprite. MIDDLE row: FRONT VIEW, toward the viewer: the tail at the BOTTOM MIDDLE pointing straight down. BOTTOM row: "
+                "BACK VIEW, seen from behind (NO face, no glowing eyes from behind): the tail at the BOTTOM MIDDLE pointing straight "
+                "down. All as seen from the game's high three-quarter top-down camera. The design, colours and size are identical in all "
+                "sprites. Background: one perfectly flat solid pure green colour (#00FF00) everywhere, no shadows, no floor, no grid "
+                "lines, no frames. No text, no numbers, no labels, no letters, no symbols written anywhere.")
+ZWAM_WHO = ("The character is 'the Fungus': a possessed clump of office mould, NOT a person, it never walks. It is SQUAT and WIDE, "
+            "wider than it is tall: three fat mushroom caps of different sizes in a soft PALE MINT GREEN (a yellowish green like a fresh "
+            "leaf, NOT turquoise, NOT cyan), the biggest in the middle and the two small ones low at its sides, with darker violet gills "
+            "under the caps and SHORT thick pale cream stems, growing out of a small grey plastic power adapter brick lying on the floor. "
+            "The adapter has NO cable: nothing at all trails on the floor beside it (the third image shows a cable; leave it out). A few "
+            "tiny pale spore specks float just above the caps. The big cap has a FACE on its front, clearly visible in the side and front "
+            "views: two small glowing CYAN eyes without pupils, low on the cap just above its rim, and a small mean frown. Take ONLY the "
+            "general look from the third image (the game's older sprite), not its colours. ")
+OWN["de-ringlamp-walk"] = (THING_STYLE3 + RINGLAMP_WHO + THING_LAYOUT.format(size="one fifth") +
+    "Every row is one eight-frame WALK cycle on its tripod: 1 all three legs on the ground; 2 the near leg lifted a little; 3 the near "
+    "leg set down ahead; 4 all legs down, the ring a pixel lower; 5 the far leg lifted a little; 6 the far leg set down ahead; 7 all legs "
+    "down, the ring a pixel lower; 8 standing again. The ring, the phone face and the pole stay EXACTLY the same in all eight; only the "
+    "legs change. " + RINGLAMP_ROWS)
+OWN["de-ringlamp-act"] = (THING_STYLE3 + RINGLAMP_WHO + "The FOURTH image is this ring light's own walk sheet: the same design, size and pixel size exactly. " +
     THING_LAYOUT.format(size="one fifth") +
-    "In every row the eight poses are, in order: 1 standing still on its tripod; 2 the windup: the ring tilted BACK, the lamp dimmed to a "
-    "dull grey ring, the phone's cyan eye narrowed, charging; 3 the flash: the ring tilted FORWARD and blazing bright white all round, a "
-    "short white glare around the ring, the eye wide; 4 the follow-through: the ring rocking back level, its light fading to cream; 5 "
-    "flinching from a hit: the pole bent back, the ring tipped, the eye shut; 6 freed and dazed: NOT possessed any more: no tentacles, the "
-    "phone screen dark with no eye, the ring tilted and dim; 7 freed and calm: not possessed, no tentacles, standing straight, the ring a "
-    "soft warm light, the phone screen plain; 8 standing still again exactly as in pose 1. " + THING_ROWS)
-OWN["de-melding-walk"] = (THING_STYLE + MELDING_WHO + THING_LAYOUT.format(size="one tenth") +
-    "Every row is one eight-frame HOVER cycle: the bubble floats, bobbing up and down by a pixel or two, the tail swinging a little; "
-    "the bubble, its horns and its face stay EXACTLY the same in all eight. " + THING_ROWS)
-OWN["de-melding-act"] = (THING_STYLE + MELDING_WHO + "The FOURTH image is this bubble's own walk sheet: the same design, size and pixel size exactly. " +
+    "In every row the eight poses are, in order: 1 standing still on its tripod, the ring lit warm white; 2 the windup: the ring tilted "
+    "BACK a little and glowing brighter, pure white, the phone's cyan eye narrowed, charging; 3 the flash: the ring tilted FORWARD and "
+    "blazing pure white all round with short white glare spikes touching it, the eye wide; 4 the follow-through just after the flash: "
+    "the ring level again and SPENT, its light out for a moment, a dull grey ring; 5 flinching from a hit: the pole bent back, the ring "
+    "tipped back, STILL LIT warm white, the eye squeezed shut; 6 freed and dazed: NOT possessed any more: no tentacles, the phone screen "
+    "dark with no eye, the ring tilted and dim grey; 7 freed and calm: not possessed, no tentacles, standing straight, the ring a soft "
+    "warm light, the phone screen plain dark; 8 standing still again exactly as in pose 1. " + RINGLAMP_ROWS)
+OWN["de-melding-walk"] = (THING_STYLE3 + MELDING_WHO + THING_LAYOUT.format(size="one tenth") +
+    "Every row is one eight-frame HOVER cycle: the bubble floats, bobbing up and down by a pixel or two; the bubble, its tail, its horns "
+    "and its face stay EXACTLY the same in all eight. " + MELDING_ROWS)
+OWN["de-melding-act"] = (THING_STYLE3 + MELDING_WHO + "The FOURTH image is this badge's own walk sheet: the same design, size and pixel size exactly. " +
     THING_LAYOUT.format(size="one tenth") +
-    "In every row the eight poses are, in order: 1 floating still; 2 the windup: squashed low and wide, the horns down, the eyes narrowed, "
-    "about to dart; 3 the dart: stretched long in the direction of travel, the horns back, the eyes wide, a small white motion streak "
-    "behind it; 4 the follow-through: back to round, wobbling; 5 flinching from a hit: knocked back, the eyes shut, tilted; 6 freed and "
-    "dazed: NOT possessed any more: no horns, no tentacle, a plain red badge with a small white dot, sinking a little; 7 freed and calm: "
-    "not possessed, a plain round red badge with a small white tick mark (a check mark shape, no letters), floating; 8 floating still "
-    "again exactly as in pose 1. " + THING_ROWS)
-OWN["de-zwam-walk"] = (THING_STYLE + ZWAM_WHO + THING_LAYOUT.format(size="one seventh") +
-    "Every row is one eight-frame IDLE cycle (it never moves from its place): the caps slowly swell and shrink by a pixel, as if breathing, "
-    "the spore specks drift up a little; the power adapter, the stems and the face stay EXACTLY the same in all eight. " + THING_ROWS)
-OWN["de-zwam-act"] = (THING_STYLE + ZWAM_WHO + "The FOURTH image is this fungus's own walk sheet: the same design, size and pixel size exactly. " +
+    "In every row the eight poses are, in order: 1 floating still; 2 the ping, a windup: the badge SWOLLEN bigger and rounder, the horns "
+    "up stiff, the eyes wide and bright, a small white four-point sparkle glinting on its top edge; 3 the dart: stretched LONG in the "
+    "direction of travel (in the side view stretched to the right, the tail streaming out behind it to the left; in the front and back "
+    "views stretched tall), the horns swept back, the eyes narrowed; 4 the follow-through: squashed a little low and wide, wobbling; 5 "
+    "flinching from a hit: knocked back and tilted, the eyes shut; 6 freed and dazed: NOT possessed any more: no horns, no tentacle, no "
+    "face, a plain pale grey badge, sinking a little; 7 freed and calm: not possessed, a plain pale grey badge with a small white tick "
+    "mark (a check mark shape, no letters), floating; 8 floating still again exactly as in pose 1. " + MELDING_ROWS)
+OWN["de-zwam-walk"] = (THING_STYLE3 + ZWAM_WHO + THING_LAYOUT.format(size="one seventh") +
+    "Every row is one eight-frame IDLE cycle (it never moves from its place): the caps slowly swell and shrink by a pixel, as if "
+    "breathing, the spore specks drift up a little; the power adapter, the stems and the face stay EXACTLY the same in all eight. " + THING_ROWS)
+OWN["de-zwam-act"] = (THING_STYLE3 + ZWAM_WHO + "The FOURTH image is this fungus's own walk sheet: the same design, size and pixel size exactly. " +
     THING_LAYOUT.format(size="one seventh") +
-    "In every row the eight poses are, in order: 1 resting; 2 the windup: the caps swollen big and round, straining, the gills glowing, "
-    "the eyes squeezed; 3 the burst: the caps puffing open wide, a ring of small pale mint spore puffs bursting out of them (every puff "
-    "small and whole), the eyes wide; 4 the follow-through: the caps deflated and drooping a little, a last few spore specks; 5 flinching "
-    "from a hit: the caps squashed flat and tilted, the eyes shut; 6 freed and dazed: NOT possessed any more: no eyes, the caps a plain "
-    "pale beige, drooping; 7 freed and calm: not possessed, plain small beige mushrooms, still; 8 resting again exactly as in pose 1. " + THING_ROWS)
+    "In every row the eight poses are, in order: 1 resting; 2 the windup: the caps SWOLLEN big and round, straining, the gills glowing, "
+    "the eyes squeezed; 3 the pop: the caps puffed open wide and a burst of small pale mint spore puffs bursting up out of them (every "
+    "puff small and round and touching the caps), the eyes wide; 4 the follow-through: the caps deflated and drooping a little, a last "
+    "few spore specks; 5 flinching from a hit: the caps pressed down and tilted, the eyes shut; 6 freed and dazed: NOT possessed any "
+    "more: no eyes, the caps a plain pale beige, drooping; 7 freed and calm: not possessed, plain small beige mushrooms, still; 8 "
+    "resting again exactly as in pose 1. The power adapter is the same in all eight. " + THING_ROWS)
 # ---- Phase 2, floor 4 (Marketing): the Engagement Farmer and the Brand Ambassador.
 FIGS["de-engagementboer"] = dict(cls="colleague", size="one fifth", ref="slice-klant", costume=True,
     who="'the Engagement Farmer': a wiry young man with a wide frayed straw hat, short brown hair under it, a red checked flannel shirt with rolled sleeves under blue denim dungarees, brown work boots, a small cream cloth seed bag on a strap across his body hanging at his RIGHT hip, and ONE black smartphone with a glowing pale cyan screen held up in front of his chest in his LEFT hand in every sprite, always the left (in the side view facing right his left arm is the far arm: the phone shows in front of his chest, held by the far hand; in the front view the phone is on the picture's right; in the back view only his left elbow shows on the picture's left)." + POSSESSED,
@@ -942,6 +969,21 @@ FIX["de-ambassadeur-fix"] = dict(fid="de-ambassadeur", ref="blow",
            "the way back up seen from behind: straightening, half upright, the sign coming back upright in both hands, the white sign rising on the picture's left"]),
 ])
 
+# Phase 3 (floor 4 gate g1: from the side his hair turned tall and spiky and his body turned to the front in the windup): the side
+# windup drawn again, his walk's head and hair in profile.
+FIX["de-ambassadeur-fix2"] = dict(fid="de-ambassadeur", ref="side",
+    keep="The ONE blank white sign on its brown stick is held with BOTH hands in EVERY sprite (never a second sign, never doubled); his head is the walk sheet's side head in EVERY sprite: the same neat short flat-top brown hair (never tall, never spiky), the same face in profile, the small cyan earpiece; the body stays in profile, turned to the right, never to the front; the violet tentacles curl from behind the collar in every sprite. ",
+    rows=[
+    ("s", ["{ready} (in profile facing right; the sign held upright with both hands in front of him)",
+           "the way into the windup in profile: both hands on the stick lifting it, the white sign tipping back over his shoulder, the head and hair exactly as in the walk sheet",
+           "the windup in profile: the sign drawn far back over his shoulder with both hands, the white sign behind his head, the elbows up, leaning back a little, the head in profile as in the walk sheet, gritting his teeth",
+           "the windup held a moment longer in profile: the same pose, leaning back one step more, the sign a little lower behind him"]),
+    ("s", ["{ready} (in profile facing right)",
+           "the SLAM in profile: the body bent forward to the right, both arms swung down, the white sign at the end of them in front of him",
+           "just after the slam in profile: bent forward, the sign low in front of him",
+           "the way back up in profile: straightening, the sign coming back upright in both hands"]),
+])
+
 # ---- Phase 2, floor 4 (Marketing): the Influencer and the Marketeer. One prop each, in the hand that strikes with it.
 FIGS["de-influencer"] = dict(cls="colleague", size="one fifth", ref="slice-stagiair", costume=True,
     who="'the Influencer': a slim young woman with a short fluffy pastel-pink bob, round dark-rimmed glasses, a lilac hoodie, light blue jeans and white sneakers, holding ONE small black smartphone in her RIGHT hand in every sprite, always the right; her left hand is free." + POSSESSED_F,
@@ -971,6 +1013,186 @@ FIX["de-moderator-fix2"] = dict(fid="de-moderator", ref="side", rows=[
            "the IMPACT of a hit that came from the right: the upper body and the head thrown backwards, the eyes shut, the ban hammer still gripped in the right hand, swung out behind him",
            "the stagger: one foot stepped back, the knees bent, hunched forward, the ban hammer still in the right hand held low in front of the knees",
            "the way back up: half upright, the knees still bent, the ban hammer hanging from the right hand at his side"])])
+
+P3_REDRAW = ["boss-purpose-blow", "boss-purpose-mv-cause_call", "boss-purpose-mv-allhands_slam", "boss-purpose-mv-pivot_dash"]
+P3_SAY = [
+    ("The proportions are the walk sheet's own, measured exactly: the same LARGE head (the head with its hair is about two fifths "
+     "of the standing height and nearly half as wide as the figure is tall), the same broad body, the same short legs. Never a "
+     "smaller head, never a slimmer body. ",
+     "The proportions are those of the walk sheet's MIDDLE row (the front view, the tablet over his head), measured exactly, in "
+     "EVERY pose of this sheet: a SLIM, lean, tall build, the shoulders narrow (hardly wider than one and a half heads), a slim "
+     "waist, long legs; the head exactly as big as in that row (about one third of the standing height, never bigger), short flat "
+     "hair. When he holds the tablet at his chest or bends, he is the same slim man: never broader, never squatter, never a "
+     "bigger head. "),
+    ("a long rainbow-striped scarf (red, orange, yellow, green, blue, violet stripes) hanging round his neck down to his waist on "
+     "both sides",
+     "a thin rainbow-striped lanyard (red, orange, yellow, green, blue, violet stripes) round his neck, hanging flat down both "
+     "sides of his chest, with a white ID card clipped at its end on his belly (as in the walk sheet: it hangs, it never flies or "
+     "streams, it is not a scarf)"),
+]
+
+# ---- Phase 3, floors 5-7 (Service, Server room, Board): the Consultant, the Account Manager, the Plumber. One prop each.
+FIGS["de-consultant"] = dict(cls="colleague", size="one fifth", ref="slice-klant", costume=True,
+    who="'the Consultant': a sleek, self-assured man in his forties with neat swept-back brown hair and a clean-shaven square jaw, a sharp charcoal-black two-piece suit, a white shirt with a thin dark grey tie, polished black shoes, carrying ONE slim black leather briefcase in his LEFT hand in every sprite, always the left (nothing else in that hand)." + POSSESSED,
+    wind="the right arm drawn far back behind the shoulder holding ONE white paper invoice, about to throw it, the briefcase still in the left hand",
+    strike1="the same right arm whipped forward at full stretch, the white invoice just leaving the fingers, the briefcase still in the left hand",
+    strike2="the follow-through: the right arm down across the body, the hand empty, leaning forward, the briefcase still in the left hand")
+FIGS["de-accountmanager"] = dict(cls="colleague", size="one fifth", ref="slice-stagiair", costume=True,
+    who="'the Account Manager': a slick, wiry young man with light skin and jet-black hair gelled back (neat, short, combed straight back), a wide salesman's grin, a light blue shirt with the sleeves rolled up to the elbows, a hot pink necktie, dark navy trousers and dark red-brown shoes, holding ONE small stapled white paper contract in his LEFT hand in every sprite, always the left (nothing else; his right hand is empty). Whenever he is seen from the SIDE (facing right) he is in STRICT PROFILE, head AND body: only one eye visible, the nose pointing right, the chest and shoulders seen from the side (narrow), the pink tie a thin line along the front of the chest, never the front of the shirt; the same face, light skin and black hair, at exactly the same pixel size as in the front view." + POSSESSED,
+    wind="crouched low and leaning forward like a sprinter, the right arm drawn far back holding ONE small pink card, about to throw it, the contract held close in the left hand, grinning",
+    strike1="lunging forward, the same right arm whipped forward at full stretch, the pink card just leaving the fingers, the contract still in the left hand",
+    strike2="the follow-through: skidding to a stop, leaning forward, the right arm down across the body, the hand empty, the contract still in the left hand")
+FIGS["de-loodgieter"] = dict(cls="colleague", size="one fifth", ref="slice-klant", costume=True,
+    who="'the Plumber': a burly, broad-shouldered man with a grey knitted beanie, a full dark brown beard, a fluorescent yellow high-visibility safety vest over a dark grey work shirt, dark navy cargo work trousers, brown work boots, holding ONE big silver-grey pipe wrench (a long steel handle, a heavy adjustable jaw at the top) in his RIGHT hand in every sprite, always the right; his left hand is free." + POSSESSED,
+    wind="the big pipe wrench raised high over the right shoulder in the right hand, the elbow up, leaning back, about to bring it down",
+    strike1="the pipe wrench slammed down in front at full stretch in the right hand, the body bent forward over the front foot",
+    strike2="the follow-through: the wrench low in front of the knees in the right hand, the knees bent, leaning forward")
+STRIKES["de-consultant"] = {k: v + " (the black briefcase stays in his LEFT hand, clearly visible, in this sprite too)" for k, v in throw("a white paper invoice").items()}
+STRIKES["de-accountmanager"] = {k: v + " (the white contract stays in his LEFT hand, clearly visible, in this sprite too)" for k, v in throw("a small pink card").items()}
+STRIKES["de-loodgieter"] = SLAM("the big silver-grey pipe wrench in the right hand", False)
+BLOWS["de-consultant"] = ("throw", blow_throw(hand="the right hand", held=" holding a white paper invoice", out="the white invoice just leaving the fingertips (still touching the hand)", after=", the right hand empty", ready=", the black briefcase in the left hand", rise=", the black briefcase in the left hand"))
+BLOWS["de-accountmanager"] = ("throw", blow_throw(hand="the right hand", held=" holding a small pink card", out="the small pink card just leaving the fingertips (still touching the hand)", after=", the right hand empty", ready=", the white contract in the left hand", rise=", the white contract in the left hand"))
+BLOWS["de-loodgieter"] = ("slam", blow_slam("the big silver-grey pipe wrench in the right hand", both=False, ready=", the pipe wrench hanging from the right hand at his side", rise=", the pipe wrench in the right hand"))
+KEEP["de-consultant"] = "The ONE slim black briefcase stays in his LEFT hand, clearly visible, in EVERY sprite (from the front on the picture's right, from behind on the picture's left), never in the right hand; his tie and swept-back hair keep their shape; the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite. There are no papers, sparks or symbols in the air. "
+KEEP["de-accountmanager"] = "The ONE small white contract stays in his LEFT hand, clearly visible, in EVERY sprite (from the front on the picture's right, from behind on the picture's left), never in the right hand; the hot pink tie and the gelled black hair keep their shape; the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite. There are no cards, sparks or symbols in the air. "
+KEEP["de-loodgieter"] = "The ONE big silver-grey pipe wrench stays in his RIGHT hand, clearly visible, in EVERY sprite (from the front on the picture's left, from behind on the picture's right), never in the left hand; the grey beanie, the beard and the yellow safety vest keep their shape; the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite. "
+HURT_NOTE["de-consultant"] = " (the black briefcase still held in his left hand, clearly visible)"
+HURT_NOTE["de-accountmanager"] = " (the white contract still held in his left hand, clearly visible)"
+HURT_NOTE["de-loodgieter"] = " (the pipe wrench still held in his right hand, clearly visible; the beanie still on)"
+# ---- Phase 3 (30 Dec 2026), floors 5-7: the CFO, the CTO, the CEO and the Big Printer. Frugal (the image quota), as the
+# Purpose boss: no first `move-` pictures and no strike picture; each attack drawn once with its in-betweens (`mv-`).
+# Lessons from floor 4: one prop in ONE hand named in every pose; the cyan eyes in every possessed drawing (the build keeps
+# them); a hit is a flinch close to the stance.
+FIGS["boss-cfo"] = dict(cls="boss", size="one quarter", ref="slice-pm", costume=True,
+    who="'the CFO', a boss, taller and broader than an ordinary colleague: a thin, stiff middle-aged man with short neatly combed dark grey hair, a green translucent accountant's visor on his forehead, small rectangular glasses, a grey-green knitted sweater vest over a white shirt with the sleeves rolled up, a dark tie, dark grey trousers and black shoes, holding ONE big pair of office scissors (long silver blades, dark red handles) in his RIGHT hand in every sprite, always the right, the closed blades pointing down when he walks; his left hand is free." + POSSESSED,
+    wind="the right arm drawn far back behind the shoulder, the big scissors held wide open in the right hand, about to snip",
+    strike1="the same right arm thrust forward at full stretch, the big scissors snapping shut at the end of it, leaning in",
+    strike2="the follow-through: the right arm down across the body, the closed scissors in the right hand, leaning forward")
+BLOWS["boss-cfo"] = ("throw", blow_throw(hand="the right hand", held=" holding the big scissors wide open", out="the big silver scissors snapping shut at the end of the arm, still in the hand",
+                                         after=", the closed scissors still in the right hand", ready=", the big scissors in the right hand, blades down", rise=", the scissors in the right hand"))
+KEEP["boss-cfo"] = ("The big scissors (silver blades, dark red handles) stay in his RIGHT hand, clearly visible, in EVERY sprite (from the front on the picture's left, from behind on the picture's right), never in the left hand, never a second pair; "
+                    "the green visor and the glasses stay on; the cyan eyes glow behind the glasses and the violet tentacles curl from behind the collar in every sprite. Nothing flies through the air: no paper, no money, no coins. ")
+HURT_NOTE["boss-cfo"] = " (the big scissors still held in his right hand, clearly visible; the visor and the glasses still on)"
+MV["boss-cfo"] = {
+    "audit_ring": dict(wind="hunched and coiled, the left arm crossed tight over the chest, the right hand holding the CLOSED scissors (the blades shut together into one point, never open, never a V) flat against the chest, the point down at his belt, glaring over the glasses, the violet tentacles curling up from behind the collar on both sides, whole and long",
+                       strike="bursting open: both arms flung wide open to both sides, the body stretched upright, the chin up, the scissors held out wide open in the right hand (front view: both arms out to the sides, the scissors on the picture's left; back view: the arms out wide, the scissors on the picture's right)",
+                       after="the arms still wide but dropping, the body starting to sag, the scissors in the right hand",
+                       follow="the arms low at the sides, the closed scissors in the right hand, the left hand pushing the glasses up",
+                       rise=UP + ", the scissors in the right hand"),
+    "cfo_slam": dict(wind="rising on tiptoe, the big closed scissors raised high over the head in BOTH hands, the blades SHUT together into one single point (never open, never a V, nothing like ears), the point down, like a dagger, the violet tentacles curling up from his collar",
+                     strike="a big, clear STAB: the closed scissors driven point-first DOWN into the floor in front of him with both hands, both arms straight, the body bent far forward, the knees bent deep, the visor tipping (front view: the scissors and the hands low in front of the knees, large; back view: bent forward away from us, the elbows at both sides)",
+                     after="still bent over the scissors stuck in the floor, both hands on the handles",
+                     follow="pulling the scissors out of the floor with the right hand, half bent, the left hand on the knee",
+                     rise="straightening up, the closed scissors back in the right hand, pointing down"),
+}
+
+FIGS["boss-cto"] = dict(cls="boss", size="one quarter", ref="slice-pm", costume=True,
+    who="'the CTO', a boss, taller and broader than an ordinary colleague: a lean man in his thirties with tousled brown hair, black VR goggles with a glowing cyan visor strip pushed up on his forehead, a short dark stubble beard, a black zip hoodie worn open over a dark grey T-shirt, dark blue jeans and pale grey sneakers, holding ONE pale grey tablet computer with a glowing cyan screen in his LEFT hand in every sprite, always the left, at chest height; his right hand is free." + POSSESSED,
+    wind="the right arm drawn far back behind the shoulder, the right hand open, about to fling, the tablet held up in the left hand",
+    strike1="the same right arm flung forward at full stretch, the open hand flicking toward the target, fingers spread, leaning in, the tablet in the left hand",
+    strike2="the follow-through: the right arm down across the body, leaning forward, the tablet in the left hand")
+BLOWS["boss-cto"] = ("throw", blow_throw(hand="the open right hand", out="the open right hand flicking forward, fingers spread", after=", the right hand open",
+                                         ready=", the tablet held at chest height in the left hand", rise=", the tablet in the left hand"))
+KEEP["boss-cto"] = ("The pale grey tablet with its glowing cyan screen stays in his LEFT hand at chest height, clearly visible, in EVERY sprite (from the front on the picture's right, from behind only its edge and his left elbow at the picture's left), never in the right hand, never a second tablet; "
+                    "the black VR goggles stay pushed up on his forehead; the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite. Nothing flies through the air. ")
+HURT_NOTE["boss-cto"] = " (the tablet still held in his left hand, clearly visible; the goggles still on his forehead)"
+MV["boss-cto"] = {
+    "migration_ring": dict(wind="crouched and twisted, the tablet held out to his left at arm's length in the left hand, the right arm across the body, about to spin",
+                           strike="spinning on one foot, both arms flung out wide, the tablet out at arm's length in the left hand, the open hoodie flying out",
+                           after="still spinning, seen half turned, the arms out wide, the tablet in the left hand",
+                           follow="dizzy, the knees bent, the tablet held in front of him in the left hand", rise=UP + ", the tablet in the left hand"),
+    "hire_devs": dict(wind="tapping the tablet in the left hand with the right index finger, the head bent over it",
+                      strike="the right arm raised high, waving people over with the open hand, calling out, the tablet held up in the left hand (front view: the raised arm beside the head; back view: the arm up beside the head)",
+                      after="the right hand coming down to shoulder height, still beckoning",
+                      follow="the right thumb up, a smug grin, the tablet in the left hand", rise=UP + ", the tablet in the left hand"),
+    "cto_bounce": dict(wind="crouched low on bent legs, the right arm back, about to leap, the tablet in the left hand",
+                       strike="crouched on top of a flat black four-rotor drone (about as wide as his shoulders) that hovers a little above the floor, riding it like a board, the right arm out for balance, the tablet in the left hand",
+                       after="still riding the black drone, leaning into a turn, the right arm out",
+                       follow="jumping down off the drone, landing on bent knees, the drone gone, the tablet in the left hand", rise=UP + ", the tablet in the left hand"),
+}
+
+FIGS["boss-ceo"] = dict(cls="boss", size="one quarter", ref="slice-pm", costume=True,
+    who="'the CEO', a boss, taller and broader than an ordinary colleague: a tall, imposing man in his sixties with thick swept-back silver-grey hair, a square jaw and a broad white smile, a sharp dark navy pinstripe suit, a white shirt and a bright red silk tie, black shoes, holding ONE golf club (a long thin silver shaft, a black grip, a small dark driver head) in his RIGHT hand in every sprite, always the right, the club resting on his right shoulder when he walks." + POSSESSED,
+    wind="the golf club swung back high over the right shoulder with both hands on the grip, the body coiled, about to drive",
+    strike1="the golf club swung through low in front at full speed with both hands, the body turning into the swing, the head down",
+    strike2="the follow-through: the club wrapped high over the left shoulder with both hands, the body turned forward, grinning")
+BLOWS["boss-ceo"] = ("throw", dict(ready=", the golf club resting on his right shoulder in the right hand", rise=", the golf club going back onto his right shoulder",
+    s=["the pull-back of a golf drive: both hands together on the grip, the club swung back high over and behind the right shoulder, the body coiled, the weight on the back foot",
+       "the CONTACT: the club swung through LOW in front at full speed with both hands, the club head at ankle height ahead of the front foot, the body turned into the swing, the head down",
+       "just after the contact: the club rising in front at hip height, both hands still on the grip, the body turning on",
+       "the follow-through: the club wrapped high over the LEFT shoulder with both hands, the body turned forward, the back heel lifted"],
+    d=["the pull-back of a golf drive facing the viewer: both hands together on the grip beside the right shoulder (the picture's left), the club pointing up and back, the body coiled",
+       "the CONTACT, the drive straight at the viewer: the body bent forward, both hands low in front of the knees, the club head swept forward at the camera, foreshortened and drawn LARGE, low and clear of the body",
+       "just after the contact: the club rising across in front of the belly, both hands on the grip",
+       "the follow-through: the club wrapped high over the left shoulder (the picture's right) with both hands, grinning, still facing the viewer"],
+    u=["the pull-back seen from behind: both hands on the grip beside the right shoulder (the picture's right), the club pointing up and back toward us",
+       "the CONTACT, the drive away from the viewer: bent forward away from us, the arms swung down and forward, the club head just visible beyond the legs, the elbows at both sides",
+       "just after the contact: the arms rising out to the left side, the club shaft visible at the picture's left",
+       "the follow-through seen from behind: the club wrapped high over the left shoulder (the picture's left), the body turned, the back heel lifted"]))
+KEEP["boss-ceo"] = ("The ONE golf club (silver shaft, black grip, small dark head) stays in his hands in EVERY sprite: in his RIGHT hand alone when he walks or stands (resting on his right shoulder), in both hands only in the swing; never dropped, never a second club; "
+                    "his silver-grey hair keeps its swept-back shape; the red tie stays; the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite. Nothing flies through the air: no golf balls. ")
+HURT_NOTE["boss-ceo"] = " (the golf club still held in his right hand, clearly visible)"
+MV["boss-ceo"] = {
+    "keynote_ring": dict(wind="standing tall like on a stage, the left arm raised presenting with the open palm up, the golf club planted on the floor like a cane in the right hand",
+                         strike="both arms flung wide open to both sides like on a big stage, the golf club held out wide in the right hand, the chin up, beaming",
+                         after="the arms still wide, starting a slow bow",
+                         follow="a small bow, the left hand on the chest, the club planted like a cane in the right hand",
+                         rise="straightening up, lifting the club back onto the right shoulder"),
+    "reorg": dict(wind="the left hand raised beside the head, snapping the fingers, the club resting on the right shoulder in the right hand",
+                  strike="the left arm swept out to his left side, pointing with the index finger, commanding, the club on the right shoulder (front view: pointing out to the picture's right; back view: pointing out to the picture's left)",
+                  after="the left arm still out, pointing a little lower",
+                  follow="both hands resting on the club planted in front of him like a cane, the chin up",
+                  rise="lifting the club back onto the right shoulder with the right hand, straightening up"),
+    "ceo_dash": dict(wind="crouched LOW like a sprinter, the knees bent deep, leaning far forward, the golf club tucked under the right arm",
+                     strike="striding at full speed in a long stride, both feet off the ground, the body leaning steeply forward, the red tie streaming behind, the club tucked under the right arm (front view: the head and shoulders come at the viewer, large and low; back view: leaning away up the screen, the sole of the back foot showing)",
+                     after="still running but braking: the front foot planted hard, the body rearing up, the club under the right arm",
+                     follow="skidding to a stop, leaning back, the left hand straightening the tie, the club under the right arm",
+                     rise="the club going back onto the right shoulder, straightening up"),
+}
+LEAN |= {"boss-cfo", "boss-cto", "boss-ceo"}
+
+# The Big Printer (boss_printer): a possessed copier, no person, its walk made by rule (waddle) as the Printer's. paper_storm
+# is its blow (the action sheet), its three other attacks a move picture each (three rows of three).
+BIGPRINTER_WHO = ("The character is 'the Big Printer': a possessed huge office copier, NOT a person, no arms: a big beige-cream box with rounded "
+                  "edges, wider than it is tall, a flat scanner lid on top, on its front a dark display panel with two glowing cyan eyes without "
+                  "pupils, below the panel a wide paper output tray that is its mouth with white sheets of paper sticking out of it like teeth, "
+                  "three grey paper drawers below that, and four short stubby dark legs with round feet under the box. Two or three dark violet "
+                  "tentacles curl up from under the lid. Costume and colours from the third image (the game's older sprite of this copier: take "
+                  "ONLY its look and colours). ")
+BIGPRINTER_LAYOUT = ("Lay out exactly TWENTY-FOUR sprites of this one copier in a grid of THREE rows and EIGHT columns (eight sprites in every "
+                     "row, count them), widely and evenly spaced, never touching, all at exactly the same scale (each sprite about one fifth "
+                     "of the image height, so the sheet is mostly empty background), each row standing on its own ground line. ")
+BIGPRINTER_ROWS = PRINTER_ROWS.replace("the printer", "the copier").replace("a power socket and a vent", "a power socket, a vent and a cable")
+BIGPRINTER_MOVE = ("Lay out exactly NINE sprites of this one copier in a grid of THREE rows and THREE columns, widely and evenly spaced, never "
+                   "touching, all at exactly the same scale (each sprite about one fifth of the image height), each row standing on its own ground "
+                   "line. In every row the three poses are, in order: 1 the windup: {wind}; 2 the blow: {strike}; 3 the follow-through: {follow}. ")
+OWN["boss-printer-walk"] = (PRINTER_STYLE + BIGPRINTER_WHO + BIGPRINTER_LAYOUT +
+    ("Every row is one eight-frame WADDLE cycle, in order: 1 standing on all four feet; 2 the front feet lifted a little, the box tilted a "
+     "hair back; 3 the front feet set down a little ahead; 4 all feet down, the box a pixel lower; 5 the back feet lifted a little, the box "
+     "tilted a hair forward; 6 the back feet set down ahead; 7 all feet down, the box a pixel lower; 8 standing again. The box itself, its "
+     "face, its lid and its paper stay EXACTLY the same in all eight; only the feet and a one-pixel tilt change. ") + BIGPRINTER_ROWS)
+OWN["boss-printer-act"] = (PRINTER_STYLE + BIGPRINTER_WHO + "The FOURTH image is this copier's own walk sheet: the same design, size and pixel size exactly. " + BIGPRINTER_LAYOUT +
+    ("In every row the eight poses are, in order: 1 standing still on all four feet; 2 the windup: the box swelling and leaning BACK on its "
+     "back feet, the lid lifted a crack, the mouth tray opened wide, the eyes narrowed; 3 the blow: the box lurching FORWARD, the lid flung "
+     "up, a short burst of white sheets of paper shooting out of the mouth tray (still touching the tray, every sheet whole), the eyes wide; "
+     "4 the follow-through: the box rocking back level, the tray closing, the lid dropping; 5 flinching from a hit: the box jolted backward "
+     "and tipped, the eyes shut tight, the lid clattering; 6 freed and dazed: NOT possessed any more: no tentacles, the display shows two "
+     "plain dark dot eyes, the box tilted, a little wobbly; 7 freed and calm: not possessed, no tentacles, standing level, a small green "
+     "ready light on the display, the paper neatly in the tray; 8 standing still again exactly as in pose 1. ") + BIGPRINTER_ROWS)
+for _mid, _m in {
+    "paper_jam": dict(wind="the box straining and shaking, the drawers rattling half open, the eyes squeezed shut",
+                      strike="the lid flung wide open, the box stretched up on its feet, a long crumpled white sheet of paper rolling out of the mouth tray down to the floor in front, the eyes wide",
+                      follow="the box sagging low, the drawers sliding shut, the paper gone, one eye half shut"),
+    "toner_spray": dict(wind="the box leaning back on its back feet, the mouth tray opened wide, the eyes narrowed, aiming",
+                        strike="the box lurching forward, a short spray of small dark grey toner puffs from the mouth tray (every puff small and whole, close to the tray)",
+                        follow="the box rocking back level, a last small grey puff at the tray, the eyes blinking"),
+    "printer_bounce": dict(wind="crouched low on bent stubby legs, the lid clattering, the whole box shaking",
+                           strike="hopping in the air, all four feet off the ground, the lid flapping open, a few white sheets fluttering at the lid",
+                           follow="landing with a thump on all four feet, the box squashed a little lower, the lid dropping shut"),
+}.items():
+    OWN[f"boss-printer-move-{_mid}"] = (PRINTER_STYLE + BIGPRINTER_WHO + "The FOURTH image is this copier's own walk sheet: the same design, size and pixel size exactly. " +
+                                       BIGPRINTER_MOVE.format(**_m) + BIGPRINTER_ROWS)
+
 
 def main():
     refs = {"_doc": "The reference pictures each sheet was generated with (gen.sh passes them to the image model, in this order). `frames/` is docs/images/art-overhaul/ (style frame A); `ref/slice-*.png` is a crop of the slice's approved sheet of that kind (art/slices/src/a-*.jpg, its first two columns: the proportions and the hand); `ref/<id>-design.png` is the game's own older sprite (mkrefs.py), for the costume only; `src/` is an earlier picture here."}
@@ -1019,13 +1241,29 @@ def main():
     for name, f in FIX.items():
         (HERE / "prompts" / f"{name}.txt").write_text(fix_text(name) + "\n")
         refs[name] = [f"src/{f['fid']}-walk.jpg", f"src/{f['fid']}-act.jpg", "src/" + next(HERE.glob(f"src/{f['fid']}-{f['ref']}.*")).name]
+    # Phase 3 (floor 4 gate g1: his chest-high, squat and dash drawings read as another, chibi man next to the overhead
+    # walk): these pictures drawn again with the overhead walk's own build named in the prompt, and the rainbow named as
+    # the lanyard with its ID card that the walk sheet shows (the scarf of the text streamed in the dash).
+    for name in P3_REDRAW:
+        path = HERE / "prompts" / f"{name}.txt"
+        t = path.read_text()
+        for a, b in P3_SAY:
+            assert a in t, (name, a[:40])
+            t = t.replace(a, b)
+        t = t.replace("the scarf streaming behind", "the lanyard and its ID card flat against his chest").replace("rainbow scarf", "rainbow lanyard").replace("scarf", "lanyard")
+        path.write_text(t)
     for name, text in OWN.items():
         (HERE / "prompts" / f"{name}.txt").write_text(text + "\n")
     refs["de-printer-walk"] = ["frames/frame-a-pixel-office.jpg", "ref/slice-klant.png", "ref/de-printer-design.png"]
     refs["de-printer-act"] = refs["de-printer-walk"] + ["src/de-printer-walk.jpg"]
     refs["de-printer-move-printer_toner"] = refs["de-printer-act"]
+    refs["boss-printer-walk"] = ["frames/frame-a-pixel-office.jpg", "ref/slice-klant.png", "ref/boss-printer-design.png"]
+    refs["boss-printer-act"] = refs["boss-printer-walk"] + ["src/boss-printer-walk.jpg"]
+    for _mid in ("paper_jam", "toner_spray", "printer_bounce"):
+        refs[f"boss-printer-move-{_mid}"] = refs["boss-printer-act"]
     for fid in ("de-ringlamp", "de-melding", "de-zwam"):
-        refs[f"{fid}-walk"] = ["frames/frame-a-pixel-office.jpg", "ref/slice-klant.png", f"ref/{fid}-design.png"]
+        # (phase 3: the approved small thing, the Printer, as the second reference)
+        refs[f"{fid}-walk"] = ["frames/frame-a-pixel-office.jpg", "src/de-printer-walk.jpg", f"ref/{fid}-design.png"]
         refs[f"{fid}-act"] = refs[f"{fid}-walk"] + [f"src/{fid}-walk.jpg"]
     (HERE / "refs.json").write_text(json.dumps(refs, indent=1) + "\n")
 
