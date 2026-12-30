@@ -22,7 +22,8 @@ from scipy import ndimage as ndi
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parent.parent.parent
 STYLE = REPO / "themes" / "b_helpdesk" / "stylea"
-PAL = [tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for c in json.loads((HERE.parent / "palette.json").read_text())["colors"]]
+# (the first 103: the two pink floor tones appended for issue #170 are the room light's, never a thing's)
+PAL = [tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for c in json.loads((HERE.parent / "palette.json").read_text())["colors"][:103]]
 INK = (0x14, 0x12, 0x1C)
 
 LEGEND = {

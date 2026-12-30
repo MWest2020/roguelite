@@ -165,3 +165,33 @@ Phase 3 (floor 4 polish; no new pictures, all by rule or as fixes data):
   are part of the body's bulk has no limb for the rule to push; fixes `"mv_live": {attack: {"all": {"sinks": [1, 2, 1]}}}`
   makes it coil and ease instead. Given to the boss moves whose hold barely moved by rule (the Purpose boss's five, the
   Kater's keyboard and coffee, the Customer's call and slam, HR's form burst, the Manager's memo ring and dash).
+
+Phase 3, floor 5 gate round 2 (the two floor-5 bosses; no new pictures, all by rule or as fixes data):
+
+- **A boss's hit is a flinch** (op `lean`): the ready stance with the body above the hips knocked back two pixels
+  and down (the head a pixel further back), then one pixel; the legs stand, and what hangs from the hand (the CFO's
+  scissors) moves with the arm (`sway()` with `by`). The CFO's arms-flung-up recoil and his visor clutch without the
+  scissors are gone, and the Big Printer's hit no longer is its paper_storm blow.
+- **Possessed as far as his floor** (`skins.POSSESS`): the CFO's own sheets take the stage-2 skin in place before his
+  red phase is drawn from them (SEA, the darker ramp's patches that touch the skin, his scissor fist among them, by the
+  grow map), and his tentacles the possession's cyan. A colour map only, so a second run of `skins.py` changes nothing.
+- **The CFO's snip**: budget_cut's contact drawings (11, 19) close the scissors (ops `p3g2-snip`, the closed blade
+  drawn by rule); audit_ring's crossed-arms windup is mirrored so the blades stay on his right-hand side; cfo_slam's
+  overhead hold coils deeper and pushes the raised arms up against it (`mv_live` `r` 3, `dir` up).
+- **The Big Printer**: a figure without second-pass pictures now gets its hold drawings by rule too when fixes name
+  `live` (its 17, 23, 24 were one copy); paper_storm's windup lifts the lid over a band of paper, rattling 1-3 px
+  (op `lift`); every move's windup and way back up is the main sheet's ready stance (one body ramp; `mv_src` pose 0
+  `main:8`, a `paste` `from_sheet` for the recovery); printer_bounce crouches before the hop and lands in the crouch
+  (op `stretch`); toner_spray opens a hatch with a nozzle and bursts pink toner from it (ops `p3g2-toner`), and its
+  shots leave the nozzle (`hand`); the hot phase is one warm step per casing step, its light greys included.
+
+- **Stage 2 by rule, behind the figure** (phase 3, floor-5 gate round 2, `skins.py`): a tendril pixel is never laid on any
+  pixel of the figure, so a raised arm or a raised prop (the Consultant's invoice, the Customer's fist) is in front of it and
+  the tendril shows again beyond it (drawn over clothes, it lay across them). Paper white `#F4F1E8` is not in `SEA_GROW`
+  (the c2 sheets come from the base sheets, where it is real white: teeth and eye whites went grey, and the Account Manager's
+  grin flickered from white to grey with the frame). `SEA_FIG` per figure: `hair` keeps a head of hair drawn with skin-ramp
+  browns brown (the colours joined to the hair's main colour, from a patch of it of 12 pixels and more), `grow` remaps more
+  warm specks (the Consultant).
+- **One card** (the Account Manager): the white contract was his card's drawing in white; it is drawn in the card's pink and
+  he throws with the hand that holds it (front and back windups and throws mirrored, the other hand's prop taken out; from the
+  side the card stays in the front hand, at the chest in the windup).

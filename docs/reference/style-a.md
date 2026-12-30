@@ -42,8 +42,8 @@ thing stays in sight.
 
 ## 2. The palette
 
-**103 colours, one palette for the whole game**: `art/stylea/palette.json`, written by
-`art/stylea/palette.py` (run it again and nothing changes). Four parts:
+**105 colours, one palette for the whole game**: `art/stylea/palette.json`, written by
+`art/stylea/palette.py` (run it again and nothing changes). Five parts:
 
 1. the theme's 22 colour tokens (`theme.json` `palette`: the HUD, the statuses and the effects
    are written in them);
@@ -57,6 +57,9 @@ thing stays in sight.
    on the frame: the floor under the violet of the way on (`#3D4768`, `#624C8C`, `#9558C0`),
    the floor under an amber screen (`#3F4D4A`, `#5A5C50`), the back wall's mid tone (`#5B6D74`)
    and a floor dark between the two darkest teals (`#1B2E38`).
+5. two pink floor tones, appended in phase 3 (issue #170): a pink sign's pool on a teal floor
+   (`#5B3556`, `#75345E`), dark tints and never the shots' pink; the light has a fourth hue,
+   `pink`, used by Marketing's neon heart.
 
 The first 96 (parts 1 to 3) and their order never change, and a new colour is only ever
 appended: a picture made on the palette stays on it.
@@ -123,10 +126,28 @@ corner and no green, red, cyan or white; it stays with the slice and is not used
 - **One light wins per pixel** (the strongest hue; lights of one hue add up); a desk with two
   screens has two pools side by side. **No glow without a source in sight**: a monitor seen
   from behind gives none, nor a screen outside the picture.
+- **A pool is light falling on the floor, not a decal** (phase 3, floor 5's gate round 2: "flat
+  one-tone hard-edged pools read as rugs; the one under the queue sign is muddy khaki"). On
+  Service's floor a pool is three or four steps of its own screen's hue: its outer band a tint of
+  the slate's own value (teal `#284350`, warm `#4B3F3A`), so its rim is a change of hue and not an
+  edge, then a step or two towards its source (cyan `#2D4A54`, `#315E70`, `#3B6379`; amber, warm
+  greys, `#6C5949`, `#937A5D`, never the olive `#5A5C50` or an orange brown), with a seam of three
+  pixels between two steps; about a screen and a half wide, from the furniture's foot. A wall
+  piece's pool begins on the skirting right under its halo (look_geo `hang_pool`), so the light
+  runs from the halo over the skirting onto the floor, never a half-disc loose at the skirting. A
+  glowing wall piece's halo is two steps: a band of the light right round the piece and a wider one
+  of the plaster's own value in the light's hue (the amber sign's warm, `#C8B48E` and `#937A5D`),
+  with a dithered fringe.
+- **Every room has one strong source** (phase 3, as frame A's violet door): in Service the ticket
+  kiosk of the back-wall row (in every room, `A_SET`) throws a cone of cyan on the floor in front of
+  its foot, the way on's beam in its own hue (light.json: a screen's fifth number, the cone's length;
+  the look's falloff along it and its edge across), and its halo on the wall. The desks' pools are
+  the secondary light.
 - **The dark** is a narrow band along the walls in close steps (`#213845`, `#1B2E38`,
   `#15242D`), its edge shifted per tile; in the middle of an open floor whole tiles are a touch
   lighter. The back wall is shaded in flat steps towards its corners with a regular two-pixel
-  seam (`#5B6D74` is its mid tone).
+  seam (`#5B6D74` is its mid tone); on Service the step under the ceiling is flat, no checker row
+  (floor 5's gate round 2: the one place the no-dot-mesh rule slipped).
 - The light's numbers (sizes, strengths, the beam's falloff, the seams) are `light.json` `geo`,
   written by `light.py` `GEO` and read by the game's pass and by `light_check.py` alike.
 - **Who shoots what:** the player's shots are cyan-white, an enemy's pink, always (face, rim,
@@ -139,8 +160,16 @@ corner and no green, red, cyan or white; it stays with the slice and is not used
   own line (4 + 13 x level pixels, levels 0-2 picked so no two shots of the fan touch), held three
   frames, then let go no faster than half its speed: the picture is ahead of the true shot, never
   behind it, so a shot is never shown later than it is (`StyleShots.fan_levels`, `release_shift`).
-  A ring (eight shots and more) and a wall keep the older rule: they leave the body, under the
-  figures for their first moments, so a ring round a boss never lies over her.
+  A ring (eight shots and more spread over 250 degrees or more) and a wall keep the older rule: they
+  leave the body, under the figures for their first moments, and a ring stays under its thrower
+  while it is inside her drawing (0.6 s at most), so a ring round a boss never lies over her. A fan
+  of eight to eleven is dealt in two rows, one fit for the whole volley (every lead cut by the same
+  amount, so the rows stay 13 pixels apart however close the hero is). A dealt shot's streak shows
+  from its first frame, pointing back at the hand: the picture has come that far from the hand
+  (phase 3, floor 5's gate round 2: the budget cut's fan read as a row of cards loose under the
+  CFO's feet). A young shot drawn inside the drawing of a boss or a big figure and behind its body, its own
+  or another's (the little printers' toner beside the Great Printer, its own paper storm up the
+  screen), is under the figures too, 0.6 s at most, never near the hero.
   Who threw it, the hand and the step are decided once, when it is fired. A shot thrown at a
   hero close by keeps only as much of its step and of its hand's lead as lets its picture land on
   the true shot short of where he stood (`ahead_fit`, decided at the throw, so nothing jumps or
@@ -154,13 +183,21 @@ corner and no green, red, cyan or white; it stays with the slice and is not used
   shot with a face is mirrored, never turned upside down.
 - **Rings, zones and telegraphs are drawn, not plotted.** A ring is a 2 to 4 pixel arc in its
   side's own ramp with a light outer and a dark inner edge; fading tears it into uneven arcs,
-  then crescents, then sparks, never into even dashes. It is baked once per radius step into a
+  then crescents, then sparks, never into even dashes. A whole ring has no gap: its pieces run once
+  round from where the first begins and the last closes on it (floor 5's gate round 2 saw a notch
+  at three o'clock on every shockwave). It is baked once per radius step into a
   texture and drawn as one quad (`game/stylea/fx.gd`: `ring`, `arc`, `disc`). What lies on the
   floor (shockwaves, slam and danger zones with their fill, lanes, auras) is drawn on the floor
   layer under shots and figures and cut at the floor's edge. A danger zone stays loud (rule 8):
   a fill that grows with the fuse inside a bold ring. A fill leaves the colleagues that stand on
   it bare, with a pixel of air (phase 1d: HR's slam fill lay round her like a pink disc); the
   ring stays whole, and the hero is not cut out.
+- **A slam's windup** (phase 3) marks where it will land without the red hints: a two-pixel arc in
+  the enemy's dark pink at the slam's reach that closes round its thrower a twelfth at a time from
+  the top as the fuse runs down, then the whole ring in the pink for its last quarter; under the
+  figures, nothing white, nothing that blinks (floor 5's gate round 2: a ring of paper-white chips
+  read as snow). With the hints on the danger zone and its fill take its place. A colleague's slam
+  the same, at its own reach; no chips circle its feet.
 - **A raised shield** (phase 2) is a two-pixel arc in the enemy's dark pink with a darker rim, on
   the floor layer under the figures; a slam ring's first flash is the pink's light step, not white.
   Phase 3: at rest the arc is quiet, one pixel of `#7A1848` with no rim (where the shield is stays
@@ -192,6 +229,10 @@ corner and no green, red, cyan or white; it stays with the slice and is not used
   frame between his two dashes).
 - **Floor rings** are cut at the floor's edge: in a closet or a hall at the Core's open box or band
   (`RoomLayout.open_rect`, read only).
+- **A bounce hops** (move kind "bounce": the Printer rattling across the room, Purpose going viral):
+  each leg a parabola of whole pixels, 6 at its top (figures.json moves.<attack>.`lift`), a leg one
+  round of the move's strike drawings when it has a `strike_cycle`, else 24 ticks; the shadow stays
+  on the floor and is narrower at the top.
 - **A colleague that walks while it holds a windup** (a ranged one weaving) hops on its way: its
   drawing a pixel or two up per step, by the ground covered, its shadow on the floor; the windup's
   drawing, the tell, stays (the Ring Light slid for 18 frames on one drawing).
@@ -351,6 +392,25 @@ and halls (`room_view.gd` `_a_look_rel`), the front wall, and its own light tabl
 `glow_view.gd` swaps in when the floor's look changes. A department's floor tones are never the
 tones another light tints a floor to (a floor in the amber pool's own colours loses its pools).
 
+**What stands in a department's room** (phase 3):
+
+- The back-wall row is placed in a department only where it does not collide: the corner pieces
+  first, then the set piece and the row's furniture, each clear of what already stands (floor 5's
+  gate round 2: the smiley pillar overlapped a locker). The Helpdesk's plants stand in front of its
+  cabinets as gated. The row also keeps clear of the notes on the back wall (the whiteboard, a
+  poster, the rainbow), with two layout units of air, on every floor (checked on floors 1-4: without
+  it floor 4's copier and printer stood behind the whiteboard and the poster).
+- A wall piece hangs only where nothing stands in front of it: the row's furniture by its columns,
+  and a room object or a piece of the template that stands further out but reaches up in front of
+  the piece's own height (the pedestal computer in front of the SLA dashboard).
+- Service hangs up to six pieces a base (the take-a-number dispenser, the rating board and the big
+  clock besides the three that glow), each where it is free: on floors 5-7 every wall piece moves
+  along the wall to the nearest free place, up to 48 pixels (a lit one does so on every floor), so
+  the small ones find the gaps between the row's furniture. Its runner lies between a back and a
+  front door; its boss room, which has no door pair, has the waiting area's carpet in the lower
+  middle of the floor (`room/service/rug.png`, seven tiles by three on the joints: the runner's navy
+  woven with a lattice of the joint's dark inside a slate band; a flat navy field read as a tarp).
+
 The camera is the game's (from the front, a unit is as long down the screen as across), not the
 slice's lower one: the Core's bodies are circles, its rooms rectangles, and a hall is larger
 than the screen. What the frame has that the game's room base lacked is kept: desks with glowing
@@ -451,7 +511,10 @@ Phase 1c rules:
   their speaker stays within 20 layout units of where it spoke. In a boss fight the room line makes
   way: every boss's name stands centred over its bar, one layout for one boss or three.
 - Banners, toasts, prompts and the boss card sit in the lower third, the boss bar in the HUD
-  band: nothing covers the back wall or the door.
+  band: nothing covers the back wall or the door. With a door in the front wall the ticker's low
+  place stands above its sill and its spill of light (20 layout units; floor 5's gate round 2: the
+  start room's banner sat over the open south door). A speech bubble stays under the back wall's
+  foot (`A_WALL_FOOT`), never on the wall's pieces.
 - **Nothing of the HUD lies over the fight** (phase 1d). While a colleague is possessed, a speech
   bubble and the corner dialogue plate take a place clear of the hero, every colleague, every
   enemy shot (where it is and where it is drawn) and every enemy zone or slam area, with three

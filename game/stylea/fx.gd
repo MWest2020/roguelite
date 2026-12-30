@@ -59,6 +59,9 @@ class FloorLayer extends Node2D:
 		if StyleFx.floor == self:
 			StyleFx.floor = null
 static var _palette := PackedColorArray()
+## The palette's first colours that sprites, shots and effects may use (art/stylea/palette.py: the
+## two after them are the room light's pink floor tones).
+const SPRITE_COLOURS := 103
 static var _ramps := {}
 ## A freed colleague's puffs: [where (world), age s].
 static var puffs: Array = []
@@ -84,7 +87,9 @@ static func open(pack: ThemePack) -> void:
 	_baked_bytes = 0
 	if pack.has_style("palette.png"):
 		var img: Image = pack.texture("palette.png").get_image()
-		for x in img.get_width():
+		# (code review f5, M2: a tint or an effect ramp snaps to the sprites' colours only, never to
+		# the two pink floor tones of the room's light)
+		for x in mini(img.get_width(), SPRITE_COLOURS):
 			_palette.append(img.get_pixel(x, 0))
 
 
@@ -415,8 +420,12 @@ static func _bake_ring(rp: int, thick: int, stage: int, squash: float, col: Colo
 	# the gaps between them come from the ring's own numbers (the same ring, the same pixels).
 	var pieces := []
 	var s := _hash(seed_, 1) % 9
+	# (floor 5 gate 2: "the shockwave rings show a seam notch at 3 o'clock": the pieces run once
+	# round from where the first begins, so the last closes on the first and the stretch before
+	# the first piece, angle 0, is drawn too)
+	var s_end := s + circ
 	var i := 0
-	while s < circ:
+	while s < s_end:
 		var q := _hash(seed_, 100 + i)
 		var length := circ
 		var gap := 0
@@ -435,7 +444,7 @@ static func _bake_ring(rp: int, thick: int, stage: int, squash: float, col: Colo
 			3:
 				length = 0
 				gap = maxi(circ * (5 + (q >> 8) % 6) / 100, 6)
-		length = mini(length, circ - s)
+		length = mini(length, s_end - s)
 		pieces.append([s, length, q])
 		s += length + gap
 		i += 1
@@ -480,21 +489,35 @@ static func _bake_ring(rp: int, thick: int, stage: int, squash: float, col: Colo
 ## pixels in `col`'s light and base tones, with a dark row outside and inside and closed ends,
 ## from angle `a0` to `a1`. Its middle is baked on 32 directions, its span in sixteenths; one quad.
 ## `flat` (phase 3, a shield at rest): every row in `col` itself, no light tone and no dark rows.
-static func arc(ci: CanvasItem, c: Vector2, r: float, a0: float, a1: float, col: Color, thick: int = 2, edge := Color("#14121C"), flat := false) -> void:
-	var rp := roundi(r * GameView.A_K)
+## `exact` (code review f5-3 M1): the arc starts at `a0` and ends at `a1`, both on steps of TAU/48,
+## at ring()'s radius steps (ring_step), so an arc that grows from one start never shifts and meets
+## the whole ring at the same radius; otherwise its middle and length are rounded (TAU/32, 1/16 rad).
+static func arc(ci: CanvasItem, c: Vector2, r: float, a0: float, a1: float, col: Color, thick: int = 2, edge := Color("#14121C"), flat := false, exact := false) -> void:
+	var rp := ring_step(r * GameView.A_K) if exact else roundi(r * GameView.A_K)
 	if rp < 3 or a1 <= a0:
 		return
-	var mk := posmod(roundi((a0 + a1) * 0.5 / (TAU / 32.0)), 32)
-	var hk := maxi(roundi((a1 - a0) * 0.5 * 16.0), 1)
-	var key := "a|%d|%d|%d|%d|%s|%s|%d" % [rp, mk, hk, thick, col.to_html(false), edge.to_html(false), int(flat)]
+	var mk: int
+	var hk: int
+	if exact:
+		var s0 := roundi(a0 / (TAU / 48.0))
+		var s1 := maxi(roundi(a1 / (TAU / 48.0)), s0 + 1)
+		mk = posmod(s0, 48)
+		hk = s1 - s0
+	else:
+		mk = posmod(roundi((a0 + a1) * 0.5 / (TAU / 32.0)), 32)
+		hk = maxi(roundi((a1 - a0) * 0.5 * 16.0), 1)
+	var key := "a|%d|%d|%d|%d|%s|%s|%d|%d" % [rp, mk, hk, thick, col.to_html(false), edge.to_html(false), int(flat), int(exact)]
 	var tex := _cached(key)
 	if tex == null:
 		var w := 2 * (rp + 3) + 1
 		var img := Image.create_empty(w, w, false, Image.FORMAT_RGBA8)
 		var o := w / 2
 		var t: Array = tones_of(col)
-		var mid := mk * TAU / 32.0
 		var half := hk / 16.0
+		var mid := mk * TAU / 32.0
+		if exact:
+			half = hk * TAU / 96.0
+			mid = mk * TAU / 48.0 + half
 		var n := int(ceil(2.0 * half * rp * 1.6))
 		for k in n + 1:
 			var a := mid - half + 2.0 * half * k / maxf(n, 1.0)

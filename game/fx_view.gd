@@ -615,6 +615,7 @@ func a_floor_draw(ci: CanvasItem) -> void:
 		return
 	_a_zones(ci)
 	_a_shields(ci)
+	_a_slam_dust(ci)
 	if hints:
 		_a_telegraphs(ci)
 	var en := sim.enemies
@@ -675,7 +676,9 @@ func _a_bodies(c: Vector2, r: float) -> Array:
 const A_HASTE := Color("#B14DFF")
 const A_SHIELD_EDGE := Color("#3F2578")
 ## Phase 2: the first flash of an enemy's slam ring, the pink ramp's light step.
-const A_FLASH_PINK := Color("#FFD0E4")
+## (floor 5 gate 1: "the shockwave flashes near-white on its first frame": the pink ramp's light
+## step, #FF8CC0, a palette colour; #FFD0E4 was none and went to the near-white)
+const A_FLASH_PINK := Color("#FF8CC0")
 const A_SHIELD_RIM := Color("#7A1848")
 const A_BOSS_H := 68.0
 const A_FOE_H := 50.0
@@ -782,6 +785,53 @@ func _a_telegraphs(ci: CanvasItem) -> void:
 			_:
 				var length := float(at.get("speed", 450.0)) * float(at.get("time", 0.4))
 				_a_lane(ci, c0, GameView.to_screen(p + dir * length), dir, red, fill, 2)
+
+
+## Phase 3 (floor 5 gate 1, agy: "speech bubbles clip the shockwaves"): the boxes of the rings on the
+## floor now, a slam's blast and a rally's pulse, in view units (the HUD keeps its boxes off them).
+func a_ring_rects() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for sl in _slams:
+		var r: float = sl[1] * GameView.SCALE
+		var c := GameView.to_view(sl[0])
+		out.append(Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0))
+	for rl in _rallies:
+		var r: float = rl[1] * GameView.SCALE
+		var c := GameView.to_view(rl[0])
+		out.append(Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0))
+	return out
+
+
+## Phase 3 (floor 5 gate 1: "the CFO holds her windup 0.85 s with nothing on the floor; the ring and
+## the invoices come in one frame"): a slam about to land marks where it will hit, without the red
+## hints (Mark, 15 Dec 2026: no red hints by default; `hints` draws the danger zone and its fill).
+## Floor 5 gate 2 ("a scatter of single white dots that reads as snow"): a drawn ring in the enemy's
+## dark pink at the slam's reach that closes round its thrower as the fuse runs down, a twelfth at a
+## time from the top, then the whole ring in the pink for its last quarter; under the figures. A
+## colleague's slam the same, at its own reach. Nothing white, nothing that blinks.
+const A_SLAM_STEPS := 12
+func _a_slam_dust(ci: CanvasItem) -> void:
+	if hints:
+		return
+	var en := sim.enemies
+	for e in en.count:
+		if en.alive[e] == 0 or en.mv_state[e] != EnemyPool.MV_WINDUP or EnemyPhase.move_kind(sim, e) != "slam":
+			continue
+		var t: int = en.type[e]
+		var attacks: Array = sim.enemy_defs[t].get("attacks", []) if t < sim.enemy_defs.size() else []
+		var a := int(en.mv_attack[e])
+		if a >= attacks.size() or not attacks[a] is Dictionary:
+			continue
+		# (code review f5-2 L4: the Core's own fill of a windup)
+		var fill := EnemyPhase.fill(sim, e)
+		var r := float(attacks[a].get("radius", 80.0)) * GameView.SCALE
+		var c := GameView.to_screen(en.pos[e])
+		if fill >= 0.75:
+			StyleFx.ring(ci, c, r, StyleFx.DANGER, 1.0, 2)
+			continue
+		var k := clampi(floori(fill / 0.75 * A_SLAM_STEPS) + 1, 1, A_SLAM_STEPS)
+		var sweep := TAU * float(k) / float(A_SLAM_STEPS)
+		StyleFx.arc(ci, c, r, -PI / 2.0, -PI / 2.0 + sweep, StyleFx.DANGER_DARK, 2, StyleFx.DANGER_DARK, true, true)
 
 
 ## A lane on the floor from `a` to `b`: dashes in the dark pink, filled up to `fill` in the pink,
@@ -1163,14 +1213,15 @@ func _body_tells() -> void:
 						draw_rect(Rect2(at, Vector2(3, 2)), dust)
 				else:
 					var r := 6.0 + 7.0 * grow
+					# (style A, floor 5 gate 2: "white dots that read as snow": the slam's mark at the
+					# reach, _a_slam_dust, tells it; no paper chips circling the feet)
+					if GameView.style_a:
+						continue
 					for k in 8:
 						var a := TAU * float(k) / 8.0 + float(sim.tick / 6) * 0.2
 						var at := feet + Vector2(cos(a) * r, sin(a) * r * 0.45).round()
 						dust.a = 0.45 + 0.4 * grow
 						shade.a = dust.a
-						if GameView.style_a:
-							StyleFx.chip(self, at, pal["paper"], 0.45 + 0.4 * grow)
-							continue
 						draw_rect(Rect2(at + Vector2(0, 1), Vector2(2, 2)), shade)
 						draw_rect(Rect2(at, Vector2(2, 2)), dust)
 		# Round 8: a running dash, a dart's burst or a charge leaves short speed lines behind it

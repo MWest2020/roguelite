@@ -51,7 +51,7 @@ FIGURES = {
     "de-influencer": "colleague", "de-marketeer": "colleague",
 }
 # A figure's own height inside its class's range (the Intern is slight, the Manager tall).
-HEIGHT = {"de-ambassadeur": 54, "de-melding": 28, "de-zwam": 30, "de-ringlamp": 54, "de-stagiair": 48, "de-jurist": 48, "boss-manager": 66, "sysadmin": 51, "vera": 49, "boss-klant": 65, "de-influencer": 48}
+HEIGHT = {"boss-printer": 68, "de-ambassadeur": 54, "de-melding": 28, "de-zwam": 30, "de-ringlamp": 54, "de-stagiair": 48, "de-jurist": 48, "boss-manager": 66, "sysadmin": 51, "vera": 49, "boss-klant": 65, "de-influencer": 48}
 ORANGE = ["#FF9F1C", "#FFC56B", "#D9621A", "#ED812D", "#C45623"]
 # Palette colours a figure does not use (it has nothing orange; its skin is the skin ramp's).
 AMBER = ["#C89440", "#D9A51E"]
@@ -73,6 +73,12 @@ CLASS_HEIGHT["part"] = 64
 CLASS_RANGE["part"] = (60, 68)
 FIGURES.update({"picket-drum": "part", "picket-mega": "part", "picket-green": "part", "boss-picket": "boss"})
 SKIP.update({"picket-drum": ORANGE, "picket-mega": ORANGE + AMBER, "picket-green": ORANGE + AMBER})
+# Phase 3, floors 5-7: the Consultant, the Account Manager, the Plumber.
+FIGURES.update({"de-consultant": "colleague", "de-accountmanager": "colleague", "de-loodgieter": "colleague"})
+SKIP.update({"de-consultant": ORANGE + AMBER, "de-accountmanager": ORANGE + AMBER, "de-loodgieter": ORANGE})
+# Phase 3 (floors 5-7): the CFO, the CTO, the CEO and the Big Printer (a copier on four stubby feet, walking by rule).
+FIGURES.update({"boss-cfo": "boss", "boss-cto": "boss", "boss-ceo": "boss", "boss-printer": "boss"})
+SKIP.update({"boss-cfo": ORANGE + AMBER, "boss-cto": ORANGE + AMBER, "boss-ceo": ORANGE + AMBER, "boss-printer": ORANGE + AMBER})
 FACINGS = ["s", "d", "u"]
 # Columns past the sixteen of the first sheets (phase 1b, made by rule from the frames beside them):
 # 16 the way into the windup, 17 the windup's second hold drawing (it alternates with column 10
@@ -979,6 +985,9 @@ def build_moves(fid, palette, cols, fx, target, check, fw=1.0, extra=None, main=
         b = n * NM
         table[mid] = {"sheet": f"figures/{fid}-moves.png", "glow": f"figures/{fid}-moves-glow.png", "cell": [cw, ch], "foot": list(foot),
                       "wind": [b, b + 1, b + 2, b + 3, b + 4], "strike": [b + 5, b + 6, b + 7, b + 8], "recover": [b + 9]}
+        # (phase 3: fixes "mv_meta": {attack: {...}} adds keys to the move's entry, e.g. "strike_cycle": every strike
+        # drawing in turn while the blow lasts, the last in the recovery: a bounce of rise, apex, fall, land)
+        table[mid].update(fx.get("mv_meta", {}).get(mid, {}))
     px = np.asarray(sheet).copy()
     if main is not None:
         # One palette per figure (1c): a moves sheet uses the main sheet's colours and no others (fixes "move_colours"
@@ -1025,6 +1034,13 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
           from yl down) under the upper body of another (its rows above yu, laid so that yu falls on yl), moved dx;
           "band": true takes the whole other drawing down to row "hips" and from there only the walk's legs, as wide as its feet
       {"op": "loose", "at": cell or [cells], "keep": n}          drops every piece not joined to the largest `n` (default 1)
+      {"op": "lift", "at": cell or [cells], "line": y, "x": [x0, x1], "by": n, "fill": ["#RRGGBB", ...]}   phase 3: what is
+          above row "line" between columns x0 and x1 lifted n pixels, the band it leaves filled (a lid that rises over
+          the paper, the last colour at the bottom, ink at both ends)
+      {"op": "lean", "to": cell or [cells], "from": cell, "by": [dx, dy], "hip": y, "neck": y, "head_by": [dx, dy], "loose": [...]}
+          phase 3: a drawing (of "from", else the cell's own) with what is above row "hip" (from the foot point) moved
+          by [dx, dy] and the legs where they stand (sway(): a hanging hand and what it holds move with the arm); what is
+          above row "neck" moves "head_by" further (a head thrown back). A big figure's hit: a flinch, the prop in the hand
       {"op": "recolour", "at": cell or [cells], "box": box, "map": {"#from": "#to"}}
       {"op": "fill", "at": cell or [cells], "box": box, "colour": "#RRGGBB"}
       {"op": "cyan_eyes", "at": cell or [cells], "box": box}   phase 2: white eyes of a possessed drawing to the possessed cyan
@@ -1228,6 +1244,38 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
                         out[ty, tx0:tx1] = upper[y, tx0 - dx:tx1 - dx]
             for cell in cells(o["to"]):
                 view(cell)[:] = out
+        elif kind == "lean":
+            # (phase 3, f5 gate g2: a boss's hit as a flinch that keeps what he holds, made from a drawing by rule)
+            src = view(o["from"]).copy() if "from" in o else None
+            hip_y = foot[1] + int(o.get("hip", -26))
+            neck = foot[1] + int(o["neck"]) if "neck" in o else None
+            loose_c = [hx(c) for c in o.get("loose", [])]
+            for cell in cells(o["to"]):
+                v = view(cell)
+                base = src if src is not None else v.copy()
+                v[:] = sway(base, hip_y, foot[1], loose_c, tuple(o["by"]), neck, tuple(o.get("head_by", (0, 0))))
+        elif kind == "lift":
+            # (phase 3, f5 gate g2: the Big Printer's paper_storm windup had no tell: its lid lifts and rattles over a
+            # band of paper) what is above row "line" and inside columns "x" [x0, x1] (from the foot point, both
+            # included) moves up "by" pixels; the band it leaves is filled, row by row from the top with the colours of
+            # "fill" (the last one at the bottom), ink at both ends
+            for cell in cells(o["at"]):
+                v = view(cell)
+                L = int(o["by"])
+                if L <= 0:
+                    continue
+                yl = foot[1] + int(o["line"])
+                xa, xb = (foot[0] + int(o["x"][0]), foot[0] + int(o["x"][1])) if "x" in o else (0, cw - 1)
+                top = v[:yl, xa:xb + 1].copy()
+                v[:yl, xa:xb + 1] = 0
+                v[:yl - L, xa:xb + 1] = top[L:]
+                fill = [hx(c) for c in o.get("fill", ["#FFFFFF"])]
+                for k in range(L):
+                    y = yl - L + k
+                    col = fill[min(k, len(fill) - 1)] if k < L - 1 or L == 1 else fill[-1]
+                    v[y, xa + 1:xb] = col + (255,)
+                    v[y, xa] = INK + (255,)
+                    v[y, xb] = INK + (255,)
         elif kind == "loose":
             for cell in cells(o["at"]):
                 v = view(cell)
@@ -1443,6 +1491,20 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
                             lr = a_[y, max(x - 2, 0):x].any() and a_[y, x + 1:x + 3].any()
                             if ud or lr:
                                 v[y, x] = piece[j, i]
+        elif kind == "edge_light":
+            # (phase 3, f5 gate g1: the CFO's dark tendrils vanished on the navy floor): pixels of o["map"]'s dark colours
+            # whose upper or left neighbour is ink or bare take the lighter colour: a lit edge, light from the top left
+            mp = {hx(a_): hx(b_) for a_, b_ in o["map"].items()}
+            for cell in cells(o["at"]):
+                v = view(cell)
+                al = v[..., 3] > 0
+                ink_ = al & (v[..., :3] == INK).all(-1)
+                open_ = ~al | ink_
+                up = np.zeros_like(open_); up[1:] = open_[:-1]; up[0] = True
+                lf = np.zeros_like(open_); lf[:, 1:] = open_[:, :-1]; lf[:, 0] = True
+                for a_, b_ in mp.items():
+                    m = al & (v[..., :3] == a_).all(-1) & (up | lf)
+                    v[..., :3][m] = b_
         elif kind == "prop_swap":
             # (phase 3, f4 gate g2: a prop the picture drew too small, the Purpose boss's tablet as a card in his blow): the
             # largest patch of the prop's colours (o["find"]) and its rim go, the prop is drawn again at its proper size
@@ -2076,6 +2138,15 @@ def build_figure(fid, palette, check):
             cols[r][23] = cols[r][24] = cols[r][17]
             if (r, 8) in at_x:
                 at_x[(r, 21)] = at_x[(r, 8)]
+            if facing in fx.get("live", {}):
+                # (phase 3, f5 gate g2: the Big Printer has no second-pass pictures, so its paper_storm hold showed one
+                # drawing for 17, 23 and 24 and its fixes "live" did nothing: the hold drawings by rule, as for the rest)
+                for lvl, col in ((1, 17), (2, 23), (3, 24)):
+                    got, grew_ = live(cols[r][10], lvl, fx["live"][facing])
+                    cols[r][col] = ink(got, palette)
+                    if (r, 10) in at_x:
+                        at_x[(r, col)] = at_x[(r, 10)] + grew_
+                    lifts[(r, col)] = lifts.get((r, 10), 0)
     # Phase 2: a thing on two stubby feet walks by rule from its standing pose (waddle()).
     if "waddle" in fx:
         for r, facing in enumerate(FACINGS):
@@ -2233,12 +2304,13 @@ SWAY_HIP = 0.42
 SWAY_SKIP = {"de-ringlamp", "de-melding", "de-zwam"}
 
 
-def sway(cell, hip, foot_y, loose_colours=()):
+def sway(cell, hip, foot_y, loose_colours=(), by=(1, 0), neck=None, head_by=(0, 0)):
     """One drawing of the idle's weight shift: what stands on the floor stays, the rest moves a pixel to the right.
     Below the hips only the legs stay: the pieces of colour inside the ink (4-connected) that reach the feet. A hand that
     hangs below the hips, the hammer or the parcel it holds, is not a leg and moves with the arm (phase 3: the Moderator's
     hammer head stayed by his ankle while its handle moved with his hand, a kink). Ink between a moving and a staying
-    piece is drawn at both places; ink is laid round whatever the move left bare."""
+    piece is drawn at both places; ink is laid round whatever the move left bare. `by` (phase 3, op "lean"): how far
+    what moves goes, [dx, dy]; above row `neck` it goes `head_by` further."""
     a = cell[..., 3] > 0
     k = a & (cell[..., :3] == INK).all(-1)
     inner = a & ~k
@@ -2258,7 +2330,17 @@ def sway(cell, hip, foot_y, loose_colours=()):
     out = np.zeros_like(cell)
     out[stay] = cell[stay]
     shifted = np.zeros_like(cell)
-    shifted[:, 1:][move[:, :-1]] = cell[:, :-1][move[:, :-1]]
+    H, W = move.shape
+    parts = [(move, by)]
+    if neck is not None and tuple(head_by) != (0, 0):
+        top = np.zeros_like(move)
+        top[:neck] = True
+        parts = [(move & ~top, by), (move & top, (by[0] + head_by[0], by[1] + head_by[1]))]
+    for part, (dx, dy) in parts:
+        ys, xs = np.where(part)
+        ty, tx = ys + int(dy), xs + int(dx)
+        ok = (ty >= 0) & (ty < H) & (tx >= 0) & (tx < W)
+        shifted[ty[ok], tx[ok]] = cell[ys[ok], xs[ok]]
     sm = shifted[..., 3] > 0
     out[sm] = shifted[sm]
     oa = out[..., 3] > 0

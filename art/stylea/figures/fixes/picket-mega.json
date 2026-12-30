@@ -593,6 +593,25 @@
     0
    ],
    "_doc": "phase 3 (f4 gate g2 agy: one frame with the megaphone sideways at his waist in the front view, the drawing after the recovery): it is the recovery again, the megaphone at the viewer"
+  },
+  {
+   "tag": "freed-face",
+   "op": "shade",
+   "at": [
+    0,
+    15
+   ],
+   "box": [
+    -16,
+    -68,
+    16,
+    -40
+   ],
+   "light": "#AE7450",
+   "mid": "#86523A",
+   "grow": -1,
+   "half": true,
+   "note": "f4 gate (open since): the side row's relieved drawing had a flat-lit face, nearly all the mid tone, and read a lighter man than in his other drawings: its lower and right edge in his shade, as his stance is lit"
   }
  ]
 }

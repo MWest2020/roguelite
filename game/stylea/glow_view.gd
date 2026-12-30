@@ -63,8 +63,9 @@ uniform float wall_foot = 76.0;
 uniform float lsteps[6];
 uniform float dsteps[4];
 uniform float lift = 0.0;
-uniform vec2 seams[18];
-uniform vec2 wall_seams[18];
+// (four hues of six steps: violet, amber, cyan and, since phase 3, pink)
+uniform vec2 seams[24];
+uniform vec2 wall_seams[24];
 uniform float dark_seam = 0.3;
 uniform float shade_hard = 0.0;
 uniform float dark_tile = 0.0;
@@ -234,7 +235,7 @@ void fragment() {
 		}
 	}
 	// The light: lights of one hue add up, the strongest hue wins the pixel.
-	vec3 lv = vec3(0.0);
+	vec4 lv = vec4(0.0);
 	for (int k = 0; k < n_lights; k++) {
 		float v = glow(la[k], lb[k], lc[k]);
 		int h = int(lb[k].y + 0.5);
@@ -242,11 +243,13 @@ void fragment() {
 			lv.x += v;
 		} else if (h == 1) {
 			lv.y += v;
-		} else {
+		} else if (h == 2) {
 			lv.z += v;
+		} else {
+			lv.w += v;
 		}
 	}
-	lv = min(lv, vec3(1.0));
+	lv = min(lv, vec4(1.0));
 	int hue = 0;
 	float best = lv.x;
 	if (lv.y > best) {
@@ -256,6 +259,10 @@ void fragment() {
 	if (lv.z > best) {
 		hue = 2;
 		best = lv.z;
+	}
+	if (lv.w > best) {
+		hue = 3;
+		best = lv.w;
 	}
 	// A step shows from its seam's first level and is whole from its second (light.py SEAMS,
 	// per hue, the floor's and the wall's): between them the ordered pattern picks.
@@ -304,6 +311,11 @@ void fragment() {
 		COLOR = vec4(texelFetch(pal, ivec2(i, 0), 0).rgb, 1.0);
 	}
 }"
+
+## Phase 3: the room's focal cone (the Service kiosk) while the way on is open, a share of its strength.
+const A_CONE_WAY_ON := 0.65
+## Whether the way on (the back wall's open door) throws its beam in this room (set by `_collect`).
+var _way_on := false
 
 ## The game scene (main.gd): its `sim` and its layers are read every frame.
 var host: Node
@@ -545,6 +557,7 @@ func _collect(sim: CoreSim, objects, lights: Array, shades: Array) -> void:
 	var size := GameView.room_px(room) * GameView.A_K
 	var floor_end := size.y - 8.0
 	var violet: float = _hues.get("violet", 0.0)
+	_way_on = sim.doors_open and room.has_door(0) and not _solid_under(room, room.doors[0])
 	# The doors: the way on through the back wall (its beam, and a halo on the wall round its
 	# frame), and a short spill of the same light from an open side or front door.
 	if sim.doors_open:
@@ -577,7 +590,7 @@ func _collect(sim: CoreSim, objects, lights: Array, shades: Array) -> void:
 			# (its middle a third of its depth out from the wall's foot: it still begins at the wall,
 			# never loose on the floor (style-a.md section 4), but the skirting meets its dimmer outer
 			# steps, not its brightest one: floor 3's gate saw a pool cut by the skirting)
-			lights.append([Vector4(float(l[0]), FLOOR_Y + float(pg[1]) * 0.35, rx, pg[1]), Vector4(ELLIPSE, hue_l, float(pg[2]) * float(l[3]), pg[3]), Vector4(FLOOR_Y, floor_end, 0.0, 0.0)])
+			lights.append(_wall_pool(float(l[0]), rx, pg, hue_l, float(l[3]), floor_end))
 	# Phase 3: a department's wall pieces are hung by the room view where nothing stands in front
 	# of them (room_view.gd a_hangings); each that glows throws its pool as a base light does.
 	var rv = host.get("_room_view")
@@ -589,7 +602,7 @@ func _collect(sim: CoreSim, objects, lights: Array, shades: Array) -> void:
 				continue
 			var pg: Array = pool_h.get(str(l[2]), [40.0, 18.0, 0.3, 1.0])
 			var rx := minf(float(pg[0]), float(l[4]) + float(_geo.get("pool_past", 6.0)))
-			lights.append([Vector4(float(l[0]), FLOOR_Y + float(pg[1]) * 0.35, rx, pg[1]), Vector4(ELLIPSE, _hues.get(str(l[2]), 0.0), float(pg[2]) * float(l[3]), pg[3]), Vector4(FLOOR_Y, floor_end, 0.0, 0.0)])
+			lights.append(_wall_pool(float(l[0]), rx, pg, _hues.get(str(l[2]), 0.0), float(l[3]), floor_end))
 	# The room kit's furniture along the walls and the template's furniture in the room.
 	for p in _kit_pieces(sim):
 		_piece(str(p[0]), p[1], bool(p[2]), 1.0, lights, shades, size)
@@ -601,6 +614,21 @@ func _collect(sim: CoreSim, objects, lights: Array, shades: Array) -> void:
 	if objects != null:
 		for p in objects.a_pieces():
 			_piece(str(p[0]), p[1], false, float(p[2]), lights, shades, size)
+
+
+## The pool on the floor under something that glows on the back wall (a base's or a hung wall
+## piece), `x` its middle, `rx` its half width, `pg` the look's pool [radii, peak, power].
+## Phase 3 (floor 5's gate round 2: "the wall dashboard casts a detached cyan half-disc at the
+## skirting"): with look_geo `hang_pool` the pool's light begins that many pixels up, on the
+## skirting right under the piece's halo, its brightest step there, and falls off onto the floor in
+## its steps; without it its middle lies a third of its depth out on the floor.
+func _wall_pool(x: float, rx: float, pg: Array, hue: float, strength: float, floor_end: float) -> Array:
+	var top := FLOOR_Y
+	var mid := FLOOR_Y + float(pg[1]) * 0.35
+	if _geo.has("hang_pool"):
+		top = FLOOR_Y - float(_geo["hang_pool"])
+		mid = top
+	return [Vector4(x, mid, rx, pg[1]), Vector4(ELLIPSE, hue, float(pg[2]) * strength, pg[3]), Vector4(top, floor_end, 0.0, 0.0)]
 
 
 ## The kit's pieces of both room layers (game/room_view.gd), worked out once per room and door state.
@@ -663,10 +691,22 @@ func _piece(rel: String, at: Vector2, flip: bool, strength: float, lights: Array
 		var past := float(_geo.get("pool_past", 6.0))
 		var rx := minf(float(pool[0]), (x1 - x0) / 2.0 + past)
 		var px := minf(maxf(sx, x0 + rx - past), x1 - rx + past)
-		if pool_ok:
+		# (phase 3, floor 5's gate round 2: "normal rooms lack one strong glowing source": a room's
+		# focal light, the Service kiosk, has a fifth number, the length of the cone it throws on the
+		# floor in front of its foot, as the way on throws its beam: the look's falloff along it,
+		# its edge across, as wide as the foot at the foot and a third wider every pixel; and a
+		# halo on the wall a third larger than a desk screen's)
+		var cone: float = float(s[4]) if s.size() > 4 else 0.0
+		if pool_ok and cone > 0.0:
+			# (once the way on is open its violet beam is the room's strongest light; the kiosk's cone
+			# steps back to a third less: two beams alike read as two ways on, the treasure room)
+			var kc := k * (A_CONE_WAY_ON if _way_on else 1.0)
+			lights.append([Vector4((x0 + x1) / 2.0, foot_y, (x1 - x0) / 2.0, cone), Vector4(BEAM, hue, kc, 0.0), Vector4(maxf(foot_y, FLOOR_Y), floor_end, 0.33, 0.0)])
+		elif pool_ok:
 			lights.append([Vector4(px, foot_y, rx, pool[1]), Vector4(ELLIPSE, hue, float(pool[2]) * k, pool[3]), Vector4(maxf(foot_y, FLOOR_Y), floor_end, 0.0, 0.0)])
+		var big := 1.0
 		if sy < FLOOR_Y:
-			lights.append([Vector4(sx, sy + 2.0, wh[0], wh[1]), Vector4(ELLIPSE, hue, float(wh[2]) * k, wh[3]), Vector4(0.0, FLOOR_Y, 0.0, 0.0)])
+			lights.append([Vector4(sx, sy + 2.0, float(wh[0]) * big, float(wh[1]) * big), Vector4(ELLIPSE, hue, float(wh[2]) * k, wh[3]), Vector4(0.0, FLOOR_Y, 0.0, 0.0)])
 		elif rel.begins_with("props/"):
 			var ph: Array = _geo.get("prop_halo", {}).get(str(s[2]), [36.0, 26.0, 0.42, 1.0])
 			# (in a department only in front of the prop's foot: no light under its bottom shelf)

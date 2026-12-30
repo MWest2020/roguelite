@@ -480,3 +480,68 @@ func test_floor_rings_are_cut_at_a_closets_box() -> void:
 		seen += 1
 	check(seen > 0, "a closet or a hall on the floor (%d)" % seen)
 	await _stop(main)
+
+
+## Code review f5, M3: the style-only shot pictures (the Plumber's fitting) change nothing with the
+## look off; with it on, the fitting is there and only the Plumber's diamond row changes.
+func test_the_style_only_shots_leave_the_game_look_alone() -> void:
+	var off := ThemePack.open("b_helpdesk")
+	var on := ThemePack.open("b_helpdesk")
+	on.style = "a"
+	var m_off = load("res://game/main.gd").new()
+	m_off.pack = off
+	var m_on = load("res://game/main.gd").new()
+	m_on.pack = on
+	eq(m_off._enemy_shot_specs(), off.meta.get("enemyShots", {}), "look off: the theme's shot pictures, unchanged")
+	eq(m_off._enemy_shot_looks(), off.meta.get("enemyShotLooks", {}), "look off: who throws what, unchanged")
+	var specs: Dictionary = m_on._enemy_shot_specs()
+	check(specs.has("fitting"), "look on: the fitting is there")
+	for k in off.meta.get("enemyShots", {}):
+		eq(specs.get(k), off.meta["enemyShots"][k], "look on: the theme's %s unchanged" % k)
+	var looks: Dictionary = m_on._enemy_shot_looks()
+	var theirs: Dictionary = off.meta.get("enemyShotLooks", {})
+	eq(str((looks.get("de_loodgieter", {}) as Dictionary).get("diamond", "")), "fitting", "look on: the Plumber throws the fitting")
+	for id in theirs:
+		if id == "de_loodgieter":
+			continue
+		eq(looks.get(id), theirs[id], "look on: %s throws what it did" % id)
+	m_off.free()
+	m_on.free()
+
+
+## Phase 3, floor 5: a bounce's hop is a parabola of whole pixels, on the floor at each leg's ends,
+## its height at the middle.
+func test_a_bounce_hops_in_whole_pixels() -> void:
+	eq(StyleFigures.bounce_lift(0, 24, 6), 0, "on the floor as a leg starts")
+	eq(StyleFigures.bounce_lift(12, 24, 6), 6, "its height at the middle of the leg")
+	eq(StyleFigures.bounce_lift(24, 24, 6), 0, "on the floor again as the next leg starts")
+	var prev := -1
+	for t in 13:
+		var h := StyleFigures.bounce_lift(t, 24, 6)
+		check(h >= prev, "rising through the first half (%d at %d)" % [h, t])
+		prev = h
+	eq(StyleFigures.bounce_lift(5, 0, 6), 0, "no leg: no lift")
+
+
+## Floor 5's gate round 2: "the shockwave rings show a seam notch at three o'clock". A whole ring
+## (stage 0) has a pixel at every angle of its circle, the start of its first piece included.
+func test_a_whole_ring_has_no_gap() -> void:
+	for rp in [10, 24, 45, 73, 120]:
+		for thick in [2, 3, 4]:
+			var img: Image = StyleFx._bake_ring(rp, thick, 0, 1.0, StyleFx.DANGER)
+			var cx := img.get_width() / 2
+			var cy := img.get_height() / 2
+			var gaps := 0
+			for k in 360:
+				var a := deg_to_rad(float(k))
+				var hit := false
+				for j in thick:
+					var q := Vector2i(cx + roundi(cos(a) * (rp - j)), cy + roundi(sin(a) * (rp - j)))
+					# (a pixel's own neighbours count: the circle is plotted, not sampled at whole degrees)
+					for dq in [Vector2i.ZERO, Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+						if img.get_pixelv(q + dq).a > 0.0:
+							hit = true
+				if not hit:
+					gaps += 1
+			eq(gaps, 0, "a whole ring of radius %d, %d pixels thick, has no gap" % [rp, thick])
+

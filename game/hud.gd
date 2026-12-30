@@ -202,6 +202,8 @@ var _a_bubbles_drawn: Array[Rect2] = []
 ## Phase 3: layout units a speaker may move before its bubble follows it (a bubble that slid two
 ## or three pixels a frame with a marching group, f4 gate 3).
 const A_BUBBLE_PIN := 20.0
+## Floor 5 gate 1: layout units from the room's top to the back wall's foot (fx_view.A_WALL_FACE).
+const A_WALL_FOOT := 18.0
 ## The touch controls are on (main.gd): the first screen and the options menu show touch help.
 var touch_on := false
 ## Baselines of the menu's lines: the presets in SCHEMES order, then the languages in main.gd's
@@ -1702,6 +1704,9 @@ func _senior_meter() -> void:
 
 ## v0.14 the ticker: the title (player orange) and its lines in the small font on one thin plate
 ## under the HUD band, fading out over the last TICKER_FADE s. Never over the middle of the room.
+## Style A: layout units of floor in front of a door in the front wall that the ticker keeps clear
+## (the open door's spill of violet, light.json look_geo falloff_side, about 24 pixels).
+const A_DOOR_SPILL := 20.0
 func _ticker(title: String, lines: PackedStringArray, left: float, title_colour := "player") -> void:
 	ticker_drawn = title
 	if _small == null:
@@ -1733,7 +1738,14 @@ func _ticker(title: String, lines: PackedStringArray, left: float, title_colour 
 		# open down there it waits, see _a_held)
 		# (round 2: and never over the hero: while he stands where it would be, as when he comes
 		# in through the bottom door, it sits right under the band)
-		var spots := [ticker_box(w, GameView.SIZE.y - h - 13.0, h), ticker_box(w, maxf(BAND + 3.0, _a_panel_end + 3.0), h)]
+		# (floor 5's gate round 2: "the start room's floor banner sits over the open south door": with
+		# a door in the front wall the low place stands above the door's sill and its spill of light)
+		var low := GameView.SIZE.y - h - 13.0
+		if sim != null and sim.room != null and sim.room.has_door(2):
+			var dr := Rect2(sim.room.doors[2])
+			var sill := GameView.to_view(dr.position).y
+			low = minf(low, sill - A_DOOR_SPILL - h)
+		var spots := [ticker_box(w, low, h), ticker_box(w, maxf(BAND + 3.0, _a_panel_end + 3.0), h)]
 		if _a_fight_on():
 			# (phase 3, f4 gate 3: "the floor's toast stays over the fight; the Fungus hidden under it
 			# for 50 frames": in a fight the ticker takes a place clear of the whole fight, every
@@ -1919,6 +1931,9 @@ func _a_fight() -> Array[Rect2]:
 			var r := float(z[1]) * GameView.SCALE
 			var c := GameView.to_view(z[0])
 			_a_fight_cache.append(Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0))
+	# (floor 5 gate 1: and the shockwaves on the floor, fx_view.a_ring_rects)
+	if ring_rects.is_valid():
+		_a_fight_cache.append_array(ring_rects.call())
 	# (phase 3: and the hero's own line of fire, A_FIRE_LANE units along where he aims)
 	if sim.aim >= 0:
 		_a_lane(GameView.to_view(sim.player_pos), GameView.to_view(sim.player_pos + CoreSim.DIRS8[sim.aim] * A_FIRE_LANE), shot)
@@ -1944,6 +1959,10 @@ func _a_lane(a: Vector2, b: Vector2, w: float) -> void:
 		var c := a.lerp(b, (j + 0.5) / n)
 		var half := maxf(w, a.distance_to(b) / n) / 2.0
 		_a_fight_cache.append(Rect2(c - Vector2(half, half), Vector2(half, half) * 2.0))
+
+
+## Floor 5 gate 1: the rings on the floor (fx_view.a_ring_rects), set by main.gd.
+var ring_rects: Callable = Callable()
 
 
 ## Phase 1d: the shifts main.gd drew the young enemy shots with (by pool index), {} none.
@@ -2102,6 +2121,10 @@ func _bubble_a(tip: Vector2, text: String, prompt: bool, key: String) -> void:
 		w = maxf(w, GameView.text_size(_small, l, SMALL_SIZE).x)
 	var size := Vector2(ceilf(w) + 6.0, lines.size() * 8.25 + 3.75)
 	var lo := Vector2(2.0, BAND + 2.0)
+	# (floor 5 gate 1, agy: "bubbles overlap the back wall": a bubble stands on the floor, under the
+	# back wall's foot)
+	if sim != null and sim.room != null:
+		lo.y = maxf(lo.y, GameView.rect(Rect2(sim.room.inner)).position.y + A_WALL_FOOT - GameView.cam.y)
 	var hi := Vector2(GameView.SIZE.x - size.x - 2.0, GameView.SIZE.y - size.y - 2.0)
 	var hero := _a_hero_box()
 	# (phase 1d: clear of the whole fight, every colleague, every enemy shot and zone, not only

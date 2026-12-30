@@ -1,0 +1,446 @@
+{
+ "rig": {
+  "rows": [
+   "s",
+   "d",
+   "u"
+  ],
+  "hip": 15,
+  "A": 6,
+  "w": [
+   5.4,
+   4.2
+  ],
+  "raise": 2.0,
+  "still_d": "L",
+  "still_u": "R",
+  "ready_own_legs": true,
+  "arm": 1.5
+ },
+ "meta": {
+  "mirror_du": false
+ },
+ "note": "phase 3 (floors 5-7): one prop, the pipe wrench in his RIGHT hand in every drawing (mirror_du false); the slam is the wrench's, the fitting leaves the wrench's end.",
+ "ops": [
+  {
+   "tag": "wrench-s",
+   "op": "art",
+   "at": [
+    0,
+    0
+   ],
+   "pt": [
+    -15,
+    -15
+   ],
+   "rows": [
+    "ab..........",
+    ".abb........",
+    "..aabb......",
+    "....aabb....",
+    "......aabb..",
+    "........abbb",
+    ".........b.b"
+   ],
+   "key": {
+    "a": "#99AFBA",
+    "b": "#6A7182"
+   },
+   "note": "polish: the side walk's wrench drawn by hand from the back hand of each walk frame (its handle starts in the fist), the stance's steel colours; the legs are drawn by rule and lost the generated one"
+  },
+  {
+   "tag": "wrench-s",
+   "op": "art",
+   "at": [
+    0,
+    1
+   ],
+   "pt": [
+    -15,
+    -15
+   ],
+   "rows": [
+    "ab..........",
+    ".abb........",
+    "..aabb......",
+    "....aabb....",
+    "......aabb..",
+    "........abbb",
+    ".........b.b"
+   ],
+   "key": {
+    "a": "#99AFBA",
+    "b": "#6A7182"
+   }
+  },
+  {
+   "tag": "wrench-s",
+   "op": "art",
+   "at": [
+    0,
+    2
+   ],
+   "pt": [
+    -10,
+    -13
+   ],
+   "rows": [
+    "ab..........",
+    ".abb........",
+    "..aabb......",
+    "....aabb....",
+    "......aabb..",
+    "........abbb",
+    ".........b.b"
+   ],
+   "key": {
+    "a": "#99AFBA",
+    "b": "#6A7182"
+   }
+  },
+  {
+   "tag": "wrench-s",
+   "op": "art",
+   "at": [
+    0,
+    3
+   ],
+   "pt": [
+    -15,
+    -15
+   ],
+   "rows": [
+    "ab..........",
+    ".abb........",
+    "..aabb......",
+    "....aabb....",
+    "......aabb..",
+    "........abbb",
+    ".........b.b"
+   ],
+   "key": {
+    "a": "#99AFBA",
+    "b": "#6A7182"
+   }
+  },
+  {
+   "tag": "wrench-s",
+   "op": "art",
+   "at": [
+    0,
+    4
+   ],
+   "pt": [
+    -15,
+    -15
+   ],
+   "rows": [
+    "ab..........",
+    ".abb........",
+    "..aabb......",
+    "....aabb....",
+    "......aabb..",
+    "........abbb",
+    ".........b.b"
+   ],
+   "key": {
+    "a": "#99AFBA",
+    "b": "#6A7182"
+   }
+  },
+  {
+   "tag": "wrench-s",
+   "op": "art",
+   "at": [
+    0,
+    5
+   ],
+   "pt": [
+    -15,
+    -15
+   ],
+   "rows": [
+    "ab..........",
+    ".abb........",
+    "..aabb......",
+    "....aabb....",
+    "......aabb..",
+    "........abbb",
+    ".........b.b"
+   ],
+   "key": {
+    "a": "#99AFBA",
+    "b": "#6A7182"
+   }
+  },
+  {
+   "tag": "wrench-s",
+   "op": "art",
+   "at": [
+    0,
+    6
+   ],
+   "pt": [
+    -15,
+    -15
+   ],
+   "rows": [
+    "ab..........",
+    ".abb........",
+    "..aabb......",
+    "....aabb....",
+    "......aabb..",
+    "........abbb",
+    ".........b.b"
+   ],
+   "key": {
+    "a": "#99AFBA",
+    "b": "#6A7182"
+   }
+  },
+  {
+   "tag": "wrench-s",
+   "op": "art",
+   "at": [
+    0,
+    7
+   ],
+   "pt": [
+    -15,
+    -15
+   ],
+   "rows": [
+    "ab..........",
+    ".abb........",
+    "..aabb......",
+    "....aabb....",
+    "......aabb..",
+    "........abbb",
+    ".........b.b"
+   ],
+   "key": {
+    "a": "#99AFBA",
+    "b": "#6A7182"
+   }
+  },
+  {
+   "tag": "wrench-s",
+   "op": "outline",
+   "at": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     0,
+     7
+    ]
+   ],
+   "box": [
+    -20,
+    -20,
+    4,
+    0
+   ]
+  },
+  {
+   "tag": "wrench-u",
+   "op": "paste",
+   "from": [
+    2,
+    8
+   ],
+   "box": [
+    9,
+    -20,
+    20,
+    -9
+   ],
+   "to": [
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     2,
+     7
+    ],
+    [
+     2,
+     18
+    ]
+   ],
+   "at": [
+    8,
+    -20
+   ],
+   "under": true,
+   "note": "the back walk is composed from the standing frame without the wrench: the stance's wrench laid at the right hand (picture's right), which does not swing (still_u R)"
+  },
+  {
+   "tag": "vest",
+   "op": "recolour",
+   "at": "all",
+   "box": [
+    -40,
+    -33,
+    40,
+    4
+   ],
+   "map": {
+    "#FFD84A": "#9BE564",
+    "#A8B34A": "#9BE564"
+   },
+   "note": "the safety vest in one flat lime with its dark olive shade: the reading left lime, yellow and olive at one value side by side, a speckle"
+  },
+  {
+   "tag": "tone",
+   "op": "shade",
+   "at": [
+    [
+     0,
+     13
+    ],
+    [
+     0,
+     22
+    ],
+    [
+     1,
+     13
+    ],
+    [
+     1,
+     22
+    ]
+   ],
+   "box": [
+    -20,
+    -60,
+    20,
+    -30
+   ],
+   "light": "#F6C8A0",
+   "mid": "#E0A07A",
+   "grow": -1,
+   "half": true,
+   "note": "the hit's face a step less lit, as the stance's"
+  },
+  {
+   "tag": "p3-eyes",
+   "op": "recolour",
+   "at": [
+    [
+     0,
+     18
+    ],
+    [
+     0,
+     13
+    ]
+   ],
+   "box": [
+    -6,
+    -42,
+    18,
+    -32
+   ],
+   "map": {
+    "#FFD84A": "#A8F0FF"
+   },
+   "_doc": "phase 3 (integration): the side hit's way back up came with yellow eyes (#FFD84A): the possessed cyan's light step, as in every other drawing"
+  }
+ ],
+ "hand": {
+  "s": [
+   15,
+   -6
+  ],
+  "d": [
+   0,
+   -5
+  ],
+  "u": [
+   8,
+   -40
+  ],
+  "_doc": "phase 1d: where a shot leaves the figure in its strike (the wrench's jaw: the fitting is flung off it), per row, from the foot point of the finished sheet"
+ },
+ "swap_head": {
+  "s": [
+   16,
+   10,
+   17,
+   11,
+   19,
+   20,
+   12,
+   21,
+   23,
+   24
+  ]
+ },
+ "src": {
+  "d": {
+   "22": "keep"
+  }
+ },
+ "note_src": "the front stagger of the hurt picture had dropped the wrench (both fists up): made by rule from the drawing beside it",
+ "drift": {
+  "tone_ok": [
+   [
+    0,
+    18
+   ]
+  ],
+  "_doc_tone_ok": "main [0, 18]: the side hit's way back up, the head turned a little toward the light: looked at, the face is his"
+ }
+}

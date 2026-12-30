@@ -464,5 +464,14 @@
    -44
   ],
   "_doc": "phase 1d: where a shot leaves the figure in its strike (the throwing hand or what it throws), per row s (facing right), d, u, in buffer pixels from the foot point of the finished (grown) sheet; per attack under moves. game/stylea/shots.gd starts an enemy's shot there."
- }
+ },
+ "clips": {
+  "strike": [
+   11,
+   19,
+   12,
+   21
+  ]
+ },
+ "note_f5": "f5 gate round 2: after the storm (a dash, 0.6 s of recovery) he froze in the deep recovery crouch and snapped up: the strike's recovery is the deep drawing for three ticks, then the way back up (21) for the rest of it, so he is rising, not frozen; the drawing between contact and recovery (20) is left out."
 }

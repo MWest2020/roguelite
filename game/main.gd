@@ -1458,14 +1458,14 @@ func _build_nodes() -> void:
 		icons.append(pack.texture(rel) if ResourceLoader.exists(pack.dir + rel) else null)
 	_fx.status_icons = icons
 	add_child(_fx)
-	var shots: Dictionary = pack.meta.get("enemyShots", {})
+	var shots: Dictionary = _enemy_shot_specs()
 	# A shape the theme does not draw falls back to its first enemy-shot sprite.
 	var fallback: Dictionary = shots.values()[0] if not shots.is_empty() else {"sprite": pack.meta["projectileDefaults"]["bullet"], "orient": "fixed"}
 	for shape in EnemyShotPool.SHAPES:
 		_add_eshot_layer(shots.get(shape, fallback))
 	# v0.13 what each colleague throws (theme.json enemyShotLooks: enemy id -> {shape: look}):
 	# a layer per look, and per enemy type the layer of each shape (the shape's own by default).
-	var looks: Dictionary = pack.meta.get("enemyShotLooks", {})
+	var looks: Dictionary = _enemy_shot_looks()
 	var look_layer := {}
 	_eshot_look.clear()
 	for def in pack.enemy_defs():
@@ -2479,7 +2479,8 @@ func _strip_gap(tex: Texture2D, frames := 1) -> float:
 ## Style A, phase 2 (the gate of floor 2: "the shadows show as a dot mesh on the carpet"): on a
 ## department's floor a shadow is that floor's darkest tone, flat; the Helpdesk's translucent
 ## black lands on its teal's own dark, a department's floor it does not.
-const A_SHADOW := {"open": "#1E2230", "hr": "#302A2F", "marketing": "#0E1B23"}
+const A_SHADOW := {"open": "#1E2230", "hr": "#302A2F", "marketing": "#0E1B23",
+	"service": "#14121C", "server": "#14121C", "board": "#0B0E14"}
 func _shadow_texture(w: int) -> ImageTexture:
 	var img := Image.create(w, 6, false, Image.FORMAT_RGBA8)
 	var flat := str(A_SHADOW.get(_room_view.look, "")) if GameView.style_a and _room_view != null else ""
@@ -4280,7 +4281,7 @@ func _render(stepped := true) -> void:
 		var src: int = es.src[i]
 		if src >= 0 and src < _eshot_look.size():
 			sh = _eshot_look[src][sh]
-		if _ashots != null and _ashots.enemy(sh, GameView.to_screen(es.pos[i]) + (_a_wall_pull.get(i, Vector2.ZERO) as Vector2), es.vel[i], es.age[i], i, sim.tick, es.pos[i].distance_squared_to(sim.player_pos) < A_SHOT_NEAR * A_SHOT_NEAR, rel.get(i, null), _a_wall_under.has(i), _a_shot_over.has(i)):
+		if _ashots != null and _ashots.enemy(sh, GameView.to_screen(es.pos[i]) + (_a_wall_pull.get(i, Vector2.ZERO) as Vector2), es.vel[i], es.age[i], i, sim.tick, es.pos[i].distance_squared_to(sim.player_pos) < A_SHOT_NEAR * A_SHOT_NEAR, rel.get(i, null), _a_wall_under.has(i), _a_shot_over.has(i), _a_parity(i), _a_behind.has(i)):
 			continue
 		var frame := 0
 		match _eshot_orient[sh]:
@@ -4873,6 +4874,35 @@ static func _parse_args(args: PackedStringArray) -> Dictionary:
 	return c
 
 
+## The theme's enemy shot pictures (theme.json enemyShots) and, in a look, what the look adds (phase 3:
+## stylea/shots.json "enemy_shots", a picture only the look has, so the game's own look is unchanged).
+func _enemy_shot_specs() -> Dictionary:
+	var shots: Dictionary = pack.meta.get("enemyShots", {})
+	var more: Dictionary = pack.style_json("shots.json").get("enemy_shots", {})
+	if more.is_empty():
+		return shots
+	var out := shots.duplicate()
+	for k in more:
+		if not out.has(k):
+			out[k] = more[k]
+	return out
+
+
+## Who throws what (theme.json enemyShotLooks) and, in a look, its own additions (stylea/shots.json "looks",
+## per enemy id and shape: the Plumber's fitting is style A's alone).
+func _enemy_shot_looks() -> Dictionary:
+	var looks: Dictionary = pack.meta.get("enemyShotLooks", {})
+	var more: Dictionary = pack.style_json("shots.json").get("looks", {})
+	if more.is_empty():
+		return looks
+	var out := looks.duplicate(true)
+	for id in more:
+		var row: Dictionary = (out.get(id, {}) as Dictionary).duplicate()
+		row.merge(more[id], true)
+		out[id] = row
+	return out
+
+
 ## Twin-stick bindings, made in code so they are readable here. move_*: WASD and the left stick;
 ## arrow_*: the arrow keys (they move or shoot by preset, read_controls); shoot_*: the right stick.
 static func _setup_input() -> void:
@@ -5103,6 +5133,8 @@ var _a_wall_pull := {}
 var _a_wall_under := {}
 ## Phase 3 (code review 4, L1): the wall shots born near the hero, over the figures from the start.
 var _a_shot_over := {}
+## Floor 5's gate round 2: enemy shots drawn behind a boss's or a big figure's body, inside its drawing.
+var _a_behind := {}
 ## Phase 3: per young shot's key (_a_release) the id of the colleague that threw it.
 var _a_rel_who := {}
 
@@ -5127,6 +5159,8 @@ const A_THROW_TICKS := 9
 ## Phase 1d: per enemy shot (its fire point and tick) the hand offset and the lead decided when it
 ## was fired (_a_release), and the shifts of the last frame (the HUD keeps clear of the drawn shot).
 var _a_rel_cache := {}
+## Code review f5-2 M2: a dealt fan's shot's place in its volley (key as _a_rel_cache), stable for its life.
+var _a_rel_slot := {}
 var _a_rel_last := {}
 var _a_rel_tick := 0
 ## Ticks between two turns of a hero that looks where it walks (where it aims, it turns at once).
@@ -5140,6 +5174,7 @@ func _a_setup() -> void:
 	# The hitbox's mark: under the HUD, only while an enemy shot is a threat (hitbox_view.gd ARing).
 	_hitbox.a_under(_hud, _awear)
 	_hud.shot_shift = func() -> Dictionary: return _a_rel_last
+	_hud.ring_rects = func() -> Array[Rect2]: return _fx.a_ring_rects() if _fx != null else ([] as Array[Rect2])
 	# (fan levels of every attack this theme has, worked out now and not in the frame of a throw)
 	StyleShots.warm(pack)
 	# (phase 1d: the down card keeps clear of the colleagues just freed too: their feet, screen)
@@ -5195,9 +5230,11 @@ func _a_setup() -> void:
 		if not _eshot_layers.is_empty():
 			move_child(_ashots.enemy_root, _eshot_layers[-1].get_index() + 1)
 		var rels := []
+		# (code review f5, L3: read once, not per layer)
+		var specs := _enemy_shot_specs()
 		for layer in _eshot_layers:
 			var rel := ""
-			for spec in pack.meta.get("enemyShots", {}).values():
+			for spec in specs.values():
 				var key := "%s|%s|%d|%s" % [spec["sprite"], str(spec.get("orient", "fixed")) != "fixed", 0, Color.WHITE.to_html()]
 				if _atlas_cache.get(key) == layer.atlas:
 					rel = spec["sprite"]
@@ -5362,6 +5399,23 @@ func _a_rise(s: Sprite2D, fid: String, age: int) -> bool:
 const A_ARRIVE := 24
 ## Phase 2: the least ticks between two white hit frames of one figure.
 const A_FLASH_GAP := 15
+## Phase 3: a bounce's hop (move kind "bounce"): buffer pixels at the top of a leg (figures.json
+## moves.<attack>.`lift` may say otherwise), ticks a leg lasts when the move has no strike_cycle
+## (with one, a leg is one round of its strike drawings), and the shadow's width at the top.
+const A_BOUNCE_LIFT := 6
+const A_BOUNCE_LEG := 24
+const A_BOUNCE_SHRINK := 0.85
+func _a_bounce_height(fid: String, mv: String) -> int:
+	return int(_afig.move_meta(fid, mv).get("lift", A_BOUNCE_LIFT)) if not mv.is_empty() else A_BOUNCE_LIFT
+
+
+func _a_bounce_leg(fid: String, mv: String) -> int:
+	if mv.is_empty():
+		return A_BOUNCE_LEG
+	var cyc := StyleFigures.cycle_ticks(_afig.move_meta(fid, mv).get("strike_cycle", 0))
+	return cyc * _afig.move_count(fid, mv, "strike") if cyc > 0 else A_BOUNCE_LEG
+
+
 ## Phase 3: the windup hop's lift per quarter step (buffer pixels).
 const A_HOP: Array[int] = [0, 1, 2, 1]
 ## Phase 3: per figure id the tick its windup really began (a chained one skips its way in).
@@ -5700,6 +5754,18 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 		sh.position.y += float(hop) / GameView.A_K
 	# (phase 2: a group, figures.json `shadow`, stands on one shadow as wide as its file)
 	sh.scale = Vector2(float(_afig.meta(fid).get("shadow", 1.0)), 1.0)
+	# (phase 3, floor 5: a bounce, the Printer rattling across the room, Purpose going viral, hops:
+	# each leg a parabola of whole pixels, StyleFigures.bounce_lift; the shadow stays on the floor and
+	# is a pixel narrower each side at the top)
+	if en.mv_state[k] == EnemyPool.MV_BOUNCE and clip == "strike":
+		# (code review f5-2 L4: the height looked up once)
+		var top_px := _a_bounce_height(fid, mv)
+		var lift_px := StyleFigures.bounce_lift(sim.tick - int(st[6]), _a_bounce_leg(fid, mv), top_px)
+		if lift_px > 0:
+			s.position.y -= float(lift_px) / GameView.A_K
+			sh.position.y += float(lift_px) / GameView.A_K
+			if lift_px * 3 >= top_px * 2:
+				sh.scale.x *= A_BOUNCE_SHRINK
 	var g := _glow_sprites[k]
 	var gt := _afig.glow(fid, skin) if mv.is_empty() else _afig.move_glow(fid, mv, skin)
 	g.visible = gt != null and clip != "freed" and not arriving
@@ -5722,12 +5788,26 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 ## colleague threw (a slam's ring, the audience) or that flies at the hero from close by is drawn
 ## where it is (Vector2.ZERO); a figure without a sheet keeps the old rule (no entry). Recomputed
 ## from the pools every frame (the pool is compacted), view only.
+## Code review f5-2 M2: 0 or 1 for enemy shot `i`, the same for the shot's whole life (the pool index
+## shifts as shots before it die): its place in its fan or wall, else a hash of its birth.
+func _a_parity(i: int) -> int:
+	var es := sim.eshots
+	var at: Vector2 = es.pos[i] - es.vel[i] * es.age[i]
+	var born := sim.tick - roundi(es.age[i] * CoreSim.TICKS_PER_SECOND)
+	if not _a_rel_slot.is_empty():
+		var key := "%d|%d|%d" % [roundi(at.x), roundi(at.y), born]
+		if _a_rel_slot.has(key):
+			return int(_a_rel_slot[key]) & 1
+	return (roundi(at.x) + roundi(at.y) + born + roundi(rad_to_deg((es.vel[i] as Vector2).angle()) / 7.0)) & 1
+
+
 func _a_release() -> Dictionary:
 	var out := {}
 	# (a clock that went back is a new run: what was decided for the last one goes)
 	if sim.tick < _a_rel_tick:
 		_a_rel_cache.clear()
 		_a_rel_who.clear()
+		_a_rel_slot.clear()
 	_a_rel_tick = sim.tick
 	var es := sim.eshots
 	var en := sim.enemies
@@ -5803,6 +5883,11 @@ func _a_release() -> Dictionary:
 				at0[i] = lat
 				widest = maxf(widest, absf(lat))
 			var s0 := clampf(en.hurt_r[k] * A_WALL_FROM / maxf(widest, 0.001), 0.0, 1.0)
+			# (code review f5-2 M2: each shot's place across the wall, for the crowded trails' every-other)
+			var across_order := order.duplicate()
+			across_order.sort_custom(func(a, b): return float(at0[a]) < float(at0[b]))
+			for r in across_order.size():
+				_a_rel_slot[keys[across_order[r]]] = r
 			for i in order:
 				# (rule 8: a shot is never drawn more than A_WALL_PULL_MAX across from where it is, and
 				# not at all pulled when it is born near the hero: a hero at the wall's outer end saw
@@ -5816,22 +5901,41 @@ func _a_release() -> Dictionary:
 				var near := (es.pos[i] as Vector2).distance_to(sim.player_pos) < A_SHOT_NEAR * 2.0
 				_a_rel_cache[keys[i]] = [across * float(at0[i]), si, true, en.id[k], near]
 			continue
-		if order.size() >= 8 or gap < 1.0:
+		# (floor 5 gate 1: "the budget cut, a fan of nine, reads as one pink skirt at her feet": a fan of
+		# eight and more is dealt as a fan; only a ring round the body, 250 degrees and more, keeps the
+		# older rule, and stays under its thrower while inside its drawing, the Printer's paper storm)
+		var ringed := order.size() >= 8 and gap * (order.size() - 1) >= 250.0
+		if ringed or gap < 1.0:
 			for j in order.size():
 				_a_rel_cache[keys[order[j]]] = []
+				if ringed:
+					_a_rel_who[keys[order[j]]] = en.id[k]
 			continue
 		var levels := StyleShots.fan_levels(order.size(), gap)
 		# (how far the hero is from the thrower when it throws: a shot is never drawn so far ahead
 		# that its picture reaches the hero before it does, StyleShots.ahead_fit; decided now, so
 		# nothing jumps later)
 		var hero_d: float = en.pos[k].distance_to(sim.player_pos) * GameView.SCALE
+		# (code review f5-2 M1: one fit for the whole volley, every lead cut by the same amount, so the
+		# rows stay FAN_STEP apart however close the hero is; a fit per shot ended both rows at the
+		# same distance and a fan of nine closed into one arc again. The furthest shot decides it)
+		var max_lead := 0.0
+		var max_along := 0.0
+		var max_speed := 0.0
+		for j in order.size():
+			var dj := (es.vel[order[j]] as Vector2).normalized()
+			max_lead = maxf(max_lead, StyleShots.fan_lead(order.size(), gap, levels[j]))
+			max_along = maxf(max_along, hand.dot(dj))
+			max_speed = maxf(max_speed, es.vel[order[j]].length() * GameView.SCALE)
+		var f := StyleShots.ahead_fit(hero_d, max_speed, max_lead / GameView.A_K + max_along)
+		var cut := max_lead * (1.0 - f)
 		for j in order.size():
 			var i: int = order[j]
 			var dir := (es.vel[i] as Vector2).normalized()
-			var lead := StyleShots.fan_lead(order.size(), gap, levels[j])
+			var lead := maxf(StyleShots.fan_lead(order.size(), gap, levels[j]) - cut, 0.0)
 			var along := maxf(hand.dot(dir), 0.0)
-			var f := StyleShots.ahead_fit(hero_d, es.vel[i].length() * GameView.SCALE, lead / GameView.A_K + along)
-			_a_rel_cache[keys[i]] = [hand - dir * along * (1.0 - f), lead * f]
+			_a_rel_cache[keys[i]] = [hand - dir * along * (1.0 - f), lead]
+			_a_rel_slot[keys[i]] = j
 			_a_rel_who[keys[i]] = en.id[k]
 	_a_wall_pull.clear()
 	_a_wall_under.clear()
@@ -5839,6 +5943,11 @@ func _a_release() -> Dictionary:
 	for i in keys:
 		var c: Array = _a_rel_cache.get(keys[i], [Vector2.ZERO, 0.0])
 		if c.is_empty():
+			# (a ring: under its thrower's figures while inside its drawing, E_UNDER_MAX at most)
+			var rw := int(_a_rel_who.get(keys[i], -1))
+			var rk := en.slot_of(rw) if rw >= 0 else -1
+			if rk >= 0 and en.type[rk] < _afig_ids.size() and _afig_ids[en.type[rk]] != "" and _a_inside(rk, es.pos[i], _afig_ids[en.type[rk]]):
+				_a_wall_under[i] = true
 			continue
 		if c.size() >= 3:
 			# (a wall: drawn pulled in across its flight, less and less, _a_wall_pull)
@@ -5875,6 +5984,27 @@ func _a_release() -> Dictionary:
 			if tk >= 0 and en.type[tk] < _afig_ids.size() and _afig_ids[en.type[tk]] != "" and (en.rank[tk] >= 2 or _afig.big(_afig_ids[en.type[tk]])) \
 					and _a_inside(tk, es.pos[i] + (out[i] as Vector2) / GameView.SCALE, _afig_ids[en.type[tk]]):
 				_a_wall_under[i] = true
+	# (floor 5's gate round 2: "toner droplets spawn on top of the Printer's face": the little printers'
+	# toner rings beside the Great Printer, and its own paper storm going up, lay over its face. A shot
+	# drawn inside the drawing of a boss or a big figure and behind its body (further up the floor than
+	# its middle) is behind it: under the figures while it is inside, whoever threw it and however old
+	# it is, never near the hero. One in front of it stays over, as danger must)
+	_a_behind.clear()
+	var bigs: Array[int] = []
+	for b in en.count:
+		if en.alive[b] != 0 and en.type[b] < _afig_ids.size() and _afig_ids[en.type[b]] != "" and (en.rank[b] >= 2 or _afig.big(_afig_ids[en.type[b]])):
+			bigs.append(b)
+	if not bigs.is_empty():
+		for i in es.count:
+			if es.dead[i] != 0 or _a_shot_over.has(i):
+				continue
+			if (es.pos[i] as Vector2).distance_to(sim.player_pos) < A_SHOT_NEAR:
+				continue
+			var drawn: Vector2 = es.pos[i] + ((out[i] as Vector2) / GameView.SCALE if out.has(i) else Vector2.ZERO)
+			for b in bigs:
+				if drawn.y < en.pos[b].y and _a_inside(b, drawn, _afig_ids[en.type[b]]):
+					_a_behind[i] = true
+					break
 	# (what was fired more than YOUNG ago is forgotten)
 	# (and a tick ahead of the clock is a run before this one)
 	if _a_rel_cache.size() > 128:
@@ -5884,6 +6014,12 @@ func _a_release() -> Dictionary:
 			if at < old or at > sim.tick:
 				_a_rel_cache.erase(key)
 				_a_rel_who.erase(key)
+	if _a_rel_slot.size() > 512:
+		var gone := sim.tick - 10 * CoreSim.TICKS_PER_SECOND
+		for key in _a_rel_slot.keys():
+			var at := int(str(key).get_slice("|", 2))
+			if at < gone or at > sim.tick:
+				_a_rel_slot.erase(key)
 	_a_rel_last = out.duplicate()
 	# (the HUD keeps clear of a wall's shots where they are drawn too: the lead and the pull together)
 	for i in _a_wall_pull:

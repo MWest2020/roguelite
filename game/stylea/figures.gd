@@ -409,6 +409,15 @@ func move_count(id: String, attack: String, clip: String) -> int:
 	return maxi((d.get(clip, d.get("wind", [0])) as Array).size(), 1)
 
 
+## Phase 3: buffer pixels a bouncing figure is lifted `ticks` into its bounce: one parabola per leg of
+## `leg` ticks, `height` at its top, whole pixels, on the floor at each leg's start and end.
+static func bounce_lift(ticks: int, leg: int, height: int) -> int:
+	if leg <= 0 or height <= 0 or ticks < 0:
+		return 0
+	var u := float(ticks % leg) / float(leg)
+	return int(round(4.0 * float(height) * u * (1.0 - u)))
+
+
 ## Phase 3: `strike_cycle` in figures.json as ticks a drawing (true: 4, a number: that, else 0: off).
 static func cycle_ticks(v) -> int:
 	if v is bool:

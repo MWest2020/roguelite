@@ -101,6 +101,13 @@
    "trail": "projectiles/a16/trail-pink-6-8-17.png",
    "reach": 23
   },
+  "projectiles/e-budget.png": {
+   "atlas": "projectiles/a16/e-budget.png",
+   "frame": 28,
+   "cols": 16,
+   "trail": "projectiles/a16/trail-pink-10-7-23.png",
+   "reach": 33
+  },
   "projectiles/e-doom.png": {
    "atlas": "projectiles/a16/e-doom.png",
    "frame": 28,
@@ -149,6 +156,20 @@
    "cols": 1,
    "trail": "projectiles/a16/trail-pink-4-8-17.png",
    "reach": 21
+  },
+  "projectiles/e-invoice.png": {
+   "atlas": "projectiles/a16/e-invoice.png",
+   "frame": 24,
+   "cols": 1,
+   "trail": "projectiles/a16/trail-pink-6-11-20.png",
+   "reach": 26
+  },
+  "projectiles/e-fitting.png": {
+   "atlas": "projectiles/a16/e-fitting.png",
+   "frame": 24,
+   "cols": 1,
+   "trail": "projectiles/a16/trail-pink-6-11-20.png",
+   "reach": 26
   },
   "projectiles/default.png": {
    "atlas": "projectiles/a16/default.png",
@@ -355,6 +376,10 @@
    "frame": 60,
    "rows": 4
   },
+  "projectiles/a16/trail-pink-10-7-23.png": {
+   "frame": 84,
+   "rows": 4
+  },
   "projectiles/a16/trail-cyan-8-7-19.png": {
    "frame": 72,
    "rows": 4
@@ -473,6 +498,10 @@
   },
   "projectiles/a16/trail-amber-4-8-17.png": {
    "frame": 60,
+   "rows": 4
+  },
+  "projectiles/a16/trail-amber-10-7-23.png": {
+   "frame": 84,
    "rows": 4
   },
   "projectiles/a16/trail-pink-4-9-11.png": {
@@ -643,6 +672,13 @@
    "trail": "projectiles/a16/trail-amber-6-8-17.png",
    "reach": 23
   },
+  "projectiles/e-budget.png": {
+   "atlas": "projectiles/a16/swap/e-budget.png",
+   "frame": 28,
+   "cols": 16,
+   "trail": "projectiles/a16/trail-amber-10-7-23.png",
+   "reach": 33
+  },
   "projectiles/e-doom.png": {
    "atlas": "projectiles/a16/swap/e-doom.png",
    "frame": 28,
@@ -691,6 +727,20 @@
    "cols": 1,
    "trail": "projectiles/a16/trail-amber-4-8-17.png",
    "reach": 21
+  },
+  "projectiles/e-invoice.png": {
+   "atlas": "projectiles/a16/swap/e-invoice.png",
+   "frame": 24,
+   "cols": 1,
+   "trail": "projectiles/a16/trail-amber-6-11-20.png",
+   "reach": 26
+  },
+  "projectiles/e-fitting.png": {
+   "atlas": "projectiles/a16/swap/e-fitting.png",
+   "frame": 24,
+   "cols": 1,
+   "trail": "projectiles/a16/trail-amber-6-11-20.png",
+   "reach": 26
   },
   "projectiles/default.png": {
    "atlas": "projectiles/a16/swap/default.png",
@@ -874,6 +924,18 @@
    "head": 5,
    "mark": "#2B3140",
    "every": 7
+  }
+ },
+ "_doc_looks": "Shot pictures and who throws them, in style A only (theme.json enemyShots / enemyShotLooks stay the game's own).",
+ "enemy_shots": {
+  "fitting": {
+   "sprite": "projectiles/e-fitting.png",
+   "orient": "fixed"
+  }
+ },
+ "looks": {
+  "de_loodgieter": {
+   "diamond": "fitting"
   }
  }
 }

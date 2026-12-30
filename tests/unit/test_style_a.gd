@@ -1,6 +1,6 @@
 extends TestCase
 ## Style A as the game's own look (docs/reference/style-a.md): behind a flag, on a 640x360 buffer
-## with the game's own layout, with one 103-colour palette that every style A picture keeps and
+## with the game's own layout, with one 105-colour palette that every style A picture keeps and
 ## the screen pass enforces, figure sheets that fit their table, and a run that plays the same
 ## with the look on or off (the look is the view only: the seeds and goldens do not change).
 
@@ -44,21 +44,23 @@ static func _pngs(dir: String, out: Array) -> void:
 			out.append(dir.path_join(f))
 
 
-func _palette() -> Dictionary:
+## `first` (code review f5, M1): only the palette's first colours (the sprites' 103; the two pink floor
+## tones after them are the room light's only), 0 for all.
+func _palette(first := 0) -> Dictionary:
 	var set_ := {}
 	var img := _image(DIR + "palette.png")
 	if img == null:
 		return set_
-	for x in img.get_width():
+	for x in (img.get_width() if first <= 0 else mini(first, img.get_width())):
 		set_[img.get_pixel(x, 0).to_rgba32()] = true
 	return set_
 
 
-func test_the_palette_has_103_colours_and_the_look_up_keeps_them() -> void:
+func test_the_palette_has_105_colours_and_the_look_up_keeps_them() -> void:
 	var pal := _palette()
-	eq(pal.size(), 103, "103 colours")
+	eq(pal.size(), 105, "105 colours")
 	var doc = JSON.parse_string(FileAccess.get_file_as_string("res://art/stylea/palette.json"))
-	check(doc is Dictionary and (doc as Dictionary).get("colors", []).size() == 103, "art/stylea/palette.json lists them")
+	check(doc is Dictionary and (doc as Dictionary).get("colors", []).size() == 105, "art/stylea/palette.json lists them")
 	if doc is Dictionary:
 		for c in doc["colors"]:
 			check(pal.has(Color(str(c)).to_rgba32()), "%s of palette.json is in palette.png" % c)
@@ -79,7 +81,8 @@ func test_the_palette_has_103_colours_and_the_look_up_keeps_them() -> void:
 
 
 func test_every_picture_of_the_look_is_on_the_grid_and_the_palette() -> void:
-	var pal := _palette()
+	# (every picture on the sprites' 103: the pink floor tones are the light's only, a remap at run time)
+	var pal := _palette(StyleFx.SPRITE_COLOURS)
 	var files: Array = []
 	_pngs(DIR.trim_suffix("/"), files)
 	check(files.size() >= 2, "the look has pictures")
@@ -103,7 +106,7 @@ func test_every_picture_of_the_look_is_on_the_grid_and_the_palette() -> void:
 			elif not pal.has((data[i] << 24) | (data[i + 1] << 16) | (data[i + 2] << 8) | 255):
 				bad_colour += 1
 		eq(bad_alpha, 0, "%s: alpha is 0 or 255" % rel)
-		eq(bad_colour, 0, "%s: every pixel is a palette colour" % rel)
+		eq(bad_colour, 0, "%s: every pixel is one of the palette's first %d colours (the pink floor tones are the light's only)" % [rel, StyleFx.SPRITE_COLOURS])
 
 
 func test_the_figure_sheets_fit_their_table() -> void:
@@ -167,7 +170,16 @@ func test_the_figure_sheets_fit_their_table() -> void:
 	eq(StyleFigures.view(Vector2(0.1, 1)), "d", "down the screen: the front row")
 	eq(StyleFigures.view(Vector2(-0.1, -1)), "u", "up the screen: the back row")
 	eq(StyleFigures.view(Vector2(1, 1.1), "s"), "s", "nearly between two rows: it keeps its row")
+	# (phase 3: the game's own stage-2 sprites, enemies.json `variants` "2", say which colleagues have a stage-2 skin)
+	var stage2 := {}
+	for e in pack.enemy_defs():
+		if not bool(e.get("boss", false)) and (e.get("variants", {}) as Dictionary).has("2"):
+			stage2[StyleFigures.id_of(str(e["id"]))] = true
 	for id in f.ids():
+		if str(f.meta(id).get("class", "")) != "hero":
+			eq((f.meta(id).get("variants", {}) as Dictionary).has("2"), stage2.has(id), "%s: a stage-2 skin exactly where the game has a stage-2 sprite" % id)
+			if stage2.has(id):
+				check(str(f.skin_for(id, 2, 1.0)) != "", "%s: corruption stage 2 shows a skin of its own" % id)
 		var cell := Vector2(float(f.meta(id)["cell"][0]), float(f.meta(id)["cell"][1])) / GameView.A_K
 		eq(f.region(id, "d", "walk", 9).size, cell, "%s: a region is one cell in layout units" % id)
 		eq(f.texture(id).get_size(), Vector2(cell.x * int(f.meta(id).get("cols", 16)), cell.y * 3), "%s: the sheet's layout size is 3/4 of its pixels" % id)
@@ -179,7 +191,11 @@ func test_the_figure_sheets_fit_their_table() -> void:
 		if v.has("1"):
 			eq(f.skin_for(id, 0, 1.0), "", "%s: a human floor shows its own sheet" % id)
 			eq(f.skin_for(id, 1, 1.0), str(v["1"]), "%s: corruption stage 1 shows its skin" % id)
-			eq(f.skin_for(id, 3, 1.0), str(v["1"]), "%s: a later stage without a skin of its own keeps the highest below it" % id)
+			# (phase 3: stage 2, floors 5-7, has a skin of its own where the game has a stage-2 sprite)
+			if v.has("2"):
+				eq(f.skin_for(id, 2, 1.0), str(v["2"]), "%s: corruption stage 2 shows its skin" % id)
+			var top := str(v["2"]) if v.has("2") else str(v["1"])
+			eq(f.skin_for(id, 3, 1.0), top, "%s: a later stage without a skin of its own keeps the highest below it" % id)
 		var ph: Dictionary = f.meta(id).get("phase", {})
 		if not ph.is_empty():
 			eq(f.skin_for(id, 0, 1.0), "", "%s: at full health its own sheet" % id)
