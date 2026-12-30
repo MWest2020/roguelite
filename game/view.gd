@@ -14,7 +14,9 @@ const SCALE := 0.5
 const OFFSET := Vector2(0, 6)
 ## Lore round 3 (Mark, 27 Dec 2026: "Misschien de kamer groter"): in a room larger than the screen
 ## the world layers move by this much (game pixels, whole); main.gd sets it every frame. The HUD
-## stays put, so a world point drawn by the HUD goes through to_view().
+## stays put, so a world point drawn by the HUD goes through to_view(). While style A's world is
+## zoomed (A_ZOOM) it is the top left of the room's window on the screen, on whole buffer pixels, in
+## every room, and the world's own buffer moves by it (world_zoom.gd), not the world's nodes.
 static var cam := Vector2.ZERO
 
 
@@ -26,6 +28,45 @@ static var cam := Vector2.ZERO
 const A_SIZE := Vector2i(640, 360)
 const A_K := 4.0 / 3.0
 static var style_a := false
+
+## Phase 3 (Mark, 30 Dec 2026, on floors 2-4: "de room 15% kleiner, maar zeker de goede richting"):
+## style A's world is shown A_ZOOM times as large as the HUD, so the room on the screen is 1 / A_ZOOM
+## of what it was (17/20 = 85%: a window of 544 x 306 of the room's 640 x 360 pixels) and every figure
+## reads larger. Presentation only: the Core, its rooms, its units and the seeds are untouched.
+## The world is drawn on its own buffer of A_VIEW pixels, pixel for pixel as before (game/stylea/
+## world_zoom.gd), and that finished picture is laid over the HUD's 640 x 360 in the palette pass's
+## one draw at the screen's own resolution (game/stylea/palette_pass.gd). 1.0 turns it off (the
+## look as it was before). The one tunable number: 20/17 makes the world's window a whole 544 x 306.
+const A_ZOOM := 20.0 / 17.0
+## True while the world is shown zoomed (style A with the palette pass on a screen, the zoom on).
+static var zoom_on := false
+
+
+## The world's buffer in pixels while zoomed: the part of the 640 x 360 picture of the room that the
+## screen shows (544 x 306 at 20/17).
+static func a_view_px() -> Vector2i:
+	return Vector2i((Vector2(A_SIZE) / A_ZOOM).round())
+
+
+## How much larger the world shows than the HUD's layout (1 unless zoomed).
+static func vk() -> float:
+	return A_ZOOM if zoom_on else 1.0
+
+
+## The room's layout units the screen shows (SIZE unless zoomed).
+static func view_size() -> Vector2:
+	return Vector2(SIZE) / vk()
+
+
+## Where a point of the world's layout (to_screen's units, what a world layer draws at) shows on the
+## screen, in the HUD's layout units.
+static func l_to_view(l: Vector2) -> Vector2:
+	return (l - cam) * vk()
+
+
+## The point of the world's layout under a point of the screen (the HUD's layout units).
+static func view_to_l(v: Vector2) -> Vector2:
+	return v / vk() + cam
 
 
 ## Turns style A's screen on or off for `win` (the game's window). Off puts the 480x270 grid back.
@@ -131,9 +172,10 @@ static func to_screen_f(world: Vector2) -> Vector2:
 	return world * SCALE + OFFSET
 
 
-## Where a world point shows on the screen (for the HUD, which does not move with the camera).
+## Where a world point shows on the screen (for the HUD, which does not move with the camera; while
+## the world is zoomed, scaled with it: a size the HUD measures off a figure is times vk()).
 static func to_view(world: Vector2) -> Vector2:
-	return to_screen(world) - cam
+	return l_to_view(to_screen(world))
 
 
 ## The room's own size in game pixels (larger than SIZE in a big hall).

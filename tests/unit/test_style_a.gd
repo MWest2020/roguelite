@@ -326,3 +326,27 @@ func test_text_keeps_its_pixels() -> void:
 	GameView.style_a = false
 	check(is_equal_approx(wa, w * 0.75), "a text is three quarters of its layout size in style A (%s of %s)" % [wa, w])
 	check(is_equal_approx(snapped.x * GameView.A_K, roundf(snapped.x * GameView.A_K)), "a snapped position is a whole buffer pixel")
+
+
+## Phase 3 (Mark, 30 Dec 2026: "de room 15% kleiner"): style A's world shown 20/17 as large as the
+## HUD, a window of 544 x 306 of the room's 640 x 360 (world_zoom.gd). Only with a screen: a test has
+## none, so it plays and draws as before. The HUD's sums: a world point to the screen and back, the
+## room's window on the screen, sizes measured off a figure scaled with it.
+func test_the_zoom_shows_a_window_of_the_room() -> void:
+	eq(GameView.a_view_px(), Vector2i(544, 306), "the world's buffer is 85% of the room's 640 x 360, whole pixels")
+	check(is_equal_approx(GameView.A_ZOOM, 20.0 / 17.0), "the zoom is 20/17")
+	check(not GameView.zoom_on, "without a screen there is no zoom")
+	eq(GameView.vk(), 1.0, "and the HUD measures as before")
+	var was_cam := GameView.cam
+	GameView.style_a = true
+	GameView.zoom_on = true
+	GameView.cam = Vector2(36.0, 15.0)
+	var w := Vector2(500.0, 300.0)
+	var v := GameView.to_view(w)
+	check((GameView.view_to_l(v) - GameView.to_screen(w)).length() < 0.001, "a world point to the screen and back")
+	check((v - (GameView.to_screen(w) - GameView.cam) * GameView.A_ZOOM).length() < 0.001, "the screen shows it 20/17 as far from the window's corner")
+	check((GameView.view_size() * GameView.A_K - Vector2(544.0, 306.0)).length() < 0.001, "the screen shows 544 x 306 of the room's pixels")
+	check(is_equal_approx(GameView.cam.x * GameView.A_K, roundf(GameView.cam.x * GameView.A_K)), "the camera stands on whole buffer pixels")
+	GameView.zoom_on = false
+	GameView.style_a = false
+	GameView.cam = was_cam

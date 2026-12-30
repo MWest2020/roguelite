@@ -1974,7 +1974,7 @@ func _physics_process(_delta: float) -> void:
 			# A touch also arrives as an emulated left click: with the touch controls on, the
 			# mouse never aims (it would shoot at the thumb on the move stick).
 			Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and not touch_on,
-			GameView.to_world(get_local_mouse_position()) - sim.player_pos)
+			_mouse_world() - sim.player_pos)
 		move = r[0]
 		aim = r[1]
 	var use := false
@@ -2096,6 +2096,9 @@ var _cam_f := Vector2.ZERO
 var _cam_room: Object = null
 func _update_cam() -> void:
 	var room := sim.room
+	if GameView.zoom_on:
+		_update_zoom_cam()
+		return
 	var span := GameView.room_px(room) - Vector2(GameView.SIZE)
 	if room == null or (span.x <= 0.0 and span.y <= 0.0) or _front_on:
 		_cam_f = Vector2.ZERO
@@ -2122,6 +2125,75 @@ func _update_cam() -> void:
 	else:
 		_cam_f = _cam_f.lerp(want, 0.12)
 	GameView.cam = _cam_f.round()
+
+
+## The pointer in world units (phase 3: through the zoomed world's camera while it is zoomed; the
+## node's own position is the screen shake there, the camera is the world buffer's).
+func _mouse_world() -> Vector2:
+	if GameView.zoom_on:
+		return GameView.to_world(GameView.view_to_l(get_local_mouse_position() + position))
+	return GameView.to_world(get_local_mouse_position())
+
+
+## Phase 3, style A's world zoomed (GameView.A_ZOOM): the screen shows a window of the room's frame
+## (the 640 x 360 picture of an ordinary room, a hall's own larger one) 1 / A_ZOOM as large, in
+## every room. The camera keeps the hero in the middle of what is seen across and 60% of the way
+## down under the HUD's band, pulled towards a boss as the hall camera is (arena `camera`), eased, stops at the frame's edges
+## (so a wall, a door at the edge, is on the screen whenever the hero is near it) and moves on whole
+## buffer pixels. On the title screen and in the first frame of a room it stands where it wants.
+const ZOOM_EASE := 0.12
+## The HUD's band over the top of the screen (hud.gd BAND, layout units).
+const ZOOM_BAND := 18.0
+## How far down what is seen under the band the camera keeps the hero (0.5: the middle).
+const ZOOM_FOCUS_Y := 0.6
+## The walls round a room's walkable part (layout units): each side, above (the back wall), below.
+const ZOOM_WALL := Vector3(12.0, 40.0, 6.0)
+func _update_zoom_cam() -> void:
+	var room := sim.room
+	var frame := Vector2(GameView.SIZE)
+	if room != null:
+		frame = frame.max(GameView.room_px(room))
+	var vs := GameView.view_size()
+	var span := (frame - vs).max(Vector2.ZERO)
+	var focus := GameView.to_screen_f(sim.player_pos) if room != null else frame / 2.0
+	if room != null and sim.floor_mode and sim.floor != null and sim.floor.boss_type >= 0 and sim.floor.room(sim.room_id).kind == "boss":
+		var cam_cfg = sim.enemy_defs[sim.floor.boss_type].get("arena", {}).get("camera", null)
+		if cam_cfg is Dictionary:
+			for e in sim.enemies.count:
+				if sim.enemies.alive[e] != 0 and sim.enemies.rank[e] == 2:
+					var god: Vector2 = GameView.to_screen_f(sim.enemies.pos[e] + Vector2(0.0, float(cam_cfg.get("focus_dy", 0.0))))
+					var pull := float(cam_cfg.get("pull", 0.3))
+					focus = Vector2(lerpf(focus.x, god.x, pull), lerpf(focus.y, god.y, float(cam_cfg.get("pull_y", pull))))
+					break
+	# (where the hero stands in what is seen: in the middle across, ZOOM_FOCUS_Y down under the band,
+	# so the back wall, the room's face and its doors, stays in sight longer than the front strip)
+	var band := ZOOM_BAND / GameView.vk()
+	var mid := Vector2(vs.x / 2.0, band + (vs.y - band) * ZOOM_FOCUS_Y)
+	var want := (focus - mid).clamp(Vector2.ZERO, span)
+	# (a closet or a hall: the camera keeps to its open part and the doors, with their walls; what
+	# fits on the screen stands in the middle of what is seen, as the unzoomed screen showed it)
+	if room != null and not room.shape.is_empty():
+		var open := Rect2(room.open_rect)
+		for d in room.doors.size():
+			if room.has_door(d):
+				open = open.merge(Rect2(room.doors[d]))
+		var a := GameView.to_screen_f(open.position)
+		var b := GameView.to_screen_f(open.end)
+		var lo := Vector2(maxf(0.0, a.x - ZOOM_WALL.x), maxf(0.0, a.y - ZOOM_WALL.y))
+		var hi := Vector2(minf(frame.x, b.x + ZOOM_WALL.x), minf(frame.y, b.y + ZOOM_WALL.z))
+		var seen_lo := Vector2(0.0, band)
+		for k in 2:
+			if hi[k] - lo[k] <= vs[k] - seen_lo[k]:
+				want[k] = clampf((lo[k] + hi[k]) / 2.0 - (seen_lo[k] + vs[k]) / 2.0, 0.0, span[k])
+			else:
+				# (a wall at the frame's top goes under the band, as in an ordinary room)
+				want[k] = clampf(focus[k] - mid[k], lo[k] - seen_lo[k] if lo[k] > 0.0 else 0.0, hi[k] - vs[k])
+	if _cam_room != room or _front_on:
+		_cam_f = want
+		_cam_room = room
+	else:
+		_cam_f = _cam_f.lerp(want, ZOOM_EASE)
+	GameView.cam = (_cam_f * GameView.A_K).round() / GameView.A_K
 
 
 ## One drawing layer of enemy shots (a sprite and how it turns: fixed, velocity, velocity4).
@@ -2162,7 +2234,7 @@ func _after_step() -> void:
 		if shout.is_empty():
 			shout = _line("SENIOR_SHOUT_")
 		if not shout.is_empty():
-			_hud.free_bubble(GameView.to_view(sim.player_pos) + Vector2(0, -40), shout, true)
+			_hud.free_bubble(GameView.to_view(sim.player_pos) + Vector2(0, -40) * GameView.vk(), shout, true)
 	_char_barks()
 	_intercom()
 	_check_challenge()
@@ -3255,7 +3327,7 @@ func _char_barks() -> void:
 		_bark_boss = false
 	_bark_hp = sim.player_hp
 	if not line.is_empty():
-		_hud.free_bubble(GameView.to_view(sim.player_pos) + Vector2(0, -40), line, true)
+		_hud.free_bubble(GameView.to_view(sim.player_pos) + Vector2(0, -40) * GameView.vk(), line, true)
 
 
 ## v0.15c --audio with --bot, on a real display: a preview clip (tools/preview/capture.sh).
@@ -4476,7 +4548,7 @@ func _render(stepped := true) -> void:
 		for c in _objects.sus_events:
 			var n := pack.count_keys("SUS_BUBBLE_")
 			if n > 0:
-				_hud.free_bubble(GameView.to_view(c) + Vector2(0, -20), tr("SUS_BUBBLE_%d" % sim.rng.visual.randi_range(0, n - 1)))
+				_hud.free_bubble(GameView.to_view(c) + Vector2(0, -20) * GameView.vk(), tr("SUS_BUBBLE_%d" % sim.rng.visual.randi_range(0, n - 1)))
 	# A computer burst shakes the room a little (never the HUD band, which stays put).
 	var sh := Vector2.ZERO
 	_shake_n += 1
@@ -4491,7 +4563,10 @@ func _render(stepped := true) -> void:
 		sh = Vector2(float((_shake_n * 7) % 3 - 1), float((_shake_n * 5) % 3 - 1)) * amp
 	# Lore round 3: in a hall larger than the screen the world moves under a fixed HUD.
 	_update_cam()
-	position = sh - GameView.cam
+	# (phase 3: the zoomed world's camera moves the world's own buffer, not the nodes)
+	position = sh - (Vector2.ZERO if GameView.zoom_on else GameView.cam)
+	if _zoom != null:
+		_zoom.place()
 	_hud.position = -position
 	_touch.position = -position
 	if _pause != null:
@@ -4676,6 +4751,11 @@ func _record(path: String, last: bool) -> void:
 			if sim.enemies.alive[k] != 0 and str(pack.enemy_defs()[sim.enemies.type[k]].get("id", "")) == who:
 				at = _enemy_sprites[k].position + position
 				break
+	# (phase 3: the zoomed world shows a node's place through its camera; the crop is as many
+	# screen pixels as 128 of the world's)
+	var crop_px := 128
+	if GameView.zoom_on and at.x >= 0.0:
+		at = GameView.l_to_view(at)
 	await RenderingServer.frame_post_draw
 	if not is_inside_tree():
 		return
@@ -4684,9 +4764,11 @@ func _record(path: String, last: bool) -> void:
 	if not who.is_empty():
 		if at.x >= 0.0:
 			var k := float(img.get_width()) / GameView.SIZE.x
-			var c := Vector2i((at * k).round()) - Vector2i(64, 96)
-			var crop := Image.create_empty(128, 128, false, img.get_format())
-			crop.blit_rect(img, Rect2i(c, Vector2i(128, 128)), Vector2i.ZERO)
+			if GameView.zoom_on:
+				crop_px = roundi(128.0 * k * GameView.A_ZOOM / GameView.A_K)
+			var c := Vector2i((at * k).round()) - Vector2i(crop_px / 2, crop_px * 3 / 4)
+			var crop := Image.create_empty(crop_px, crop_px, false, img.get_format())
+			crop.blit_rect(img, Rect2i(c, Vector2i(crop_px, crop_px)), Vector2i.ZERO)
 			crop.save_png(path)
 	else:
 		img.save_png(path)
@@ -4755,6 +4837,8 @@ func _capture(path: String) -> void:
 	var img := PalettePass.shot(self)
 	# (4x the game's 480x270, 3x style A's 640x360: both 1920x1080)
 	var up := 3 if GameView.style_a else 4
+	# (phase 3: the zoomed world's picture is 1920 x 1080 already)
+	up = maxi(1, roundi(1920.0 / img.get_width()))
 	img.resize(img.get_width() * up, img.get_height() * up, Image.INTERPOLATE_NEAREST)
 	img.save_png(path)
 	if config.get("look_report", false):
@@ -4810,6 +4894,8 @@ static func _parse_args(args: PackedStringArray) -> Dictionary:
 			c["look_report"] = true
 		elif a == "--no-pass":
 			c["no_pass"] = true
+		elif a == "--no-zoom":
+			c["no_zoom"] = true
 		elif a.begins_with("--reel-of="):
 			c["reel_of"] = a.substr(10)
 		elif a.begins_with("--record="):
@@ -5322,6 +5408,29 @@ func _a_setup() -> void:
 	var pp := PalettePass.make(pack, _web_param("pass")) if not config.get("no_pass", false) and _web_param("pass") != "0" else null
 	if pp != null:
 		add_child(pp)
+	# Phase 3 (Mark, 30 Dec 2026: "de room 15% kleiner"): the world shown GameView.A_ZOOM times as
+	# large as the HUD, on its own buffer, laid under the HUD by the palette pass (world_zoom.gd).
+	# Only with the pass on a screen; `--no-zoom` / `?zoom=0` to compare.
+	if pp != null and pp.on_target() and GameView.A_ZOOM > 1.0 and not config.get("no_zoom", false) and _web_param("zoom") != "0":
+		_zoom = StyleZoom.new()
+		_zoom.name = "StyleZoom"
+		_zoom.host = self
+		_zoom.is_hud_root = _zoom_hud_root
+		add_child(_zoom)
+		# (a screenshot is 1920 x 1080 and a recording 1280 x 720 whatever the window: the world's
+		# pixels as a screen of that size shows them)
+		pp.comp_scale = 3 if config.has("screenshot") else (2 if config.has("record") else 0)
+		pp.set_world(_zoom.texture())
+
+
+## Phase 3: style A's world zoom (world_zoom.gd), null when the world is not zoomed.
+var _zoom: StyleZoom = null
+
+
+## Phase 3: whether a child of this node draws on the HUD's side of the zoomed screen (the HUD, the
+## touch controls, the menus, a panel of its own layer); the rest is the world.
+func _zoom_hud_root(n: Node) -> bool:
+	return n != null and (n == _hud or n == _touch or n == _pause or n == _front or n == _dev or n is CanvasLayer or n is Control)
 
 
 ## The figure id of the character played, "" when the look has no sheet for it (or none at all,

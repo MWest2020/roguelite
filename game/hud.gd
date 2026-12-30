@@ -299,7 +299,7 @@ func _drop_words() -> void:
 
 
 func money_pop(amount: int, at: Vector2) -> void:
-	_pops.append([("+" if amount > 0 else "-") + tr("UI_BUDGET_AMOUNT") % str(absi(amount)), GameView.to_view(at) + Vector2(0, -26), POP_TIME, amount > 0])
+	_pops.append([("+" if amount > 0 else "-") + tr("UI_BUDGET_AMOUNT") % str(absi(amount)), GameView.to_view(at) + Vector2(0, -26) * GameView.vk(), POP_TIME, amount > 0])
 
 
 func toast(text: String, force := false, after_fight := false) -> void:
@@ -1525,13 +1525,13 @@ func _floor_ui() -> void:
 			var key := "STATUS_ONBOARDING" if sim.active_item == null or "card" in sim.active_item.tags else "STATUS_STRIKE"
 			if sim.active_item != null and sim.active_item.active.has("bubble"):
 				key = str(sim.active_item.active["bubble"])
-			_queue_bubble(GameView.to_view(sim.enemies.pos[e]) + Vector2(0, -44), tr(key), true, "card%d" % id)
+			_queue_bubble(GameView.to_view(sim.enemies.pos[e]) + Vector2(0, -44) * GameView.vk(), tr(key), true, "card%d" % id)
 	for t in _taunts:
 		for e in sim.enemies.count:
 			if sim.enemies.alive[e] != 0 and sim.enemies.type[e] == t[0]:
 				# Round 4: a boss's taunt waits while it acts out a move, like the barks.
 				if not _acting(e):
-					_queue_bubble(GameView.to_view(sim.enemies.pos[e]) + Vector2(0, -62), t[1], false, "taunt%d" % int(t[0]))
+					_queue_bubble(GameView.to_view(sim.enemies.pos[e]) + Vector2(0, -62) * GameView.vk(), t[1], false, "taunt%d" % int(t[0]))
 				break
 	for b in _barks:
 		var e := sim.enemies.slot_of(b[0])
@@ -1542,7 +1542,7 @@ func _floor_ui() -> void:
 		if e >= 0:
 			# v0.10: a chant is already the deep's own words: never drifted or swapped for a cry.
 			var said := tr(b[1]) if str(b[1]).begins_with("ELDRITCH_CHANT_") else speak(tr(b[1]), int(b[0]))
-			_queue_bubble(GameView.to_view(sim.enemies.pos[e]) + Vector2(0, -50), said, false, "bark%d" % int(b[0]))
+			_queue_bubble(GameView.to_view(sim.enemies.pos[e]) + Vector2(0, -50) * GameView.vk(), said, false, "bark%d" % int(b[0]))
 	for b in _free_bubbles:
 		if GameView.style_a and b.size() > 3 and b[3]:
 			# (the hero's own line: three pixels over his hair, wherever he walks)
@@ -1573,7 +1573,7 @@ func _floor_ui() -> void:
 			# (over the player it hid the item for sale).
 			_a_prompt = prompt
 		elif not prompt.is_empty():
-			_queue_bubble(GameView.to_view(sim.player_pos) + Vector2(0, -34), prompt, true)
+			_queue_bubble(GameView.to_view(sim.player_pos) + Vector2(0, -34) * GameView.vk(), prompt, true)
 		var ped = objects.pedestal_near()
 		if ped != null and ped.item != null:
 			_panel(tr(ped.item.name), tr(ped.item.flavor), 214.0)
@@ -1584,7 +1584,7 @@ func _floor_ui() -> void:
 			if p.kind == "shop":
 				var tag := tr("UI_BUDGET_AMOUNT") % str(p.text)
 				# (style A: on the plinth's front, not under it where the player stands)
-				var at := GameView.to_view(p.pos) + Vector2(0, 9.75 if GameView.style_a else 16.0)
+				var at := GameView.to_view(p.pos) + Vector2(0, 9.75 if GameView.style_a else 16.0) * GameView.vk()
 				var tw := GameView.text_size(_small, tag, SMALL_SIZE).x if _small != null else 0.0
 				if GameView.style_a:
 					# (the HUD is drawn over the figures: a tag the player stands in front of is
@@ -1616,7 +1616,7 @@ func _floor_ui() -> void:
 		var fin: Dictionary = pack.enemy_defs()[sim.floor.boss_type].get("finale", {}) if sim.floor != null and sim.floor.boss_type >= 0 else {}
 		if sim.player_pos.distance_to(sim.finale_pos) <= float(fin.get("reach", 48.0)):
 			# Improvement round: on touch it is three taps (each tap holds a second).
-			_queue_bubble(GameView.to_view(sim.finale_pos) + Vector2(0, -32), tr("FINALE_TAP" if touch_on else "FINALE_HOLD"), true, "finale")
+			_queue_bubble(GameView.to_view(sim.finale_pos) + Vector2(0, -32) * GameView.vk(), tr("FINALE_TAP" if touch_on else "FINALE_HOLD"), true, "finale")
 	if not GameView.style_a:
 		_minimap()
 	_boss_bar()
@@ -1744,7 +1744,7 @@ func _ticker(title: String, lines: PackedStringArray, left: float, title_colour 
 		if sim != null and sim.room != null and sim.room.has_door(2):
 			var dr := Rect2(sim.room.doors[2])
 			var sill := GameView.to_view(dr.position).y
-			low = minf(low, sill - A_DOOR_SPILL - h)
+			low = minf(low, sill - A_DOOR_SPILL * GameView.vk() - h)
 		var spots := [ticker_box(w, low, h), ticker_box(w, maxf(BAND + 3.0, _a_panel_end + 3.0), h)]
 		if _a_fight_on():
 			# (phase 3, f4 gate 3: "the floor's toast stays over the fight; the Fungus hidden under it
@@ -1873,20 +1873,23 @@ var _a_panel_end := 0.0
 ## room draws it, in layout units: 26 x 47 buffer pixels at his feet point, his hair and a pixel
 ## of air round it. (Before this round the boxes counted from the Core's position, which is
 ## the middle of his body: 21 units too high, so a box "clear of him" lay over his legs.)
+## (phase 3: while the world is zoomed, as large as the screen shows him, GameView.vk())
 func _a_hero_box() -> Rect2:
-	var feet := GameView.to_view(sim.player_pos) + Vector2(0, A_PLAYER_FEET)
-	return Rect2(feet.x - 14.0 * AUi.PX, feet.y - 50.0 * AUi.PX, 28.0 * AUi.PX, 52.0 * AUi.PX)
+	var k := GameView.vk()
+	var feet := GameView.to_view(sim.player_pos) + Vector2(0, A_PLAYER_FEET * k)
+	return Rect2(feet.x - 14.0 * AUi.PX * k, feet.y - 50.0 * AUi.PX * k, 28.0 * AUi.PX * k, 52.0 * AUi.PX * k)
 
 
 ## Style A: the body of colleague slot `e` (a boss is larger), as _a_hero_box.
 func _a_enemy_box(e: int) -> Rect2:
-	var feet := GameView.to_view(sim.enemies.pos[e]) + Vector2(0, A_FEET)
+	var k := GameView.vk()
+	var feet := GameView.to_view(sim.enemies.pos[e]) + Vector2(0, A_FEET * k)
 	if sim.enemies.rank[e] == 2:
 		# (phase 1d: a boss stands 68, its tallest drawing 79, a pixel of air)
 		# (phase 3, f4 gate 1: "a bubble sits across the boss's boots": its shadow and boots, eight
 		# pixels under the feet, count too)
-		return Rect2(feet.x - 30.0 * AUi.PX, feet.y - 81.0 * AUi.PX, 60.0 * AUi.PX, 89.0 * AUi.PX)
-	return Rect2(feet.x - 16.0 * AUi.PX, feet.y - 52.0 * AUi.PX, 32.0 * AUi.PX, 58.0 * AUi.PX)
+		return Rect2(feet.x - 30.0 * AUi.PX * k, feet.y - 81.0 * AUi.PX * k, 60.0 * AUi.PX * k, 89.0 * AUi.PX * k)
+	return Rect2(feet.x - 16.0 * AUi.PX * k, feet.y - 52.0 * AUi.PX * k, 32.0 * AUi.PX * k, 58.0 * AUi.PX * k)
 
 
 ## Phase 1d (the gate: "speech bubbles and the dialogue plate cover the fight"): what of the
@@ -1913,7 +1916,7 @@ func _a_fight() -> Array[Rect2]:
 		if sim.enemies.alive[e] != 0:
 			_a_fight_cache.append(_a_enemy_box(e))
 	var es := sim.eshots
-	var shot := 14.0 * AUi.PX
+	var shot := 14.0 * AUi.PX * GameView.vk()
 	# (a young shot is drawn on its way out of the hand, not where it is: both places count)
 	var shifts: Dictionary = shot_shift.call() if shot_shift.is_valid() else {}
 	for i in es.count:
@@ -1924,11 +1927,12 @@ func _a_fight() -> Array[Rect2]:
 			# A_LANE_S seconds, the lane it flies down)
 			_a_lane(v, GameView.to_view(es.pos[i] + es.vel[i] * A_LANE_S), shot)
 			var sh: Vector2 = shifts.get(i, Vector2.ZERO)
+			sh *= GameView.vk()
 			if sh.length_squared() > 1.0:
 				_a_fight_cache.append(Rect2(v.x + sh.x - shot / 2.0, v.y + sh.y - shot / 2.0, shot, shot))
 	for z in sim.zones:
 		if int(z[8]) == 1:
-			var r := float(z[1]) * GameView.SCALE
+			var r := float(z[1]) * GameView.SCALE * GameView.vk()
 			var c := GameView.to_view(z[0])
 			_a_fight_cache.append(Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0))
 	# (floor 5 gate 1: and the shockwaves on the floor, fx_view.a_ring_rects)
@@ -1944,7 +1948,7 @@ func _a_fight() -> Array[Rect2]:
 		var attacks: Array = sim.enemy_defs[sim.enemies.type[e]].get("attacks", [])
 		var a := int(sim.enemies.mv_attack[e])
 		if a < attacks.size() and str((attacks[a] as Dictionary).get("kind", "")) == "slam":
-			var r := float(attacks[a].get("radius", 80.0)) * GameView.SCALE
+			var r := float(attacks[a].get("radius", 80.0)) * GameView.SCALE * GameView.vk()
 			var c := GameView.to_view(sim.enemies.pos[e])
 			_a_fight_cache.append(Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0))
 	return _a_fight_cache
@@ -1981,8 +1985,9 @@ func _a_bodies(freed := false) -> Array[Rect2]:
 			out.append(_a_enemy_box(e))
 	if freed and freed_feet.is_valid():
 		for f in freed_feet.call():
-			var v: Vector2 = f - GameView.cam
-			out.append(Rect2(v.x - 16.0 * AUi.PX, v.y - 52.0 * AUi.PX, 32.0 * AUi.PX, 54.0 * AUi.PX))
+			var v: Vector2 = GameView.l_to_view(f)
+			var k := GameView.vk()
+			out.append(Rect2(v.x - 16.0 * AUi.PX * k, v.y - 52.0 * AUi.PX * k, 32.0 * AUi.PX * k, 54.0 * AUi.PX * k))
 	return out
 
 
@@ -2062,25 +2067,84 @@ func _queue_bubble(tip: Vector2, text: String, prompt := false, key := "") -> vo
 ## Lore round 3 (the review: "the pipers in the corners go off screen with no indicator, though they
 ## halve the damage he takes"): in a hall larger than the screen, a small lilac arrow at the
 ## screen's edge points at each piper (an enemy with a `pool`) the camera does not show.
+## Phase 3, style A's world zoomed (the screen shows 85% of the room, AGENTS.md rule 8: what is off
+## the screen must still be read): every colleague the screen does not show gets the arrow (a
+## piper lilac, the others the alert red), an enemy shot that is off the screen and flies into it
+## within OFF_SHOT_S seconds a small red pip on the edge where it comes in, and once the doors are
+## open a door the screen does not show a violet arrow.
+const OFF_SHOT_S := 0.5
 func _offscreen_marks() -> void:
-	if pack == null or sim.room == null or sim.room.screen.size == RoomLayout.SCREEN.size:
+	if pack == null or sim == null or sim.room == null:
+		return
+	if not GameView.zoom_on and sim.room.screen.size == RoomLayout.SCREEN.size:
 		return
 	# (inset, and below the invoice slip in the top right corner, so it never covers the HUD)
 	var lo := Vector2(9, 44)
 	var hi := Vector2(GameView.SIZE) - Vector2(9, 9)
+	var seen := Rect2(0.0, BAND, GameView.SIZE.x, GameView.SIZE.y - BAND)
+	# (zoomed, once the room's doors are open: a door the screen does not show, the way on's violet)
+	if GameView.zoom_on and sim.doors_open:
+		for d in sim.room.doors.size():
+			if not sim.room.has_door(d):
+				continue
+			var dr := Rect2(sim.room.doors[d])
+			var a := GameView.to_view(dr.position)
+			var r := Rect2(a, GameView.to_view(dr.end) - a)
+			if seen.intersects(r.grow(1.0)):
+				continue
+			_edge_arrow(r.get_center(), lo, hi, Color("#9558C0"))
 	for e in sim.enemies.count:
-		if sim.enemies.alive[e] == 0 or float(pack.enemy_defs()[sim.enemies.type[e]].get("pool", 0.0)) <= 0.0:
+		if sim.enemies.alive[e] == 0:
 			continue
-		var v := GameView.to_view(sim.enemies.pos[e]) + Vector2(0, -16)
-		if v.x >= 0.0 and v.y >= BAND and v.x < GameView.SIZE.x and v.y < GameView.SIZE.y:
+		var piper := float(pack.enemy_defs()[sim.enemies.type[e]].get("pool", 0.0)) > 0.0
+		if not piper and not GameView.zoom_on:
 			continue
-		var at := v.clamp(lo, hi).round()
-		var dir := (v - at).normalized()
-		var side := dir.orthogonal()
-		var pts := PackedVector2Array([at + dir * 8.0, at - dir * 3.0 + side * 6.0, at - dir * 3.0 - side * 6.0])
-		draw_colored_polygon(pts, Color("#14121C"))
-		var inner := PackedVector2Array([at + dir * 6.0, at - dir * 1.5 + side * 4.0, at - dir * 1.5 - side * 4.0])
-		draw_colored_polygon(inner, Color("#C9B2FF"))
+		var v := GameView.to_view(sim.enemies.pos[e]) + Vector2(0, -16) * GameView.vk()
+		if GameView.zoom_on and GameView.style_a:
+			if seen.intersects(_a_enemy_box(e)):
+				continue
+		elif v.x >= 0.0 and v.y >= BAND and v.x < GameView.SIZE.x and v.y < GameView.SIZE.y:
+			continue
+		_edge_arrow(v, lo, hi, Color("#C9B2FF") if piper else _c("alert"))
+	if not GameView.zoom_on:
+		return
+	var es := sim.eshots
+	var px := 1.0 / GameView.A_K
+	for i in es.count:
+		if es.dead[i] != 0:
+			continue
+		var v := GameView.to_view(es.pos[i])
+		if seen.has_point(v):
+			continue
+		var ahead := GameView.to_view(es.pos[i] + es.vel[i] * OFF_SHOT_S)
+		if not seen.has_point(ahead):
+			continue
+		# (where its line crosses into what is seen, a pixel inside)
+		var at := v
+		for j in 12:
+			var mid := v.lerp(ahead, 0.5)
+			if seen.has_point(mid):
+				ahead = mid
+			else:
+				v = mid
+			at = ahead
+		at = GameView.snap(at.clamp(Vector2(2.0, BAND + 2.0), Vector2(GameView.SIZE) - Vector2(2.0, 2.0)))
+		AUi.fill(self, Rect2(at - Vector2(3.0, 3.0) * px, Vector2(7.0, 7.0) * px), Color("#14121C"))
+		AUi.fill(self, Rect2(at - Vector2(2.0, 2.0) * px, Vector2(5.0, 5.0) * px), _c("alert"))
+
+
+## An arrow on the screen's edge (inside `lo`..`hi`) pointing at `v`, off the screen: an ink
+## triangle with `col` inside.
+func _edge_arrow(v: Vector2, lo: Vector2, hi: Vector2, col: Color) -> void:
+	var at := GameView.snap(v.clamp(lo, hi))
+	var dir := (v - at).normalized()
+	if dir == Vector2.ZERO:
+		return
+	var side := dir.orthogonal()
+	var pts := PackedVector2Array([at + dir * 8.0, at - dir * 3.0 + side * 6.0, at - dir * 3.0 - side * 6.0])
+	draw_colored_polygon(pts, Color("#14121C"))
+	var inner := PackedVector2Array([at + dir * 6.0, at - dir * 1.5 + side * 4.0, at - dir * 1.5 - side * 4.0])
+	draw_colored_polygon(inner, col)
 
 
 func _flush_bubbles() -> void:
@@ -2124,7 +2188,7 @@ func _bubble_a(tip: Vector2, text: String, prompt: bool, key: String) -> void:
 	# (floor 5 gate 1, agy: "bubbles overlap the back wall": a bubble stands on the floor, under the
 	# back wall's foot)
 	if sim != null and sim.room != null:
-		lo.y = maxf(lo.y, GameView.rect(Rect2(sim.room.inner)).position.y + A_WALL_FOOT - GameView.cam.y)
+		lo.y = maxf(lo.y, GameView.l_to_view(Vector2(0.0, GameView.rect(Rect2(sim.room.inner)).position.y + A_WALL_FOOT)).y)
 	var hi := Vector2(GameView.SIZE.x - size.x - 2.0, GameView.SIZE.y - size.y - 2.0)
 	var hero := _a_hero_box()
 	# (phase 1d: clear of the whole fight, every colleague, every enemy shot and zone, not only

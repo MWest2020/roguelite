@@ -797,11 +797,11 @@ func _a_telegraphs(ci: CanvasItem) -> void:
 func a_ring_rects() -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	for sl in _slams:
-		var r: float = sl[1] * GameView.SCALE
+		var r: float = sl[1] * GameView.SCALE * GameView.vk()
 		var c := GameView.to_view(sl[0])
 		out.append(Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0))
 	for rl in _rallies:
-		var r: float = rl[1] * GameView.SCALE
+		var r: float = rl[1] * GameView.SCALE * GameView.vk()
 		var c := GameView.to_view(rl[0])
 		out.append(Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0))
 	return out
@@ -957,11 +957,13 @@ func _draw() -> void:
 	if hurt_flash > 0.0:
 		var c: Color = pal.get("alert", Color(0.9, 0.2, 0.25))
 		c.a = 0.55 * hurt_flash / HURT_FLASH
-		var sz := Vector2(GameView.SIZE)
+		# (phase 3: round what the screen shows of the zoomed world, under the band)
+		var sz := GameView.view_size()
+		var band := 18.0 / GameView.vk()
 		for i in 4:
 			var cc := c
 			cc.a *= 1.0 - i * 0.22
-			draw_rect(Rect2(GameView.cam + Vector2(i, 18 + i), sz - Vector2(2 * i, 18 + 2 * i)), cc, false, 1.0)
+			draw_rect(Rect2(GameView.cam + Vector2(i, band + i), sz - Vector2(2 * i, band + 2 * i)), cc, false, 1.0)
 	var ring_c: Color = pal["player-shot"]
 	for r in _rings:
 		if GameView.style_a:

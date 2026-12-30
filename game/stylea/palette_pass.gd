@@ -54,6 +54,28 @@ render_mode unshaded, blend_disabled;
 void fragment() {
 	COLOR = vec4(shade(texture(TEXTURE, UV).rgb, ivec2(UV / TEXTURE_PIXEL_SIZE)), 1.0);
 }"
+## Phase 3, the world zoomed (world_zoom.gd): the window's picture is the HUD alone on a see-through
+## ground (its colours premultiplied, as a see-through picture is drawn), the world's is its own
+## buffer; this draw lays the HUD over the world shown `zoom` times as large, at the resolution of
+## the target (the screen's), each screen pixel taking the world's pixel and the HUD's pixel at its
+## centre, then the look-up. The dither's cells are the picture's own pixels: the world's under a
+## world pixel, the HUD's under the HUD.
+const SHADER_ZOOM := "shader_type canvas_item;
+render_mode unshaded, blend_disabled;
+" + LOOK + "
+uniform sampler2D world : filter_nearest, repeat_disable;
+uniform vec2 hud_size = vec2(640.0, 360.0);
+uniform vec2 world_size = vec2(544.0, 306.0);
+uniform float zoom = 1.0;
+void fragment() {
+	vec2 h = UV * hud_size;
+	vec4 top = texture(TEXTURE, UV);
+	vec2 w = h / zoom;
+	ivec2 wi = clamp(ivec2(floor(w)), ivec2(0), ivec2(world_size) - 1);
+	vec3 under = texelFetch(world, wi, 0).rgb;
+	vec3 c = top.rgb + under * (1.0 - top.a);
+	COLOR = vec4(shade(c, top.a > 0.5 ? ivec2(floor(h)) : wi), 1.0);
+}"
 ## The old way: a rectangle over the game that reads the screen back.
 const SHADER_SCREEN := "shader_type canvas_item;
 render_mode unshaded;
@@ -74,6 +96,13 @@ var _size := Vector2i.ZERO
 var _on_screen := Rect2i()
 var _web: JavaScriptObject
 var _t := 0.0
+## Phase 3: while the world is zoomed, its buffer (world_zoom.gd) and the draw that lays the HUD over
+## it; the size the target is drawn at (the screen's pixels of the game's rectangle, or for a
+## picture taken from it, comp_scale times 640 x 360: a screenshot 3, a recording 2).
+var _world: ViewportTexture = null
+var _zoom_material: ShaderMaterial
+var comp_scale := 0
+var _comp := Vector2i.ZERO
 
 
 ## `how`: "" (the pass), "copy" (no look-up), "screen" (the old way). Null when the look has no
@@ -119,6 +148,29 @@ static func shot(host: Node) -> Image:
 ## True while the window shows the second picture (not in a test without a screen, not the old way).
 func on_target() -> bool:
 	return _target.is_valid()
+
+
+## Phase 3: the world's own buffer while it is zoomed (null: as before, the window's picture alone).
+func set_world(tex: ViewportTexture) -> void:
+	_world = tex
+	if tex != null and _zoom_material == null:
+		var sh := Shader.new()
+		sh.code = SHADER_ZOOM
+		_zoom_material = ShaderMaterial.new()
+		_zoom_material.shader = sh
+		for k in ["lut", "plain"]:
+			_zoom_material.set_shader_parameter(k, _material.get_shader_parameter(k))
+	if tex != null:
+		_zoom_material.set_shader_parameter("world", tex)
+		_zoom_material.set_shader_parameter("hud_size", Vector2(GameView.A_SIZE))
+		_zoom_material.set_shader_parameter("world_size", Vector2(GameView.a_view_px()))
+		_zoom_material.set_shader_parameter("zoom", GameView.A_ZOOM)
+	if _item.is_valid():
+		RenderingServer.canvas_item_set_material(_item, (_zoom_material if tex != null else _material).get_rid())
+	_size = Vector2i.ZERO
+	_comp = Vector2i.ZERO
+	_on_screen = Rect2i()
+	_place()
 
 
 func _ready() -> void:
@@ -180,15 +232,21 @@ func _place() -> void:
 	var rs := RenderingServer
 	var root := _win.get_viewport_rid()
 	var size := Vector2i(_win.get_visible_rect().size)
-	if size != _size and size.x > 0 and size.y > 0:
-		_size = size
-		rs.viewport_set_size(_target, size.x, size.y)
-		rs.canvas_item_clear(_item)
-		rs.canvas_item_add_texture_rect(_item, Rect2(Vector2.ZERO, Vector2(size)), rs.viewport_get_texture(root))
 	# Where the window puts its picture: its transform to the screen without the canvas's own
 	# (the 4/3 of the layout). In the stretch mode the game uses ("viewport") that is the margin
 	# of the black bars and the scale of the picture.
 	var t := _win.get_final_transform() * _win.global_canvas_transform.affine_inverse()
+	# (phase 3, the world zoomed: the target is as large as the game's rectangle on the screen, or
+	# comp_scale times the buffer for a picture taken from it)
+	var comp := size
+	if _world != null:
+		comp = Vector2i(GameView.A_SIZE) * comp_scale if comp_scale > 0 else Vector2i((t.get_scale() * Vector2(size)).round())
+	if (size != _size or comp != _comp) and size.x > 0 and size.y > 0 and comp.x > 0 and comp.y > 0:
+		_size = size
+		_comp = comp
+		rs.viewport_set_size(_target, comp.x, comp.y)
+		rs.canvas_item_clear(_item)
+		rs.canvas_item_add_texture_rect(_item, Rect2(Vector2.ZERO, Vector2(comp)), rs.viewport_get_texture(root))
 	var rect := Rect2i(Vector2i(t.origin.round()), Vector2i((t.get_scale() * Vector2(_size)).round()))
 	rs.viewport_attach_to_screen(root, Rect2(), DisplayServer.INVALID_WINDOW_ID)
 	rs.viewport_set_update_mode(root, RenderingServer.VIEWPORT_UPDATE_ALWAYS)
