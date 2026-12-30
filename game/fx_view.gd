@@ -831,7 +831,7 @@ func _a_slam_dust(ci: CanvasItem) -> void:
 			continue
 		var k := clampi(floori(fill / 0.75 * A_SLAM_STEPS) + 1, 1, A_SLAM_STEPS)
 		var sweep := TAU * float(k) / float(A_SLAM_STEPS)
-		StyleFx.arc(ci, c, r, -PI / 2.0, -PI / 2.0 + sweep, StyleFx.DANGER_DARK, 2, StyleFx.DANGER_DARK, true)
+		StyleFx.arc(ci, c, r, -PI / 2.0, -PI / 2.0 + sweep, StyleFx.DANGER_DARK, 2, StyleFx.DANGER_DARK, true, true)
 
 
 ## A lane on the floor from `a` to `b`: dashes in the dark pink, filled up to `fill` in the pink,

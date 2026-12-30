@@ -630,7 +630,8 @@ func _draw_decor(room: RoomLayout) -> void:
 	# already stands there (a piece is placed only where it does not collide, as a wall piece is
 	# hung); the Helpdesk's plants stand in front of its cabinets as before, the game's own look too.
 	var corner_ok := _a_corner_free(taken)
-	var keep_clear := GameView.style_a and not look.is_empty()
+	# (floors 2-4 passed their gates with their rows as they were: the rule is floors 5-7's, A_SLIDE_LOOKS)
+	var keep_clear := GameView.style_a and look in A_SLIDE_LOOKS
 	if keep_clear:
 		for k in CORNER_DECOR.size():
 			var cs: Array = CORNER_DECOR[k]
@@ -750,7 +751,8 @@ func a_hangings() -> Array:
 		var rr: Rect2 = r
 		if rr.end.y <= WALL_FOOT + 12.0:
 			spans.append(Vector2(rr.position.x, rr.end.x))
-		else:
+		elif look in A_SLIDE_LOOKS:
+			# (floors 5-7 only: floors 2-4 kept their hangings as their gates saw them)
 			tall.append(rr)
 	spans.append_array(_a_note_spans())
 	# (the back door and its frame: nothing hangs over it)
