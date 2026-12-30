@@ -1172,6 +1172,264 @@
     "#C4C8CC": "#A8F0FF"
    },
    "note": "r3: the front lenses glow cyan as the side ones do"
+  },
+  {
+   "tag": "p3f6-sweater",
+   "op": "garment",
+   "at": "all",
+   "hip": 0.28,
+   "map": {
+    "#6A7182": "#3C9A48",
+    "#56607A": "#22603A",
+    "#415161": "#16382B"
+   },
+   "keep": [
+    "#828C91",
+    "#677072"
+   ],
+   "keep_grow": 2,
+   "keep_below": 0.6,
+   "note": "f6 g2: the jumper a dark green knit (the plants' ramp: light, base, shade); the trousers keep the charcoal-blue and the keyboard its greys: grey hair, grey-teal stage-2 skin, grey jumper and grey trousers on the server room's slate floor read only by the outline",
+   "neck": 0.7,
+   "keep_box": {
+    "u:0": [
+     -18,
+     -23,
+     -8,
+     -12
+    ],
+    "u:1": [
+     -18,
+     -23,
+     -8,
+     -12
+    ],
+    "u:2": [
+     -18,
+     -23,
+     -8,
+     -12
+    ],
+    "u:3": [
+     -18,
+     -23,
+     -8,
+     -12
+    ],
+    "u:4": [
+     -18,
+     -23,
+     -8,
+     -12
+    ],
+    "u:5": [
+     -18,
+     -23,
+     -8,
+     -12
+    ],
+    "u:6": [
+     -18,
+     -23,
+     -8,
+     -12
+    ],
+    "u:7": [
+     -18,
+     -23,
+     -8,
+     -12
+    ],
+    "u:8": [
+     -14,
+     -22,
+     -4,
+     -12
+    ],
+    "u:9": [
+     -14,
+     -22,
+     -4,
+     -12
+    ],
+    "u:25": [
+     -14,
+     -22,
+     -4,
+     -12
+    ],
+    "u:26": [
+     -14,
+     -22,
+     -4,
+     -12
+    ],
+    "u:10": [
+     -13,
+     -22,
+     -5,
+     -12
+    ],
+    "u:16": [
+     -13,
+     -22,
+     -5,
+     -12
+    ],
+    "u:17": [
+     -13,
+     -22,
+     -5,
+     -12
+    ],
+    "u:23": [
+     -13,
+     -22,
+     -5,
+     -12
+    ],
+    "u:24": [
+     -13,
+     -22,
+     -5,
+     -12
+    ],
+    "u:11": [
+     -17,
+     -23,
+     -8,
+     -13
+    ],
+    "u:19": [
+     -17,
+     -23,
+     -8,
+     -13
+    ],
+    "u:20": [
+     -15,
+     -21,
+     -6,
+     -13
+    ],
+    "u:21": [
+     -14,
+     -21,
+     -6,
+     -12
+    ],
+    "u:13": [
+     -17,
+     -23,
+     -9,
+     -13
+    ],
+    "u:22": [
+     -14,
+     -22,
+     -5,
+     -12
+    ],
+    "u:18": [
+     -12,
+     -21,
+     -5,
+     -12
+    ],
+    "u:14": [
+     -18,
+     -22,
+     -10,
+     -13
+    ],
+    "u:15": [
+     -19,
+     -21,
+     -11,
+     -12
+    ]
+   },
+   "note_keep": "from behind the keyboard is drawn in the jumper's own greys: its box per drawing (u:12 shows none)"
+  },
+  {
+   "tag": "p3f6-sweater-back",
+   "op": "recolour",
+   "at": [
+    0,
+    13
+   ],
+   "box": [
+    -20,
+    -60,
+    20,
+    -31
+   ],
+   "map": {
+    "#3C9A48": "#6A7182",
+    "#22603A": "#56607A",
+    "#16382B": "#415161"
+   },
+   "note": "f6 g2: the open mouth of the side recoil keeps its grey (the garment rule took it for the jumper)"
+  },
+  {
+   "tag": "p3f6-sweater-back",
+   "op": "recolour",
+   "at": [
+    1,
+    22
+   ],
+   "box": [
+    9,
+    -24,
+    22,
+    -8
+   ],
+   "map": {
+    "#3C9A48": "#6A7182",
+    "#22603A": "#56607A",
+    "#16382B": "#415161"
+   },
+   "note": "f6 g2: the keyboard's edge in the front stagger keeps its grey (the garment rule took it for the jumper)"
+  },
+  {
+   "tag": "p3f6-sweater-back",
+   "op": "recolour",
+   "at": [
+    2,
+    14
+   ],
+   "box": [
+    -10,
+    -45,
+    5,
+    -31
+   ],
+   "map": {
+    "#3C9A48": "#6A7182",
+    "#22603A": "#56607A",
+    "#16382B": "#415161"
+   },
+   "note": "f6 g2: the nape of the freed drawing from behind keeps its grey (the garment rule took it for the jumper)"
+  },
+  {
+   "tag": "p3f6-sweater-back",
+   "op": "recolour",
+   "at": [
+    2,
+    15
+   ],
+   "box": [
+    -10,
+    -45,
+    10,
+    -31
+   ],
+   "map": {
+    "#3C9A48": "#6A7182",
+    "#22603A": "#56607A",
+    "#16382B": "#415161"
+   },
+   "note": "f6 g2: the nape of the freed drawing from behind keeps its grey (the garment rule took it for the jumper)"
   }
  ],
  "hand": {

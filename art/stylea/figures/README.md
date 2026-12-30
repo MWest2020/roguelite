@@ -232,3 +232,24 @@ Phase 3, floors 6 and 7 pre-gate (the CTO and the CEO; no new pictures, all by r
   (a smaller, stooped man on a cane) is the windup's cane pose; reorg's follow-through is the picture's own again (the club
   planted, both hands), possessed by the stage-2 skin, its tentacles laid in from the way back up; the back in-between
   without the club is made by rule; ceo_dash's crouched hold coils (`mv_live` sinks).
+
+Phase 3, floor 6 gate round 2 (the floor-6 colleagues; no new pictures, all by rule or as fixes data):
+
+- **The Developer's laptop stays at his chest** through the side blow: the contact drawings (11, 19) hold it under the
+  throwing arm where the windup and the recovery hold it (at the hip it jumped 6 px down and back for two drawings). The
+  side blow, its in-betweens and the way back up take the walk's head (`swap_head` s: the hair flattened to a cap in 20 and
+  12); the front walk lifts its foot less and swings the free arm more (`rig` `raise_d` 1.8, `arm_d` 2.5).
+- **The Plumber keeps his wrench hand and eases up**: the way back up (21) is an in-between by rule, the stance's body a
+  pixel forward on the windup's wider legs (op `graft`), the wrench in the same hand swung down to his side (drawn by
+  hand, `art`); its head is 2 px over the crouch's and 2 under the walk's (it was at walk height, a 4 px pop from the
+  crouch, and the wrench went from in front of him to behind in one drawing). Front and back, 21 is a 2 px crouch of its
+  own drawing (op `lean`, `by` [0, 2]). The side way into the windup (16) is the in-between the snap lacked: the arm
+  straight back at shoulder height, the wrench up (drawn by hand on the pull-back's body). The violet tentacle over the
+  raised arm's shoulder is the sleeve's grey (in the stage-2 skin it stayed a violet stripe), and a yellow speck on one
+  walk frame's nose is gone.
+- **The Programmer's jumper is green** (op `garment` in `sheet_ops`): grey hair, a grey-teal stage-2 face, a grey jumper
+  and grey trousers on the server room's slate floor read only by the outline. The jumper takes the plants' ramp (light,
+  base, shade), between the collar and the hips by shares of the figure's height, so a crouch has its hips lower; the
+  trousers keep the charcoal-blue. The keyboard is drawn in the jumper's own greys: from the side and the front it is kept by
+  its own lighter greys (`keep`), from behind by a box per drawing (`keep_box`); four drawings put back what the rule took
+  (an open mouth, a nape, the keyboard's edge in one stagger).
