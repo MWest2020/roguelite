@@ -1079,13 +1079,20 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
                 piece = piece[:, ::-1]
             for cell in cells(o["to"]):
                 ax, ay = o.get("at", [o["box"][0], o["box"][1]])
-                dst = view(cell)[foot[1] + ay:foot[1] + ay + piece.shape[0], foot[0] + ax:foot[0] + ax + piece.shape[1]]
-                m = piece[..., 3] > 0
+                # (clipped to the cell: a piece laid partly outside it keeps what falls inside)
+                ty, tx = foot[1] + ay, foot[0] + ax
+                sy, sx = max(-ty, 0), max(-tx, 0)
+                pc = piece[sy:, sx:]
+                ty, tx = ty + sy, tx + sx
+                pc = pc[:max(min(pc.shape[0], ch - ty), 0), :max(min(pc.shape[1], cw - tx), 0)]
+                dst = view(cell)[ty:ty + pc.shape[0], tx:tx + pc.shape[1]]
+                piece_c = pc
+                m = piece_c[..., 3] > 0
                 if o.get("under"):
                     m &= dst[..., 3] == 0
                 if o.get("only"):
                     m &= dst[..., 3] > 0
-                dst[m] = piece[m]
+                dst[m] = piece_c[m]
         elif kind == "erase":
             for cell in cells(o["at"]):
                 y0, y1, x0, x1 = box_of(o.get("box", [-cw, -ch, cw, ch]))
@@ -1464,6 +1471,16 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
                 # (only a slab held over the head, the highest thing of the drawing, standing taller than wide)
                 if (lab == big).sum() < 30 or xs.max() - xs.min() >= ys.max() - ys.min() or ys.min() > top + 8:
                     continue
+                # (phase 3, round 2: a screen cut in two by a thumb or the bezel's line is one slab: the other patches of the
+                # screen's colours beside it, at its height, belong to it)
+                slab = lab == big
+                for j in range(1, nl + 1):
+                    if j == big:
+                        continue
+                    jy, jx = np.where(lab == j)
+                    if jy.min() <= ys.max() and jy.max() >= ys.min() and (jx.max() >= xs.min() - 8 and jx.min() <= xs.max() + 8):
+                        slab |= lab == j
+                ys, xs = np.where(slab)
                 x0, x1, y0, y1 = max(xs.min() - 1, 0), xs.max() + 3, max(ys.min() - 4, 0), ys.max() + 1
                 box = np.zeros_like(al)
                 box[y0:y1 + 1, x0:x1 + 1] = True
@@ -1482,11 +1499,12 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
                 # (the tablet at the height of the slab's middle, in front of the raised arm, whose hand it hides; what of
                 # the arm stood above it goes)
                 bx, by = cx - w_ // 2, (ys.min() + ys.max()) // 2 - h_ // 2 + int(o.get("dy", 0))
-                v[:max(by + 2, 0), max(bx - 2, 0):min(bx + w_ + 2, cw)] = 0
+                ca, cb = max(min(bx - 2, x0 - 6), 0), min(max(bx + w_ + 2, x1 + 1), cw)
+                v[:max(by + 2, 0), ca:cb] = 0
                 # (an arm cut by that clear gets its outline back where it was cut)
                 yc = by + 1
                 if 0 <= yc < ch - 1:
-                    xa, xb = max(bx - 2, 0), min(bx + w_ + 2, cw)
+                    xa, xb = ca, cb
                     below = (v[yc + 1, xa:xb, 3] > 0) & ~(v[yc + 1, xa:xb, :3] == INK).all(-1)
                     v[yc, xa:xb][below] = (*INK, 255)
                 for j, line in enumerate(spr):

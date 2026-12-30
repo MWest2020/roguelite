@@ -108,12 +108,13 @@
   "viral_bounce:u3"
  ],
  "move_scale": {
-  "cause_call": 1.38,
-  "pivot_dash": 1.21,
+  "cause_call": 1.35,
+  "pivot_dash": 1.28,
   "repost_ring": 1.42,
   "_doc": "the moves keep their own heads (the tablet moves with the arms), so the head fit cannot size them: each is sized so its way back up (the tablet over his head again) stands as tall as the walk",
-  "allhands_slam": 1.18,
-  "viral_bounce": 1.4
+  "allhands_slam": 1.29,
+  "viral_bounce": 1.4,
+  "_doc_p3": "phase 3: allhands_slam, cause_call and pivot_dash drawn again; sized anew so the way back up stands as tall as the front idle (87 px with the tablet)"
  },
  "mv_grid": {
   "repost_ring": [
@@ -126,7 +127,18 @@
     6
    ]
   ],
-  "_doc": "repost_ring came with eight poses a row: windup (puffed, hugging the tablet), blow, the arms bending, the follow-through, the way back up; its sixth pose is drawn not possessed and is not used"
+  "_doc": "repost_ring came with eight poses a row: windup (puffed, hugging the tablet), blow, the arms bending, the follow-through, the way back up; its sixth pose is drawn not possessed and is not used",
+  "cause_call": [
+   8,
+   [
+    0,
+    2,
+    3,
+    4,
+    7
+   ]
+  ],
+  "_doc_p3": "phase 3: cause_call drawn again came with eight poses a row; used: the windup, the tablet swept out (the blow), at the chest (just after), at the chest turned (the follow-through: the screen still out; the hugged poses showed its blank back, f4 gate g1 agy), the way back up"
  },
  "ops": [
   {
@@ -201,10 +213,6 @@
     [
      1,
      16
-    ],
-    [
-     1,
-     17
     ],
     [
      1,
@@ -565,14 +573,6 @@
     ],
     [
      0,
-     8
-    ],
-    [
-     0,
-     18
-    ],
-    [
-     0,
      20
     ],
     [
@@ -598,10 +598,6 @@
     [
      0,
      26
-    ],
-    [
-     0,
-     27
     ],
     [
      0,
@@ -4710,6 +4706,92 @@
     "m": "#3A3F4E"
    },
    "_doc": "the moves' side drawings that hold it over his head; not repost_ring's blow and recovery (35-37, 39), where both raised hands hold the slab by its far edge and the rule left pieces of it"
+  },
+  {
+   "tag": "tone",
+   "op": "shade",
+   "at": [
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     19
+    ]
+   ],
+   "box": [
+    -24,
+    -84,
+    24,
+    -38
+   ],
+   "light": "#F6C8A0",
+   "mid": "#E0A07A",
+   "grow": -2,
+   "_doc": "phase 3: the blow drawn again came lighter in the face at the contact (drift tone +7): the lit patch two rings smaller"
+  },
+  {
+   "tag": "tone",
+   "op": "shade",
+   "at": [
+    [
+     1,
+     12
+    ],
+    [
+     1,
+     20
+    ]
+   ],
+   "box": [
+    -24,
+    -84,
+    24,
+    -38
+   ],
+   "light": "#F6C8A0",
+   "mid": "#E0A07A",
+   "grow": -1
+  },
+  {
+   "tag": "key-fringe",
+   "op": "recolour",
+   "at": "all",
+   "map": {
+    "#16382B": "#14121C"
+   },
+   "_doc": "phase 3 (f4 gate g1 agy: stray dark-green pixels along his hair, lapels and trousers): the green screen's fringe read as the darkest green; it is the outline"
+  },
+  {
+   "tag": "key-fringe",
+   "sheet": "moves",
+   "op": "recolour",
+   "at": "all",
+   "map": {
+    "#16382B": "#14121C"
+   }
+  },
+  {
+   "tag": "tone",
+   "sheet": "moves",
+   "op": "shade",
+   "at": [
+    [
+     1,
+     17
+    ]
+   ],
+   "box": [
+    -24,
+    -84,
+    24,
+    -38
+   ],
+   "light": "#F6C8A0",
+   "mid": "#E0A07A",
+   "grow": -1,
+   "_doc": "phase 3: the redrawn moves' faces lit as the stance (drift tone)"
   }
  ],
  "drift": {
@@ -4733,9 +4815,13 @@
    [
     0,
     40
+   ],
+   [
+    0,
+    8
    ]
   ],
-  "_doc_tone_ok": "moves [0, 40]: the bounce's way in from the side is his front windup half turned (spin-turn); looked at, the face matches, its brown hair tips the measure"
+  "_doc_tone_ok": "moves [0, 40]: the bounce's way in from the side is his front windup half turned (spin-turn); looked at, the face matches, its brown hair tips the measure; moves [0, 8]: allhands_slam's follow-through from the side, bent low: looked at, the face is the stance's, the brown hair tips the measure"
  },
  "hand": {
   "s": [

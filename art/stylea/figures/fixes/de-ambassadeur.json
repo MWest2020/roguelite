@@ -156,6 +156,75 @@
     "b": "#C22670"
    },
    "above": -6
+  },
+  {
+   "tag": "p3-eyes",
+   "op": "cyan_eyes",
+   "at": [
+    [
+     0,
+     16
+    ],
+    [
+     0,
+     10
+    ],
+    [
+     0,
+     17
+    ],
+    [
+     0,
+     23
+    ],
+    [
+     0,
+     24
+    ],
+    [
+     1,
+     16
+    ],
+    [
+     1,
+     10
+    ],
+    [
+     1,
+     17
+    ],
+    [
+     1,
+     23
+    ],
+    [
+     1,
+     24
+    ],
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     19
+    ],
+    [
+     1,
+     20
+    ],
+    [
+     1,
+     12
+    ]
+   ],
+   "box": [
+    -20,
+    -60,
+    20,
+    -30
+   ],
+   "_doc": "phase 3 (f4 gate g1 agy: the eye glow went grey in the overhead windup): the windup's eyes the possessed cyan; so do the front blow's"
   }
  ],
  "drift": {

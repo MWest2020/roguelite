@@ -302,6 +302,82 @@
     42,
     42
    ]
+  },
+  {
+   "tag": "p3-aim",
+   "op": "cell",
+   "to": [
+    [
+     1,
+     16
+    ]
+   ],
+   "from": [
+    1,
+    12
+   ],
+   "by": [
+    0,
+    0
+   ],
+   "_doc": "phase 3 (f4 gate g1 agy: in the front shout the megaphone pointed sideways while the fan went down): from the front the windup raises it at the viewer: the way in is the blow's lowered drawing, the held windup the contact drawing a pixel back up"
+  },
+  {
+   "tag": "p3-aim",
+   "op": "cell",
+   "to": [
+    [
+     1,
+     10
+    ],
+    [
+     1,
+     17
+    ],
+    [
+     1,
+     23
+    ],
+    [
+     1,
+     24
+    ]
+   ],
+   "from": [
+    1,
+    11
+   ],
+   "by": [
+    0,
+    -1
+   ]
+  },
+  {
+   "tag": "p3-aim",
+   "op": "cell",
+   "to": [
+    [
+     1,
+     13
+    ],
+    [
+     1,
+     22
+    ],
+    [
+     1,
+     18
+    ]
+   ],
+   "from": [
+    1,
+    8
+   ],
+   "by": [
+    0,
+    0
+   ],
+   "_doc": "and his front hit is his stance (the megaphone at the viewer), as from the side"
   }
  ]
 }
