@@ -37,10 +37,12 @@ the HUD at its whole-number scale as before, the world's finished picture 20/17 
 screen pixel taking the world pixel at its centre, unfiltered, then the look-up. So no sprite is
 ever scaled or drawn between pixels on its buffer, no colour comes between two pixels, and every
 world pixel is one block of the screen's pixels: at 1920 x 1080 three or four across (3.53 on
-average), at 1280 x 720 two or three. The blocks' pattern is fixed to the screen, not to a sprite,
-so a figure does not shimmer as it walks; only a camera move shifts the world under it. At 1x (a
-window under 1280 x 720) a world pixel is one or two screen pixels: there the zoom costs
-evenness, as the touch layout's fractional stretch already does. A screenshot is made at 1920 x
+average), at 1280 x 720 two or three. Which blocks are three and which four is fixed to the
+screen, so what moves over the screen (a figure walking, the world under a camera move) shows a
+column or a row one screen pixel wider or narrower as it goes: at 1080p one screen pixel in 3.5,
+never a pixel of the art lost or doubled. At 1x (a window under 1280 x 720) a world pixel is one
+or two screen pixels: there the zoom costs evenness, as the touch layout's fractional stretch
+already does. A screenshot is made at 1920 x
 1080 and a recording at 1280 x 720, whatever the window. Without a screen (the tests) or without
 the palette pass there is no zoom; `--no-zoom` / `?zoom=0` turns it off to compare, and
 `A_ZOOM = 1.0` turns it off for good (the one number to tune: 20/17 keeps the window whole
@@ -48,12 +50,13 @@ pixels; 8/7 would be 560 x 315, 7/6 is not whole).
 
 The camera (`main.gd` `_update_zoom_cam`) keeps the hero in the middle of what is seen across and
 60% of the way down under the HUD's band (`ZOOM_FOCUS_Y`: the back wall, the room's face and its
-doors, stays in sight longer than the front strip), pulled towards a boss as the hall camera is (arena `camera`), eased (0.12 a frame),
-on whole buffer pixels, and stops at the edges of the room's frame (an ordinary room's 640 x 360,
-a hall's own larger picture): a wall, and a door in it, is on the screen whenever the hero is near
-it. In a closet or a hall it keeps to the open part and its doors with their walls, and what of
-that fits on the screen stands in the middle of it (a corridor from top to bottom stays centred). The pointer aims through it (`main.gd` `_mouse_world`). What the screen does not show is
-marked on its edge (§11).
+doors, stays in sight longer than the front strip), pulled towards a boss as the hall camera is
+(arena `camera`), eased (0.12 a frame), on whole buffer pixels, and stops at the edges of the
+room's frame (an ordinary room's 640 x 360, a hall's own larger picture): a wall, and a door in
+it, is on the screen whenever the hero is near it. In a closet or a hall it keeps to the open part
+and its doors with their walls, and what of that fits on the screen stands in the middle of it (a
+corridor from top to bottom stays centred). The pointer aims through it (`main.gd`
+`_mouse_world`). What the screen does not show is marked on its edge (§11).
 
 Motion on top of the frames is allowed only in whole pixels: a one-pixel drop, a two-pixel
 knock-back, a white frame for a hit, flicker for leaving. No squash, no lean, no rotation, no
