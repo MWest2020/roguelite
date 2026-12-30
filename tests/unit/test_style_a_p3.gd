@@ -507,3 +507,17 @@ func test_the_style_only_shots_leave_the_game_look_alone() -> void:
 		eq(looks.get(id), theirs[id], "look on: %s throws what it did" % id)
 	m_off.free()
 	m_on.free()
+
+
+## Phase 3, floor 5: a bounce's hop is a parabola of whole pixels, on the floor at each leg's ends,
+## its height at the middle.
+func test_a_bounce_hops_in_whole_pixels() -> void:
+	eq(StyleFigures.bounce_lift(0, 24, 6), 0, "on the floor as a leg starts")
+	eq(StyleFigures.bounce_lift(12, 24, 6), 6, "its height at the middle of the leg")
+	eq(StyleFigures.bounce_lift(24, 24, 6), 0, "on the floor again as the next leg starts")
+	var prev := -1
+	for t in 13:
+		var h := StyleFigures.bounce_lift(t, 24, 6)
+		check(h >= prev, "rising through the first half (%d at %d)" % [h, t])
+		prev = h
+	eq(StyleFigures.bounce_lift(5, 0, 6), 0, "no leg: no lift")
