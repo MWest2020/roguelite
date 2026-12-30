@@ -184,6 +184,14 @@ Phase 3, floor 5 gate round 2 (the two floor-5 bosses; no new pictures, all by r
   `main:8`, a `paste` `from_sheet` for the recovery); printer_bounce crouches before the hop and lands in the crouch
   (op `stretch`); toner_spray opens a hatch with a nozzle and bursts pink toner from it (ops `p3g2-toner`), and its
   shots leave the nozzle (`hand`); the hot phase is one warm step per casing step, its light greys included.
+- **The Big Printer, one machine from every side** (floor 6, after the f5 gate round 3): the side row is the front row turned by
+  rule (op `turn` in `sheet_ops`, every column of the main and the moves sheet): a few flat face columns out (`drop`), a flank of
+  `flank` pixels on the trailing side whose rows are the face's own left edge (`flank_map`, a step darker; `seam` for the corner;
+  `top` names the lid's top surface, which runs on round the corner), the ear and cable moved out, the far foot where the front's left
+  foot stands, `dx` so the box keeps its middle. Heights, lid line and feet are the front's, so a turn changes no height (it was 8 px
+  and another chassis). toner_spray's burst is twice the size and three drawings, the lid kicks two pixels then one (`lift`), the box
+  jolts back; from the side the burst goes forward from a nozzle, from behind it shows at both sides of the base. The hot phase is
+  scorched, not lit: muted warm steps (peach, terracotta, rust, burnt brown), one per casing step, the paper and the lid top white.
 
 - **The CTO** (floors 6 and 7; `fixes/boss-cto.json`): his tablet in his left hand in every drawing (the back hit, its
   stagger and the way back up mirrored or made by rule; its edge laid into the back in-between and recovery). The recoil

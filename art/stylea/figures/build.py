@@ -1034,6 +1034,9 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
           from yl down) under the upper body of another (its rows above yu, laid so that yu falls on yl), moved dx;
           "band": true takes the whole other drawing down to row "hips" and from there only the walk's legs, as wide as its feet
       {"op": "loose", "at": cell or [cells], "keep": n}          drops every piece not joined to the largest `n` (default 1)
+      {"op": "turn", "from_row": 1, "to_row": 0, "cols": "all", "at_x": x, "flank": n, "drop": [x, ...], "flank_map": {...},
+       "seam": {...}, "top": [...], "dx": n}   phase 3, f6: a box's side row from its front row by rule (a flank of n pixels
+          left of column at_x, its rows the face's own left edge through flank_map, the corner through seam; see the op)
       {"op": "lift", "at": cell or [cells], "line": y, "x": [x0, x1], "by": n, "fill": ["#RRGGBB", ...]}   phase 3: what is
           above row "line" between columns x0 and x1 lifted n pixels, the band it leaves filled (a lid that rises over
           the paper, the last colour at the bottom, ink at both ends)
@@ -1287,6 +1290,84 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
                     v[y, xa + 1:xb] = col + (255,)
                     v[y, xa] = INK + (255,)
                     v[y, xb] = INK + (255,)
+        elif kind == "turn":
+            # (phase 3, f6: the Big Printer's side row was another machine, a taller box on four long legs: every turn
+            # popped 5-8 px) a box's side row made from its front row by rule, so the three facings are one machine:
+            # the front drawing with the columns "drop" (from the foot point) taken out of its face (foreshortened), a
+            # flank "flank" pixels wide on the trailing (left) side, each row the colour of the face's own left edge
+            # (the lid, the bands, the base wrap round the corner), the corner a step darker ("seam" map, the lid's top
+            # surface has none), what is left of the body (an ear, a cable) and the near feet laid out with it, the far
+            # foot where the front's left foot stood; everything moved "dx" so the box keeps its middle. The heights,
+            # the feet and the soles are the front's, so a turn changes no height.
+            fr, tr = int(o.get("from_row", 1)), int(o.get("to_row", 0))
+            F = int(o["flank"])
+            drop = [foot[0] + int(d) for d in o.get("drop", [])]
+            seam_map = {hx(a): hx(b) for a, b in o.get("seam", {}).items()}
+            flank_map = {hx(a): hx(b) for a, b in o.get("flank_map", {}).items()}
+            xs0 = foot[0] + int(o["at_x"])
+            top_c = [hx(c) for c in o.get("top", [])]
+            dx = int(o.get("dx", 0))
+            cs = range(px.shape[1] // cw) if o.get("cols", "all") == "all" else o["cols"]
+            for c in cs:
+                src = view([fr, c])
+                keep = [x for x in range(cw) if x not in drop]
+                S = np.zeros((ch, cw + F + 4, 4), px.dtype)
+                S[:, :len(keep)] = src[:, keep]
+                xs = xs0
+                mx = foot[0] - sum(1 for d in drop if d < foot[0])     # the middle column after the drops
+                O = np.zeros_like(S)
+                solid = S[..., 3] > 0
+                is_ink = solid & (S[..., 0] == INK[0]) & (S[..., 1] == INK[1]) & (S[..., 2] == INK[2])
+                body = [y for y in range(ch) if solid[y, mx]]
+                top_b = min(body) if body else ch
+                bot_b = max(body) if body else -1
+                for y in range(ch):
+                    row = S[y]
+                    if top_b <= y <= bot_b and solid[y, mx]:
+                        # the face's left edge in this row: the first drawn pixel from the seam column on (a rounded lid
+                        # corner starts a few columns in); its first interior colours give the flank's colour
+                        j = next((k for k in range(0, 6) if solid[y, xs + k]), None)
+                        if j is None:
+                            O[y, :xs] = row[:xs]
+                            O[y, xs + F:xs + F + cw - xs] = row[xs:cw]
+                            continue
+                        e = xs + j
+                        if is_ink[y, mx]:
+                            col = INK
+                        else:
+                            inner = [tuple(row[x, :3]) for x in range(e + 1, e + 5) if solid[y, x] and not is_ink[y, x]]
+                            col = max(set(inner), key=inner.count) if inner else INK
+                        O[y, :e + 1] = row[:e + 1]
+                        fc = flank_map.get(col, col)
+                        O[y, e + 1:e + 1 + F] = fc + (255,)
+                        O[y, e + 1 + F:e + 1 + F + cw - e - 1] = row[e + 1:cw]
+                        O[y, e + F] = seam_map.get(col, col) + (255,)
+                        if col in top_c:
+                            # (the lid's top runs on round the corner: the face's own rounded corner and its shading go)
+                            for x in range(e + 1 + F, e + 4 + F):
+                                if O[y, x, 3] and tuple(O[y, x, :3]) != col and sum(O[y, x, :3]) < 600:
+                                    O[y, x, :3] = col
+                    elif y > bot_b:
+                        # feet: the far foot where the front's left foot stood, the near ones moved out with the face
+                        O[y, :mx] = row[:mx]
+                        sh = row[xs:cw]
+                        m = sh[..., 3] > 0
+                        O[y, xs + F:xs + F + sh.shape[0]][m] = sh[m]
+                    else:
+                        O[y, :xs] = row[:xs]
+                        O[y, xs + F:xs + F + cw - xs] = row[xs:cw]
+                # the flank's own outline below it (the base's bottom edge), where the rows above left it open
+                for x in range(xs, xs + F + 1):
+                    ys = np.where(O[:, x, 3] > 0)[0]
+                    ys = ys[ys <= bot_b] if len(ys) else ys
+                    if len(ys) and ys.max() + 1 < ch and O[ys.max() + 1, x, 3] == 0:
+                        O[ys.max() + 1, x] = INK + (255,)
+                out = np.zeros_like(src)
+                for x in range(cw):
+                    sx = x - dx
+                    if 0 <= sx < O.shape[1]:
+                        out[:, x] = O[:, sx]
+                view([tr, c])[:] = out
         elif kind == "loose":
             for cell in cells(o["at"]):
                 v = view(cell)
