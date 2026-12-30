@@ -109,7 +109,9 @@ PHASE = {
     # The CEO's navy pinstripe suit turns gold, step for step (he shares floor 7 with the CTO, whose late phase is violet,
     # and the board room's floor is a dark crimson, so a red suit would sink into it).
     "boss-ceo": ("gold", {"#1E2230": "#282419", "#2B3140": "#413917", "#3A3F4E": "#8A6A10", "#415161": "#C89440", "#56607A": "#D9A51E"}),
-    "boss-cto": ("glitch", {"#1E2230": "#24163F", "#2B3140": "#3F2578", "#3A3F4E": "#624C8C", "#415161": "#9558C0"}),
+    "boss-cto": ("glitch", {"#1E2230": "#24163F", "#2B3140": "#3F2578", "#3A3F4E": "#483B58", "#415161": "#6B3FD8"}),
+    # (code review f6 H1: #624C8C and #9558C0 are the violet beam's floor tones, indices 97-98, kept for the light;
+    # figures stay on indices 95 and below: the same lightness from the figure ramps)
 }
 # (phase 3, f5 gate g2: the CFO read as the least possessed figure of his floor, warm tan skin and dull violet tentacles
 # among stage-2 colleagues in grey-teal with bright cyan tendrils) A boss that is possessed as far as its floor: its own
