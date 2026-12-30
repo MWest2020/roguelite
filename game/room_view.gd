@@ -686,17 +686,39 @@ func a_hangings() -> Array:
 			if nt != null:
 				var nx := GameView.to_screen(p.pos).x
 				spans.append(Vector2(nx - nt.get_width() / 2.0, nx + nt.get_width() / 2.0))
+	# (the back door and its frame: nothing hangs over it)
+	if sim.room.has_door(0):
+		var dr := GameView.rect(Rect2(sim.room.doors[0]))
+		spans.append(Vector2(dr.position.x - 4.0, dr.end.x + 4.0))
+	var wall_x := Vector2(GameView.rect(Rect2(sim.room.inner)).position.x + 12.0, GameView.rect(Rect2(sim.room.inner)).end.x - 12.0)
 	for h in rows:
 		# (four layout units of air: a hanging that nearly touched an easel read as pressed flat to it)
 		var x0 := float(h["span"][0]) / GameView.A_K - 4.0
 		var x1 := float(h["span"][1]) / GameView.A_K + 4.0
-		var free := true
-		for sp in spans:
-			if sp.y > x0 and sp.x < x1:
-				free = false
+		# (floor 4's gate round 2: a piece that lights the room, the softbox, a wall screen, moves
+		# along the wall to the nearest free place, up to 48 pixels, rather than go dark)
+		var tries: Array = [0] if h.get("light", null) == null else [0, -8, 8, -16, 16, -24, 24, -32, 32, -40, 40, -48, 48]
+		for dx_px in tries:
+			var dx := float(dx_px) / GameView.A_K
+			if x0 + dx < wall_x.x or x1 + dx > wall_x.y:
+				continue
+			var free := true
+			for sp in spans:
+				if sp.y > x0 + dx and sp.x < x1 + dx:
+					free = false
+					break
+			if free:
+				var hv: Dictionary = h if dx_px == 0 else h.duplicate(true)
+				if dx_px != 0:
+					hv["at"][0] = int(hv["at"][0]) + int(dx_px)
+					hv["light"][0] = float(hv["light"][0]) + float(dx_px)
+				_hang_vis.append(hv)
+				# (and what hangs takes its place: the next piece keeps clear of it)
+				spans.append(Vector2(x0 + dx, x1 + dx))
 				break
-		if free:
-			_hang_vis.append(h)
+	# (the ones with a halo first: a piece beside one hangs over the halo's plaster, never under it)
+	var lit: Array = _hang_vis.filter(func(v): return v.get("light", null) != null)
+	_hang_vis = lit + _hang_vis.filter(func(v): return v.get("light", null) == null)
 	return _hang_vis
 
 

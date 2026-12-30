@@ -954,6 +954,41 @@ def look_furniture(look: str) -> dict:
     return out
 
 
+# Phase 3 (floor 4's gate round 2: Marketing's template rooms still stood the Helpdesk's double
+# desk with beige monitors): a department's own double desk, front and back, from a sheet of two
+# (src/workstation-<look>.*), at the Helpdesk's footprint.
+LOOK_WORKSTATION = {"marketing": "workstation-marketing"}
+
+
+def look_workstation(look: str) -> dict:
+    if look not in LOOK_WORKSTATION:
+        return {}
+    try:
+        got = pieces(LOOK_WORKSTATION[look], 2, 3, smooth=5)
+    except SystemExit as e:
+        print(f"  {e}")
+        return {}
+    out = {}
+    drop = FURNITURE_DROP + FURNITURE_DROP_LOOK.get(look, [])
+    for name, p in zip(("workstation", "workstation-back"), got):
+        f = fit(p, 116)
+        if f.shape[0] > 56:
+            f = fit(p, round(p.shape[1] * 56 / p.shape[0]), 56)
+        out[f"room/{look}/{name}.png"] = canvas(finish(f, drop=drop), 116, 56)
+    # (and the single desks of the back-wall row by rule: the double desk's halves, each brought
+    # to the Helpdesk's 56 x 52 and outlined again; the left half is `desk`, the right one, with
+    # the mug, `desk-b`, the back's left half `desk-back`)
+    front, back = got
+    for name, src, side in (("desk", front, 0), ("desk-b", front, 1), ("desk-back", back, 0)):
+        w = src.shape[1] // 2
+        half = src[:, :w + 1] if side == 0 else src[:, w - 1:]
+        f = fit(crop(half), 56)
+        if f.shape[0] > 52:
+            f = fit(half, round(half.shape[1] * 52 / half.shape[0]), 52)
+        out[f"room/{look}/{name}.png"] = canvas(finish(f, drop=drop), 56, 52)
+    return out
+
+
 def companions() -> dict:
     """What stands with the kit's desks in style A (view only, no obstacle: game/room_view.gd
     and game/prop_layer.gd place them): an office chair from behind, from the front and from
@@ -1119,6 +1154,7 @@ def main() -> None:
                 Image.fromarray(full).resize((W * 2, H * 2), Image.NEAREST).save(CHECK / f"{look}-{name}.png")
         pics[f"room/{look}/front-wall.png"] = front_wall(look)
         pics.update(look_furniture(look))
+        pics.update(look_workstation(look))
         # (a piece of the department's wall for a closet's or a hall's inner walls, game/room_view.gd)
         pics[f"room/{look}/wall-a.png"] = canvas(lw[WALL_A[look]])
         for k, name in enumerate(WALL_A_MORE.get(look, [])):

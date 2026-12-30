@@ -381,6 +381,9 @@ SCREENS = {
     # its row of hot desks, four laptops, a little dimmer)
     "room/open/workstation.png": [[19, 18, "cyan", 0.9], [56, 18, "cyan", 0.9], [94, 18, "cyan", 0.9]],
     "room/open/meeting-table.png": [[15, 28, "cyan", 0.6], [45, 28, "cyan", 0.6], [76, 28, "cyan", 0.6], [107, 28, "cyan", 0.6]],
+    # (phase 3: Marketing's white double hot desk, two slim monitors)
+    "room/marketing/workstation.png": [[31, 13, "cyan", 0.9], [83, 13, "cyan", 0.9]],
+    "room/marketing/desk.png": [[27, 12, "cyan", 1.0]], "room/marketing/desk-b.png": [[27, 12, "cyan", 1.0]],
     # (the canteen's counter: its warm lamp over the trays)
     "props/counter.png": [[48, 16, "amber", 0.8]],
 }
