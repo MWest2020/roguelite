@@ -518,6 +518,49 @@
     28,
     -20
    ]
+  },
+  {
+   "tag": "f7g3-form",
+   "op": "paste",
+   "from": [
+    0,
+    10
+   ],
+   "box": [
+    -17,
+    -37,
+    -9,
+    -30
+   ],
+   "to": [
+    0,
+    16
+   ],
+   "at": [
+    -15,
+    -24
+   ],
+   "colours": [
+    "#FFFFFF",
+    "#C4C8CC",
+    "#DCE6EC",
+    "#14121C"
+   ],
+   "_doc": "f7 gate round 2 (agy: the hand was empty in the way into the windup and the form popped in the next drawing): the form is in her back hand at her side, from where the windup raises it"
+  },
+  {
+   "tag": "f7g3-form",
+   "op": "outline",
+   "at": [
+    0,
+    16
+   ],
+   "box": [
+    -18,
+    -27,
+    -6,
+    -15
+   ]
   }
  ],
  "hand": {

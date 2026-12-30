@@ -309,3 +309,26 @@ Phase 3, floor 7 gate round 2 (the CEO and the Board's colleagues; no new pictur
   throws the form from the hand that comes forward (it is in that hand in the first contact drawing, gone in the second;
   `strike_loop` false so the two do not alternate). **The Scrum Master**: the side way in and the hold take the walk's head,
   the card sits in his fingers, and from behind his hair stays brown and his hands go grey (`skins.SEA_FIG`).
+
+Phase 3, floor 7 gate round 3 (the CEO and three of the Board's colleagues; no new pictures, all by rule or as fixes data):
+
+- **One plain suit** (op `plain`): the CEO's suit was plain in the walks and the dash and pinstriped in the stance and the
+  swing, so it flickered on every swing, the gold phase too. The stripe colour (`#56607A`) takes the commonest cloth colour
+  round it, and with `"lines"` a one-pixel vertical line of one cloth step between two of another (with its own step above
+  or below: never a diagonal fold or a dot) takes the rarer-to-commoner cloth, so alternate columns never swap. `keep_edge`
+  keeps the drawn legs' lit edge (rig `edge`). Every drawing of the main and the moves sheet; the gold follows by its map.
+- **The CEO's way back up** (21, and the dash's, which is the same drawing) lost the shoulder club's grip under the fist
+  and the stub of its shaft behind his neck (one club, standing up in his fist). reorg's follow-through is the drawing
+  before it settling a pixel (the club stays on his shoulder; planted like a cane it vanished at the south wall and
+  jumped shoulder-floor-shoulder). The dash's crouched hold coils deeper (`mv_live` sinks 1, 3, 2).
+- **Held props out of the shots' pink** (op `prop`: the pieces of some colours that hold a seed colour, so a prop that
+  shares two pinks with a tie is found by the pink only it has; where a drawing has no seed pink, a box per cell): the
+  Account Manager's card is a blue phone (light screen, dark blue case) in every drawing, the KPI shot that leaves it stays
+  pink; the Scrum Master's note is a yellow sticky note while held and becomes the pink ticket as it leaves.
+- **The Account Manager**: the contract taken into his shirt still read as a pale sheet at his belly through the windup
+  and the throw: it is the near forearm in the sleeve's shade, three pixels wide, the fist at its end; a pale sliver off
+  his back shoulder in the way into the windup is gone.
+- **The Scrum Master** throws the note from the hand that comes over: it is in the cocked back fist through the hold (in
+  the back hand at his side in the way in), the front hand is empty; his chest badge is the stance's lanyard and card in
+  the windup (it smeared into a wide pale V).
+- **The Jurist**: the form is in her back hand in the way into the windup (it popped in a drawing later).
