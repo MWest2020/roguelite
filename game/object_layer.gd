@@ -55,6 +55,14 @@ var _terminal_key := "terminal"
 
 
 func _t(key: String) -> Texture2D:
+	# Style A, phase 3: a department's own picture of a prop (stylea/props/<look>/<file>: the
+	# computers in their hit stages and faces, the lore terminal), else the Helpdesk's; the cache
+	# holds one look at a time.
+	var look := _a_look()
+	if look != _tex_look:
+		_tex.clear()
+		_a_keys.clear()
+		_tex_look = look
 	if not _tex.has(key):
 		var rel: String = pack.meta.get("props", {}).get(key, "")
 		# v0.13 a computer's other screen face, "<kind>@<face>[_hit1|_hit2]": the file next to the
@@ -67,8 +75,25 @@ func _t(key: String) -> Texture2D:
 				rel = base.get_basename() + "-" + rest.replace("_", "-") + "." + base.get_extension()
 				if not ResourceLoader.exists(pack.dir + rel):
 					rel = ""
-		_tex[key] = pack.texture(rel) if not rel.is_empty() else null
+		_tex[key] = pack.texture(_look_rel(rel)) if not rel.is_empty() else null
 	return _tex[key]
+
+
+var _tex_look := ""
+## Style A: the floor's department look (floors.json `look`), "" outside style A or a floor run.
+func _a_look() -> String:
+	if not GameView.style_a or sim == null or not sim.floor_mode:
+		return ""
+	return str(sim.band.get("look", ""))
+
+
+## A prop's picture in the department's own folder when style A has one (props/<look>/<file>).
+func _look_rel(rel: String) -> String:
+	var look := _a_look()
+	if look.is_empty() or rel.is_empty():
+		return rel
+	var alt := rel.get_base_dir().path_join(look).path_join(rel.get_file())
+	return alt if pack.has_style(alt) else rel
 
 
 ## v0.13 (Mark, 16 Dec 2026: "All blowable computers now have a smile. Need variation"): the screen
@@ -333,15 +358,20 @@ func refresh() -> void:
 ## the face each shows, the lore terminal, stronger while it is lit, the canteen's counter) glows.
 ## Not what floats (a pickup, a weapon above its pedestal) and not what lies flat on the floor.
 var _a_keys := {}
+var _a_keys_n := -1
 func a_pieces() -> Array:
 	var out: Array = []
 	if not GameView.style_a or sim == null:
 		return out
-	if _a_keys.size() != _tex.size():
+	# (rebuilt when the cache has grown or a new look cleared it; textures that two keys share or
+	# keys without a picture made a size compare redo this every call)
+	if _a_keys_n != _tex.size() or _a_keys.is_empty():
+		_a_keys_n = _tex.size()
 		_a_keys.clear()
 		for key in _tex:
 			if _tex[key] != null and not str(key).begins_with("look:"):
-				_a_keys[_tex[key]] = str(key)
+				# (the picture's path, worked out once: a department's own file when it has one)
+				_a_keys[_tex[key]] = _a_rel(str(key))
 	var floating := {}
 	for f in _floating:
 		floating[f[0]] = true
@@ -352,7 +382,7 @@ func a_pieces() -> Array:
 	for sp in _sprites:
 		if not is_instance_valid(sp) or not sp.visible or sp.get_parent() != sort_root or floating.has(sp) or not _a_keys.has(sp.texture):
 			continue
-		var rel := _a_rel(_a_keys[sp.texture]).replace("-hit1", "").replace("-hit2", "")
+		var rel := str(_a_keys[sp.texture]).replace("-hit1", "").replace("-hit2", "")
 		if not rel.is_empty():
 			out.append([rel, Vector2(rest.get(sp, sp.position)) + sp.offset, 1.4 if sp == _terminal and terminal_near() else 1.0])
 	return out
@@ -362,11 +392,11 @@ func a_pieces() -> Array:
 func _a_rel(key: String) -> String:
 	var props: Dictionary = pack.meta.get("props", {})
 	if props.has(key):
-		return str(props[key])
+		return _look_rel(str(props[key]))
 	if "@" in key:
 		var base := str(props.get(key.get_slice("@", 0), ""))
 		if not base.is_empty():
-			return base.get_basename() + "-" + key.get_slice("@", 1).replace("_", "-") + "." + base.get_extension()
+			return _look_rel(base.get_basename() + "-" + key.get_slice("@", 1).replace("_", "-") + "." + base.get_extension())
 	return ""
 
 

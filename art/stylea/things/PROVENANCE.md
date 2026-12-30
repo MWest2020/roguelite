@@ -109,3 +109,10 @@ of them generated) are no longer in the game; how they were made stays in
   `"sides"` in `shots.json` picks the set (`"game"`: as it is, the default; `"frame-a"`).
   Change `SIDES` here and rebuild, or edit the one word in `shots.json`.
 - A trail sheet no shot asks for any more is removed by the build (with its `.import`).
+
+## Phase 3: a department's own computers and lore terminal (30 Dec 2026)
+
+`build.py` `computers_look`: one sheet per department of floors 5-7 (`src/computers-service.jpg`, `computers-server.jpg`, `computers-board.jpg`): the flat monitor, the second computer and the box with a monitor on the department's own stand (a grey drawer pedestal, a black server cart, a dark wood side table), the broken heap on that stand, and the low lore terminal (a laptop on a grey standing table, a rugged laptop on a black metal table, a silver laptop on a wood lectern). They go under `props/<look>/` with the Helpdesk's names, faces, cracks and lit look; `game/object_layer.gd` takes a department's own file on its floors. Style A shows only the low terminal (`terminal-c`), so that is the one a department has. The screens' middles go to `screens-looks.json` for the room's light.
+
+- **Model:** agy `generate_image`, `gen.sh` (logged by the phase-3 quota logger); 30 Dec 2026; reference `frames/frame-a-pixel-office.jpg`. **Tries:** server and board one each; service two (the first failed at the service, no picture). **Prompts:** `prompts/computers-<look>.txt` (magenta screens, no hazard stripes, no beige, no text or logos).
+- **Edits:** none on the pictures. The service desk's and the board's all-in-ones came with a maker's mark on the chin; the build gives the chin's darker inner pixels the chin's colour (`_plain_chin`). A department's heap stays on its whole stand (56 x 48). `fit` takes a second and third pass where one pass cannot reach the size (no two touching lines go in one pass).

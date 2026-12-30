@@ -63,8 +63,9 @@ uniform float wall_foot = 76.0;
 uniform float lsteps[6];
 uniform float dsteps[4];
 uniform float lift = 0.0;
-uniform vec2 seams[18];
-uniform vec2 wall_seams[18];
+// (four hues of six steps: violet, amber, cyan and, since phase 3, pink)
+uniform vec2 seams[24];
+uniform vec2 wall_seams[24];
 uniform float dark_seam = 0.3;
 uniform float shade_hard = 0.0;
 uniform float dark_tile = 0.0;
@@ -234,7 +235,7 @@ void fragment() {
 		}
 	}
 	// The light: lights of one hue add up, the strongest hue wins the pixel.
-	vec3 lv = vec3(0.0);
+	vec4 lv = vec4(0.0);
 	for (int k = 0; k < n_lights; k++) {
 		float v = glow(la[k], lb[k], lc[k]);
 		int h = int(lb[k].y + 0.5);
@@ -242,11 +243,13 @@ void fragment() {
 			lv.x += v;
 		} else if (h == 1) {
 			lv.y += v;
-		} else {
+		} else if (h == 2) {
 			lv.z += v;
+		} else {
+			lv.w += v;
 		}
 	}
-	lv = min(lv, vec3(1.0));
+	lv = min(lv, vec4(1.0));
 	int hue = 0;
 	float best = lv.x;
 	if (lv.y > best) {
@@ -256,6 +259,10 @@ void fragment() {
 	if (lv.z > best) {
 		hue = 2;
 		best = lv.z;
+	}
+	if (lv.w > best) {
+		hue = 3;
+		best = lv.w;
 	}
 	// A step shows from its seam's first level and is whole from its second (light.py SEAMS,
 	// per hue, the floor's and the wall's): between them the ordered pattern picks.

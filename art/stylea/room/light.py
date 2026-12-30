@@ -58,11 +58,13 @@ SEAMS = {
     "violet": [[0.02, 0.08], [0.115, 0.125], [0.21, 0.23], [0.29, 0.43], [0.54, 0.56], [0.72, 0.84]],
     "amber": [[0.045, 0.055], [0.06, 0.16], [0.21, 0.23], [0.3, 0.42], [0.54, 0.56], [0.76, 0.8]],
     "cyan": [[0.02, 0.08], [0.09, 0.15], [0.18, 0.26], [0.31, 0.41], [0.5, 0.6], [0.72, 0.84]],
+    "pink": [[0.045, 0.055], [0.115, 0.125], [0.21, 0.23], [0.35, 0.37], [0.54, 0.56], [0.76, 0.8]],
 }
 WALL_SEAMS = {
     "violet": [[0.045, 0.055], [0.06, 0.18], [0.21, 0.23], [0.34, 0.38], [0.5, 0.6], [0.76, 0.8]],
     "amber": [[0.045, 0.055], [0.05, 0.19], [0.21, 0.23], [0.34, 0.38], [0.47, 0.63], [0.76, 0.8]],
     "cyan": [[0.045, 0.055], [0.05, 0.19], [0.21, 0.23], [0.3, 0.42], [0.54, 0.56], [0.72, 0.84]],
+    "pink": [[0.045, 0.055], [0.115, 0.125], [0.21, 0.23], [0.35, 0.37], [0.54, 0.56], [0.76, 0.8]],
 }
 # The numbers of the light itself, for the game's pass and for light_check.py alike (buffer
 # pixels; a strength is a level 0-1 that LIGHT_STEPS turns into a step).
@@ -90,17 +92,18 @@ GEO = {
     # A screen's pool on the floor, per hue [radii, peak, power]: half an ellipse that BEGINS at
     # the foot of the furniture the screen stands on (never an oval loose on the floor), no
     # wider than that foot and `pool_past` pixels each side.
-    "pool": {"cyan": [40.0, 18.0, 0.3, 1.0], "amber": [44.0, 20.0, 0.46, 1.0], "violet": [40.0, 18.0, 0.3, 1.0]},
+    "pool": {"cyan": [40.0, 18.0, 0.3, 1.0], "amber": [44.0, 20.0, 0.46, 1.0], "violet": [40.0, 18.0, 0.3, 1.0], "pink": [40.0, 18.0, 0.4, 1.0]},
     "pool_past": 6.0,
     # A prop that stands on its own in the room: the halo on the floor round its screen.
-    "prop_halo": {"cyan": [36.0, 26.0, 0.42, 1.0], "amber": [36.0, 24.0, 0.3, 1.0], "violet": [36.0, 26.0, 0.42, 1.0]},
+    "prop_halo": {"cyan": [36.0, 26.0, 0.42, 1.0], "amber": [36.0, 24.0, 0.3, 1.0], "violet": [36.0, 26.0, 0.42, 1.0], "pink": [36.0, 26.0, 0.42, 1.0]},
     # The dark along the walls [reach from a side wall, from the back or front wall, peak, how
     # much a tile shifts it] and the middle of an open floor [pixels its rim fades over, its
     # level, share of the room it takes]: a very soft pool of the tile's own lighter tone. (Until
     # gate 1 single tiles were lifted: on a large floor they read as a checker.)
     "dark": [44.0, 40.0, 0.8, 0.14], "lift": [14.0, 0.085, 0.34],
 }
-HUES = {"violet": "#C860E8", "amber": "#E0A050", "cyan": "#4FC3D9"}
+# (phase 3, issue #170: pink, a sign's light, Marketing's neon heart; the fourth hue)
+HUES = {"violet": "#C860E8", "amber": "#E0A050", "cyan": "#4FC3D9", "pink": "#E8508F"}
 # The blend a colour without a ramp of its own gets, per step.
 LIGHT_MIX = [0.05, 0.11, 0.19, 0.3, 0.45, 0.62]
 DARK_MUL = [0.93, 0.8, 0.68, 0.5]
@@ -108,6 +111,7 @@ DARK_MUL = [0.93, 0.8, 0.68, 0.5]
 # The room's materials: colour -> what it becomes at steps 1..n.
 F, M, S = "#3D4768", "#624C8C", "#9558C0"      # violet on the floor: far, middle, sill
 A1, A2 = "#3F4D4A", "#5A5C50"                  # amber on the floor: the pool, its inside
+PK1, PK2 = "#5B3556", "#75345E"                # pink on the floor (phase 3, issue #170)
 RAMPS = {
     # The floor's parts: tile #284350, its bevel #2D4A54, its joint and grain #213845 (a joint in
     # the dark is #1B2E38 or #15242D). The wall: #677072, its mid tone #5B6D74, worn #53595E and
@@ -177,6 +181,17 @@ RAMPS = {
         "#415161": ["#415161", "#3B6379", "#3B6379", "#5F828D", "#5F828D", "#85A2AB"],
         "#828C91": ["#828C91", "#85A2AB", "#99AFBA", "#99AFBA", "#A8F0FF", "#A8F0FF"],
         "#2B3140": ["#2B3140", "#213845", "#315E70", "#3B6379", "#5F828D", "#85A2AB"],
+    },
+    # Pink (phase 3, issue #170): a sign's pool on the teal floor goes to the two pink floor tints
+    # (#5B3556, #75345E), the joints a darker step with it; on the plaster the muted #75617F.
+    "pink": {
+        "#284350": ["#284350", PK1, PK1, PK1, PK2, PK2],
+        "#2D4A54": ["#2D4A54", PK1, PK1, PK2, PK2, PK2],
+        "#213845": ["#213845", "#213845", "#2B3140", "#2B3140", PK1, PK1],
+        "#1B2E38": ["#1B2E38", "#1B2E38", "#2B3140", "#2B3140", PK1, PK1],
+        "#15242D": ["#15242D", "#15242D", "#1E2230", "#1E2230", "#2B3140", "#2B3140"],
+        "#677072": ["#677072", "#75617F", "#75617F", "#75617F", "#75617F", "#FF8CC0"],
+        "#5B6D74": ["#5B6D74", "#75617F", "#75617F", "#75617F", "#75617F", "#FF8CC0"],
     },
 }
 
@@ -326,6 +341,20 @@ LOOK_RAMPS = {
             "#3A3F4E": ["#3A3F4E", "#415161", "#415161", "#5F828D", "#5F828D", "#85A2AB"],
             "#99AFBA": ["#99AFBA", "#99AFBA", "#A8F0FF", "#A8F0FF", "#A8F0FF", "#A8F0FF"],
         },
+        # (phase 3, issue #170: the neon heart's pool in its own hue, not the violet beam's tones;
+        # the floor-4 gate saw a slate-blue oval under a pink sign)
+        "pink": {
+            "#213845": ["#213845", PK1, PK1, PK1, PK2, PK2],
+            "#284350": ["#284350", PK1, PK1, PK2, PK2, PK2],
+            "#2D4A54": ["#2D4A54", PK1, PK1, PK2, PK2, PK2],
+            "#1B2E38": ["#1B2E38", "#2B3140", "#2B3140", PK1, PK1, PK1],
+            "#15242D": ["#15242D", "#15242D", "#1E2230", "#1E2230", "#2B3140", "#2B3140"],
+            "#0C5F6B": ["#0C5F6B", PK1, PK1, PK2, PK2, PK2],
+            "#6A7182": ["#6A7182", "#75617F", "#75617F", "#75617F", "#75617F", "#FF8CC0"],
+            "#56607A": ["#56607A", "#75617F", "#75617F", "#75617F", "#75617F", "#FF8CC0"],
+            "#3A3F4E": ["#3A3F4E", "#483B58", "#483B58", "#75617F", "#75617F", "#75617F"],
+            "#99AFBA": ["#99AFBA", "#99AFBA", "#99AFBA", "#99AFBA", "#FFD0E4", "#FFD0E4"],
+        },
     },
     # Phase 3, Service (floor 5): a navy carpet #18305C, bevel #2B3140, joint #1E2230; a cool
     # blue-grey plaster #5F828D, light line #85A2AB. Cyan tints the navy towards teal (#315E70,
@@ -463,8 +492,8 @@ LOOK_RAMPS = {
 # stronger, so a pool is two or three flat bands that read at 1x.
 THIN = [[round(t - 0.012, 3), round(t + 0.012, 3)] for t in LIGHT_STEPS]
 LOOK_GEO = {look: {"dark_seam": 0.02, "seams": {h: THIN for h in HUES}, "wall_seams": {h: THIN for h in HUES},
-                   "pool": {"cyan": [40.0, 18.0, 0.45, 1.0], "amber": [44.0, 20.0, 0.5, 1.0], "violet": [40.0, 18.0, 0.3, 1.0]},
-                   "prop_halo": {"cyan": [36.0, 26.0, 0.48, 1.0], "amber": [36.0, 24.0, 0.42, 1.0], "violet": [36.0, 26.0, 0.42, 1.0]},
+                   "pool": {"cyan": [40.0, 18.0, 0.45, 1.0], "amber": [44.0, 20.0, 0.5, 1.0], "violet": [40.0, 18.0, 0.3, 1.0], "pink": [40.0, 18.0, 0.5, 1.0]},
+                   "prop_halo": {"cyan": [36.0, 26.0, 0.48, 1.0], "amber": [36.0, 24.0, 0.42, 1.0], "violet": [36.0, 26.0, 0.42, 1.0], "pink": [36.0, 26.0, 0.42, 1.0]},
                    "shade_hard": 1.0,
                    # (round 3: no lifted oval in the middle, its rim cut through tiles like a spot
                    # light; the middle's whole tiles are lighter in the base, build.py)
@@ -583,6 +612,13 @@ def pieces() -> dict:
     out = {}
     # (phase 2: a department's own furniture, room/<look>/<piece>.png; not its bases)
     looks = [f"room/{d.name}" for d in sorted((OUT / "room").iterdir()) if d.is_dir()]
+    # (phase 3: a department's own computers and terminal, props/<look>/, their screens as the
+    # things build found them, art/stylea/things/screens-looks.json)
+    looks += [f"props/{d.name}" for d in sorted((OUT / "props").iterdir()) if d.is_dir()]
+    sl = HERE.parent / "things" / "screens-looks.json"
+    screens = dict(SCREENS)
+    if sl.exists():
+        screens.update(json.loads(sl.read_text()))
     for folder in ["room", "props"] + looks:
         for p in sorted((OUT / folder).glob("*.png")):
             if p.name.startswith(("base", "front-wall", "inner-")):
@@ -598,8 +634,8 @@ def pieces() -> dict:
             key = rel
             for suffix in ALIAS:
                 key = key.replace(suffix + ".png", ".png")
-            if key in SCREENS:
-                e["screens"] = SCREENS[key]
+            if key in screens:
+                e["screens"] = screens[key]
             out[rel] = e
     return out
 

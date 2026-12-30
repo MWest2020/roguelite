@@ -30,8 +30,8 @@ fade through half-transparent pixels (alpha is 0 or 255 in every sprite).
 
 ## 2. The palette
 
-**103 colours, one palette for the whole game**: `art/stylea/palette.json`, written by
-`art/stylea/palette.py` (run it again and nothing changes). Four parts:
+**105 colours, one palette for the whole game**: `art/stylea/palette.json`, written by
+`art/stylea/palette.py` (run it again and nothing changes). Five parts:
 
 1. the theme's 22 colour tokens (`theme.json` `palette`: the HUD, the statuses and the effects
    are written in them);
@@ -45,6 +45,9 @@ fade through half-transparent pixels (alpha is 0 or 255 in every sprite).
    on the frame: the floor under the violet of the way on (`#3D4768`, `#624C8C`, `#9558C0`),
    the floor under an amber screen (`#3F4D4A`, `#5A5C50`), the back wall's mid tone (`#5B6D74`)
    and a floor dark between the two darkest teals (`#1B2E38`).
+5. two pink floor tones, appended in phase 3 (issue #170): a pink sign's pool on a teal floor
+   (`#5B3556`, `#75345E`), dark tints and never the shots' pink; the light has a fourth hue,
+   `pink`, used by Marketing's neon heart.
 
 The first 96 (parts 1 to 3) and their order never change, and a new colour is only ever
 appended: a picture made on the palette stays on it.

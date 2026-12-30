@@ -682,7 +682,7 @@ def floor_pattern(img: np.ndarray, pat: str, variant: int, K: dict) -> None:
       a few cable ends) on tiles away from the doors;
     - "runner" (service): a slate carpet runner from the front door up the middle;
     - "rug" (the board): a deep red rug with a border in the middle of the lower floor (under the
-      door's beam's end), its edge a dark line."""
+      door's beam's end), its edge a dark line; not in a closet or a hall (the bare base)."""
     x0, y0 = SIDE, WALL_FOOT + 1
     def tile_at(x: int, y: int) -> tuple:
         return (x - x0) // TILE[0], (y - y0) // TILE[1], (x - x0) % TILE[0], (y - y0) % TILE[1]
@@ -721,6 +721,10 @@ def floor_pattern(img: np.ndarray, pat: str, variant: int, K: dict) -> None:
                 else:
                     img[y, x] = rgb("#3D4768")
     elif pat == "rug":
+        # (not on the bare base: a closet's or a hall's inner walls cut it into stray red
+        # corners; the gate's lesson "a pattern only where it reads")
+        if variant == 3:
+            return
         rx0, rx1, ry0, ry1 = 196, 444, 206, 318
         for y in range(ry0, ry1):
             for x in range(rx0, rx1):
@@ -743,7 +747,7 @@ HALO = {"tv": "cyan", "neon-heart": "pink", "screen-play": "violet", "ring-light
 # Phase 2, round 2: what on a department's wall throws light on the floor too ([hue, strength] of
 # the game's light, light.json look_geo base_lights; game/stylea/glow_view.gd): its pool at the
 # wall's foot under it. A window gives a faint cool light (the night city), a lamp a warm one.
-BASE_LIGHT = {"tv": ["cyan", 0.9], "screen-play": ["violet", 0.8], "neon-heart": ["violet", 0.6], "ring-light": ["cyan", 0.5],
+BASE_LIGHT = {"tv": ["cyan", 0.9], "screen-play": ["violet", 0.8], "neon-heart": ["pink", 0.7], "ring-light": ["cyan", 0.5],
               "sconce": ["amber", 1.0], "window": ["cyan", 0.35], "window-wide": ["cyan", 0.4],
               # (phase 3: floors 5-7)
               "queue-display": ["amber", 0.8], "screen-dash": ["cyan", 0.9], "blinds": ["cyan", 0.3],
@@ -967,15 +971,21 @@ def look_furniture(look: str) -> dict:
             continue
         out[f"room/{look}/{name}.png"] = _fit_piece(p, w, h, LOOK_TALL.get(look, {}).get(name, 0), FURNITURE_DROP + FURNITURE_DROP_LOOK.get(look, []))
     if look == "server" and "room/server/workstation.png" in out:
-        rack_fronts(out["room/server/workstation.png"], [(7, 14, 41, 64), (59, 14, 93, 64)])
+        # (and a second picture with other lights, the racks' blink: game/prop_layer.gd swaps the
+        # two on the tick)
+        racks = out["room/server/workstation.png"]
+        blink = racks.copy()
+        rack_fronts(racks, [(7, 14, 41, 64), (59, 14, 93, 64)])
+        rack_fronts(blink, [(7, 14, 41, 64), (59, 14, 93, 64)], phase=1)
+        out["room/server/workstation-blink.png"] = blink
     return out
 
 
-def rack_fronts(s: np.ndarray, boxes: list) -> None:
+def rack_fronts(s: np.ndarray, boxes: list, phase: int = 0) -> None:
     """Phase 3: a server rack's front drawn by rule inside its door frame (the generated glass came
     as a speckle of five greys with no lights): server units of five rows (a lit top edge, the body,
     a dark gap), a vent slot and two status lights at each unit's right end, cyan or green, one in
-    nine amber. Flat palette steps, inside the frame only."""
+    nine amber. Flat palette steps, inside the frame only. `phase` 1: the blink's other picture."""
     c = {k: rgb(v) for k, v in {"hi": "#415161", "body": "#2B3140", "slot": "#1E2230", "gap": "#14121C",
                                  "cy": "#2DE2C4", "cy2": "#00E5FF", "gr": "#9BE564", "am": "#FFD84A"}.items()}
     for b, (x0, y0, x1, y1) in enumerate(boxes):
@@ -987,6 +997,12 @@ def rack_fronts(s: np.ndarray, boxes: list) -> None:
             for k in range(2):
                 n = _hash(u, b * 7 + k, 13) % 9
                 led = c["am"] if n == 0 else c["gr"] if n < 4 else (c["cy"] if k == 0 else c["cy2"])
+                # (the blink's picture: one light in three off, the activity lights (the left of
+                # each pair) another colour; the same units and slots)
+                if phase and _hash(u, b * 7 + k, 17) % 3 == 0:
+                    led = c["body"]
+                elif phase and k == 1:
+                    led = c["gr"] if led != c["gr"] else c["cy2"]
                 s[y + 2, x1 - 4 - 3 * k, :3] = led
         s[y0:y1, x0:x1, 3] = 255
 

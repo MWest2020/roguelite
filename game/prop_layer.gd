@@ -23,6 +23,10 @@ var drift := 0.0
 var _room: RoomLayout
 var _sprites: Array[Sprite2D] = []
 var _flipped := {}
+## Style A, phase 3: pieces with a second picture (`<file>-blink.png`: the server racks' status
+## lights), [Sprite2D, picture, its blink, phase]; swapped on the tick, view only.
+var _blinks: Array = []
+const BLINK_TICKS := 20
 
 
 func refresh_if_needed() -> void:
@@ -34,6 +38,11 @@ func refresh_if_needed() -> void:
 			var s := _sprites[k]
 			var base: Vector2 = s.get_meta("offset0", s.offset)
 			s.offset = base - Vector2(0, roundf((0.5 + 0.5 * sin(sim.tick * 0.03 + k * 1.7)) * 2.0 * drift))
+	# (the blink: its other picture one beat in three, each piece on its own phase)
+	for b in _blinks:
+		var t: Texture2D = b[2] if posmod(sim.tick / BLINK_TICKS + int(b[3]), 3) == 0 else b[1]
+		if b[0].texture != t:
+			b[0].texture = t
 	queue_redraw()
 
 
@@ -41,6 +50,7 @@ func _rebuild() -> void:
 	for s in _sprites:
 		s.queue_free()
 	_sprites.clear()
+	_blinks.clear()
 	var tdef: Dictionary = _room.template_def
 	if tdef.is_empty():
 		if _room.template < 0 or _room.template >= pack.room_templates.size():
@@ -64,6 +74,8 @@ func _rebuild() -> void:
 		var tex := _texture(rel, flip)
 		if tex == null:
 			continue
+		var blink_rel := rel.get_basename() + "-blink.png"
+		var blink_tex: Texture2D = _texture(blink_rel, flip) if own and pack.has_style(blink_rel) else null
 		var foot_w := Vector2(float(p["foot"][0]), float(p["foot"][1]))
 		if _room.mirrored:
 			foot_w.x = RoomLayout.SCREEN.size.x - foot_w.x
@@ -82,6 +94,8 @@ func _rebuild() -> void:
 				_a_companions(str(p.get("sprite", "")), s, flip)
 		sort_root.add_child(s)
 		_sprites.append(s)
+		if blink_tex != null:
+			_blinks.append([s, tex, blink_tex, _sprites.size() * 2])
 
 
 ## Style A: what stands with a piece of the template's furniture, as in the frame: office chairs
