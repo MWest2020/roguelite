@@ -89,17 +89,24 @@ PHASE = {
 # (phase 3, f4 gate round 3: the grey phase kept his warm skin, so the overhead drawing read as another man than
 # the grey suit; in these phases the skin and hair go the way of corruption stage 1, SICK, too)
 PHASE_SICK = {"boss-purpose"}
+# (phase 3, the CTO: his hoodie's slate greys are also the shading of his jeans and the drone's body: the phase's map
+# works only above this share of the standing height over each cell's foot point, so the legs and the drone keep theirs)
+PHASE_ABOVE = {"boss-cto": 0.26}
 
 
 def _hex(c) -> str:
     return "#%02X%02X%02X" % tuple(int(v) for v in c[:3])
 
 
-def _remap(path: pathlib.Path, out: pathlib.Path, cmap: dict) -> None:
+def _remap(path: pathlib.Path, out: pathlib.Path, cmap: dict, above=None) -> None:
+    """`above`: (cell height, foot row, pixels): only the rows of each cell higher than that over its foot point."""
     a = np.array(Image.open(path).convert("RGBA"))
     keys = {tuple(int(k[i:i + 2], 16) for i in (1, 3, 5)): tuple(int(v[i:i + 2], 16) for i in (1, 3, 5)) for k, v in cmap.items()}
     rgb = a[..., :3]
     solid = a[..., 3] > 0
+    if above is not None:
+        ch, fy, px = above
+        solid = solid & ((np.arange(a.shape[0]) % ch) < fy - px)[:, None]
     res = rgb.copy()
     for src, dst in keys.items():
         m = solid & np.all(rgb == src, axis=-1)
@@ -380,7 +387,9 @@ def apply(ids=None) -> None:
             sk = {}
             for key, rel, glow in sheets:
                 new = rel.replace(".png", f"-{name}.png")
-                _remap(OUT / rel, OUT / new, cmap)
+                lay = m if key == "sheet" else m["moves"][key]
+                above = (lay["cell"][1], lay["foot"][1], int(round(PHASE_ABOVE[fid] * m.get("height", 50)))) if fid in PHASE_ABOVE else None
+                _remap(OUT / rel, OUT / new, cmap, above)
                 ent = {"sheet": new}
                 if glow:
                     ent["glow"] = glow

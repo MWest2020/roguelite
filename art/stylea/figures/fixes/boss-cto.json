@@ -296,6 +296,39 @@
     ]
    ],
    "under": true
+  },
+  {
+   "tag": "hoodie-spin",
+   "sheet": "moves",
+   "op": "recolour",
+   "at": [
+    [
+     2,
+     25
+    ],
+    [
+     2,
+     26
+    ],
+    [
+     2,
+     27
+    ]
+   ],
+   "box": [
+    -36,
+    -45,
+    36,
+    -21
+   ],
+   "map": {
+    "#15242D": "#1E2230",
+    "#2D4A54": "#2B3140",
+    "#284350": "#2B3140",
+    "#213845": "#1E2230",
+    "#0E1B23": "#1E2230"
+   },
+   "_doc": "migration_ring's spin from behind came with the hoodie in the floor's dark teals: brought to the hoodie's own slate ramp (the late phase's violet then takes it too)"
   }
  ],
  "drift": {
