@@ -149,6 +149,9 @@ const FAN_FADE := 0.2
 const YOUNG := 1.4
 ## A fan's shots, centre to centre, at least this far apart (buffer pixels) while dealt.
 const FAN_CLEAR := 13.0
+## Phase 3: a fan of three keeps its aimed middle shot at the hand when the outer two, a step out,
+## stay this far apart (buffer pixels).
+const FAN_CLEAR_3 := 10.0
 static var _levels := {}
 
 
@@ -188,6 +191,17 @@ static func fan_levels(n: int, gap: float) -> PackedInt32Array:
 			if d > best_score[0] or (d == best_score[0] and (sym > best_score[1] or (sym == best_score[1] and sum < best_score[2]))):
 				best_score = [d, sym, sum]
 				best = lv
+	# (phase 3, f4 gate 1: "the Marketeer's shout starts 10 px ahead of the megaphone": in a fan of
+	# three the middle shot, the one aimed at the hero, leaves at the hand and the two outer ones are
+	# dealt one step out, not two, when they then stay FAN_CLEAR_3 apart)
+	if n == 3 and best.size() == 3 and best[0] + best[1] + best[2] > 2:
+		var r1 := FAN_R0 + FAN_STEP
+		var r0 := FAN_R0
+		var ang := deg_to_rad(gap)
+		var side := 2.0 * r1 * sin(ang)
+		var mid := sqrt(r0 * r0 + r1 * r1 - 2.0 * r0 * r1 * cos(ang))
+		if minf(side, mid) >= FAN_CLEAR_3:
+			best = PackedInt32Array([1, 0, 1])
 	_levels[key] = best
 	return best
 
@@ -498,7 +512,8 @@ func player(at: Vector2, dir: Vector2, frame: int, scale_: int, age: float, spee
 ## (the game draws it).
 ## `shift` (phase 1d, release_shift): where it is drawn relative to its true place while it
 ## leaves the hand; null: the old rule (a figure the look has no hand for).
-func enemy(look: int, at: Vector2, vel: Vector2, age: float, i: int, tick: int, near_hero := false, shift = null) -> bool:
+## `under` (phase 3): a wall's shot still inside its thrower's drawing, under the figures whatever its age.
+func enemy(look: int, at: Vector2, vel: Vector2, age: float, i: int, tick: int, near_hero := false, shift = null, under := false) -> bool:
 	if look < 0 or look >= _e_looks.size() or _e_looks[look] == null:
 		return false
 	var e: Array = _e_looks[look]
@@ -531,7 +546,7 @@ func enemy(look: int, at: Vector2, vel: Vector2, age: float, i: int, tick: int, 
 		under_t = clampf(E_UNDER_PX / px_speed, under_t, E_UNDER_MAX)
 	# (a slam's ring, drawn where it is (a shift of zero), leaves the body too: under the figures as well)
 	var from_body: bool = shift == null or (shift is Vector2 and (shift as Vector2).is_zero_approx() and age < E_UNDER_TIME)
-	var young: bool = from_body and age < under_t and not near_hero
+	var young: bool = ((from_body and age < under_t) or under) and not near_hero
 	var face: Layer = e[3] if young else e[0]
 	var crowd := _crowded(at)
 	face.put(p, col % face.cols)

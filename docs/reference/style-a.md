@@ -28,6 +28,11 @@ Motion on top of the frames is allowed only in whole pixels: a one-pixel drop, a
 knock-back, a white frame for a hit, flicker for leaving. No squash, no lean, no rotation, no
 fade through half-transparent pixels (alpha is 0 or 255 in every sprite).
 
+A big figure shows no recoil drawing in a move, while dazed after one or within 24 ticks of a blow:
+its outline flashes on the drawing it shows. Through a gap of a tick or two inside a move (between
+two dashes, a windup and its blow) it holds the move's last drawing (four ticks at most). Only a
+blow that carries the figure (a dash, a bounce) turns it the way it flies.
+
 The hit's white frame (phase 3): two ticks, at most one every 15 ticks for a colleague or a small
 thing. A big figure (a boss, a group, anything 60 pixels and taller: `StyleFigures.big`) shows only
 its outline in white, the drawing unchanged, at most one every 30 ticks: a whole white boss, or a
@@ -163,7 +168,11 @@ corner and no green, red, cyan or white; it stays with the slice and is not used
   that was always up read as a swing that never came).
 - **A wall of shots** (phase 3; side by side, one flight, CoreSim form "wall") starts drawn across
   its thrower's own width and spreads to its true places within 0.15 s, across its flight only, so
-  no shot is shown later than it is (a row of thirteen appeared at full width in one frame).
+  no shot is shown later than it is (a row of thirteen appeared at full width in one frame). While
+  a wall's shot is drawn inside its thrower's drawing it stays under the figures (the banner wall
+  lay across the protesters' faces).
+- **A fan of three** keeps its aimed middle shot at the hand and deals the outer two one step out
+  when they then stay 10 pixels apart (the Marketeer's shout started well ahead of the megaphone).
 - **A burst is one mass** that grows from the wreck: a white knot, cyan, then grey smoke, with
   shards in the prop's own colours; a brief light on the floor. No full-screen flash.
 - **A figure hidden behind furniture** (phase 3): a colleague that stands behind a solid piece of the
@@ -421,7 +430,8 @@ Phase 1c rules:
 - Phase 3: in a fight the ticker (the floor's banner, a boss's card, a toast) takes the first of its
   two places (the bottom of the room, under the band) that is clear of the whole fight, as a bubble
   does; with neither clear it is not drawn and its clock stands still (three seconds at most).
-  Speech bubbles keep clear of each other and of the ticker, and stay where they were put while
+  A figure's box for this counts its shadow too (eight pixels under a boss's feet, six under a
+  colleague's). Speech bubbles keep clear of each other and of the ticker, and stay where they were put while
   their speaker stays within 20 layout units of where it spoke. In a boss fight the room line makes
   way: every boss's name stands centred over its bar, one layout for one boss or three.
 - Banners, toasts, prompts and the boss card sit in the lower third, the boss bar in the HUD
