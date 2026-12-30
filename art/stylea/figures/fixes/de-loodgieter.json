@@ -373,6 +373,30 @@
    "grow": -1,
    "half": true,
    "note": "the hit's face a step less lit, as the stance's"
+  },
+  {
+   "tag": "p3-eyes",
+   "op": "recolour",
+   "at": [
+    [
+     0,
+     18
+    ],
+    [
+     0,
+     13
+    ]
+   ],
+   "box": [
+    -6,
+    -42,
+    18,
+    -32
+   ],
+   "map": {
+    "#FFD84A": "#A8F0FF"
+   },
+   "_doc": "phase 3 (integration): the side hit's way back up came with yellow eyes (#FFD84A): the possessed cyan's light step, as in every other drawing"
   }
  ],
  "hand": {
@@ -409,5 +433,14 @@
    "22": "keep"
   }
  },
- "note_src": "the front stagger of the hurt picture had dropped the wrench (both fists up): made by rule from the drawing beside it"
+ "note_src": "the front stagger of the hurt picture had dropped the wrench (both fists up): made by rule from the drawing beside it",
+ "drift": {
+  "tone_ok": [
+   [
+    0,
+    18
+   ]
+  ],
+  "_doc_tone_ok": "main [0, 18]: the side hit's way back up, the head turned a little toward the light: looked at, the face is his"
+ }
 }

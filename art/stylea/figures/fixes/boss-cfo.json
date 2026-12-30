@@ -700,5 +700,26 @@
    }
   }
  ],
- "note_walk": "the walks are built from parts (rig.py), which cut the closed scissors' blades below the hand (side: below the hips; front and back: they went in with the legs, in the legs' colours): they are drawn again under the hand in every walk drawing (ops blades-walk, the hand found on the sheet), straight down from the front and behind, slanting back from the side."
+ "note_walk": "the walks are built from parts (rig.py), which cut the closed scissors' blades below the hand (side: below the hips; front and back: they went in with the legs, in the legs' colours): they are drawn again under the hand in every walk drawing (ops blades-walk, the hand found on the sheet), straight down from the front and behind, slanting back from the side.",
+ "mv_live": {
+  "audit_ring": {
+   "all": {
+    "sinks": [
+     1,
+     2,
+     1
+    ]
+   }
+  },
+  "cfo_slam": {
+   "all": {
+    "sinks": [
+     1,
+     2,
+     1
+    ]
+   }
+  },
+  "_doc_p3": "phase 3 (integration, as floor 4's bosses): holds whose limb barely moves by rule coil a pixel, two, one (live() sinks)"
+ }
 }
