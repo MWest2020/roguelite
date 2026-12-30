@@ -1,7 +1,9 @@
 {
  "note": "phase 4 (floor 8, 30 Dec 2026): C.T.H.U.L.H.U., quarter 1's final boss, an elder one of the Great class (90 px, build.py HEIGHT); he carries nothing (his claws deal the feed's posts), his four tentacles hang from the hips and his cloud wings stand behind his shoulders in every drawing; nothing possesses him, so no stage-2 skin (skins.POSSESS) and his own phases (skins.PHASES).",
  "meta": {
-  "mirror_du": false
+  "mirror_du": false,
+  "volley_strike": true,
+  "size_doc": "phase 4: the Great class (style-a.md \u00a75, 88-104 px) at its low end, 90 px: his hurtbox (radius 40, up 96) is a third taller than a 68-px boss's (up 70-78) as a boss's is a third over a colleague's; an elder one, quarter 1's final boss, larger than a floor boss and smaller than quarter 2's Greats"
  },
  "rig": {
   "rows": [
@@ -114,6 +116,15 @@
   },
   "_doc_moves": "the typing spirals (four and five arms, no ring) leave his chest, the middle of the spin"
  },
+ "mv_meta": {
+  "cth_spiral": {
+   "strike_cycle": 4
+  },
+  "cth_spiral_fast": {
+   "strike_cycle": 3
+  }
+ },
+ "mv_meta_doc": "the typing spirals spin for as long as their volleys go out (meta volley_strike, main.gd): the four strike drawings in turn, the fast one faster",
  "mv_grid": {
   "possess": [
    8,
@@ -1614,6 +1625,151 @@
     "#00E5FF": "#75617F",
     "#12A5B0": "#483B58"
    }
+  },
+  {
+   "tag": "p4-swell",
+   "sheet": "moves",
+   "op": "stretch",
+   "at": [
+    0,
+    1
+   ],
+   "axis": "y",
+   "line": -68,
+   "by": 1,
+   "_doc": "the swell's tell (chat_ring, doomscroll, cth_stars): his crossed arms are dark on his dark suit, so the bubble head puffs up through the hold, a row, two, three, two, before the ring flies"
+  },
+  {
+   "tag": "p4-swell",
+   "sheet": "moves",
+   "op": "stretch",
+   "at": [
+    0,
+    2
+   ],
+   "axis": "y",
+   "line": -68,
+   "by": 2
+  },
+  {
+   "tag": "p4-swell",
+   "sheet": "moves",
+   "op": "stretch",
+   "at": [
+    0,
+    3
+   ],
+   "axis": "y",
+   "line": -68,
+   "by": 3
+  },
+  {
+   "tag": "p4-swell",
+   "sheet": "moves",
+   "op": "stretch",
+   "at": [
+    0,
+    4
+   ],
+   "axis": "y",
+   "line": -68,
+   "by": 2
+  },
+  {
+   "tag": "p4-swell",
+   "sheet": "moves",
+   "op": "stretch",
+   "at": [
+    1,
+    1
+   ],
+   "axis": "y",
+   "line": -70,
+   "by": 1
+  },
+  {
+   "tag": "p4-swell",
+   "sheet": "moves",
+   "op": "stretch",
+   "at": [
+    1,
+    2
+   ],
+   "axis": "y",
+   "line": -70,
+   "by": 2
+  },
+  {
+   "tag": "p4-swell",
+   "sheet": "moves",
+   "op": "stretch",
+   "at": [
+    1,
+    3
+   ],
+   "axis": "y",
+   "line": -70,
+   "by": 3
+  },
+  {
+   "tag": "p4-swell",
+   "sheet": "moves",
+   "op": "stretch",
+   "at": [
+    1,
+    4
+   ],
+   "axis": "y",
+   "line": -70,
+   "by": 2
+  },
+  {
+   "tag": "p4-swell",
+   "sheet": "moves",
+   "op": "stretch",
+   "at": [
+    2,
+    1
+   ],
+   "axis": "y",
+   "line": -78,
+   "by": 1
+  },
+  {
+   "tag": "p4-swell",
+   "sheet": "moves",
+   "op": "stretch",
+   "at": [
+    2,
+    2
+   ],
+   "axis": "y",
+   "line": -78,
+   "by": 2
+  },
+  {
+   "tag": "p4-swell",
+   "sheet": "moves",
+   "op": "stretch",
+   "at": [
+    2,
+    3
+   ],
+   "axis": "y",
+   "line": -78,
+   "by": 3
+  },
+  {
+   "tag": "p4-swell",
+   "sheet": "moves",
+   "op": "stretch",
+   "at": [
+    2,
+    4
+   ],
+   "axis": "y",
+   "line": -78,
+   "by": 2
   }
  ]
 }

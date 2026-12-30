@@ -363,3 +363,34 @@ Phase 3, floor 7 gate round 3 (the CEO and three of the Board's colleagues; no n
   the back hand at his side in the way in), the front hand is empty; his chest badge is the stance's lanyard and card in
   the windup (it smeared into a wide pale V).
 - **The Jurist**: the form is in her back hand in the way into the windup (it popped in a drawing later).
+
+Phase 4, floor 8 (the Cloud): C.T.H.U.L.H.U., quarter 1's final boss (`fixes/boss-cthulhu.json`):
+
+- **The Great class, 90 px** (build.py `FIGURES` "great", `HEIGHT` 90; figures.json `class` "great", `size_doc`). His hurtbox
+  (radius 40, up 96) is a third taller than a 68-px boss's (up 70-78), as a boss is a third over a colleague; an elder one,
+  larger than a floor boss and at the low end of style-a.md §5's 88-104, below quarter 2's Greats. A great is a boss to the
+  build (moves, the idle's sway, a boss's stride). His pictures ask for him filling his row (prompts.py `CTH_BIG`, the
+  standard texts with the size said again): at a boss's quarter of the picture he came at a colleague's pixel count.
+  Read at pitch 3 he is 68 px and is brought to 90 by doubling rows and columns where he changes least.
+- **Not a colleague.** A violet giant in a suit with a head of white chat bubbles round a hollow of cyan eyes, cloud wings and
+  four tentacles at the hips; nothing possesses him (no `skins.POSSESS`). `skip` keeps the green screen's fringe and the navy
+  his suit's shade snapped to out; what of the fringe came out in his eyes' cyan below the head (it glows) is his violet
+  (ops `p4-cyan`). His hits are leans of the ready stance (ops `p4-hit`; the action sheet's flinch drew his freed face).
+- **Moves share drawings** (fixes `"mv_same": {attack: attack drawn}`, build_moves: the alias gets the drawn move's entry, its
+  own `mv_meta` and `hand`): the swell (chat_ring; doomscroll, cth_stars), the spin (cth_spiral; cth_spiral_fast), the rise
+  and slam (cthulhu_slam; cth_tide), the beckon (possess), the lunge (cthulhu_dash); feed_fan is the main sheet's blow (the
+  open claw deals the posts, `hand`). Possess and roar came as three rows of eight (`mv_grid`).
+- **Three phases** (skins.py `PHASES`, figures.json `phases` [{below, skin}], `phase` the last; game/stylea/figures.gd picks
+  the lowest share at or over his hit points): the tide (under 0.6) a deep blue suit and storm-dark wings, the stars (under
+  0.3) a void-violet suit, lilac bubbles and wings, and a light violet rim that glows (`PHASE_RIM`'s rule).
+- **The roar** (moves `roar`, game/main.gd `A_ROAR_WIND`): at a phase change the hunch for 18 ticks, then the roar's two
+  strike drawings in turn, the move's way back up after it; a boss without a `roar` move keeps its main windup.
+- **His windup mark** (game/fx_view.gd `A_TELL_STYLE` "dots"): typing dots, twelve groups of a chat's three dots round him,
+  one group at a time from the top, whole in the pink in the windup's last quarter (his rings and his slam).
+- **A move of several volleys holds its blow** (figures.json `volley_strike`, game/main.gd `_a_volleys_out`): while the Core
+  still has volleys of his move to fire (`CoreSim._volleys`, read only), he shows the move's strike, not his idle: the typing
+  spirals spin the whole spiral (`mv_meta` `strike_cycle` 4 and 3), the tide's walls keep his claws on the floor.
+- **The swell puffs up** (ops `p4-swell`): his crossed arms are dark on his dark suit, so through the hold of chat_ring,
+  doomscroll and cth_stars the bubble head grows a row, two, three, two (op `stretch` in the head).
+- The side picture came three-quarter, turned to the viewer, and is not used (`no_side_sheet`): the side row's blow is the
+  action sheet's profile, so he does not turn when he winds up; the side windup's cloud wing is laid in (ops `p4-wing`).

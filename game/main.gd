@@ -5603,6 +5603,14 @@ var _a_wind_t0 := {}
 const A_BIG_FACE_HOLD := 8
 ## Phase 3: ticks after its last blow in which a big figure shows no hit recoil (its outline flashes).
 const A_BIG_CALM := 24
+## Phase 4: whether the Core still has volleys of a move to fire for enemy `id` (CoreSim._volleys, read only).
+func _a_volleys_out(id: int) -> bool:
+	for v in sim._volleys:
+		if int(v[0]) == id:
+			return true
+	return false
+
+
 ## Phase 4: ticks of a drawn roar's hunch before the roar itself (moves.`roar`, C.T.H.U.L.H.U.'s phase change).
 const A_ROAR_WIND := 18
 ## Phase 3: ticks a big figure holds a move's last drawing through a gap in the move.
@@ -5677,6 +5685,10 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 	# The plant before a dart is a tell too (EnemyAnim.pick): the windup, facing where it will go.
 	var plants: bool = en.mp_s[k] == 2 and en.move_pat[k] == EnemyPool.MP_DART
 	var ph: int = EnemyPhase.WINDUP if plants else EnemyPhase.of(sim, k, moved)
+	# (phase 4: a move of several volleys, C.T.H.U.L.H.U.'s typing spirals and his tide's walls, holds its blow while its
+	# volleys are still going out, figures.json `volley_strike`; he stood idle in the middle of his own spiral)
+	if (ph == EnemyPhase.IDLE or ph == EnemyPhase.MOVE) and bool(_afig.meta(fid).get("volley_strike", false)) and _a_volleys_out(id):
+		ph = EnemyPhase.STRIKE
 	match ph:
 		EnemyPhase.WINDUP, EnemyPhase.ROAR:
 			clip = "wind"

@@ -25802,6 +25802,8 @@
     ]
    },
    "mirror_du": false,
+   "volley_strike": true,
+   "size_doc": "phase 4: the Great class (style-a.md \u00a75, 88-104 px) at its low end, 90 px: his hurtbox (radius 40, up 96) is a third taller than a 68-px boss's (up 70-78) as a boss's is a third over a colleague's; an elder one, quarter 1's final boss, larger than a floor boss and smaller than quarter 2's Greats",
    "glow": "figures/boss-cthulhu-glow.png",
    "moves": {
     "chat_ring": {
@@ -25859,6 +25861,7 @@
      "recover": [
       19
      ],
+     "strike_cycle": 4,
      "hand": {
       "s": [
        0,
@@ -26069,6 +26072,7 @@
      "recover": [
       19
      ],
+     "strike_cycle": 3,
      "hand": {
       "s": [
        0,

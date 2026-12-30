@@ -822,7 +822,12 @@ const A_SLAM_STEPS := 12
 ## arcs with their ends turned in, a tag's < >); every other figure the single closing arc. A boss's
 ## ring of shots (eight and more over 250 degrees and more) gets the same mark round its feet while
 ## it winds up, at A_RING_TELL (the ring leaves the body: there it starts), where it had none.
-const A_TELL_STYLE := {"boss_cfo": "coins", "boss_ceo": "double", "boss_cto": "brackets"}
+const A_TELL_STYLE := {"boss_cfo": "coins", "boss_ceo": "double", "boss_cto": "brackets", "boss_cthulhu": "dots"}
+## Phase 4 (floor 8): C.T.H.U.L.H.U.'s mark is typing dots, a chat's three dots, A_DOT_GROUPS of them round the ring (fewer
+## groups, so the three dots read apart from the next group), coming
+## one at a time from the top (his lore: "ten thousand typing dots pulse"), each dot two pixels square, A_DOT_STEP apart.
+const A_DOT_GROUPS := 8
+const A_DOT_STEP := 3.0
 const A_RING_TELL := 30.0
 const A_RING_TELL_COINS := 24.0
 ## Floor 7's gate round 2 and code review f7 M1: the CFO's coins are coins, a disc lying on the floor
@@ -899,6 +904,20 @@ func _a_tell(ci: CanvasItem, c: Vector2, r: float, fill: float, style: String, s
 			else:
 				StyleFx.arc(ci, c, r, top, top + step * k, col, 2, col, true, true)
 				StyleFx.arc(ci, c, r - 5.0, top, top + step * k, col, 1, col, true, true)
+		"dots":
+			var gstep := TAU / float(A_DOT_GROUPS)
+			var shown := A_DOT_GROUPS if whole else clampi(ceili(float(k) / float(A_SLAM_STEPS) * float(A_DOT_GROUPS)), 1, A_DOT_GROUPS)
+			if whole and slam:
+				StyleFx.ring(ci, c, r, col, 1.0, 1)
+			StyleFx.begin(ci)
+			for i in shown:
+				var m := top + gstep * (float(i) + 0.5)
+				var along := Vector2(-sin(m), cos(m)) * A_DOT_STEP
+				var mid := c + Vector2(cos(m), sin(m)) * r
+				for j in 3:
+					var q := StyleFx.bp(mid + along * float(j - 1))
+					ci.draw_rect(Rect2(q.x - 1, q.y - 1, 2, 2), col)
+			StyleFx.end(ci)
 		"brackets":
 			# (four quarters, each a twelfth short at both ends, their ends turned in by a tick)
 			var q := mini(int(ceil(float(k) / 3.0)), 4)

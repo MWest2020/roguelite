@@ -320,7 +320,7 @@ Used for: `stylea/figures/boss-cthulhu.png` (columns 8-15: idle, windup, strike,
 
 References: `frames/frame-a-pixel-office.jpg`, `ref/slice-pm.png`, `ref/boss-cthulhu-design.png`, `src/boss-cthulhu-walk.jpg`.
 
-Tries: three (two failed: once on the service's capacity, once the reply named a reference).
+Tries: three (the first two failed: the reply named a reference picture, no picture made).
 
 Prompt (`prompts/boss-cthulhu-act.txt`):
 
