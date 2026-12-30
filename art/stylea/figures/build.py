@@ -1068,6 +1068,12 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
           lit patch at its top left
       {"op": "tendril", "at": cell or [cells], "box": box, "map": {"#from": "#to"}}   phase 3: the thin pixels (one or two
           wide: not in a 3 x 3 opening of what is drawn) of those colours in the box recoloured: a tentacle drawn in a suit's colours
+      {"op": "garment", "at": cell(s) or "all", "map": {...}, "hip": 0.28, "neck": 0.7, "keep": [...], "keep_grow": 2,
+          "keep_below": 0.6, "keep_box": {"u": box, "u:12": box}}   phase 3: a clothing mass in a hue of its own: the colours
+          of "map" recoloured between the collar ("neck") and the hips ("hip"), shares of the way from the soles to the top of
+          the head (the highest row "wide" (9) pixels wide), the legs below keep theirs; above the collar only what joins the
+          mass below it (a raised sleeve, never a speck of hair); what is carried in the same colours is left: near a colour
+          of "keep" in the lower "keep_below" of the figure, or inside its "keep_box" (per row, or per "row:column")
       {"op": "eyes", "at": "all"}                                a white core in every flat glowing eye ("all": every cell)
       {"op": "plaque", "at": cell(s) or "all", "colours": [...], "shade": "#RRGGBB", "min": n, "rows": [...], "key": {...}, "above": y}
           phase 2: every flat light patch (its middle above row y of the foot point, when given) of those colours (a placard) of at least `min` pixels gets a shade step on its
@@ -1382,6 +1388,51 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
                 part = view(cell)[y0:y1, x0:x1]
                 for a_, b_ in o["map"].items():
                     part[..., :3][(part[..., :3] == hx(a_)).all(-1) & (part[..., 3] > 0)] = hx(b_)
+        elif kind == "garment":
+            # (phase 3, floor 6 gate 1: the Programmer was grey hair, grey jumper and grey trousers, in the stage-2 skin
+            # grey-teal too, on the server room's slate floor: one clothing mass in a hue of its own) the colours of "map"
+            # recoloured above the hips, the legs below them keep theirs. The hips lie "hip" (a share) of the way from the
+            # soles to the top of the head, the highest row at least "wide" pixels wide (a raised fist or prop does not
+            # count, a crouch has its hips lower). What is carried in the same colours is left: every pixel within
+            # "keep_grow" of a colour of "keep" (the keyboard's own greys) in the lower "keep_below" of the figure
+            fr = float(o.get("hip", 0.28))
+            wide = int(o.get("wide", 9))
+            mp = [(hx(a_), hx(b_)) for a_, b_ in o["map"].items()]
+            for cell in cells(o["at"]):
+                v = view(cell)
+                a = v[..., 3] > 0
+                rows_w = np.where(a.sum(1) >= wide)[0]
+                if not len(rows_w):
+                    continue
+                tall = foot[1] - rows_w.min()
+                go = a & ~(v[..., :3] == INK).all(-1)
+                go[int(round(foot[1] - fr * tall)):] = False
+                if o.get("keep"):
+                    kp = np.zeros_like(a)
+                    for c in o["keep"]:
+                        kp |= a & (v[..., :3] == hx(c)).all(-1)
+                    kp[:int(round(foot[1] - float(o.get("keep_below", 0.6)) * tall))] = False
+                    if kp.any():
+                        kp = ndi.binary_dilation(kp, iterations=int(o.get("keep_grow", 2)))
+                    go &= ~kp
+                kb = o.get("keep_box", {})
+                kb = kb.get(f"{'sdu'[cell[0]]}:{cell[1]}", kb.get("sdu"[cell[0]]))
+                if kb:
+                    y0, y1, x0, x1 = box_of(kb)
+                    go[y0:y1, x0:x1] = False
+                if "neck" in o:
+                    # (above the collar only what joins the jumper below it: a raised sleeve, never a grey speck of hair,
+                    # a lens's rim or a tentacle's tip)
+                    ny = int(round(foot[1] - float(o["neck"]) * tall))
+                    cm = np.zeros_like(a)
+                    for a_, _ in mp:
+                        cm |= go & (v[..., :3] == a_).all(-1)
+                    lab, _ = ndi.label(cm)
+                    joined = set(np.unique(lab[ny:])) - {0}
+                    go[:ny] &= np.isin(lab[:ny], list(joined))
+                for a_, b_ in mp:
+                    m = go & (v[..., :3] == a_).all(-1)
+                    v[..., :3][m] = b_
         elif kind == "cyan_eyes":
             # (phase 2: a possessed drawing whose eyes came white: the two highest small pieces of "colours" (eye whites and
             # greys, a glint of cyan) set in skin get the possessed cyan, their top row "light", the rest "glow"; teeth lie

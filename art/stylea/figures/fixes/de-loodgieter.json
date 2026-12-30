@@ -397,6 +397,334 @@
     "#FFD84A": "#A8F0FF"
    },
    "_doc": "phase 3 (integration): the side hit's way back up came with yellow eyes (#FFD84A): the possessed cyan's light step, as in every other drawing"
+  },
+  {
+   "tag": "p3f6-rise",
+   "op": "graft",
+   "to": [
+    0,
+    21
+   ],
+   "legs": [
+    0,
+    10
+   ],
+   "upper": [
+    0,
+    8
+   ],
+   "cut": [
+    46,
+    46
+   ],
+   "dx": 1,
+   "note": "f6 g2: the way back up from the crouch (12) is an in-between by rule: the stance's body a pixel forward on the windup's wider legs, the head 2 px over the crouch's and 2 under the walk's (it was at walk height, a 4 px pop up from the crouch)"
+  },
+  {
+   "tag": "p3f6-rise",
+   "op": "erase",
+   "at": [
+    0,
+    21
+   ],
+   "box": [
+    -20,
+    -21,
+    -6,
+    -11
+   ]
+  },
+  {
+   "tag": "p3f6-rise",
+   "op": "art",
+   "at": [
+    0,
+    21
+   ],
+   "pt": [
+    -3,
+    -15
+   ],
+   "rows": [
+    "ab..........",
+    ".abb........",
+    "..aabb......",
+    "....aabb....",
+    "......aabb..",
+    "........abbb",
+    ".........b.b"
+   ],
+   "key": {
+    "a": "#99AFBA",
+    "b": "#6A7182"
+   },
+   "note": "the wrench in the same hand, swung down to his side on the way back (front low in 12, behind in the stance)"
+  },
+  {
+   "tag": "p3f6-rise",
+   "op": "art",
+   "at": [
+    0,
+    21
+   ],
+   "pt": [
+    -9,
+    -22
+   ],
+   "rows": [
+    "#nno....",
+    "#nno....",
+    "#nnno...",
+    ".#nno...",
+    ".#nno...",
+    "..#jii#.",
+    "..#iiil#",
+    "..#jill#",
+    "...#ll#.",
+    "....##.."
+   ],
+   "key": {
+    "n": "#677072",
+    "o": "#53595E",
+    "i": "#E0A07A",
+    "j": "#B8765A",
+    "l": "#AE7450"
+   }
+  },
+  {
+   "tag": "p3f6-rise",
+   "op": "outline",
+   "at": [
+    0,
+    21
+   ],
+   "box": [
+    -22,
+    -26,
+    4,
+    -8
+   ]
+  },
+  {
+   "tag": "p3f6-wind",
+   "op": "cell",
+   "to": [
+    0,
+    16
+   ],
+   "from": [
+    0,
+    10
+   ],
+   "note": "f6 g2: the way into the windup is the in-between: the wrench at shoulder height, the arm straight back (it snapped from the stance's low wrench to overhead and held 11 frames)"
+  },
+  {
+   "tag": "p3f6-wind",
+   "op": "erase",
+   "at": [
+    0,
+    16
+   ],
+   "box": [
+    -24,
+    -60,
+    -2,
+    -49
+   ]
+  },
+  {
+   "tag": "p3f6-wind",
+   "op": "erase",
+   "at": [
+    0,
+    16
+   ],
+   "box": [
+    -24,
+    -49,
+    -5,
+    -30
+   ]
+  },
+  {
+   "tag": "p3f6-wind",
+   "op": "erase",
+   "at": [
+    0,
+    16
+   ],
+   "box": [
+    -7,
+    -51,
+    -3,
+    -48
+   ]
+  },
+  {
+   "tag": "p3f6-wind",
+   "op": "erase",
+   "at": [
+    0,
+    16
+   ],
+   "box": [
+    -6,
+    -48,
+    -3,
+    -47
+   ]
+  },
+  {
+   "tag": "p3f6-wind",
+   "op": "art",
+   "at": [
+    0,
+    16
+   ],
+   "pt": [
+    -23,
+    -50
+   ],
+   "rows": [
+    "...####............",
+    "..#aaaa##..........",
+    "...#bcca#..........",
+    "....##cc#..........",
+    ".##...#c#..........",
+    "#cc###cc#..........",
+    "#acccca#...........",
+    ".#dkca#............",
+    "..#ac#.............",
+    "..#ak#.............",
+    "..#ak#.............",
+    "..#ak#.............",
+    "..#ak#.............",
+    ".#oppq#............",
+    "#rpppqo#####.......",
+    "#prppqobbbbbb###...",
+    "#ppppoqbbbbbbbbb##.",
+    ".#oqqoddddddbbbbbb.",
+    "..####gggddddddbbb.",
+    "......######ggdddd.",
+    "............###ggg."
+   ],
+   "key": {
+    "a": "#99AFBA",
+    "b": "#677072",
+    "c": "#828C91",
+    "d": "#53595E",
+    "g": "#3A3F4E",
+    "k": "#6A7182",
+    "o": "#AE7450",
+    "p": "#E0A07A",
+    "q": "#B88466",
+    "r": "#F6C8A0"
+   }
+  },
+  {
+   "tag": "p3f6-wind",
+   "op": "outline",
+   "at": [
+    0,
+    16
+   ],
+   "box": [
+    -30,
+    -60,
+    -3,
+    -26
+   ]
+  },
+  {
+   "tag": "p3f6-rise",
+   "op": "lean",
+   "to": [
+    [
+     1,
+     21
+    ],
+    [
+     2,
+     21
+    ]
+   ],
+   "by": [
+    0,
+    2
+   ],
+   "hip": -16,
+   "note": "f6 g2: front and back, the way back up is the drawing a crouch of 2 px (the body over the hips lower, the legs stand, the wrench hangs with the hand): 12 -> 21 -> stance in 2-3 px steps, not a 4-5 px pop"
+  },
+  {
+   "tag": "p3f6-speck",
+   "op": "art",
+   "at": [
+    0,
+    7
+   ],
+   "pt": [
+    7,
+    -36
+   ],
+   "rows": [
+    "a",
+    "a"
+   ],
+   "key": {
+    "a": "#E0A07A"
+   },
+   "note": "f6 g2 (agy): two yellow pixels on the nose of one side walk frame"
+  },
+  {
+   "tag": "p3f6-speck",
+   "op": "art",
+   "at": [
+    1,
+    18
+   ],
+   "pt": [
+    1,
+    -36
+   ],
+   "rows": [
+    "a"
+   ],
+   "key": {
+    "a": "#E0A07A"
+   }
+  },
+  {
+   "tag": "p3f6-shoulder",
+   "op": "recolour",
+   "at": [
+    [
+     0,
+     10
+    ],
+    [
+     0,
+     17
+    ],
+    [
+     0,
+     23
+    ],
+    [
+     0,
+     24
+    ]
+   ],
+   "box": [
+    -14,
+    -38,
+    -3,
+    -24
+   ],
+   "map": {
+    "#75617F": "#677072",
+    "#483B58": "#53595E"
+   },
+   "note": "f6 g2 (agy): the tentacle's violet over the raised arm's shoulder in the side windup is the sleeve's grey (in the stage-2 skin it stayed a violet stripe: the tendril rule takes only thin pixels)"
   }
  ],
  "hand": {
