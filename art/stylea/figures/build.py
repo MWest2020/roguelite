@@ -997,7 +997,9 @@ def build_moves(fid, palette, cols, fx, target, check, fw=1.0, extra=None, main=
         table[mid] = {"sheet": f"figures/{fid}-moves.png", "glow": f"figures/{fid}-moves-glow.png", "cell": [cw, ch], "foot": list(foot),
                       "wind": [b, b + 1, b + 2, b + 3, b + 4], "strike": [b + 5, b + 6, b + 7, b + 8], "recover": [b + 9]}
         # (phase 3: fixes "mv_meta": {attack: {...}} adds keys to the move's entry, e.g. "strike_cycle": every strike
-        # drawing in turn while the blow lasts, the last in the recovery: a bounce of rise, apex, fall, land)
+        # drawing in turn while the blow lasts, the last in the recovery: a bounce of rise, apex, fall, land;
+        # "wind_fill": true, the engine picks the "wind" list's entry by the windup's fill, not by ticks; "top": true,
+        # measured below, after the ops)
         table[mid].update(fx.get("mv_meta", {}).get(mid, {}))
     px = np.asarray(sheet).copy()
     if main is not None:
@@ -1010,6 +1012,21 @@ def build_moves(fid, palette, cols, fx, target, check, fw=1.0, extra=None, main=
         solid = px[..., 3] > 0
         px[..., :3][solid] = snap(px[solid][:, :3].reshape(-1, 1, 3), own_c).reshape(-1, 3)
     sheet_ops(px, [o for o in fx.get("ops", []) if o.get("sheet") == "moves"], cw, ch, foot, main)
+    # (phase 3, code review f7-2 M3/L2: fixes mv_meta "top": true measures the top of each of the move's ten drawings,
+    # buffer pixels above the foot point, one list per row of the sheet (top_from: the move's first column), for the
+    # engine's push under the top bar and the status icon over the head: the CTO's ride stands on his drone's deck)
+    for n, mid in enumerate(sprites):
+        if table[mid].get("top") is True:
+            rows_t = []
+            for r in range(3):
+                row_t = []
+                for k in range(NM):
+                    a = px[r * ch:(r + 1) * ch, (n * NM + k) * cw:(n * NM + k + 1) * cw, 3]
+                    ys = np.nonzero(a.max(axis=1))[0]
+                    row_t.append(int(foot[1] - ys.min() + 1) if len(ys) else 0)
+                rows_t.append(row_t)
+            table[mid]["top"] = rows_t
+            table[mid]["top_from"] = n * NM
     sheet = Image.fromarray(px, "RGBA")
     sheet.save(OUT / "figures" / f"{fid}-moves.png", optimize=True)
     g = np.zeros_like(px)
@@ -2739,6 +2756,9 @@ def grow_figure(fid, meta):
         for m in [meta] + list((meta.get("moves") or {}).values()):
             m["cell"] = [m["cell"][0], m["cell"][1] + 4]
             m["foot"] = [m["foot"][0], m["foot"][1] + 4]
+            # (a move's measured tops, build_moves "top", grow by the doubled rows under them)
+            if isinstance(m.get("top"), list):
+                m["top"] = [[t + sum(1 for h in rows if h < t) if t else 0 for t in row] for row in m["top"]]
         meta["height"] = meta["height"] + len(rows)
         print(f"{fid}: grown by {len(rows)} rows (at {rows} above the foot line) to {meta['height']} px")
     hand = fx.get("hand", {})

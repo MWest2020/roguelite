@@ -61,6 +61,20 @@ static func open(theme: ThemePack) -> StyleFigures:
 				var e := md.duplicate()
 				e["tex"] = theme.texture(str(md["sheet"]))
 				e["glow_tex"] = theme.texture(str(md["glow"])) if theme.has_style(str(md.get("glow", ""))) else null
+				# (code review f7-2 M3: build.py's measured tops, per row by the sheet's column)
+				if md.get("top") is Array:
+					var fac: Array = m.get("facings", ["s", "d", "u"])
+					var from := int(md.get("top_from", 0))
+					var by := {}
+					for r in mini(fac.size(), (md["top"] as Array).size()):
+						var row_t: Array = md["top"][r]
+						var pa := PackedInt32Array()
+						pa.resize(from + row_t.size())
+						pa.fill(0)
+						for c in row_t.size():
+							pa[from + c] = int(row_t[c])
+						by[str(fac[r])] = pa
+					e["top_by"] = by
 				f._moves["%s|%s" % [id, attack]] = e
 		var skins: Dictionary = m.get("skins", {})
 		for sk in skins:
@@ -401,6 +415,29 @@ func move_has(id: String, attack: String, clip: String) -> bool:
 ## Phase 3: a move's entry in figures.json (`moves.<attack>`), {} when it has none.
 func move_meta(id: String, attack: String) -> Dictionary:
 	return _moves.get("%s|%s" % [id, attack], {})
+
+
+## Code review f7-2 M3/L2: buffer pixels from the foot point up to the top of the drawing a move
+## shows for `clip` frame `k` in `row` (figures.json moves.<attack>.`top`, measured by build.py:
+## the CTO's ride on his drone's deck), 0 when the move has no measured tops.
+func move_top(id: String, attack: String, row: String, clip: String, k: int) -> int:
+	var d: Dictionary = _moves.get("%s|%s" % [id, attack], _NONE)
+	if not d.has("top_by") or not (d["top_by"] as Dictionary).has(row):
+		return 0
+	var pa: PackedInt32Array = d["top_by"][row]
+	var cols: Array = d[clip] if d.has(clip) else d["wind"]
+	var col := int(cols[clampi(k, 0, cols.size() - 1)])
+	return pa[col] if col >= 0 and col < pa.size() else 0
+
+
+## Code review f7-2 M4: whether a move's windup drawings go by how far the windup has gone
+## (figures.json moves.<attack>.`wind_fill`), not by ticks: a feint's or a tell's shorter or
+## longer windup still runs through all of them.
+func move_fill(id: String, attack: String) -> bool:
+	return bool((_moves.get("%s|%s" % [id, attack], _NONE) as Dictionary).get("wind_fill", false))
+
+
+const _NONE := {}
 
 
 ## Phase 3: how many drawings a move's clip has (its columns in figures.json).

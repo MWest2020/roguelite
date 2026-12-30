@@ -249,14 +249,25 @@ corner and no green, red, cyan or white; it stays with the slice and is not used
   A ring (eight shots and more spread over 250 degrees or more) and a wall keep the older rule: they
   leave the body, under the figures for their first moments, and a ring stays under its thrower
   while it is inside her drawing (0.6 s at most), so a ring round a boss never lies over her. A fan
-  of eight to eleven is dealt in two rows. In every dealt fan only a shot whose line passes the hero (22 pixels across,
+  of eight to eleven is dealt in two rows. In every dealt fan only a shot that passes the hero (22 pixels across,
   as a small ring's) is fitted short of him, one cut for all of those, so their rows stay 13 pixels
-  apart while room allows; every other shot of the fan keeps its whole lead. Where a cut picture
-  comes close to a neighbour, the shots are spread across instead, outwards from the fitted shot
-  whose line passes closest to the hero (that one stays on its line) and never towards him, until two
-  neighbours are 9 pixels apart across their flight or 22 along it (a coin shot is about 20 long), 16
-  at most; the spread is held and let go with the lead, across the flight only, so nothing is shown
-  later than it is (`release_shift` `side`). Floor 7's
+  apart while room allows; every other shot of the fan keeps its whole lead. "Passes the hero" is
+  judged on the band the picture is drawn in while it is dealt, between the true line and the line
+  through the hand, where the hero is and where he walks to before its lead has landed (code review
+  f7-2 H1: judged on the true line alone, a picture dealt at the CFO's side hand landed on a hero its
+  shot never hit). Where a cut picture comes close to another, the shots are spread across instead,
+  outwards from the fitted shot whose line passes closest to the hero (that one stays on its line) and
+  away from their own lines' side of him, until each picture is 11 pixels across their flight or 22
+  along it from every one placed before it (a coin shot is about 20 long), where they really are at
+  the throw and at the end of the hold (the hand's part across moves them in between), each at most 16
+  pixels further than the one inside it (code review f7-2 M5: one cap of 16 for all piled the outer
+  three of a side 3 pixels apart with the hero close). A spread is made smaller, down to none, until
+  the picture comes no nearer the hero than unspread or stays 12 units (HERO_CLEAR) from him, and a
+  shot whose line passes within its hit reach of the hero (with 2 pixels of air) is never spread (M1:
+  the shot that hits him is drawn on its line). The spread is held and let go with the lead, across
+  the flight only, so nothing is shown later than it is (`release_shift` `side`;
+  `StyleShots.deal_fan`, tested in `test_style_a_p3.gd`). It shows on every dealt fan of floors 1-7 (the Marketeer,
+  the Klant, the Printer's toner spray, the CFO's budget cut, the CTO's drone strafe). Floor 7's
   gate round 2: one fit for the whole volley cut the near row's lead to nothing when the hero was
   close, and the CFO's fan of nine left as one pink pile at her feet for 4-8 frames. A dealt shot's streak shows
   from its first frame, pointing back at the hand: the picture has come that far from the hand
@@ -340,7 +351,12 @@ corner and no green, red, cyan or white; it stays with the slice and is not used
 - **A tall figure at the back wall** (floor 7's gate round 2: "the CTO's head clips into the top HUD
   box"): a big figure whose drawing would reach above the top bar (`object_layer.gd` `A_TOP`, as what
   stands against the wall) first loses its hop, its shadow staying on the floor, then is drawn lower
-  with its shadow, 10 pixels at most; where it sorts, is hit and stands does not change.
+  with its shadow, 10 pixels at most, by the sprite's offset (code review f7-2 M2), so where it sorts,
+  is hit and stands does not change; the shot-under tests follow the lowered drawing. How tall the
+  drawing is: the figure's height, or a move's own measured tops (figures.json `moves.<attack>.top`,
+  build.py, fixes `mv_meta` `"top": true`: the CTO's mount and ride on his drone's deck, up to 15 px
+  over his height); a move's taller cell alone says nothing (M3: the Printer's bounce kept its hop).
+  It shows on every boss at the back wall (4-6 px on the 67 px bosses).
 - **A status icon over a colleague** sits right over the top of its drawing (floor 7's gate round 2:
   the Weekend cocktail, 52 units over the middle, floated two tiles above a colleague's head and read
   as a loose pickup).
