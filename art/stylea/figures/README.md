@@ -184,3 +184,13 @@ Phase 3, floor 5 gate round 2 (the two floor-5 bosses; no new pictures, all by r
   `main:8`, a `paste` `from_sheet` for the recovery); printer_bounce crouches before the hop and lands in the crouch
   (op `stretch`); toner_spray opens a hatch with a nozzle and bursts pink toner from it (ops `p3g2-toner`), and its
   shots leave the nozzle (`hand`); the hot phase is one warm step per casing step, its light greys included.
+
+- **The CTO** (floors 6 and 7; `fixes/boss-cto.json`): his tablet in his left hand in every drawing (the back hit, its
+  stagger and the way back up mirrored or made by rule; its edge laid into the back in-between and recovery). The recoil
+  and the stagger take the walk's head (possessed, the goggles on the forehead). `cto_bounce` rides the drone for the
+  whole bounce: its strike drawings are the two riding drawings in turn (`mv_meta` `strike_cycle` 5, `lift` 4: the
+  engine's hop, one leg a round), the landing is the recovery, and the drone hovers in behind his legs through the
+  windup (op `drone-come`), so it never comes from nowhere. The side walk's drawn legs are the stance's jeans and
+  sneakers (`rig` `leg`, `shoe`). His late phase (`skins.PHASE` "glitch") turns the hoodie violet only above
+  `PHASE_ABOVE` (0.26 of his height over each cell's foot point): the hoodie's slate greys also shade his jeans and the
+  drone, which keep theirs.

@@ -1,0 +1,443 @@
+{
+ "note": "phase 3 (floors 6 and 7, 30 Dec 2026): the CTO holds his tablet in his LEFT hand at chest height in every drawing (mirror_du false: the front and back rows are never mirrored; that arm does not swing in the front and back walks).",
+ "rig": {
+  "rows": [
+   "s",
+   "d",
+   "u"
+  ],
+  "hip": 18,
+  "A": 6,
+  "w": [
+   6.0,
+   4.6
+  ],
+  "joint": -2,
+  "raise": 1.6,
+  "arm_w": 5,
+  "ready_own_legs": true,
+  "edge": "#56607A",
+  "toe": "#6A7182",
+  "still_d": "R",
+  "still_u": "L",
+  "leg": [
+   "#213845",
+   "#284350",
+   "#3B6379"
+  ],
+  "shoe": [
+   "#828C91",
+   "#DCE6EC",
+   4
+  ]
+ },
+ "meta": {
+  "mirror_du": false
+ },
+ "head_from_idle": [
+  "s"
+ ],
+ "grow": {
+  "rows": [
+   8,
+   16,
+   26,
+   34
+  ],
+  "_doc": "a boss a third taller than a colleague (68 px against 49-50), rows doubled in the legs and the body, never the head (build.py grow_figure)"
+ },
+ "ops": [
+  {
+   "tag": "tablet-left",
+   "op": "flip",
+   "at": [
+    [
+     2,
+     13
+    ],
+    [
+     2,
+     22
+    ]
+   ],
+   "_doc": "the back hit came with the tablet in his right hand (the picture's right from behind): mirrored, so it stays in his left (22 is the recoil held, by rule)"
+  },
+  {
+   "tag": "tablet-spin",
+   "sheet": "moves",
+   "op": "cell",
+   "from": [
+    2,
+    25
+   ],
+   "to": [
+    2,
+    27
+   ],
+   "_doc": "migration_ring seen from behind: its drawing after the blow came without the tablet; the spin's blow (the tablet out in his left hand) is held one drawing longer instead"
+  },
+  {
+   "tag": "drone-ride",
+   "sheet": "moves",
+   "op": "cell",
+   "from": [
+    0,
+    8
+   ],
+   "to": [
+    0,
+    9
+   ],
+   "_doc": "cto_bounce rides the drone for the whole bounce: its four strike drawings are the two riding drawings in turn (mv_meta strike_cycle, the engine's hop one leg a round), the landing on bent knees is the recovery (the picture's way back up is not used)"
+  },
+  {
+   "tag": "drone-ride",
+   "sheet": "moves",
+   "op": "cell",
+   "from": [
+    0,
+    5
+   ],
+   "to": [
+    0,
+    7
+   ]
+  },
+  {
+   "tag": "drone-ride",
+   "sheet": "moves",
+   "op": "cell",
+   "from": [
+    0,
+    6
+   ],
+   "to": [
+    0,
+    8
+   ]
+  },
+  {
+   "tag": "drone-come",
+   "sheet": "moves",
+   "op": "paste",
+   "from": [
+    0,
+    5
+   ],
+   "box": [
+    -36,
+    -13,
+    36,
+    0
+   ],
+   "to": [
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ]
+   ],
+   "under": true,
+   "_doc": "the drone hovers in behind his legs through the crouch, so the bounce's drone does not come from nowhere"
+  },
+  {
+   "tag": "drone-ride",
+   "sheet": "moves",
+   "op": "cell",
+   "from": [
+    1,
+    8
+   ],
+   "to": [
+    1,
+    9
+   ]
+  },
+  {
+   "tag": "drone-ride",
+   "sheet": "moves",
+   "op": "cell",
+   "from": [
+    1,
+    5
+   ],
+   "to": [
+    1,
+    7
+   ]
+  },
+  {
+   "tag": "drone-ride",
+   "sheet": "moves",
+   "op": "cell",
+   "from": [
+    1,
+    6
+   ],
+   "to": [
+    1,
+    8
+   ]
+  },
+  {
+   "tag": "drone-come",
+   "sheet": "moves",
+   "op": "paste",
+   "from": [
+    1,
+    5
+   ],
+   "box": [
+    -36,
+    -13,
+    36,
+    0
+   ],
+   "to": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     4
+    ]
+   ],
+   "under": true
+  },
+  {
+   "tag": "drone-ride",
+   "sheet": "moves",
+   "op": "cell",
+   "from": [
+    2,
+    8
+   ],
+   "to": [
+    2,
+    9
+   ]
+  },
+  {
+   "tag": "drone-ride",
+   "sheet": "moves",
+   "op": "cell",
+   "from": [
+    2,
+    5
+   ],
+   "to": [
+    2,
+    7
+   ]
+  },
+  {
+   "tag": "drone-ride",
+   "sheet": "moves",
+   "op": "cell",
+   "from": [
+    2,
+    6
+   ],
+   "to": [
+    2,
+    8
+   ]
+  },
+  {
+   "tag": "drone-come",
+   "sheet": "moves",
+   "op": "paste",
+   "from": [
+    2,
+    5
+   ],
+   "box": [
+    -36,
+    -13,
+    36,
+    0
+   ],
+   "to": [
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     4
+    ]
+   ],
+   "under": true
+  },
+  {
+   "tag": "hoodie-spin",
+   "sheet": "moves",
+   "op": "recolour",
+   "at": [
+    [
+     2,
+     25
+    ],
+    [
+     2,
+     26
+    ],
+    [
+     2,
+     27
+    ]
+   ],
+   "box": [
+    -36,
+    -45,
+    36,
+    -21
+   ],
+   "map": {
+    "#15242D": "#1E2230",
+    "#2D4A54": "#2B3140",
+    "#284350": "#2B3140",
+    "#213845": "#1E2230",
+    "#0E1B23": "#1E2230"
+   },
+   "_doc": "migration_ring's spin from behind came with the hoodie in the floor's dark teals: brought to the hoodie's own slate ramp (the late phase's violet then takes it too)"
+  },
+  {
+   "tag": "tablet-left",
+   "op": "flip",
+   "at": [
+    2,
+    21
+   ],
+   "_doc": "the back way back up came with the tablet in his right hand: mirrored"
+  },
+  {
+   "tag": "tablet-back",
+   "op": "paste",
+   "from": [
+    2,
+    8
+   ],
+   "box": [
+    -16,
+    -35,
+    -11,
+    -29
+   ],
+   "to": [
+    2,
+    20
+   ],
+   "at": [
+    -15,
+    -35
+   ],
+   "_doc": "from behind the in-between and the recovery came without the tablet's edge at his left elbow: laid in from the ready stance"
+  },
+  {
+   "tag": "tablet-back",
+   "op": "paste",
+   "from": [
+    2,
+    8
+   ],
+   "box": [
+    -16,
+    -35,
+    -11,
+    -29
+   ],
+   "to": [
+    2,
+    12
+   ],
+   "at": [
+    -13,
+    -35
+   ]
+  }
+ ],
+ "drift": {
+  "tone_ok": [
+   [
+    1,
+    11
+   ],
+   [
+    1,
+    19
+   ]
+  ],
+  "_doc": "the front contact (and its held second drawing) throws the open hand at the viewer, drawn large at chest height: its lit palm counts as the face's skin; the face itself is the walk's"
+ },
+ "hand": {
+  "s": [
+   36,
+   -40
+  ],
+  "d": [
+   -22,
+   -34
+  ],
+  "u": [
+   28,
+   -52
+  ],
+  "_doc": "drone_strafe, the main blow: the open hand flicking at full stretch in the contact drawing (column 11), from where the five shots leave; buffer pixels from the foot point of the grown sheet. migration_ring throws a ring (it leaves the body by the ring rule); hire_devs and cto_bounce throw nothing."
+ },
+ "swap_head": {
+  "s": [
+   13
+  ],
+  "d": [
+   13,
+   22
+  ],
+  "_doc": "the recoil and the stagger (hurt picture) came with a wince, no cyan eyes and the goggles slipping: they take the walk's head (possessed, the goggles on the forehead)"
+ },
+ "mv_meta": {
+  "cto_bounce": {
+   "strike_cycle": 5,
+   "lift": 4
+  }
+ },
+ "src": {
+  "u": {
+   "22": "keep",
+   "18": "keep"
+  },
+  "s": {
+   "22": "keep"
+  }
+ },
+ "src_doc": "from behind the stagger and the way back up came without the tablet: by rule (the recoil held, the ready stance a pixel lower); the side stagger's head did not fit the turned body: the recoil held",
+ "rig_doc": "the side walk's drawn legs in the ready stance's jeans and white sneakers (read from the generated walk they came slate grey with grey shoes, and went violet with the hoodie in the late phase)"
+}

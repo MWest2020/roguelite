@@ -88,6 +88,12 @@ PHASE = {
     # face panel) and the paper stay
     "boss-printer": ("hot", {"#F4F1E8": "#FFF2A8", "#FFE4C8": "#FFD84A", "#E0CBA3": "#FFC56B", "#C4C8CC": "#E9C46A",
                              "#C8B48E": "#D9A51E", "#828C91": "#D9A51E", "#937A5D": "#C45623", "#6C5949": "#8A3A0C"}),
+    # Phase 3 (floors 6-7; the game has no late sprite for these: the share is the default half): the CTO's black hoodie
+    # turns the violet of what possesses him, step for step, so the late phase shows at a glance.
+    # The CEO's navy pinstripe suit turns gold, step for step (he shares floor 7 with the CTO, whose late phase is violet,
+    # and the board room's floor is a dark crimson, so a red suit would sink into it).
+    "boss-ceo": ("gold", {"#1E2230": "#282419", "#2B3140": "#413917", "#3A3F4E": "#8A6A10", "#415161": "#C89440", "#56607A": "#D9A51E"}),
+    "boss-cto": ("glitch", {"#1E2230": "#24163F", "#2B3140": "#3F2578", "#3A3F4E": "#624C8C", "#415161": "#9558C0"}),
 }
 # (phase 3, f5 gate g2: the CFO read as the least possessed figure of his floor, warm tan skin and dull violet tentacles
 # among stage-2 colleagues in grey-teal with bright cyan tendrils) A boss that is possessed as far as its floor: its own
@@ -105,17 +111,24 @@ POSSESS = {
 # (phase 3, f4 gate round 3: the grey phase kept his warm skin, so the overhead drawing read as another man than
 # the grey suit; in these phases the skin and hair go the way of corruption stage 1, SICK, too)
 PHASE_SICK = {"boss-purpose"}
+# (phase 3, the CTO: his hoodie's slate greys are also the shading of his jeans and the drone's body: the phase's map
+# works only above this share of the standing height over each cell's foot point, so the legs and the drone keep theirs)
+PHASE_ABOVE = {"boss-cto": 0.26}
 
 
 def _hex(c) -> str:
     return "#%02X%02X%02X" % tuple(int(v) for v in c[:3])
 
 
-def _remap(path: pathlib.Path, out: pathlib.Path, cmap: dict) -> None:
+def _remap(path: pathlib.Path, out: pathlib.Path, cmap: dict, above=None) -> None:
+    """`above`: (cell height, foot row, pixels): only the rows of each cell higher than that over its foot point."""
     a = np.array(Image.open(path).convert("RGBA"))
     keys = {tuple(int(k[i:i + 2], 16) for i in (1, 3, 5)): tuple(int(v[i:i + 2], 16) for i in (1, 3, 5)) for k, v in cmap.items()}
     rgb = a[..., :3]
     solid = a[..., 3] > 0
+    if above is not None:
+        ch, fy, px = above
+        solid = solid & ((np.arange(a.shape[0]) % ch) < fy - px)[:, None]
     res = rgb.copy()
     for src, dst in keys.items():
         m = solid & np.all(rgb == src, axis=-1)
@@ -400,7 +413,9 @@ def apply(ids=None) -> None:
             sk = {}
             for key, rel, glow in sheets:
                 new = rel.replace(".png", f"-{name}.png")
-                _remap(OUT / rel, OUT / new, cmap)
+                lay = m if key == "sheet" else m["moves"][key]
+                above = (lay["cell"][1], lay["foot"][1], int(round(PHASE_ABOVE[fid] * m.get("height", 50)))) if fid in PHASE_ABOVE else None
+                _remap(OUT / rel, OUT / new, cmap, above)
                 ent = {"sheet": new}
                 if glow:
                     ent["glow"] = glow
