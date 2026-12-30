@@ -4281,7 +4281,7 @@ func _render(stepped := true) -> void:
 		var src: int = es.src[i]
 		if src >= 0 and src < _eshot_look.size():
 			sh = _eshot_look[src][sh]
-		if _ashots != null and _ashots.enemy(sh, GameView.to_screen(es.pos[i]) + (_a_wall_pull.get(i, Vector2.ZERO) as Vector2), es.vel[i], es.age[i], i, sim.tick, es.pos[i].distance_squared_to(sim.player_pos) < A_SHOT_NEAR * A_SHOT_NEAR, rel.get(i, null), _a_wall_under.has(i), _a_shot_over.has(i)):
+		if _ashots != null and _ashots.enemy(sh, GameView.to_screen(es.pos[i]) + (_a_wall_pull.get(i, Vector2.ZERO) as Vector2), es.vel[i], es.age[i], i, sim.tick, es.pos[i].distance_squared_to(sim.player_pos) < A_SHOT_NEAR * A_SHOT_NEAR, rel.get(i, null), _a_wall_under.has(i), _a_shot_over.has(i), _a_parity(i)):
 			continue
 		var frame := 0
 		match _eshot_orient[sh]:
@@ -5157,6 +5157,8 @@ const A_THROW_TICKS := 9
 ## Phase 1d: per enemy shot (its fire point and tick) the hand offset and the lead decided when it
 ## was fired (_a_release), and the shifts of the last frame (the HUD keeps clear of the drawn shot).
 var _a_rel_cache := {}
+## Code review f5-2 M2: a dealt fan's shot's place in its volley (key as _a_rel_cache), stable for its life.
+var _a_rel_slot := {}
 var _a_rel_last := {}
 var _a_rel_tick := 0
 ## Ticks between two turns of a hero that looks where it walks (where it aims, it turns at once).
@@ -5782,12 +5784,26 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 ## colleague threw (a slam's ring, the audience) or that flies at the hero from close by is drawn
 ## where it is (Vector2.ZERO); a figure without a sheet keeps the old rule (no entry). Recomputed
 ## from the pools every frame (the pool is compacted), view only.
+## Code review f5-2 M2: 0 or 1 for enemy shot `i`, the same for the shot's whole life (the pool index
+## shifts as shots before it die): its place in its fan or wall, else a hash of its birth.
+func _a_parity(i: int) -> int:
+	var es := sim.eshots
+	var at: Vector2 = es.pos[i] - es.vel[i] * es.age[i]
+	var born := sim.tick - roundi(es.age[i] * CoreSim.TICKS_PER_SECOND)
+	if not _a_rel_slot.is_empty():
+		var key := "%d|%d|%d" % [roundi(at.x), roundi(at.y), born]
+		if _a_rel_slot.has(key):
+			return int(_a_rel_slot[key]) & 1
+	return (roundi(at.x) + roundi(at.y) + born + roundi(rad_to_deg((es.vel[i] as Vector2).angle()) / 7.0)) & 1
+
+
 func _a_release() -> Dictionary:
 	var out := {}
 	# (a clock that went back is a new run: what was decided for the last one goes)
 	if sim.tick < _a_rel_tick:
 		_a_rel_cache.clear()
 		_a_rel_who.clear()
+		_a_rel_slot.clear()
 	_a_rel_tick = sim.tick
 	var es := sim.eshots
 	var en := sim.enemies
@@ -5863,6 +5879,11 @@ func _a_release() -> Dictionary:
 				at0[i] = lat
 				widest = maxf(widest, absf(lat))
 			var s0 := clampf(en.hurt_r[k] * A_WALL_FROM / maxf(widest, 0.001), 0.0, 1.0)
+			# (code review f5-2 M2: each shot's place across the wall, for the crowded trails' every-other)
+			var across_order := order.duplicate()
+			across_order.sort_custom(func(a, b): return float(at0[a]) < float(at0[b]))
+			for r in across_order.size():
+				_a_rel_slot[keys[across_order[r]]] = r
 			for i in order:
 				# (rule 8: a shot is never drawn more than A_WALL_PULL_MAX across from where it is, and
 				# not at all pulled when it is born near the hero: a hero at the wall's outer end saw
@@ -5891,13 +5912,26 @@ func _a_release() -> Dictionary:
 		# that its picture reaches the hero before it does, StyleShots.ahead_fit; decided now, so
 		# nothing jumps later)
 		var hero_d: float = en.pos[k].distance_to(sim.player_pos) * GameView.SCALE
+		# (code review f5-2 M1: one fit for the whole volley, every lead cut by the same amount, so the
+		# rows stay FAN_STEP apart however close the hero is; a fit per shot ended both rows at the
+		# same distance and a fan of nine closed into one arc again. The furthest shot decides it)
+		var max_lead := 0.0
+		var max_along := 0.0
+		var max_speed := 0.0
+		for j in order.size():
+			var dj := (es.vel[order[j]] as Vector2).normalized()
+			max_lead = maxf(max_lead, StyleShots.fan_lead(order.size(), gap, levels[j]))
+			max_along = maxf(max_along, hand.dot(dj))
+			max_speed = maxf(max_speed, es.vel[order[j]].length() * GameView.SCALE)
+		var f := StyleShots.ahead_fit(hero_d, max_speed, max_lead / GameView.A_K + max_along)
+		var cut := max_lead * (1.0 - f)
 		for j in order.size():
 			var i: int = order[j]
 			var dir := (es.vel[i] as Vector2).normalized()
-			var lead := StyleShots.fan_lead(order.size(), gap, levels[j])
+			var lead := maxf(StyleShots.fan_lead(order.size(), gap, levels[j]) - cut, 0.0)
 			var along := maxf(hand.dot(dir), 0.0)
-			var f := StyleShots.ahead_fit(hero_d, es.vel[i].length() * GameView.SCALE, lead / GameView.A_K + along)
-			_a_rel_cache[keys[i]] = [hand - dir * along * (1.0 - f), lead * f]
+			_a_rel_cache[keys[i]] = [hand - dir * along * (1.0 - f), lead]
+			_a_rel_slot[keys[i]] = j
 			_a_rel_who[keys[i]] = en.id[k]
 	_a_wall_pull.clear()
 	_a_wall_under.clear()
@@ -5955,6 +5989,12 @@ func _a_release() -> Dictionary:
 			if at < old or at > sim.tick:
 				_a_rel_cache.erase(key)
 				_a_rel_who.erase(key)
+	if _a_rel_slot.size() > 512:
+		var gone := sim.tick - 10 * CoreSim.TICKS_PER_SECOND
+		for key in _a_rel_slot.keys():
+			var at := int(str(key).get_slice("|", 2))
+			if at < gone or at > sim.tick:
+				_a_rel_slot.erase(key)
 	_a_rel_last = out.duplicate()
 	# (the HUD keeps clear of a wall's shots where they are drawn too: the lead and the pull together)
 	for i in _a_wall_pull:

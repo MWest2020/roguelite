@@ -550,7 +550,8 @@ func player(at: Vector2, dir: Vector2, frame: int, scale_: int, age: float, spee
 ## leaves the hand; null: the old rule (a figure the look has no hand for).
 ## `under` (phase 3): a wall's shot still inside its thrower's drawing, under the figures whatever its age.
 ## `over` (code review 4): over the figures from its first frame (a wall's shot born near the hero).
-func enemy(look: int, at: Vector2, vel: Vector2, age: float, i: int, tick: int, near_hero := false, shift = null, under := false, over := false) -> bool:
+## `parity` (code review f5-2 M2): 0 or 1, stable for the shot's life; which of crowded shots show a streak.
+func enemy(look: int, at: Vector2, vel: Vector2, age: float, i: int, tick: int, near_hero := false, shift = null, under := false, over := false, parity := -1) -> bool:
 	if look < 0 or look >= _e_looks.size() or _e_looks[look] == null:
 		return false
 	var e: Array = _e_looks[look]
@@ -595,7 +596,9 @@ func enemy(look: int, at: Vector2, vel: Vector2, age: float, i: int, tick: int, 
 		var row := _row(age, vel.length(), e[2], i, tick)
 		# (floor 5 gate 1: "side-by-side trails dissolve into pixel dust": shots side by side show the
 		# short streak, one phase, and only every other one of them: the streaks stay lines)
-		if crowd and (i & 1) == 1:
+		# (code review f5-2 M2: every other by the shot's own `parity`, stable for its life; the pool
+		# index shifts each time a shot before it dies, and the streaks blinked between neighbours)
+		if crowd and (parity if parity >= 0 else i & 1) == 1:
 			row = -1
 		if row >= 0:
 			# (enemy shots side by side: the short streaks)
