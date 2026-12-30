@@ -688,7 +688,7 @@ func _new_run(seed_code: String) -> void:
 	_room_view._room_index = -1
 	_room_front._room_index = -1
 	# (code review 2, L4: a new run hangs its walls anew)
-	_room_view._hang_key = []
+	_room_view._hang_room = -1
 	_drift.reset()
 	if _tentacle != null:
 		_tentacle.reset()
@@ -1555,9 +1555,13 @@ func _build_nodes() -> void:
 	_objects.rim_mat = _rim_mat
 	_objects.sort_root = _enemy_root
 	# (phase 3: the wall pieces keep clear of the objects and the furniture in the back-wall row)
-	_room_view.a_more = func() -> Array:
+	# (code review 3 L3: everything the objects and the template stand in the room, read once per
+	# room when both layers are built for it; null until then)
+	_room_view.a_more = func():
+		if not _objects.ready_for(sim.room) or not _props.ready_for(sim.room):
+			return null
 		var out: Array = []
-		for sp in _objects.a_solid() + _props.a_standing():
+		for sp in _objects.a_standing() + _props.a_standing():
 			out.append(Rect2((sp as Sprite2D).position + (sp as Sprite2D).offset, (sp as Sprite2D).texture.get_size()))
 		return out
 	add_child(_objects)
@@ -4123,7 +4127,9 @@ func _render(stepped := true) -> void:
 		if gs != null:
 			gs.visible = false
 	# (the room's solid objects, once a frame, for the outlines)
-	_a_solid_now = _objects.a_solid() if _afig != null and _objects != null else []
+	_a_solid_now.clear()
+	if _afig != null and _objects != null:
+		_objects.a_solid(_a_solid_now)
 	for k in _enemy_sprites.size():
 		var s := _enemy_sprites[k]
 		_aim_sprites[k].visible = false
@@ -5098,6 +5104,25 @@ var _a_wall_under := {}
 var _a_rel_who := {}
 
 
+## Phase 3: world units from `p` along `d` to where that line leaves the drawing of enemy slot `k`
+## (_a_inside's box), 0 when `p` is outside it; at most A_WALL_EXIT_MAX.
+const A_WALL_EXIT_MAX := 120.0
+func _a_exit(k: int, p: Vector2, d: Vector2) -> float:
+	var fid: String = _afig_ids[sim.enemies.type[k]] if sim.enemies.type[k] < _afig_ids.size() else ""
+	if fid.is_empty() or not _a_inside(k, p, fid):
+		return 0.0
+	var m: Dictionary = _afig.meta(fid)
+	var half := float((m.get("cell", [48, 56]) as Array)[0]) * 0.5 * 1.5
+	var tall := float(m.get("height", 50)) * 1.5 + float(m.get("above", 0)) * 1.5
+	var feet: Vector2 = sim.enemies.pos[k] + Vector2(0, FEET / GameView.SCALE)
+	var t := A_WALL_EXIT_MAX
+	if absf(d.x) > 0.001:
+		t = minf(t, ((feet.x + half if d.x > 0.0 else feet.x - half) - p.x) / d.x)
+	if absf(d.y) > 0.001:
+		t = minf(t, ((feet.y + 6.0 if d.y > 0.0 else feet.y - tall) - p.y) / d.y)
+	return clampf(t, 0.0, A_WALL_EXIT_MAX)
+
+
 ## Phase 3: whether world point `p` lies inside the drawing of enemy slot `k` (figure `fid`): its
 ## cell's width round its feet and its height above them, world units.
 func _a_inside(k: int, p: Vector2, fid: String) -> bool:
@@ -5502,6 +5527,12 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 	if clip == "wind":
 		if st[3] != "wind" or int(st[5]) < 0:
 			st[5] = sim.tick
+			# (phase 3, f4 gate 3: "a hit during the move shows his standing drawing for a frame": it
+			# was not the hit but the second dash's windup, chained straight from the first dash's blow,
+			# starting again on the way into the pose, which is drawn from the standing one. A windup
+			# that follows a blow at once holds the pose: it skips the way in)
+			if st[3] == "strike":
+				st[5] = sim.tick - 3
 		fk = StyleFigures.wind_frame(_afig.frames(fid, st[0], "wind").size(), sim.tick - int(st[5]))
 	else:
 		st[5] = -1
@@ -5605,7 +5636,8 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 	# (code review 2 L3: after a blow; a windup cut off by a stun or a phase change ends there, except
 	# when a hit cut it: f4 gate 2, "the hit cue showed his standing drawing for a frame in the middle
 	# of a held move": the cue keeps the drawing shown)
-	var held_on := prev_clip == "strike" and en.stun[k] <= 0.0 or prev_clip == "wind" and hurt
+	# (code review 3 L1: and not a windup the Core broke off with a stun)
+	var held_on := (prev_clip == "strike" or prev_clip == "wind" and hurt) and en.stun[k] <= 0.0
 	# (a windup of the main sheet's own, a move without a sheet, holds too: prev_mv "")
 	if big and (clip == "idle" or clip == "walk") and held_on and (prev_mv.is_empty() and prev_clip == "wind" or _afig.has_move(fid, prev_mv)) \
 			and int(_a_gap.get(id, 0)) < A_GAP_HOLD:
@@ -5668,7 +5700,8 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 	# moves while it holds a windup, a ranged one weaving, hops on its way: the drawing a pixel or two
 	# up on each step, by the ground covered, its shadow staying on the floor; the windup's drawing,
 	# the tell, stays)
-	if clip == "wind" and moved and not big:
+	# (code review 3 L7: not while it rises out of the floor, its cut stays on the floor)
+	if clip == "wind" and moved and not big and not in_arrival:
 		st[1] += step.length() * GameView.SCALE / _afig.stride(fid)
 		var hop: int = [0, 1, 2, 1][int(st[1]) % 4]
 		s.position.y -= float(hop) / GameView.A_K
@@ -5786,7 +5819,12 @@ func _a_release() -> Dictionary:
 				var si := maxf(s0, 1.0 - A_WALL_PULL_MAX / maxf(lat, 0.001))
 				if (es.pos[i] as Vector2).distance_to(sim.player_pos) < A_SHOT_NEAR * 2.0:
 					si = 1.0
-				_a_rel_cache[keys[i]] = [across * float(at0[i]), si, true, en.id[k]]
+				# (phase 3, f4 gate 3: "the ticket wall is born on the third bearer and stays on him for
+				# 1.5 s": a wall's shot is drawn from where its line leaves the thrower's drawing, ahead of
+				# where it is along its flight and let go as a dealt shot is, never behind it)
+				# (decided at the throw: none for a shot born near the hero, rule 8)
+				var edge := 0.0 if (es.pos[i] as Vector2).distance_to(sim.player_pos) < A_SHOT_NEAR * 2.0 else _a_exit(k, (es.pos[i] - es.vel[i] * es.age[i]) as Vector2, d0)
+				_a_rel_cache[keys[i]] = [across * float(at0[i]), si, true, en.id[k], edge * GameView.SCALE * GameView.A_K]
 			continue
 		if order.size() >= 8 or gap < 1.0:
 			for j in order.size():
@@ -5820,18 +5858,29 @@ func _a_release() -> Dictionary:
 				_a_wall_pull[i] = pull * GameView.SCALE
 			# (phase 3, f4 gate 1: "the banner walls draw over the boss": a wall's shot stays under the
 			# figures while it is drawn inside its thrower's drawing, not only for its first moments)
+			var ahead := Vector2.ZERO
+			if c.size() > 4 and float(c[4]) > 0.0:
+				ahead = StyleShots.release_shift(Vector2.ZERO, (es.vel[i] as Vector2).normalized(), float(c[4]), es.age[i], es.vel[i].length() * GameView.SCALE)
+				if ahead.length_squared() > 0.01:
+					out[i] = ahead
 			if c.size() > 3:
 				var tk := en.slot_of(int(c[3]))
-				if tk >= 0 and en.type[tk] < _afig_ids.size() and _afig_ids[en.type[tk]] != "" and _a_inside(tk, es.pos[i] + pull, _afig_ids[en.type[tk]]):
+				if tk >= 0 and en.type[tk] < _afig_ids.size() and _afig_ids[en.type[tk]] != "" and _a_inside(tk, es.pos[i] + pull + ahead / GameView.SCALE, _afig_ids[en.type[tk]]):
 					_a_wall_under[i] = true
 			continue
 		out[i] = StyleShots.release_shift(c[0], (es.vel[i] as Vector2).normalized(), c[1], es.age[i], es.vel[i].length() * GameView.SCALE)
 		# (phase 3, f4 gate 2: "the megaphone's slogans appear over the group's legs and bellies": a
-		# boss's or a group's shot drawn inside its thrower's drawing is under the figures, as a wall's
-		# is, E_UNDER_MAX at most)
+		# boss's or a group's shot drawn inside its thrower's drawing and flying away from the viewer,
+		# up the screen, is under the figures, as a wall's is, E_UNDER_MAX at most. Code review 3 M1:
+		# one thrown down the screen, at a hero in front, leaves the hand in front of the body and is
+		# over the figures from its first frame, as phase 1d decided)
 		var who := int(_a_rel_who.get(keys[i], -1))
-		if who >= 0:
-			var tk := en.slot_of(who)
+		# (f4 gate 3: a group's shots, the Picket's slogans through the file, any way they fly: the
+		# speaker stands among the others, his megaphone in front of no one in particular)
+		var tk_who := en.slot_of(who) if who >= 0 else -1
+		var group_who := tk_who >= 0 and en.type[tk_who] < _afig_ids.size() and _afig_ids[en.type[tk_who]] != "" and _afig.meta(_afig_ids[en.type[tk_who]]).has("group")
+		if who >= 0 and ((es.vel[i] as Vector2).y < 0.0 or group_who):
+			var tk := tk_who
 			if tk >= 0 and en.type[tk] < _afig_ids.size() and _afig_ids[en.type[tk]] != "" and (en.rank[tk] >= 2 or _afig.big(_afig_ids[en.type[tk]])) \
 					and _a_inside(tk, es.pos[i] + (out[i] as Vector2) / GameView.SCALE, _afig_ids[en.type[tk]]):
 				_a_wall_under[i] = true
@@ -5845,8 +5894,9 @@ func _a_release() -> Dictionary:
 				_a_rel_cache.erase(key)
 				_a_rel_who.erase(key)
 	_a_rel_last = out.duplicate()
-	# (the HUD keeps clear of a wall's shots where they are drawn too)
-	_a_rel_last.merge(_a_wall_pull)
+	# (the HUD keeps clear of a wall's shots where they are drawn too: the lead and the pull together)
+	for i in _a_wall_pull:
+		_a_rel_last[i] = (_a_rel_last.get(i, Vector2.ZERO) as Vector2) + (_a_wall_pull[i] as Vector2)
 	return out
 
 

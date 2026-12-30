@@ -149,8 +149,6 @@ const FAN_FADE := 0.2
 const YOUNG := 1.4
 ## A fan's shots, centre to centre, at least this far apart (buffer pixels) while dealt.
 const FAN_CLEAR := 13.0
-## Phase 3: a fan of three keeps its aimed middle shot at the hand when the outer two, a step out,
-## stay this far apart (buffer pixels).
 ## Phase 3: per fan of three dealt by _three_r, its outer shots' lead (buffer pixels), by fan_levels' key.
 static var _three := {}
 static var _levels := {}

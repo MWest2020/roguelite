@@ -396,8 +396,8 @@ func a_pieces() -> Array:
 ## Phase 3 (f4 gate 2: "the Notification hides wholly behind the room's computers"): the solid room
 ## objects standing in the room, the computers on their pedestals and the lore terminal, for the
 ## outline of a colleague hidden behind one (main.gd `_a_ghost`, PropLayer.a_cover).
-func a_solid() -> Array:
-	var out: Array = []
+## `out` (code review 3 L8): an array to fill, kept by the caller from frame to frame.
+func a_solid(out: Array = []) -> Array:
 	for c in _computers:
 		var sp: Sprite2D = c[0]
 		if is_instance_valid(sp) and sp.visible and sp.get_parent() == sort_root:
@@ -405,6 +405,25 @@ func a_solid() -> Array:
 	if _terminal != null and is_instance_valid(_terminal) and _terminal.visible and _terminal.get_parent() == sort_root:
 		out.append(_terminal)
 	return out
+
+
+## Phase 3 (code review 3 L3): everything of the room's objects that stands in the room, not what
+## floats over a pedestal: the computers, the terminal, vending machines, pedestals, the way up, the
+## canteen's counter and the NPCs, for the wall pieces (room_view.a_hangings). `ready()`: built for
+## the room the sim is in.
+func a_standing() -> Array:
+	var out: Array = []
+	var floating := {}
+	for f in _floating:
+		floating[f[0]] = true
+	for sp in _sprites:
+		if is_instance_valid(sp) and sp.visible and sp.texture != null and sp.get_parent() == sort_root and not floating.has(sp):
+			out.append(sp)
+	return out
+
+
+func ready_for(room: RoomLayout) -> bool:
+	return sim != null and _room == room and _version == sim.objects_version
 
 
 ## The picture path of sprite key `key` (theme.json props, or a computer's other face beside it).

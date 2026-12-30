@@ -275,18 +275,24 @@ func test_a_fan_of_three_keeps_its_aimed_shot_at_the_hand() -> void:
 func test_a_point_inside_a_drawing() -> void:
 	var main = await _start({"god_mode": true})
 	var sim: CoreSim = main.sim
+	main._started = true
+	main._hud.waiting = false
 	var t := _def(main, "boss_picket")
 	if not check(t >= 0, "the Picket Line is there"):
 		await _stop(main)
 		return
-	var k := F.add_enemy(sim, Vector2(480, 300), t)
+	var k := F.add_enemy(sim, sim.player_pos + Vector2(0, -150), t)
+	await tree.process_frame
+	await tree.process_frame
 	var fid: String = main._afig_ids[t]
-	# (the drawing's feet, as the sprite stands: FEET layout units under the Core's position)
-	var feet := Vector2(480, 300) + Vector2(0, main.FEET / GameView.SCALE)
-	check(main._a_inside(k, feet + Vector2(0, -40), fid), "over the feet, in the body: inside")
-	check(main._a_inside(k, feet + Vector2(60, -60), fid), "across the banner's width: inside")
-	check(not main._a_inside(k, feet + Vector2(0, 30), fid), "under the feet: outside")
-	check(not main._a_inside(k, feet + Vector2(220, -40), fid), "far to the side: outside")
+	# (code review 3 L4: against the sprite as drawn, not the code's own formula)
+	var s: Sprite2D = main._enemy_sprites[k]
+	var drawn := Rect2(s.position + s.offset, s.region_rect.size)
+	var mid := GameView.to_world(drawn.get_center())
+	check(main._a_inside(k, mid, fid), "the middle of its drawing: inside")
+	check(main._a_inside(k, GameView.to_world(Vector2(drawn.position.x + 4.0, drawn.end.y - 4.0)), fid), "its drawing's lower corner: inside")
+	check(not main._a_inside(k, GameView.to_world(Vector2(drawn.get_center().x, drawn.end.y + 12.0)), fid), "under its drawing: outside")
+	check(not main._a_inside(k, GameView.to_world(Vector2(drawn.end.x + 30.0, drawn.get_center().y)), fid), "beside its drawing: outside")
 	await _stop(main)
 
 
@@ -367,6 +373,7 @@ func test_wall_pieces_keep_clear_of_what_stands_at_the_wall() -> void:
 	var sim: CoreSim = main.sim
 	main._started = true
 	var rooms := 0
+	var checked := 0
 	for r in sim.floor.rooms:
 		sim.enter_room(r.id, -1)
 		await tree.process_frame
@@ -377,20 +384,52 @@ func test_wall_pieces_keep_clear_of_what_stands_at_the_wall() -> void:
 			var tx: Texture2D = main.pack.texture(str(pc[0]))
 			if tx != null and (pc[1] as Vector2).y + tx.get_height() <= main._room_view.WALL_FOOT + 12.0:
 				stand.append(Vector2((pc[1] as Vector2).x, (pc[1] as Vector2).x + tx.get_width()))
-		for rr in main._room_view.a_more.call():
+		var more = main._room_view.a_more.call()
+		for rr in (more if more != null else []):
 			if (rr as Rect2).end.y <= main._room_view.WALL_FOOT + 12.0:
 				stand.append(Vector2((rr as Rect2).position.x, (rr as Rect2).end.x))
+		var rows: Array = main.pack.style_json("room/%s/hangings.json" % main._room_view.look).get(str(posmod(sim.room_index, 3)), [])
 		for h in hang:
-			# (a piece that lights the room may have moved along the wall; its span is where it was
-			# drawn: those are left to the light's own check)
-			if h.get("light", null) != null:
-				continue
-			var hx0: float = float(h["span"][0]) / GameView.A_K
-			var hx1: float = float(h["span"][1]) / GameView.A_K
+			# (a lit piece may have moved along the wall: its span moves with it, by its `at` against
+			# the row's own; code review 3 L4)
+			var dx := 0.0
+			for row in rows:
+				if row["span"] == h["span"] and int(row["at"][1]) == int(h["at"][1]):
+					dx = float(int(h["at"][0]) - int(row["at"][0])) / GameView.A_K
+			var hx0: float = float(h["span"][0]) / GameView.A_K + dx
+			var hx1: float = float(h["span"][1]) / GameView.A_K + dx
+			checked += 1
 			for sp in stand:
 				check(not (sp.y > hx0 and sp.x < hx1), "room %d: a wall piece %s clear of %s" % [rooms, str(h.get("at")), str(sp)])
 		rooms += 1
 		if rooms >= 6:
 			break
 	check(rooms > 0, "rooms looked at")
+	check(checked > 0, "and wall pieces checked (%d)" % checked)
+	await _stop(main)
+
+
+## Code review 3 M1: a boss's shot thrown down the screen at the hero is over the figures from its
+## first frame (phase 1d); one flying up the screen inside its thrower's drawing is under them.
+func test_a_boss_shot_down_the_screen_is_over_the_figures() -> void:
+	var main = await _start({"god_mode": true})
+	var sim: CoreSim = main.sim
+	main._started = true
+	main._hud.waiting = false
+	var t := _def(main, "boss_purpose")
+	if not check(t >= 0, "the Purpose boss is there"):
+		await _stop(main)
+		return
+	for e in sim.enemies.count:
+		sim.enemies.alive[e] = 0
+	var k := F.add_enemy(sim, sim.player_pos + Vector2(0, -200), t)
+	await tree.process_frame
+	await tree.process_frame
+	var at: Vector2 = sim.enemies.pos[k] + Vector2(0, -20)
+	sim.eshots.clear()
+	sim.eshots.add(at, Vector2(0, 150), 0, 1.0, t)
+	sim.eshots.add(at + Vector2(30, 0), Vector2(0, -150), 0, 1.0, t)
+	main._a_release()
+	check(not main._a_wall_under.has(0), "thrown down at the hero: over the figures")
+	check(main._a_wall_under.has(1), "flying up the screen inside the boss: under them")
 	await _stop(main)

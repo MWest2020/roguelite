@@ -169,17 +169,33 @@ corner and no green, red, cyan or white; it stays with the slice and is not used
 - **A wall of shots** (phase 3; side by side, one flight, CoreSim form "wall") starts drawn across
   its thrower's own width and spreads to its true places within 0.15 s, across its flight only, so
   no shot is shown later than it is (a row of thirteen appeared at full width in one frame). While
-  a wall's shot is drawn inside its thrower's drawing it stays under the figures (the banner wall
-  lay across the protesters' faces).
-- **A fan of three** keeps its aimed middle shot at the hand and deals the outer two one step out
-  when they then stay 10 pixels apart (the Marketeer's shout started well ahead of the megaphone).
+  a wall's shot is drawn inside its thrower's drawing it stays under the figures, 0.6 s at most (the
+  banner wall lay across the protesters' faces). So does a boss's or a group's other shot flying up
+  the screen, away from the viewer, inside its thrower's drawing; one thrown down the screen, at a
+  hero in front, is over the figures from its first frame (phase 1d); a group's shots (the Picket
+  Line's slogans, from the speaker among the others) any way they fly. A wall's shot born inside
+  its thrower's drawing is drawn from where its line leaves that drawing and let go as a dealt shot
+  is (ahead of where it is, never behind; none for one born near the hero).
+- **An enemy shot's trail and sparks** are under the figures, always; the shot itself is over them.
+- **A fan of three** keeps its aimed middle shot at the hand and deals the outer two only as far out
+  as keeps every pair of the three 13 pixels (FAN_CLEAR) apart (the Marketeer's shout started well
+  ahead of the megaphone).
 - **A burst is one mass** that grows from the wreck: a white knot, cyan, then grey smoke, with
   shards in the prop's own colours; a brief light on the floor. No full-screen flash.
 - **A figure hidden behind furniture** (phase 3): a colleague that stands behind a solid piece of the
   room's furniture with at least half of its body behind it shows its outline over the piece, a pixel
   of `#C22670` on its edge and a pixel of ink outside it, only on the piece's own pixels (a
-  Notification behind the mood board was gone entirely; rule 8). `prop_layer.gd` `a_cover`, main.gd
-  `_a_ghost`.
+  Notification behind the mood board was gone entirely; rule 8). The room's computers on their
+  pedestals and the lore terminal count as solid pieces too. `prop_layer.gd` `a_cover`, main.gd
+  `_a_ghost`, `object_layer.gd` `a_solid`.
+- **A windup that follows a blow at once** (the second of two dashes) holds the pose: it skips the
+  way into it, which is drawn from the standing pose (Purpose showed his standing drawing for a
+  frame between his two dashes).
+- **Floor rings** are cut at the floor's edge: in a closet or a hall at the open box round the
+  room's middle, inside the inner walls.
+- **A colleague that walks while it holds a windup** (a ranged one weaving) hops on its way: its
+  drawing a pixel or two up per step, by the ground covered, its shadow on the floor; the windup's
+  drawing, the tell, stays (the Ring Light slid for 18 frames on one drawing).
 - Shadows: a flat ellipse of the darkest floor colour under a figure, two pixels high for a
   colleague, three for a boss. No soft shadows.
 
@@ -431,7 +447,8 @@ Phase 1c rules:
   two places (the bottom of the room, under the band) that is clear of the whole fight, as a bubble
   does; with neither clear it is not drawn and its clock stands still (three seconds at most).
   A figure's box for this counts its shadow too (eight pixels under a boss's feet, six under a
-  colleague's). Speech bubbles keep clear of each other and of the ticker, and stay where they were put while
+  colleague's), and so do every enemy shot's lane (where it flies in the next 0.4 s) and the hero's
+  line of fire (160 world units along his aim), each a row of small boxes along the line. Speech bubbles keep clear of each other and of the ticker, and stay where they were put while
   their speaker stays within 20 layout units of where it spoke. In a boss fight the room line makes
   way: every boss's name stands centred over its bar, one layout for one boss or three.
 - Banners, toasts, prompts and the boss card sit in the lower third, the boss bar in the HUD
