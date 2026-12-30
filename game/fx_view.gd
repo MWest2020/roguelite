@@ -126,8 +126,8 @@ func ingest() -> void:
 		var at := hp + Vector2(0, -maxf(up, 10.0)) - dir * 9.0
 		# Phase 3 (style A, f4 gate: "a white impact puff covers most of a small figure"): on a
 		# small thing (the Notification, the Fungus, the Printer: a hurtbox under a colleague's
-		# height) the knot lands on its edge towards the shot, not on its face, and is a size
-		# smaller (im[4], StyleFx.impacts).
+		# height) the hit lands on its edge towards the shot, not on its face, and shows only its
+		# sparks, without the knot (im[4], StyleFx.impacts).
 		var small := GameView.style_a and e_hit >= 0 and float(sim.enemies.hurt_up[e_hit]) < A_SMALL_UP
 		if small:
 			at = hp + Vector2(0, -maxf(up, 6.0)) - dir * (float(sim.enemies.radius[e_hit]) + 6.0)
@@ -324,7 +324,7 @@ func ingest() -> void:
 			var best := -1
 			var bd := INF
 			for e in sim.enemies.count:
-				if sim.enemies.alive[e] != 0 and sim.enemies.type[e] == int(b[1]) and sim.enemies.has_shield(e):
+				if sim.enemies.alive[e] != 0 and sim.enemies.type[e] == int(b[1]) and sim.enemies.has_shield(e) and sim.shield_up(e):
 					var d: float = (sim.enemies.pos[e] as Vector2).distance_squared_to(b[0])
 					if d < bd:
 						bd = d
@@ -650,12 +650,17 @@ const A_FOE_H := 50.0
 ## (sim.ev_shield_blocks) it is the bold two-pixel arc.
 const A_SHIELD_SHOW := 18
 var _a_shield_lit := {}
+var _a_shield_sim: Object = null
+var _a_shield_tick := 0
 
 
 func _a_shields(ci: CanvasItem) -> void:
 	var en := sim.enemies
-	if _a_shield_lit.size() > 256:
+	# (a new run or a clock that went back: the last run's blocks go; code review L3)
+	if _a_shield_lit.size() > 256 or sim != _a_shield_sim or sim.tick < _a_shield_tick:
 		_a_shield_lit.clear()
+		_a_shield_sim = sim
+	_a_shield_tick = sim.tick
 	for e in en.count:
 		if en.alive[e] == 0 or not en.has_shield(e) or not sim.shield_up(e):
 			continue

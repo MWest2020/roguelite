@@ -15,6 +15,8 @@ const HIT_TICKS := 8
 
 var pack: ThemePack
 var _meta := {}
+## Phase 3: per figure id whether it is big (worked out when the figures open, `big`).
+var _big := {}
 var _tex := {}
 var _glow := {}
 var _moves := {}
@@ -43,6 +45,7 @@ static func open(theme: ThemePack) -> StyleFigures:
 		if not theme.has_style(rel):
 			continue
 		f._meta[id] = m
+		f._big[id] = str(m.get("class", "")) in ["boss", "group", "great"] or float(m.get("shadow", 1.0)) > 1.0 or int(m.get("height", 0)) >= 60
 		f._tex[id] = theme.texture(rel)
 		var g := str(m.get("glow", ""))
 		if not g.is_empty() and theme.has_style(g):
@@ -139,8 +142,7 @@ func mirrors_du(id: String) -> bool:
 ## Phase 3: a figure that is big on the screen (a boss's class, a group, or 60 pixels and taller):
 ## its hit shows as a white outline, not a white figure (main.gd `_a_rim`).
 func big(id: String) -> bool:
-	var m: Dictionary = _meta.get(id, {})
-	return str(m.get("class", "")) in ["boss", "group", "great"] or float(m.get("shadow", 1.0)) > 1.0 or int(m.get("height", 0)) >= 60
+	return bool(_big.get(id, false))
 
 
 ## Layout pixels the body travels per walk frame.

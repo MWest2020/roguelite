@@ -124,9 +124,9 @@ func test_bubbles_never_cover_each_other() -> void:
 	var sim: CoreSim = main.sim
 	main._started = true
 	hud.waiting = false
-	var at: Vector2 = sim.player_pos + Vector2(0, -170)
+	var at: Vector2 = sim.player_pos + Vector2(-60, -170)
 	var a := F.add_enemy(sim, at)
-	var b := F.add_enemy(sim, at + Vector2(12, 0))
+	var b := F.add_enemy(sim, at + Vector2(48, 0))
 	var seen := 0
 	for i in 40:
 		hud._barks = [[sim.enemies.id[a], "a first line said by one of them, long enough to wrap", 2.0], [sim.enemies.id[b], "and a second one at the same time, as long", 2.0]]
@@ -139,7 +139,7 @@ func test_bubbles_never_cover_each_other() -> void:
 				check(not (boxes[j] as Rect2).intersects(boxes[k]), "frame %d: bubbles %d and %d apart" % [i, j, k])
 			if hud._a_ticker_box.has_area():
 				check(not (boxes[j] as Rect2).intersects(hud._a_ticker_box), "frame %d: bubble %d clear of the ticker" % [i, j])
-	check(seen >= 1, "the bubbles were drawn (%d at most)" % seen)
+	check(seen >= 2, "both bubbles were drawn in one frame at least once (%d at most)" % seen)
 	await _stop(main)
 
 
@@ -203,6 +203,9 @@ func test_a_hidden_colleague_shows_its_outline_in_the_game() -> void:
 		await _stop(main)
 		return
 	var t := _def(main, "de_melding")
+	if not check(t >= 0, "the Notification is there"):
+		await _stop(main)
+		return
 	var o: Rect2 = piece.get_meta("obstacle")
 	for e in sim.enemies.count:
 		sim.enemies.alive[e] = 0
@@ -214,6 +217,12 @@ func test_a_hidden_colleague_shows_its_outline_in_the_game() -> void:
 		await tree.process_frame
 		if k < main._a_ghosts.size() and main._a_ghosts[k] != null and main._a_ghosts[k].visible:
 			seen = true
+			# (the mask is in the ghost's own space: the piece where it stands, whatever the camera
+			# and the shake do, code review M1)
+			var g: Sprite2D = main._a_ghosts[k]
+			var gm := g.material as ShaderMaterial
+			eq(g.position + (gm.get_shader_parameter("piece_at") as Vector2), piece.position + piece.offset, "the mask lies on the piece")
+			eq(g.position, main._enemy_sprites[k].position, "the outline on the figure")
 	check(seen, "behind the piece: its outline shows over it")
 	var gone := true
 	for i in 6:
