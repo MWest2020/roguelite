@@ -1,0 +1,153 @@
+{
+ "_doc": "Written by art/stylea/room/build.py: per room base (0-2) the wall pieces as pictures of their own: pic, at (top left, pixels), span (the piece's own columns), light [x, y, hue, strength, half width] or null.",
+ "0": [
+  {
+   "pic": "room/marketing/hang-0-0.png",
+   "at": [
+    242,
+    28
+   ],
+   "span": [
+    242,
+    282
+   ],
+   "light": null
+  },
+  {
+   "pic": "room/marketing/hang-0-1.png",
+   "at": [
+    342,
+    26
+   ],
+   "span": [
+    348,
+    368
+   ],
+   "light": [
+    358,
+    52,
+    "cyan",
+    0.5,
+    22
+   ]
+  },
+  {
+   "pic": "room/marketing/hang-0-2.png",
+   "at": [
+    455,
+    25
+   ],
+   "span": [
+    460,
+    500
+   ],
+   "light": [
+    480,
+    43,
+    "violet",
+    0.8,
+    22
+   ]
+  }
+ ],
+ "1": [
+  {
+   "pic": "room/marketing/hang-1-0.png",
+   "at": [
+    239,
+    26
+   ],
+   "span": [
+    244,
+    280
+   ],
+   "light": [
+    262,
+    46,
+    "violet",
+    0.6,
+    22
+   ]
+  },
+  {
+   "pic": "room/marketing/hang-1-1.png",
+   "at": [
+    342,
+    26
+   ],
+   "span": [
+    348,
+    368
+   ],
+   "light": [
+    358,
+    52,
+    "cyan",
+    0.5,
+    22
+   ]
+  },
+  {
+   "pic": "room/marketing/hang-1-2.png",
+   "at": [
+    464,
+    32
+   ],
+   "span": [
+    464,
+    496
+   ],
+   "light": null
+  }
+ ],
+ "2": [
+  {
+   "pic": "room/marketing/hang-2-0.png",
+   "at": [
+    237,
+    25
+   ],
+   "span": [
+    242,
+    282
+   ],
+   "light": [
+    262,
+    43,
+    "violet",
+    0.8,
+    22
+   ]
+  },
+  {
+   "pic": "room/marketing/hang-2-1.png",
+   "at": [
+    342,
+    26
+   ],
+   "span": [
+    348,
+    368
+   ],
+   "light": [
+    358,
+    52,
+    "cyan",
+    0.5,
+    22
+   ]
+  },
+  {
+   "pic": "room/marketing/hang-2-2.png",
+   "at": [
+    470,
+    30
+   ],
+   "span": [
+    470,
+    490
+   ],
+   "light": null
+  }
+ ]
+}

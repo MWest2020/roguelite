@@ -190,6 +190,10 @@ func draw_under(ci: CanvasItem) -> void:
 		return
 	_ci = ci
 	_a_draw_base(sim.room)
+	for h in a_hangings():
+		var ht := pack.texture(str(h["pic"]))
+		if ht != null:
+			_ci.draw_texture(ht, Vector2(float(h["at"][0]), float(h["at"][1])) / GameView.A_K)
 	_draw_floor_decals(sim.room)
 	_ci = self
 
@@ -335,6 +339,7 @@ const A_BAND := {"": ["#213845", "#2D4A54", "#15242D"], "marketing": ["#2B3140",
 func _a_inner_walls(room: RoomLayout, face: Texture2D) -> void:
 	var mass := Color("#0E1B23")
 	var clocked := false
+	var a_faces := 0
 	var bc: Array = A_BAND.get(look, A_BAND[""])
 	var band := Color(bc[0])
 	var line := Color(bc[1])
@@ -432,6 +437,13 @@ func _a_inner_walls(room: RoomLayout, face: Texture2D) -> void:
 					# (in a department its own wall piece where there is room, else on a face
 					# that has no clock: floor 4's gate saw halls carry only a clock and a vent)
 					var own_w := "room/%s/wall-a.png" % look if not look.is_empty() else ""
+					# (phase 3, floor 4's gate: one picture on every face read as a stamp; a
+					# department's other wall pieces, wall-a-1, wall-a-2, in turn)
+					if not own_w.is_empty() and a_faces > 0:
+						var alt_w := "room/%s/wall-a-%d.png" % [look, a_faces % 3]
+						if pack.has_style(alt_w):
+							own_w = alt_w
+					a_faces += 1
 					if not own_w.is_empty() and pack.has_style(own_w) and (hang.is_empty() or seg.size.x >= 130.0):
 						hang.append([own_w, 0.5 if hang.is_empty() else 0.7])
 					elif seg.size.x >= 130.0:
@@ -639,6 +651,53 @@ func _draw_decor(room: RoomLayout) -> void:
 				free = false
 		if free:
 			_put(s[0], foot, s[2])
+
+
+## Style A, phase 3 (floor 4's gate: "back-wall hangings collide with and draw over wall
+## furniture"): a department's wall pieces are pictures of their own (room/<look>/hangings.json,
+## art/stylea/room/build.py), each hung only where nothing stands in front of it in the back-wall
+## row (furniture, a desk, the set piece, a corner plant) and no note hangs (the whiteboard, a
+## poster, the rainbow); none in a closet, a hall or an arena. glow_view.gd lights the floor under
+## the ones hung. Worked out once per room.
+var _hang_key := []
+var _hang_vis: Array = []
+const A_HANG_NOTES := ["whiteboard", "poster", "rainbow"]
+func a_hangings() -> Array:
+	if not GameView.style_a or look.is_empty() or front or sim == null or sim.room == null:
+		return []
+	var key := [sim.room, sim.room_index, look]
+	if key == _hang_key:
+		return _hang_vis
+	_hang_key = key
+	_hang_vis = []
+	var rows: Array = pack.style_json("room/%s/hangings.json" % look).get(str(posmod(sim.room_index, 3)), [])
+	if rows.is_empty() or not sim.room.wall_blocks.is_empty() or _arena_base() != null or _is_hall():
+		return _hang_vis
+	# What stands in the back-wall row, as column ranges in layout units (its foot near the wall's).
+	var spans: Array[Vector2] = []
+	for pc in a_pieces():
+		var t := pack.texture(str(pc[0]))
+		var at: Vector2 = pc[1]
+		if t != null and at.y + t.get_height() <= WALL_FOOT + 12.0:
+			spans.append(Vector2(at.x, at.x + t.get_width()))
+	for p in sim.pickups:
+		if p.kind == "note" and str(p.note) in A_HANG_NOTES:
+			var nt := pack.texture(str(pack.meta.get("props", {}).get(str(p.note), "")))
+			if nt != null:
+				var nx := GameView.to_screen(p.pos).x
+				spans.append(Vector2(nx - nt.get_width() / 2.0, nx + nt.get_width() / 2.0))
+	for h in rows:
+		# (four layout units of air: a hanging that nearly touched an easel read as pressed flat to it)
+		var x0 := float(h["span"][0]) / GameView.A_K - 4.0
+		var x1 := float(h["span"][1]) / GameView.A_K + 4.0
+		var free := true
+		for sp in spans:
+			if sp.y > x0 and sp.x < x1:
+				free = false
+				break
+		if free:
+			_hang_vis.append(h)
+	return _hang_vis
 
 
 ## Style A, phase 2: the department's own piece that stands in the back-wall row, per room in

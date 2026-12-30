@@ -100,6 +100,46 @@
     48,
     84
    ]
+  ],
+  "props/marketing/screen.png": [
+   [
+    77,
+    73
+   ],
+   [
+    56,
+    64
+   ]
+  ],
+  "props/marketing/crt.png": [
+   [
+    77,
+    70
+   ],
+   [
+    56,
+    64
+   ]
+  ],
+  "props/marketing/tower.png": [
+   [
+    77,
+    60
+   ],
+   [
+    56,
+    64
+   ]
+  ],
+  "props/marketing/terminal-c.png": [
+   [
+    70,
+    63
+   ],
+   [
+    40,
+    56
+   ]
   ]
  }
 }

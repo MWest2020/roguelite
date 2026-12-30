@@ -441,6 +441,13 @@ def pieces() -> dict:
     out = {}
     # (phase 2: a department's own furniture, room/<look>/<piece>.png; not its bases)
     looks = [f"room/{d.name}" for d in sorted((OUT / "room").iterdir()) if d.is_dir()]
+    # (phase 3: a department's own computers and terminal, props/<look>/, their screens as the
+    # things build found them, art/stylea/things/screens-looks.json)
+    looks += [f"props/{d.name}" for d in sorted((OUT / "props").iterdir()) if d.is_dir()]
+    sl = HERE.parent / "things" / "screens-looks.json"
+    screens = dict(SCREENS)
+    if sl.exists():
+        screens.update(json.loads(sl.read_text()))
     for folder in ["room", "props"] + looks:
         for p in sorted((OUT / folder).glob("*.png")):
             if p.name.startswith(("base", "front-wall", "inner-")):
@@ -456,8 +463,8 @@ def pieces() -> dict:
             key = rel
             for suffix in ALIAS:
                 key = key.replace(suffix + ".png", ".png")
-            if key in SCREENS:
-                e["screens"] = SCREENS[key]
+            if key in screens:
+                e["screens"] = screens[key]
             out[rel] = e
     return out
 
