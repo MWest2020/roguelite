@@ -252,6 +252,135 @@
    "key": {
     "q": "#B8765A"
    }
+  },
+  {
+   "tag": "p3-mega",
+   "op": "cell",
+   "to": [
+    [
+     0,
+     8
+    ],
+    [
+     0,
+     21
+    ]
+   ],
+   "from": [
+    0,
+    2
+   ],
+   "by": [
+    0,
+    0
+   ],
+   "_doc": "phase 3 (f4 gate g1 agy: from the side the megaphone jumped behind his rear hip in the stance, the windup and the recovery, then to his mouth in the blow): the megaphone stays in his front hand from the side: he stands as the walk's passing drawing (the megaphone held low in front) and breathes on the other passing drawing; the way into the windup is the blow's lowered drawing coming up, the held windup the blow two pixels back (the megaphone at his mouth, drawing breath), the recovery lowers it forward"
+  },
+  {
+   "tag": "p3-mega",
+   "op": "cell",
+   "to": [
+    [
+     0,
+     9
+    ]
+   ],
+   "from": [
+    0,
+    6
+   ],
+   "by": [
+    0,
+    0
+   ]
+  },
+  {
+   "tag": "p3-mega",
+   "op": "cell",
+   "to": [
+    [
+     0,
+     16
+    ],
+    [
+     0,
+     12
+    ]
+   ],
+   "from": [
+    0,
+    20
+   ],
+   "by": [
+    0,
+    0
+   ]
+  },
+  {
+   "tag": "p3-mega",
+   "op": "cell",
+   "to": [
+    [
+     0,
+     10
+    ],
+    [
+     0,
+     17
+    ],
+    [
+     0,
+     23
+    ],
+    [
+     0,
+     24
+    ]
+   ],
+   "from": [
+    0,
+    11
+   ],
+   "by": [
+    -2,
+    0
+   ]
+  },
+  {
+   "tag": "p3-mega",
+   "op": "move",
+   "at": [
+    0,
+    17
+   ],
+   "box": [
+    -38,
+    -56,
+    38,
+    -20
+   ],
+   "by": [
+    0,
+    1
+   ]
+  },
+  {
+   "tag": "p3-mega",
+   "op": "move",
+   "at": [
+    0,
+    24
+   ],
+   "box": [
+    -38,
+    -56,
+    38,
+    -20
+   ],
+   "by": [
+    0,
+    1
+   ]
   }
  ],
  "hand": {
