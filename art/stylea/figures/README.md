@@ -165,3 +165,13 @@ Phase 3 (floor 4 polish; no new pictures, all by rule or as fixes data):
   are part of the body's bulk has no limb for the rule to push; fixes `"mv_live": {attack: {"all": {"sinks": [1, 2, 1]}}}`
   makes it coil and ease instead. Given to the boss moves whose hold barely moved by rule (the Purpose boss's five, the
   Kater's keyboard and coffee, the Customer's call and slam, HR's form burst, the Manager's memo ring and dash).
+- **Stage 2 by rule, behind the figure** (phase 3, floor-5 gate round 2, `skins.py`): a tendril pixel is never laid on any
+  pixel of the figure, so a raised arm or a raised prop (the Consultant's invoice, the Customer's fist) is in front of it and
+  the tendril shows again beyond it (drawn over clothes, it lay across them). Paper white `#F4F1E8` is not in `SEA_GROW`
+  (the c2 sheets come from the base sheets, where it is real white: teeth and eye whites went grey, and the Account Manager's
+  grin flickered from white to grey with the frame). `SEA_FIG` per figure: `hair` keeps a head of hair drawn with skin-ramp
+  browns brown (the colours joined to the hair's main colour, from a patch of it of 12 pixels and more), `grow` remaps more
+  warm specks (the Consultant).
+- **One card** (the Account Manager): the white contract was his card's drawing in white; it is drawn in the card's pink and
+  he throws with the hand that holds it (front and back windups and throws mirrored, the other hand's prop taken out; from the
+  side the card stays in the front hand, at the chest in the windup).

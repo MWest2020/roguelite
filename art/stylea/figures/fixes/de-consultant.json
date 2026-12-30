@@ -613,6 +613,129 @@
     44,
     -16
    ]
+  },
+  {
+   "tag": "invoice-pink",
+   "op": "recolour",
+   "at": [
+    [
+     0,
+     16
+    ],
+    [
+     0,
+     10
+    ],
+    [
+     0,
+     17
+    ],
+    [
+     0,
+     23
+    ],
+    [
+     0,
+     24
+    ]
+   ],
+   "box": [
+    -24,
+    -46,
+    -9,
+    -30
+   ],
+   "map": {
+    "#FFFFFF": "#FF8CC0",
+    "#F4F1E8": "#FFD0E4",
+    "#DCE6EC": "#FF2E88",
+    "#C4C8CC": "#C22670",
+    "#99AFBA": "#C22670",
+    "#828C91": "#7A1848"
+   },
+   "note": "f5 gate round 2: he held a white paper and threw pink invoices: the held invoice is the shot's pink (the shot is e-invoice, the pink diamond with its tag), side ..."
+  },
+  {
+   "tag": "invoice-pink",
+   "op": "recolour",
+   "at": [
+    [
+     1,
+     16
+    ],
+    [
+     1,
+     10
+    ],
+    [
+     1,
+     17
+    ],
+    [
+     1,
+     23
+    ],
+    [
+     1,
+     24
+    ]
+   ],
+   "box": [
+    -26,
+    -46,
+    -12,
+    -30
+   ],
+   "map": {
+    "#FFFFFF": "#FF8CC0",
+    "#F4F1E8": "#FFD0E4",
+    "#DCE6EC": "#FF2E88",
+    "#C4C8CC": "#C22670",
+    "#99AFBA": "#C22670",
+    "#828C91": "#7A1848"
+   },
+   "note": "... front ..."
+  },
+  {
+   "tag": "invoice-pink",
+   "op": "recolour",
+   "at": [
+    [
+     2,
+     16
+    ],
+    [
+     2,
+     10
+    ],
+    [
+     2,
+     17
+    ],
+    [
+     2,
+     23
+    ],
+    [
+     2,
+     24
+    ]
+   ],
+   "box": [
+    8,
+    -46,
+    24,
+    -33
+   ],
+   "map": {
+    "#FFFFFF": "#FF8CC0",
+    "#F4F1E8": "#FFD0E4",
+    "#DCE6EC": "#FF2E88",
+    "#C4C8CC": "#C22670",
+    "#99AFBA": "#C22670",
+    "#828C91": "#7A1848"
+   },
+   "note": "... back"
   }
  ],
  "blow_grid": [
@@ -658,5 +781,14 @@
    "16": "act:1"
   }
  },
- "note_f5": "floor-5 gate: the side windup is the action sheet's side windup (the side picture's was a wide front-facing stance); the invoice leaves the hand at the contact: no white sheet in the strike drawings (the shot is the pink invoice from there)."
+ "note_f5": "floor-5 gate: the side windup is the action sheet's side windup (the side picture's was a wide front-facing stance); the invoice leaves the hand at the contact: no white sheet in the strike drawings (the shot is the pink invoice from there).",
+ "drift": {
+  "props": [
+   "#FF8CC0",
+   "#FFD0E4",
+   "#FF2E88",
+   "#C22670",
+   "#7A1848"
+  ]
+ }
 }
