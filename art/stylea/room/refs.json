@@ -130,5 +130,29 @@
  "decor-roof": [
   "frames/frame-a-pixel-office.jpg",
   "slices/src/room-a.jpg"
+ ],
+ "wall-strato-front": [
+  "frames/frame-a-pixel-office.jpg",
+  "slices/src/room-a.jpg"
+ ],
+ "furniture-strato": [
+  "frames/frame-a-pixel-office.jpg",
+  "slices/src/room-a.jpg"
+ ],
+ "decor-strato": [
+  "frames/frame-a-pixel-office.jpg",
+  "slices/src/room-a.jpg"
+ ],
+ "wall-orbit-front": [
+  "frames/frame-a-pixel-office.jpg",
+  "slices/src/room-a.jpg"
+ ],
+ "furniture-orbit": [
+  "frames/frame-a-pixel-office.jpg",
+  "slices/src/room-a.jpg"
+ ],
+ "decor-orbit": [
+  "frames/frame-a-pixel-office.jpg",
+  "slices/src/room-a.jpg"
  ]
 }

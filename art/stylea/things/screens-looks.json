@@ -838,5 +838,245 @@
 "cyan",
 0.7
 ]
+],
+"props/orbit/screen.png": [
+[
+28,
+10,
+"cyan",
+1.0
+]
+],
+"props/orbit/screen-pane.png": [
+[
+28,
+10,
+"cyan",
+1.0
+]
+],
+"props/orbit/screen-fruit.png": [
+[
+28,
+10,
+"cyan",
+0.8
+]
+],
+"props/orbit/screen-penguin.png": [
+[
+28,
+10,
+"cyan",
+0.7
+]
+],
+"props/orbit/screen-sus.png": [
+[
+28,
+10,
+"cyan",
+0.6
+]
+],
+"props/orbit/screen-hidden.png": [
+[
+28,
+10,
+"cyan",
+1.0
+]
+],
+"props/orbit/crt.png": [
+[
+27,
+18,
+"cyan",
+1.0
+]
+],
+"props/orbit/crt-pane.png": [
+[
+27,
+18,
+"cyan",
+1.0
+]
+],
+"props/orbit/crt-fruit.png": [
+[
+27,
+18,
+"cyan",
+0.8
+]
+],
+"props/orbit/crt-penguin.png": [
+[
+27,
+18,
+"cyan",
+0.7
+]
+],
+"props/orbit/tower.png": [
+[
+38,
+14,
+"cyan",
+1.0
+]
+],
+"props/orbit/tower-pane.png": [
+[
+38,
+14,
+"cyan",
+1.0
+]
+],
+"props/orbit/tower-fruit.png": [
+[
+38,
+14,
+"cyan",
+0.8
+]
+],
+"props/orbit/tower-penguin.png": [
+[
+38,
+14,
+"cyan",
+0.7
+]
+],
+"props/orbit/terminal-c.png": [
+[
+20,
+7,
+"cyan",
+0.7
+]
+],
+"props/strato/screen.png": [
+[
+25,
+11,
+"cyan",
+1.0
+]
+],
+"props/strato/screen-pane.png": [
+[
+25,
+11,
+"cyan",
+1.0
+]
+],
+"props/strato/screen-fruit.png": [
+[
+25,
+11,
+"cyan",
+0.8
+]
+],
+"props/strato/screen-penguin.png": [
+[
+25,
+11,
+"cyan",
+0.7
+]
+],
+"props/strato/screen-sus.png": [
+[
+25,
+11,
+"cyan",
+0.6
+]
+],
+"props/strato/screen-hidden.png": [
+[
+25,
+11,
+"cyan",
+1.0
+]
+],
+"props/strato/crt.png": [
+[
+23,
+17,
+"cyan",
+1.0
+]
+],
+"props/strato/crt-pane.png": [
+[
+23,
+17,
+"cyan",
+1.0
+]
+],
+"props/strato/crt-fruit.png": [
+[
+23,
+17,
+"cyan",
+0.8
+]
+],
+"props/strato/crt-penguin.png": [
+[
+23,
+17,
+"cyan",
+0.7
+]
+],
+"props/strato/tower.png": [
+[
+33,
+16,
+"cyan",
+1.0
+]
+],
+"props/strato/tower-pane.png": [
+[
+33,
+16,
+"cyan",
+1.0
+]
+],
+"props/strato/tower-fruit.png": [
+[
+33,
+16,
+"cyan",
+0.8
+]
+],
+"props/strato/tower-penguin.png": [
+[
+33,
+16,
+"cyan",
+0.7
+]
+],
+"props/strato/terminal-c.png": [
+[
+19,
+8,
+"cyan",
+0.7
+]
 ]
 }

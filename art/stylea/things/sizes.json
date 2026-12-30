@@ -380,6 +380,86 @@
     40,
     56
    ]
+  ],
+  "props/orbit/screen.png": [
+   [
+    71,
+    74
+   ],
+   [
+    56,
+    64
+   ]
+  ],
+  "props/orbit/crt.png": [
+   [
+    71,
+    79
+   ],
+   [
+    56,
+    64
+   ]
+  ],
+  "props/orbit/tower.png": [
+   [
+    71,
+    68
+   ],
+   [
+    56,
+    64
+   ]
+  ],
+  "props/orbit/terminal-c.png": [
+   [
+    44,
+    65
+   ],
+   [
+    40,
+    56
+   ]
+  ],
+  "props/strato/screen.png": [
+   [
+    56,
+    64
+   ],
+   [
+    56,
+    64
+   ]
+  ],
+  "props/strato/crt.png": [
+   [
+    55,
+    66
+   ],
+   [
+    56,
+    64
+   ]
+  ],
+  "props/strato/tower.png": [
+   [
+    55,
+    59
+   ],
+   [
+    56,
+    64
+   ]
+  ],
+  "props/strato/terminal-c.png": [
+   [
+    42,
+    57
+   ],
+   [
+    40,
+    56
+   ]
   ]
  }
 }

@@ -543,6 +543,9 @@ def look_pieces(look: str) -> dict:
     out = {n: rim(finish(fit(p, w), False)) for (n, w), p in zip(names, got)}
     out["_raw"] = dict(zip([n for n, _ in names], got))
     out["sconce"] = rim(sconce())
+    # (phase 4: a department's wall pieces made from its cut ones, LOOK_DECOR_EXTRA)
+    for n, f in LOOK_DECOR_EXTRA.get(look, {}).items():
+        out[n] = f(out)
     if look == "marketing":
         # (phase 3: the notes on a board, three layouts; a softbox for the ring light; the chart
         # small enough for a closet's wall)
@@ -1014,6 +1017,10 @@ LOOK_PIECE_NAMES: dict = {}
 WALLROW_LOOKS: set = set()
 # Phase 4: per department more pictures made from its built ones, {path: f(pics)} (set piece, boss rug).
 LOOK_EXTRA: dict = {}
+# Phase 4 (floors 11-12): per department wall pieces made from its cut ones, {name: f(pieces)}.
+LOOK_DECOR_EXTRA: dict = {}
+# Phase 4 (floors 11-12): a department's own marks on its closet and hall wall face, {look: f(face, C)}.
+INNER_DRAW: dict = {}
 
 
 def runner(K: dict) -> np.ndarray:
@@ -1330,6 +1337,9 @@ FURNITURE_DROP_LOOK = {"marketing": ["#E0CBA3", "#C8B48E"]}
 def look_furniture(look: str) -> dict:
     """A department's furniture from its sheet, each at the size of the piece it replaces (its
     width; its height by the same factor, no taller than the piece, on a canvas of the piece's size)."""
+    # (phase 4: a department whose template pieces are made by its kit, LOOK_EXTRA, has none here)
+    if not LOOK_FURNITURE[look]:
+        return {}
     try:
         # (Marketing's sofa stands apart from its coffee table, the display from its banner: one piece each)
         got = pieces(f"furniture-{look}", len(LOOK_FURNITURE[look]), LOOK_FURNITURE_JOIN.get(look, 3), order=LOOK_FURNITURE_ORDER.get(look, "halves3"),
@@ -1713,6 +1723,8 @@ def inner_walls(look: str = "") -> dict:
         for x in (7, 23):
             face[2:24, x, :3] = C["wall_shade"]
             face[2:24, x + 1, :3] = C["wall_hi"]
+    if look in INNER_DRAW:
+        INNER_DRAW[look](face, C)
     if look:
         # (phase 2: a department's inner walls are its own plaster; the dark mass is the same)
         return {f"room/{look}/inner-face.png": face}

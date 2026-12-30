@@ -1,0 +1,291 @@
+{
+ "_doc": "Written by art/stylea/room/build.py: per room base (0-2) the wall pieces as pictures of their own: pic, at (top left, pixels), span (the piece's own columns), light [x, y, hue, strength, half width] or null.",
+ "0": [
+  {
+   "pic": "room/orbit/hang-0-0.png",
+   "at": [
+    245,
+    29
+   ],
+   "span": [
+    245,
+    279
+   ],
+   "light": [
+    262,
+    46,
+    "cyan",
+    0.35,
+    22
+   ]
+  },
+  {
+   "pic": "room/orbit/hang-0-1.png",
+   "at": [
+    346,
+    22
+   ],
+   "span": [
+    351,
+    365
+   ],
+   "light": [
+    358,
+    41,
+    "amber",
+    0.7,
+    22
+   ]
+  },
+  {
+   "pic": "room/orbit/hang-0-2.png",
+   "at": [
+    456,
+    26
+   ],
+   "span": [
+    460,
+    500
+   ],
+   "light": [
+    480,
+    42,
+    "cyan",
+    0.9,
+    22
+   ]
+  },
+  {
+   "pic": "room/orbit/hang-0-3.png",
+   "at": [
+    396,
+    35
+   ],
+   "span": [
+    396,
+    412
+   ],
+   "light": null
+  },
+  {
+   "pic": "room/orbit/hang-0-4.png",
+   "at": [
+    104,
+    31
+   ],
+   "span": [
+    104,
+    136
+   ],
+   "light": null
+  },
+  {
+   "pic": "room/orbit/hang-0-5.png",
+   "at": [
+    549,
+    31
+   ],
+   "span": [
+    549,
+    571
+   ],
+   "light": null
+  }
+ ],
+ "1": [
+  {
+   "pic": "room/orbit/hang-1-0.png",
+   "at": [
+    238,
+    30
+   ],
+   "span": [
+    238,
+    286
+   ],
+   "light": [
+    262,
+    46,
+    "cyan",
+    0.3,
+    24
+   ]
+  },
+  {
+   "pic": "room/orbit/hang-1-1.png",
+   "at": [
+    334,
+    26
+   ],
+   "span": [
+    338,
+    378
+   ],
+   "light": [
+    358,
+    42,
+    "cyan",
+    0.9,
+    22
+   ]
+  },
+  {
+   "pic": "room/orbit/hang-1-2.png",
+   "at": [
+    463,
+    29
+   ],
+   "span": [
+    463,
+    497
+   ],
+   "light": [
+    480,
+    46,
+    "cyan",
+    0.35,
+    22
+   ]
+  },
+  {
+   "pic": "room/orbit/hang-1-3.png",
+   "at": [
+    395,
+    32
+   ],
+   "span": [
+    395,
+    413
+   ],
+   "light": null
+  },
+  {
+   "pic": "room/orbit/hang-1-4.png",
+   "at": [
+    108,
+    22
+   ],
+   "span": [
+    113,
+    127
+   ],
+   "light": [
+    120,
+    41,
+    "amber",
+    0.7,
+    22
+   ]
+  },
+  {
+   "pic": "room/orbit/hang-1-5.png",
+   "at": [
+    544,
+    31
+   ],
+   "span": [
+    544,
+    576
+   ],
+   "light": null
+  }
+ ],
+ "2": [
+  {
+   "pic": "room/orbit/hang-2-0.png",
+   "at": [
+    245,
+    29
+   ],
+   "span": [
+    245,
+    279
+   ],
+   "light": [
+    262,
+    46,
+    "cyan",
+    0.35,
+    22
+   ]
+  },
+  {
+   "pic": "room/orbit/hang-2-1.png",
+   "at": [
+    349,
+    32
+   ],
+   "span": [
+    349,
+    367
+   ],
+   "light": null
+  },
+  {
+   "pic": "room/orbit/hang-2-2.png",
+   "at": [
+    456,
+    30
+   ],
+   "span": [
+    456,
+    504
+   ],
+   "light": [
+    480,
+    46,
+    "cyan",
+    0.3,
+    24
+   ]
+  },
+  {
+   "pic": "room/orbit/hang-2-3.png",
+   "at": [
+    292,
+    22
+   ],
+   "span": [
+    297,
+    311
+   ],
+   "light": [
+    304,
+    41,
+    "amber",
+    0.7,
+    22
+   ]
+  },
+  {
+   "pic": "room/orbit/hang-2-4.png",
+   "at": [
+    109,
+    31
+   ],
+   "span": [
+    109,
+    131
+   ],
+   "light": null
+  },
+  {
+   "pic": "room/orbit/hang-2-5.png",
+   "at": [
+    536,
+    26
+   ],
+   "span": [
+    540,
+    580
+   ],
+   "light": [
+    560,
+    42,
+    "cyan",
+    0.9,
+    22
+   ]
+  }
+ ]
+}

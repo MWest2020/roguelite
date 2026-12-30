@@ -126,3 +126,7 @@ of them generated) are no longer in the game; how they were made stays in
 - **Floors 8-10** (`src/computers-cloud.jpg`, `computers-upper.jpg`, `computers-roof.jpg`): the three computers on a low black equipment rack with a vent grille (the Cloud), on a white marble side table with brass legs (the penthouse), on a grey flight case with black corners and a yellow stripe (the roof); their heaps; a laptop on a white pedestal, a silver laptop on a marble plinth, a rugged laptop on a tripod stand. Built by `computers_look` as floors 5-7's (`props/<look>/`; `screens-looks.json`, `sizes.json` gain their entries).
 - **Model:** agy `generate_image`, `gen.sh` (phase-3 quota logger, pipeline `p4-rooms810`); 30 Dec 2026; reference `frames/frame-a-pixel-office.jpg`. **Tries:** upper and roof one each; the Cloud two (the first call returned the reference picture itself, discarded). **Prompts:** `prompts/computers-<look>.txt`.
 - **Edits:** none on the pictures.
+
+### Phase 4, floors 11-12 (30 Dec 2026)
+
+- `src/computers-strato.jpg` (one try), `src/computers-orbit.jpg` (two tries, the first failed): agy `generate_image` via `gen.sh`, reference `frames/frame-a-pixel-office.jpg`, prompts `prompts/computers-strato.txt`, `computers-orbit.txt`; built by `computers_look` into `props/strato/`, `props/orbit/` with no hand edits.
