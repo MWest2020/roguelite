@@ -118,6 +118,22 @@ POSSESS = {
         "grow": dict(SEA_GROW, **{"#5C3626": "#315E70", "#4B3F3A": "#315E70", "#86523A": "#315E70", "#3A2218": "#213845"}),
         "most": 60,
     },
+    # (phase 3, f6/f7 pre-gate: the floor-5 lesson up front) the CTO (floor 6) and the CEO (floor 7) are stage-2 floors'
+    # bosses too: the same drowned skin and cyan tentacles as the CFO. The CTO's brown hair is drawn with skin-ramp
+    # highlights: "hair" (as SEA_FIG) keeps what is joined to its main colour; his beard (#5C3626, #3A2218) stays brown.
+    "boss-cto": {
+        "map": dict(SEA, **{"#75617F": "#00E5FF", "#483B58": "#12A5B0"}),
+        "grow": dict(SEA_GROW, **{"#86523A": "#315E70"}),
+        "most": 60,
+        "specks": {"#3A2218": "#213845", "#5C3626": "#2D4A54", "#6F4B32": "#315E70", "#86523A": "#315E70", "#4B3F3A": "#2D4A54"},
+        "specks_most": 10,
+        "hair_top": ["#6F4B32", "#7A4A3A", "#86523A", "#AE7450", "#B88466", "#937A5D", "#C8B48E", "#6C5949", "#5C3626", "#3A2218"],
+    },
+    "boss-ceo": {
+        "map": dict(SEA, **{"#75617F": "#00E5FF", "#483B58": "#12A5B0"}),
+        "grow": dict(SEA_GROW, **{"#5C3626": "#315E70", "#86523A": "#315E70"}),
+        "most": 60,
+    },
 }
 # (phase 3, f4 gate round 3: the grey phase kept his warm skin, so the overhead drawing read as another man than
 # the grey suit; in these phases the skin and hair go the way of corruption stage 1, SICK, too)
@@ -125,14 +141,42 @@ PHASE_SICK = {"boss-purpose"}
 # (phase 3, the CTO: his hoodie's slate greys are also the shading of his jeans and the drone's body: the phase's map
 # works only above this share of the standing height over each cell's foot point, so the legs and the drone keep theirs)
 PHASE_ABOVE = {"boss-cto": 0.26}
+# (phase 3, f7 pre-gate: the CEO's late phase turned his golf club's dark grip and shaft gold: they are drawn in the
+# suit's navy steps) the phase's map works only on the bulk of those colours: what survives an opening of the mapped
+# colours' mask by a 3 x 3 square, grown back this many pixels inside the mask (the suit's one-pixel edges), so a club
+# or a tentacle one or two pixels thick keeps its colours
+# (and under `below` of the height over each cell's foot point the whole map works: the legs drawn by rule are thin too)
+PHASE_THIN = {"boss-ceo": {"grow": 2, "below": 0.3}}
 
 
 def _hex(c) -> str:
     return "#%02X%02X%02X" % tuple(int(v) for v in c[:3])
 
 
-def _remap(path: pathlib.Path, out: pathlib.Path, cmap: dict, above=None) -> None:
-    """`above`: (cell height, foot row, pixels): only the rows of each cell higher than that over its foot point."""
+def _bulk(m: np.ndarray, grow: int) -> np.ndarray:
+    """The pixels of mask `m` that survive an opening by a 3 x 3 square, grown back `grow` pixels (4-connected) inside `m`."""
+    def sh(x, dy, dx):
+        r = np.zeros_like(x)
+        H, W = x.shape
+        r[max(dy, 0):H + min(dy, 0), max(dx, 0):W + min(dx, 0)] = x[max(-dy, 0):H + min(-dy, 0), max(-dx, 0):W + min(-dx, 0)]
+        return r
+    sq = [(dy, dx) for dy in (-1, 0, 1) for dx in (-1, 0, 1)]
+    ero = np.ones_like(m)
+    for dy, dx in sq:
+        ero &= sh(m, dy, dx)
+    core = np.zeros_like(m)
+    for dy, dx in sq:
+        core |= sh(ero, dy, dx)
+    core &= m
+    for _ in range(grow):
+        core = (core | sh(core, 1, 0) | sh(core, -1, 0) | sh(core, 0, 1) | sh(core, 0, -1)) & m
+    return core
+
+
+def _remap(path: pathlib.Path, out: pathlib.Path, cmap: dict, above=None, thin=None) -> None:
+    """`above`: (cell height, foot row, pixels): only the rows of each cell higher than that over its foot point.
+    `thin` (grow, mask): only the bulk of the mapped colours (`_bulk`), never a thin prop drawn in them, and all of them
+    where the mask is set (PHASE_THIN's `below`)."""
     a = np.array(Image.open(path).convert("RGBA"))
     keys = {tuple(int(k[i:i + 2], 16) for i in (1, 3, 5)): tuple(int(v[i:i + 2], 16) for i in (1, 3, 5)) for k, v in cmap.items()}
     rgb = a[..., :3]
@@ -140,6 +184,12 @@ def _remap(path: pathlib.Path, out: pathlib.Path, cmap: dict, above=None) -> Non
     if above is not None:
         ch, fy, px = above
         solid = solid & ((np.arange(a.shape[0]) % ch) < fy - px)[:, None]
+    if thin is not None:
+        grow, low = thin
+        mapped = np.zeros_like(solid)
+        for src in keys:
+            mapped |= solid & np.all(rgb == src, axis=-1)
+        solid = solid & (_bulk(mapped, int(grow)) | low)
     res = rgb.copy()
     for src, dst in keys.items():
         m = solid & np.all(rgb == src, axis=-1)
@@ -346,44 +396,92 @@ def _hair_keep(rgb: np.ndarray, solid: np.ndarray, hair) -> np.ndarray:
         keep = grown
 
 
-def _remap_grown(path: pathlib.Path, out: pathlib.Path, cmap: dict, grow: dict, most: int = 16, hair=None) -> None:
+HAIR_DEPTH = 0.3
+
+
+def _hair_top(rgb: np.ndarray, solid: np.ndarray, cols, cell, height: int) -> np.ndarray:
+    """POSSESS "hair_top": per drawing (cells of `cell` = [w, h]), the patches (4-connected) of the colours `cols` that
+    have a pixel in the drawing's top three rows, cut to its top HAIR_DEPTH * height rows: a head of hair drawn in
+    skin-ramp browns, never a face or a hand below it."""
+    hx = lambda c: tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
+    m = np.zeros(solid.shape, bool)
+    for c in cols:
+        m |= solid & np.all(rgb == hx(c), axis=-1)
+    keep = np.zeros(solid.shape, bool)
+    cw, ch = cell
+    depth = int(round(HAIR_DEPTH * height))
+    for r0 in range(0, solid.shape[0] - ch + 1, ch):
+        for c0 in range(0, solid.shape[1] - cw + 1, cw):
+            sv = solid[r0:r0 + ch, c0:c0 + cw]
+            ys = np.where(sv.any(1))[0]
+            if len(ys) == 0:
+                continue
+            top = int(ys[0])
+            mv = m[r0:r0 + ch, c0:c0 + cw].copy()
+            mv[top + depth:] = False
+            seed = np.zeros_like(mv)
+            seed[top:top + 3] = mv[top:top + 3]
+            while True:
+                g = seed.copy()
+                g[1:] |= seed[:-1]
+                g[:-1] |= seed[1:]
+                g[:, 1:] |= seed[:, :-1]
+                g[:, :-1] |= seed[:, 1:]
+                g &= mv
+                if (g == seed).all():
+                    break
+                seed = g
+            keep[r0:r0 + ch, c0:c0 + cw] = seed
+    return keep
+
+
+def _remap_grown(path: pathlib.Path, out: pathlib.Path, cmap: dict, grow: dict, most: int = 16, hair=None, top=None, specks=None) -> None:
     """`_remap`, then every small patch (at most `most` pixels, 4-connected) of the `grow` colours that touches what was
     remapped: the tan specks a face or a fist was snapped to, never a shirt or a vest in the same tones (large patches).
-    `hair` (SEA_FIG): the hair's own pixels are left as they were."""
+    `hair` (SEA_FIG): the hair's own pixels are left as they were. `specks`: more passes [(map, most)], each after the
+    one before (what it remapped counts as remapped): the browns of a beard on the fingers, only in specks that small."""
     a = np.array(Image.open(path).convert("RGBA"))
     hx = lambda c: tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
     rgb = a[..., :3].copy()
     solid = a[..., 3] > 0
     keep = _hair_keep(rgb, solid, hair) if hair else np.zeros(solid.shape, bool)
+    if top is not None:
+        keep |= _hair_top(rgb, solid, *top)
     solid = solid & ~keep
     done = np.zeros(solid.shape, bool)
     for k, v in cmap.items():
         m = solid & np.all(rgb == hx(k), axis=-1)
         a[..., :3][m] = hx(v)
         done |= m
-    warm = np.zeros(solid.shape, bool)
-    for k in grow:
-        warm |= solid & np.all(rgb == hx(k), axis=-1)
-    seen = np.zeros_like(warm)
-    H, W = warm.shape
-    for y0, x0 in zip(*np.where(warm)):
-        if seen[y0, x0]:
-            continue
-        comp, stack, touch = [], [(y0, x0)], False
-        seen[y0, x0] = True
-        while stack:
-            y, x = stack.pop()
-            comp.append((y, x))
-            for yy, xx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)):
-                if 0 <= yy < H and 0 <= xx < W:
-                    if done[yy, xx]:
-                        touch = True
-                    if warm[yy, xx] and not seen[yy, xx]:
-                        seen[yy, xx] = True
-                        stack.append((yy, xx))
-        if touch and len(comp) <= most:
-            for y, x in comp:
-                a[y, x, :3] = hx(grow["#%02X%02X%02X" % tuple(int(v) for v in rgb[y, x])])
+    for gmap, gmost in ((grow, most),) + (tuple(specks) if specks else ()):
+        # (the first pass reads the colours as they were before the map, every later pass as the one before left them)
+        warm = np.zeros(solid.shape, bool)
+        for k in gmap:
+            warm |= solid & np.all(rgb == hx(k), axis=-1)
+        seen = np.zeros_like(warm)
+        H, W = warm.shape
+        got = np.zeros_like(warm)
+        for y0, x0 in zip(*np.where(warm)):
+            if seen[y0, x0]:
+                continue
+            comp, stack, touch = [], [(y0, x0)], False
+            seen[y0, x0] = True
+            while stack:
+                y, x = stack.pop()
+                comp.append((y, x))
+                for yy, xx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)):
+                    if 0 <= yy < H and 0 <= xx < W:
+                        if done[yy, xx]:
+                            touch = True
+                        if warm[yy, xx] and not seen[yy, xx]:
+                            seen[yy, xx] = True
+                            stack.append((yy, xx))
+            if touch and len(comp) <= gmost:
+                for y, x in comp:
+                    a[y, x, :3] = hx(gmap["#%02X%02X%02X" % tuple(int(v) for v in rgb[y, x])])
+                    got[y, x] = True
+        done |= got
+        rgb = a[..., :3].copy()
     Image.fromarray(a, "RGBA").save(out, optimize=True)
 
 
@@ -442,8 +540,12 @@ def apply(ids=None) -> None:
         sheets = [("sheet", m["sheet"], m.get("glow"))] + [(k, mv["sheet"], mv.get("glow")) for k, mv in m.get("moves", {}).items()]
         if fid in POSSESS:
             pz = POSSESS[fid]
+            cells = {m["sheet"]: m["cell"]}
+            cells.update({mv["sheet"]: mv["cell"] for mv in m.get("moves", {}).values()})
             for rel in sorted({rel for _, rel, _ in sheets}):
-                _remap_grown(OUT / rel, OUT / rel, pz["map"], pz.get("grow", {}), int(pz.get("most", 16)))
+                top = (pz["hair_top"], cells[rel], int(m.get("height", 50))) if "hair_top" in pz else None
+                _remap_grown(OUT / rel, OUT / rel, pz["map"], pz.get("grow", {}), int(pz.get("most", 16)), hair=pz.get("hair"), top=top,
+                             specks=[(pz["specks"], int(pz.get("specks_most", 8)))] if "specks" in pz else None)
         if fid in want and m.get("class") != "hero":
             sk = {}
             for key, rel, glow in sheets:
@@ -488,7 +590,14 @@ def apply(ids=None) -> None:
                 new = rel.replace(".png", f"-{name}.png")
                 lay = m if key == "sheet" else m["moves"][key]
                 above = (lay["cell"][1], lay["foot"][1], int(round(PHASE_ABOVE[fid] * m.get("height", 50)))) if fid in PHASE_ABOVE else None
-                _remap(OUT / rel, OUT / new, cmap, above)
+                thin = None
+                if fid in PHASE_THIN:
+                    pt = PHASE_THIN[fid]
+                    shp = Image.open(OUT / rel).size
+                    ch_, fy_ = lay["cell"][1], lay["foot"][1]
+                    low = ((np.arange(shp[1]) % ch_) >= fy_ - int(round(pt["below"] * m.get("height", 50))))[:, None] & np.ones((1, shp[0]), bool)
+                    thin = (pt["grow"], low)
+                _remap(OUT / rel, OUT / new, cmap, above, thin)
                 ent = {"sheet": new}
                 if glow:
                     ent["glow"] = glow

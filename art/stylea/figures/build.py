@@ -1019,9 +1019,9 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
     """Hand fixes on a finished sheet, as data (fixes "ops", in order). A cell is [row, column]; a box is [x0, y0, x1, y1]
     and a point [x, y], both counted from the cell's foot point (x to the right, y down: above the floor is negative),
     x1 and y1 not included.
-      {"op": "paste", "from": cell, "box": box, "to": cell or [cells], "at": point, "flip": bool, "under": bool, "only": bool}
+      {"op": "paste", "from": cell, "box": box, "to": cell or [cells], "at": point, "flip": bool, "under": bool, "only": bool, "colours": [...]}
           a piece of one cell laid in another with its top left at "at" ("under": only where nothing is drawn yet;
-          "only": only where something is drawn already); "at" may be left out (the same place)
+          "only": only where something is drawn already; "colours": only its pixels of those colours); "at" may be left out (the same place)
       {"op": "erase", "at": cell or [cells], "box": box, "colours": ["#RRGGBB", ...]}   (only those colours, when named)
       {"op": "move", "at": cell, "box": box, "by": [dx, dy]}     a piece moved inside its cell
       {"op": "stretch", "at": cell or [cells], "axis": "y"|"x", "line": n, "by": k}   phase 3: a whole-pixel squash or stretch
@@ -1060,6 +1060,11 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
           a tail or a limb swung about the end that stays: the far end moves "by" pixels (across the box's length)
       {"op": "rot", "at": cell or [cells], "box": box, "pivot": point, "deg": a, "by": [dx, dy]}   a piece turned about a point
       {"op": "outline", "at": cell or [cells], "box": box}       ink laid round what an edit left bare
+      {"op": "dome", "at": cell or [cells], "box": box, "base": "#RRGGBB", "light": [...], "lit": 0.45, "wx": 1.0}   phase 3: a
+          round head of hair from behind in two flat steps: the speckled light pixels of its largest patch to the base, one
+          lit patch at its top left
+      {"op": "tendril", "at": cell or [cells], "box": box, "map": {"#from": "#to"}}   phase 3: the thin pixels (one or two
+          wide: not in a 3 x 3 opening of what is drawn) of those colours in the box recoloured: a tentacle drawn in a suit's colours
       {"op": "eyes", "at": "all"}                                a white core in every flat glowing eye ("all": every cell)
       {"op": "plaque", "at": cell(s) or "all", "colours": [...], "shade": "#RRGGBB", "min": n, "rows": [...], "key": {...}, "above": y}
           phase 2: every flat light patch (its middle above row y of the foot point, when given) of those colours (a placard) of at least `min` pixels gets a shade step on its
@@ -1108,6 +1113,12 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
                 dst = view(cell)[ty:ty + pc.shape[0], tx:tx + pc.shape[1]]
                 piece_c = pc
                 m = piece_c[..., 3] > 0
+                if "colours" in o:
+                    # (phase 3: only the piece's pixels of these colours, a tentacle off a drawing without what it lies on)
+                    mc = np.zeros_like(m)
+                    for c in o["colours"]:
+                        mc |= (piece_c[..., :3] == hx(c)).all(-1)
+                    m &= mc
                 if o.get("under"):
                     m &= dst[..., 3] == 0
                 if o.get("only"):
@@ -1707,6 +1718,46 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
                     pale = blob & ~core & (np.roll(core, -1, 0) | np.roll(core, -1, 1))
                     v[pale] = (0xA8, 0xF0, 0xFF, 255)
                     v[core] = (0xFF, 0xFF, 0xFF, 255)
+        elif kind == "dome":
+            # (phase 3, f7 pre-gate: the CEO's grey hair from behind was a band of speckled highlights) in the box, the largest
+            # patch (4-connected) of "base" and "light" colours: its "light" pixels go to "base", then the patch's top-left
+            # part, a pixel in from its edge (x and y shares of its size adding up to under "lit"), takes "light"[0]: one lit
+            # patch, as the light falls from the top left
+            for cell in cells(o["at"]):
+                y0, y1, x0, x1 = box_of(o["box"])
+                v = view(cell)
+                part = v[y0:y1, x0:x1]
+                base = hx(o["base"])
+                lights = [hx(c) for c in o["light"]]
+                m = (part[..., 3] > 0) & ((part[..., :3] == base).all(-1) | np.any([(part[..., :3] == c).all(-1) for c in lights], 0))
+                lab, n = ndi.label(m)
+                if n == 0:
+                    continue
+                big = lab == (int(np.argmax(ndi.sum(m, lab, range(1, n + 1)))) + 1)
+                if big.sum() < int(o.get("min", 40)):
+                    continue
+                lit_m = big & np.any([(part[..., :3] == c).all(-1) for c in lights], 0)
+                part[..., :3][lit_m] = base
+                ys, xs = np.where(big)
+                inner = ndi.binary_erosion(big, np.ones((3, 3), bool))
+                fy_ = (np.arange(part.shape[0])[:, None] - ys.min()) / max(ys.max() - ys.min(), 1)
+                fx_ = (np.arange(part.shape[1])[None, :] - xs.min()) / max(xs.max() - xs.min(), 1)
+                spot = inner & (fx_ * float(o.get("wx", 1.0)) + fy_ < float(o.get("lit", 0.45)))
+                part[..., :3][spot] = lights[0]
+        elif kind == "tendril":
+            # (phase 3, f7 pre-gate: drawings whose tentacles came in the suit's navy, so the possession's cyan never
+            # reached them) in the box, the pixels of the map's colours that are thin (not in the opening of what is drawn,
+            # ink left out, by a 3 x 3 square: a tentacle one or two pixels wide, never the suit's bulk) take the map
+            for cell in cells(o["at"]):
+                y0, y1, x0, x1 = box_of(o["box"])
+                v = view(cell)
+                a = (v[..., 3] > 0) & ~(v[..., :3] == INK).all(-1)
+                thin = a & ~ndi.binary_opening(a, np.ones((3, 3), bool))
+                box = np.zeros_like(a)
+                box[y0:y1, x0:x1] = True
+                for c_from, c_to in o["map"].items():
+                    mm = thin & box & (v[..., :3] == hx(c_from)).all(-1)
+                    v[..., :3][mm] = hx(c_to)
         elif kind == "outline":
             # (after a piece was moved: every drawn pixel that touches nothing on one of its four sides and is not ink
             # gets ink laid outside it, where there is room)
